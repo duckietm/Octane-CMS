@@ -870,6 +870,18 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			for (const [table, name, columns] of PAGE_INDEXES) await addIndex(db, table, name, columns);
 		}
+	},
+	{
+		id: 49,
+		name: 'online history and the system section',
+		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
+		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
+		// after 90 days (onlineHistory.ts). The system section (status, error log) gets its own permission.
+		up: async (db) => {
+			await create(db, 'octane_cms_online_samples', 'sampled_at DATETIME NOT NULL PRIMARY KEY, online INT UNSIGNED NOT NULL');
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_system', '7', 'Lowest rank that sees the system status and the error log', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

@@ -4,6 +4,7 @@
 	import Icon, { type IconName } from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
+	import TrendChart from '#lib/housekeeping/TrendChart.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { PageData } from './$types';
 
@@ -23,6 +24,18 @@
 		if (minutes < 60 * 24) return t()(':n h ago', { n: Math.round(minutes / 60) });
 		return formatDay(new Date(iso), data.locale);
 	};
+	/** The online chart's span: the last day in five-minute steps, or the busiest moment of each of 30 days. */
+	let span = $state<'day' | 'month'>('day');
+	const hours = $derived(new Intl.DateTimeFormat(data.locale, { hour: '2-digit', minute: '2-digit' }));
+	const days = $derived(new Intl.DateTimeFormat(data.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+	const count = (value: number) => number(Math.round(value));
+	/** Cents as the shop's currency writes them. */
+	const moneyIn = (currency: string) => {
+		const format = new Intl.NumberFormat(data.locale, { style: 'currency', currency });
+		const scale = 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2);
+		return (cents: number) => format.format(cents / scale);
+	};
+	const total = (points: { value: number }[]) => points.reduce((sum, point) => sum + point.value, 0);
 	const quick: [section: string, label: string, href: string, icon: IconName][] = [
 		['articles', 'Write an article', '/housekeeping/articles/new', 'articles'],
 		['users', 'Find a player', '/housekeeping/users', 'search'],
@@ -41,6 +54,37 @@
 		</div>
 	{/each}
 </div>
+
+{#await data.trends then trends}
+	{#if trends}
+		<div class="mb-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+			<Panel title={t()('Players online')} subtitle={span === 'day' ? t()('The last 24 hours, every five minutes') : t()('The busiest moment of each of the last 30 days')}>
+				{#snippet actions()}
+					<div class="hk-tabs" role="group" aria-label={t()('Time span')}>
+						<button type="button" class="hk-tab" aria-current={span === 'day' ? 'page' : undefined} onclick={() => (span = 'day')}>{t()('24 hours')}</button>
+						<button type="button" class="hk-tab" aria-current={span === 'month' ? 'page' : undefined} onclick={() => (span = 'month')}>{t()('30 days')}</button>
+					</div>
+				{/snippet}
+				{#if span === 'day'}
+					<TrendChart points={trends.online.lastDay} kind="line" label={t()('Players online')} formatAt={(at) => hours.format(at)} formatValue={count} empty={t()('Nothing recorded yet: the count is saved every five minutes from now on.')} />
+				{:else}
+					<TrendChart points={trends.online.peaks} kind="bar" label={t()('Players online')} formatAt={(at) => days.format(at)} formatValue={count} empty={t()('Nothing recorded yet: the count is saved every five minutes from now on.')} />
+				{/if}
+			</Panel>
+			{#if trends.signups}
+				<Panel title={t()('New players')} subtitle={t()('Accounts created on each of the last 30 days')}>
+					<TrendChart points={trends.signups} kind="bar" label={t()('New players')} formatAt={(at) => days.format(at)} formatValue={count} empty={t()('Nothing recorded yet: the count is saved every five minutes from now on.')} />
+				</Panel>
+			{/if}
+			{#if trends.shop}
+				{@const money = moneyIn(trends.shop.currency)}
+				<Panel title={t()('PayPal top-ups')} subtitle={t()('Credited in the last 30 days: :total', { total: money(total(trends.shop.income)) }) + (trends.shop.otherCurrency > 0 ? ' ' + t()('(:n in another currency not shown)', { n: trends.shop.otherCurrency }) : '')}>
+					<TrendChart points={trends.shop.income} kind="bar" label={t()('PayPal top-ups')} formatAt={(at) => days.format(at)} formatValue={money} empty={t()('Nothing recorded yet: the count is saved every five minutes from now on.')} />
+				</Panel>
+			{/if}
+		</div>
+	{/if}
+{/await}
 
 <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
 	<div class="xl:col-span-2">

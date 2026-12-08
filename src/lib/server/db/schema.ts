@@ -534,6 +534,12 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** Players online, every five minutes (UTC), for the housekeeping's charts. */
+export interface OctaneCmsOnlineSamplesTable {
+	sampled_at: Date;
+	online: number;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -891,6 +897,7 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	website_help_center_tickets: WebsiteHelpCenterTicketsTable;
 	website_help_center_ticket_replies: WebsiteHelpCenterTicketRepliesTable;

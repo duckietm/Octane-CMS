@@ -1,5 +1,5 @@
 import { resolve as resolvePath } from 'node:path';
-import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { folderProblems } from '#lib/server/folders.ts';
 import { ensureSchema } from '#lib/server/database.ts';
 import { appKeyBytes } from '#lib/server/laravelCrypt.ts';
@@ -15,6 +15,8 @@ import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
 import { startReminderTimer } from '#lib/server/eventReminders.ts';
+import { startOnlineSampler } from '#lib/server/onlineHistory.ts';
+import { logError } from '#lib/server/errorLog.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -34,6 +36,18 @@ export const init: ServerInit = async () => {
 
 	// "Remind me" on the event calendar: an alert in the game when the event starts.
 	startReminderTimer();
+
+	// Players online every five minutes, for the housekeeping's charts (the emulator keeps no history).
+	startOnlineSampler();
+};
+
+/**
+ * An unexpected error while answering (code that threw: kind `unknown`) goes to the housekeeping's error log
+ * (System → Errors). A page that does not exist or an error raised on purpose is not a bug and is not kept.
+ */
+export const handleError: HandleServerError = ({ kind, error, event }) => {
+	if (kind !== 'unknown') return;
+	logError('server', `${event.request.method} ${event.route.id ?? event.url.pathname}`, error, { path: event.url.pathname });
 };
 
 const securityHeaders: Record<string, string> = {

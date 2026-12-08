@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import { db } from '#lib/server/database.ts';
 import { allowedSections } from '#lib/server/housekeeping/access.ts';
+import { dashboardTrends } from '#lib/server/housekeeping/trends.ts';
 import { hasPermission } from '#lib/server/permissions.ts';
 import type { PageServerLoad } from './$types';
 
@@ -36,6 +37,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	].filter((item): item is { key: string; label: string; count: number; href: string } => item.count !== null);
 
 	return {
+		// Streamed: the figures above show without waiting for the charts. A failure leaves the charts out.
+		trends: dashboardTrends({ users: may('users'), shop: may('shop') }).catch(() => null),
 		stats: { players, online, articles, newPlayers },
 		attention,
 		recent: recent?.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })) ?? null,

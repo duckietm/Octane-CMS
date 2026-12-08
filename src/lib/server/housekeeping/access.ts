@@ -30,7 +30,8 @@ export const SECTIONS = {
 	achievements: 'housekeeping_achievements',
 	wordfilter: 'housekeeping_wordfilter',
 	ads: 'housekeeping_ads',
-	audit: 'housekeeping_audit'
+	audit: 'housekeeping_audit',
+	system: 'housekeeping_system'
 } as const;
 
 export type Section = keyof typeof SECTIONS;
