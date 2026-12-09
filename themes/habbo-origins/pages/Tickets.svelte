@@ -1,40 +1,39 @@
 <script lang="ts">
 	import { formatDay } from '#lib/datetime.ts';
-	import Fallback from '../../Atom-Theme/pages/Tickets.svelte';
-	import SubNav from '../components/help/SubNav.svelte';
+	import TicketStatus from '../components/TicketStatus.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { helpArticlesOn, type TicketsData } from '#lib/theme.ts';
+	import type { TicketsData } from '#lib/theme.ts';
 
-	/** Staff: every ticket, open ones first. */
+	/** habbo-origins' Open tickets (staff): every ticket, open ones first, in an Origins table. */
 	let { data }: { data: TicketsData } = $props();
 	const t = useTranslator();
 </script>
 
-<svelte:head>{#if helpArticlesOn(data.themeSettings)}<title>{t()('Open tickets')} – {data.site.hotelName}</title>{/if}</svelte:head>
+<svelte:head><title>{t()('Open tickets')} - {data.site.hotelName}</title></svelte:head>
 
-{#if helpArticlesOn(data.themeSettings)}
-	<div class="zd-container">
-		<SubNav crumbs={[{ label: t()('Open tickets') }]} />
-		<header class="zd-page-header"><h1>{t()('Open tickets')}</h1></header>
-		{#if data.tickets.length === 0}
-			<p class="zd-empty">{t()('There are no tickets.')}</p>
-		{:else}
-			<table class="zd-requests-table">
-				<thead><tr><th>{t()('Subject')}</th><th class="zd-hide-small">{t()('Requester')}</th><th class="zd-hide-small">{t()('Category')}</th><th class="zd-hide-small">{t()('Created')}</th><th>{t()('Status')}</th></tr></thead>
+<div class="ho-community ho-tickets">
+	<div class="ho-tickets-head">
+		<h1 class="ho-title ho-title-big">{t()('Open tickets')}</h1>
+		<div class="ho-me-actions"><a href="/help-center/requests" class="ho-button">{t()('My requests')}</a></div>
+	</div>
+	{#if data.tickets.length === 0}
+		<p class="ho-shop-empty">{t()('There are no tickets.')}</p>
+	{:else}
+		<div class="ho-panel ho-ticket-table">
+			<table>
+				<thead><tr><th>{t()('Subject')}</th><th class="ho-ticket-wide">{t()('Requester')}</th><th class="ho-ticket-wide">{t()('Category')}</th><th class="ho-ticket-wide">{t()('Created')}</th><th>{t()('Status')}</th></tr></thead>
 				<tbody>
 					{#each data.tickets as ticket (ticket.id)}
-						<tr>
+						<tr class={[!ticket.open && 'ho-ticket-closed']}>
 							<td><a href={`/help-center/tickets/${ticket.id}`}>{ticket.title}</a></td>
-							<td class="zd-hide-small">{ticket.username ?? '?'}</td>
-							<td class="zd-hide-small">{ticket.category ?? ''}</td>
-							<td class="zd-hide-small">{ticket.createdAt ? formatDay(new Date(ticket.createdAt), data.locale) : ''}</td>
-							<td><span class={['zd-status-label', ticket.open && 'zd-status-label-open']}>{ticket.open ? t()('Open') : t()('Closed')}</span></td>
+							<td class="ho-ticket-wide">{ticket.username ?? '?'}</td>
+							<td class="ho-ticket-wide">{ticket.category ?? ''}</td>
+							<td class="ho-ticket-wide">{ticket.createdAt ? formatDay(new Date(ticket.createdAt), data.locale) : ''}</td>
+							<td><TicketStatus open={!!ticket.open} /></td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
-		{/if}
-	</div>
-{:else}
-	<Fallback {data} />
-{/if}
+		</div>
+	{/if}
+</div>

@@ -138,18 +138,18 @@
 			"help": "The paper of the news block (241 x 58: title and dotted bar on top, torn edge at the bottom; it is stretched by its middle)."
 		},
 		{
-			"key": "help_brand_colour",
-			"label": "Help center colour",
-			"type": "color",
-			"default": "#64cafc",
-			"help": "The light blue of the help center (with the help articles on): the search banner, buttons and the chosen article."
+			"key": "community_news",
+			"label": "Community opens the news",
+			"type": "toggle",
+			"default": "1",
+			"help": "As on Origins: /community shows the news with its categories. Off: /community is the community overview (search, friends, rooms, tags)."
 		},
 		{
 			"key": "help_banner",
 			"label": "Help center banner",
 			"type": "image",
 			"default": "",
-			"help": "A picture behind the search box on the help center's front page. Empty: only the help center colour."
+			"help": "A picture behind the welcome box and search on the help center's front page. Empty: the steel blue of Origins."
 		},
 		{
 			"key": "help_articles",

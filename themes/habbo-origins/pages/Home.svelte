@@ -73,7 +73,7 @@
 
 	<div>
 		<section class="ho-today" aria-labelledby="ho-today-title" style:--ho-paper-image={`url(${JSON.stringify(look.today_paper || '/themes/habbo-origins/today-paper.png')})`}>
-			<h2 id="ho-today-title" class="sr-only">{t(':hotel Today', { hotel })}</h2>
+			<h2 id="ho-today-title" class="ho-today-title">{t(':hotel Today', { hotel })}</h2>
 			<div class="ho-today-list">
 				{#each articles as article (article.id)}
 					<article class="ho-article">

@@ -5,8 +5,14 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { playerHome } from '#lib/server/themeSettings.ts';
 
-export const load: PageServerLoad = () => {
-	redirect(303, '/');
+/**
+ * The theme's login page for a visitor (the address to go back to after it, when safe, as `next`); a player who is
+ * already logged in goes to their home. The form posts here too, so without JavaScript a failed login shows its
+ * message on this page.
+ */
+export const load: PageServerLoad = ({ locals, url }) => {
+	if (locals.user) redirect(303, playerHome());
+	return { next: safeNext(url.searchParams.get('next')) ?? '' };
 };
 
 export const actions: Actions = {

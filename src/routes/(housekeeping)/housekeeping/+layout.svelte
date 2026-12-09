@@ -73,7 +73,7 @@
 			]
 		}
 	];
-	const LABELS: Record<string, string> = { ...Object.fromEntries(GROUPS.flatMap((group) => group.items.map((item) => [item.section, item.label]))), paypal: 'PayPal top-ups' };
+	const LABELS: Record<string, string> = { ...Object.fromEntries(GROUPS.flatMap((group) => group.items.map((item) => [item.section, item.label]))), paypal: 'PayPal top-ups', 'help-categories': 'Help center boxes' };
 
 	const href = (section: string) => (section === 'dashboard' ? '/housekeeping' : `/housekeeping/${section}`);
 	const active = (section: string) => (section === 'dashboard' ? page.url.pathname === '/housekeeping' : page.url.pathname === href(section) || page.url.pathname.startsWith(`${href(section)}/`));
@@ -142,6 +142,8 @@
 		<aside class="hk-sidebar" data-open={menuOpen} aria-label={t()('Housekeeping')}>
 			<a href="/housekeeping" class="hk-brand" aria-label={`Octane CMS · ${data.site.hotelName}`}>
 				<Logo inverse />
+				<!-- The hotel's own logo: hidden here, a theme's housekeeping skin can show it in place of the Octane mark. -->
+				{#if data.site.logo}<img src={data.site.logo} alt="" class="hk-brand-hotel" />{/if}
 				<span class="hk-brand-sub">{data.site.hotelName} · {t()('Housekeeping')}</span>
 			</a>
 			<nav class="hk-nav" bind:this={nav}>

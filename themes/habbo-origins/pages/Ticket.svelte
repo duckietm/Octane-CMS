@@ -1,83 +1,87 @@
 <script lang="ts">
 	import { formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
-	import Fallback from '../../Atom-Theme/pages/Ticket.svelte';
-	import SubNav from '../components/help/SubNav.svelte';
+	import TicketStatus from '../components/TicketStatus.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { helpArticlesOn, type TicketData, type TicketForm } from '#lib/theme.ts';
+	import type { TicketData, TicketForm } from '#lib/theme.ts';
 
-	/** One request with its conversation, and the details on the right, as on the Origins help site. */
+	/**
+	 * habbo-origins' ticket: the conversation as paper notes with the writer's head (staff in steel blue), the reply
+	 * form under it, and the details in a steel box at the side.
+	 */
 	let { data, form }: { data: TicketData; form: TicketForm } = $props();
 	const t = useTranslator();
 	const ticket = $derived(data.ticket);
 	const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '');
-	const head = (look: string | null) => `${data.site.avatarImager}${look ?? ''}&headonly=1&direction=2&head_direction=2&size=s`;
+	const head = (look: string | null) => `${data.site.avatarImager}${look ?? ''}&headonly=1&direction=2&head_direction=3&gesture=sml&size=m`;
 	const success = $derived((form && 'success' in form ? form.success : null) ?? (data.notice ? t()(data.notice) : null));
 	const failure = $derived(form && 'error' in form ? form.error : null);
 </script>
 
-<svelte:head>{#if helpArticlesOn(data.themeSettings)}<title>{ticket.title} – {data.site.hotelName}</title>{/if}</svelte:head>
+<svelte:head><title>{ticket.title} - {data.site.hotelName}</title></svelte:head>
 
-{#if helpArticlesOn(data.themeSettings)}
-	<div class="zd-container">
-		<SubNav crumbs={[{ label: t()('My requests'), href: '/help-center/requests' }, { label: ticket.title }]} />
-		{#if success}<p class="zd-notification zd-notification-success" role="status">{success}</p>{/if}
-		{#if failure}<p class="zd-notification zd-notification-error" role="alert">{failure}</p>{/if}
-		<header class="zd-page-header"><h1>{ticket.title}</h1></header>
+<div class="ho-community ho-split">
+	<div class="ho-split-main">
+		<h1 class="ho-title ho-title-big">{ticket.title}</h1>
+		{#if success}<p class="ho-notice ho-notice-ok" role="status">{success}</p>{/if}
+		{#if failure}<p class="ho-notice ho-notice-error" role="alert">{failure}</p>{/if}
 
-		<div class="zd-request-container">
-			<section class="zd-request-main">
-				<ul class="zd-comment-list">
-					<li class="zd-comment">
-						<img class="zd-comment-avatar" src={head(ticket.author.look)} alt="" />
-						<div>
-							<p class="zd-comment-meta"><b>{ticket.author.username ?? '?'}</b> · {when(ticket.createdAt)}</p>
-							<div class="zd-comment-body">{ticket.content}</div>
-							<div class="zd-comment-actions">
-								{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`} class="zd-link-button">{t()('Edit')}</a>{/if}
-								{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button class="zd-link-button">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
-								{#if ticket.can.delete}<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); }}><button class="zd-link-button zd-danger">{t()('Delete')}</button></form>{/if}
-							</div>
+		<ol class="ho-ticket-thread">
+			<li class="ho-ticket-msg">
+				<img class="ho-ticket-head" src={head(ticket.author.look)} alt="" />
+				<div class="ho-ticket-bubble">
+					<p class="ho-ticket-meta"><b>{ticket.author.username ?? '?'}</b><span>{when(ticket.createdAt)}</span></p>
+					<div class="ho-ticket-body">{ticket.content}</div>
+					{#if ticket.can.edit || ticket.can.toggle || ticket.can.delete}
+						<div class="ho-ticket-actions">
+							{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`}>{t()('Edit')}</a>{/if}
+							{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button>{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
+							{#if ticket.can.delete}<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); }}><button class="ho-ticket-danger">{t()('Delete')}</button></form>{/if}
 						</div>
-					</li>
-					{#each ticket.replies as reply (reply.id)}
-						<li class="zd-comment">
-							<img class="zd-comment-avatar" src={head(reply.author.look)} alt="" />
-							<div>
-								<p class="zd-comment-meta"><b>{reply.author.username ?? '?'}</b>{#if reply.staff} <span class="zd-status-label zd-status-label-staff">{t()('Staff')}</span>{/if} · {when(reply.createdAt)}</p>
-								<div class="zd-comment-body">{reply.content}</div>
-								{#if reply.canDelete}
-									<form method="POST" action="?/deleteReply" use:enhance class="zd-comment-actions"><input type="hidden" name="reply_id" value={reply.id} /><button class="zd-link-button zd-danger">{t()('Delete')}</button></form>
-								{/if}
-							</div>
-						</li>
-					{/each}
-				</ul>
+					{/if}
+				</div>
+			</li>
+			{#each ticket.replies as reply (reply.id)}
+				<li class={['ho-ticket-msg', reply.staff && 'ho-ticket-staff']}>
+					<img class="ho-ticket-head" src={head(reply.author.look)} alt="" />
+					<div class="ho-ticket-bubble">
+						<p class="ho-ticket-meta"><b>{reply.author.username ?? '?'}</b>{#if reply.staff}<em>{t()('Staff')}</em>{/if}<span>{when(reply.createdAt)}</span></p>
+						<div class="ho-ticket-body">{reply.content}</div>
+						{#if reply.canDelete}
+							<form method="POST" action="?/deleteReply" use:enhance class="ho-ticket-actions"><input type="hidden" name="reply_id" value={reply.id} /><button class="ho-ticket-danger">{t()('Delete')}</button></form>
+						{/if}
+					</div>
+				</li>
+			{/each}
+		</ol>
 
-				{#if ticket.can.reply}
-					<form method="POST" action="?/reply" use:enhance class="zd-form" style="margin-top: 25px">
-						<div class="zd-form-field">
-							<label for="reply-content">{t()('Add to conversation')}</label>
-							<textarea id="reply-content" name="content" rows="5" minlength="10" maxlength="10000" required></textarea>
-						</div>
-						<button type="submit">{t()('Submit')}</button>
+		{#if ticket.can.reply}
+			<section class="ho-signin ho-frame">
+				<h2 class="ho-signin-head">{t()('Add to conversation')}</h2>
+				<div class="ho-signin-body">
+					<form method="POST" action="?/reply" use:enhance class="ho-ticket-form">
+						<textarea id="reply-content" name="content" class="ho-field ho-ticket-text" rows="5" minlength="10" maxlength="10000" required aria-label={t()('Add to conversation')}></textarea>
+						<div class="ho-signin-actions"><a href="/help-center/requests" class="ho-signin-link">« {t()('My requests')}</a><button class="ho-button ho-button-green">{t()('Submit')}</button></div>
 					</form>
-				{:else if !ticket.open}
-					<p class="zd-empty">{t()('This ticket is closed.')} <a href="/help-center/tickets/create">{t()('Submit a request')}</a></p>
-				{/if}
+				</div>
 			</section>
+		{:else if !ticket.open}
+			<p class="ho-shop-empty">{t()('This ticket is closed.')} <a href="/help-center/tickets/create">{t()('Submit a request')} »</a></p>
+		{/if}
+	</div>
 
-			<aside class="zd-request-sidebar">
-				<dl>
+	<aside class="ho-split-side">
+		<section class="ho-panel ho-panel-steel">
+			<h2 class="ho-panel-title">{t()('Ticket')} #{ticket.id}</h2>
+			<div class="ho-panel-body">
+				<dl class="ho-ticket-details">
+					<dt>{t()('Status')}</dt><dd><TicketStatus open={!!ticket.open} /></dd>
 					<dt>{t()('Requester')}</dt><dd>{ticket.author.username ?? '?'}</dd>
 					<dt>{t()('Created')}</dt><dd>{when(ticket.createdAt)}</dd>
-					<dt>{t()('Id')}</dt><dd>#{ticket.id}</dd>
-					<dt>{t()('Status')}</dt><dd><span class={['zd-status-label', ticket.open && 'zd-status-label-open']}>{ticket.open ? t()('Open') : t()('Closed')}</span></dd>
 					{#if ticket.category}<dt>{t()('Category')}</dt><dd>{ticket.category}</dd>{/if}
 				</dl>
-			</aside>
-		</div>
-	</div>
-{:else}
-	<Fallback {data} {form} />
-{/if}
+			</div>
+		</section>
+		<a href="/help-center/requests" class="ho-button">{t()('My requests')}</a>
+	</aside>
+</div>

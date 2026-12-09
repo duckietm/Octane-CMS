@@ -6,7 +6,7 @@ describe('theme settings', () => {
 		const themes = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.map((setting) => setting.key)]));
 		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'help_articles', 'changelog', 'events', 'battlepass', 'achievements']);
 		expect(themes['habbo-template']).toContain('hero_image');
-		expect(themes['habbo-origins']).toEqual(expect.arrayContaining(['help_articles', 'help_brand_colour', 'help_banner']));
+		expect(themes['habbo-origins']).toEqual(expect.arrayContaining(['help_articles', 'help_banner', 'community_news']));
 		expect(themes['Atom-Theme']).toContain('background_light');
 	});
 

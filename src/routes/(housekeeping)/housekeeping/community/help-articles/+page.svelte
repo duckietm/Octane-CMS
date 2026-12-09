@@ -68,12 +68,12 @@
 							<tr>
 								<td><a href={`/housekeeping/community/help-articles/${article.id}`} class="hk-row-link">{article.title}</a></td>
 								<td>
-									{#if article.missing.length === 0}<span class="hk-badge hk-badge-green">{t()('All')}</span>{:else}<span class="hk-badge" title={article.missing.join(', ')}>{t()('English shown for')}: {article.missing.join(', ')}</span>{/if}
+									{#if article.missing.length === 0}<span class="hk-badge hk-badge-green hk-lang-all">{t()('All')}</span>{:else}<span class="hk-badge hk-lang-missing" title={article.missing.join(', ')}>{t()('English shown for')}: {article.missing.join(', ')}</span>{/if}
 								</td>
 								<td>
 									<form method="POST" action="?/publish" use:enhance={keep} class="inline">
 										<input type="hidden" name="id" value={article.id} /><input type="hidden" name="published" value={article.published ? '0' : '1'} />
-										<button class={['hk-badge', article.published && 'hk-badge-green']} title={article.published ? t()('Hide') : t()('Publish')}>{article.published ? t()('Yes') : t()('Hidden')}</button>
+										<button class={['hk-badge', article.published ? 'hk-badge-green hk-published' : 'hk-unpublished']} title={article.published ? t()('Hide') : t()('Publish')}>{article.published ? t()('Yes') : t()('Hidden')}</button>
 									</form>
 								</td>
 								<td class="hk-actions">

@@ -7,6 +7,7 @@ import type { load as layoutLoad } from '../routes/+layout.server';
 import type { load as homeLoad } from '../routes/(site)/+page.server';
 import type { actions as registerActions, load as registerLoad } from '../routes/(site)/register/[[code]]/+page.server';
 import type { actions as twoFactorActions } from '../routes/(site)/two-factor-challenge/+page.server';
+import type { actions as loginActions, load as loginLoad } from '../routes/(site)/login/+page.server';
 
 type Loaded<T extends (...args: never[]) => unknown> = Exclude<Awaited<ReturnType<T>>, void>;
 type ActionResult<T> = T extends (...args: never[]) => infer R ? Exclude<Awaited<R>, void> extends infer V ? (V extends { data: infer D } ? D : V) : never : never;
@@ -20,6 +21,9 @@ export type RegisterData = LayoutData & Loaded<typeof registerLoad>;
 export type RegisterForm = ActionResult<typeof registerActions.default> | null;
 
 export type TwoFactorForm = ActionResult<typeof twoFactorActions.default> | null;
+
+export type LoginData = LayoutData & Loaded<typeof loginLoad>;
+export type LoginForm = ActionResult<typeof loginActions.default> | null;
 
 /** The theme the site was built with (THEME at build time). */
 declare const __OCTANE_CMS_THEME__: string;

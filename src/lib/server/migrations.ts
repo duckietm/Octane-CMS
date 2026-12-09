@@ -888,7 +888,32 @@ export const MIGRATIONS: Migration[] = [
 				PRIMARY KEY (article_id, locale), INDEX octane_cms_help_article_texts_locale (locale)`);
 			await seedHelpArticles(db);
 		}
+	},
+	{
+		id: 50,
+		name: 'ticket categories',
+		// The categories a player picks when submitting a request (housekeeping: Community → Help center boxes, where
+		// staff can rename, reorder or remove them). Only added to a hotel that has none yet.
+		up: async (db) => {
+			const has = await sql<{ id: number }>`SELECT id FROM website_help_center_categories LIMIT 1`.execute(db);
+			if (has.rows.length) return;
+			for (const [position, [name, content]] of TICKET_CATEGORIES.entries()) {
+				await sql`INSERT INTO website_help_center_categories (name, content, position, created_at, updated_at)
+					VALUES (${name}, ${content}, ${position + 1}, NOW(), NOW())`.execute(db);
+			}
+		}
 	}
+];
+
+/** Common reasons to contact the staff: a name and the short text of its help center box. */
+const TICKET_CATEGORIES: [string, string][] = [
+	['Account and login', '<p>Trouble logging in, your email address, password or two-factor authentication.</p>'],
+	['Payments and shop', '<p>Purchases, vouchers, credits, diamonds or Habbo Club that did not arrive.</p>'],
+	['Report a player', '<p>Scamming, bullying, harassment or other rule breaking by another player.</p>'],
+	['Bans and appeals', '<p>Questions about a ban, a mute or another sanction on your account.</p>'],
+	['Furni, rooms and trading', '<p>Missing furni, problems with a room or a trade that went wrong.</p>'],
+	['Bugs and technical problems', '<p>The hotel will not load, something does not work or looks wrong.</p>'],
+	['Other questions', '<p>Anything else you would like to ask the staff.</p>']
 ];
 
 /** Indexes on the emulator's tables that the website's lists and counts need (migration 48). */

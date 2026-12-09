@@ -7,7 +7,6 @@
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { achievementsOn, battlePassOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
-	import HelpShell from './components/help/HelpShell.svelte';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -24,24 +23,92 @@
 	/** Today's site design for this visitor (housekeeping: Themes → Designs): its colours and logo win. */
 	const design = $derived(data.design);
 	const logo = $derived(design?.logo || look.logo || data.site.logo);
+	/** The banner on the right; left out on a player's home so its wide canvas fits without scrolling sideways. */
+	const showBanner = $derived(!!look.side_banner && !page.url.pathname.startsWith('/home/'));
 
-	type Tab = { href: string; label: string; match: string };
-	const tabs = $derived<Tab[]>([
-		{ href: data.user ? '/user/me' : '/', label: 'Home', match: data.user ? '/user' : '/' },
-		{ href: '/community', label: 'Community', match: '/community' },
-		{ href: '/community/articles', label: 'News', match: '/community/article' },
-		// Only while the changelog is switched on (housekeeping: Theme settings).
-		...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events', match: '/community/events' }] : []),
-		...(changelogOn(data.themeSettings) ? [{ href: '/changelog', label: 'Changelog', match: '/changelog' }] : []),
-		...(achievementsOn(data.themeSettings) ? [{ href: '/community/achievements', label: 'Achievements', match: '/community/achievements' }] : []),
-		...(battlePassOn(data.themeSettings) && data.user ? [{ href: '/battle-pass', label: 'Battle pass', match: '/battle-pass' }] : []),
-		{ href: '/shop', label: 'Shop', match: '/shop' },
-		{ href: '/leaderboard', label: 'Leaderboards', match: '/leaderboard' },
-		{ href: data.user || helpArticlesOn(data.themeSettings) ? '/help-center' : '/help-center/rules', label: 'Help center', match: '/help-center' }
+	/**
+	 * The four Origins tabs, each with its own line of pages in the top strip of the orange block (as Origins shows
+	 * the news categories there). Pages switched off in Theme settings are left out.
+	 */
+	type Link = { href: string; label: string; also?: string[] };
+	type Section = { href: string; label: string; match: string[]; links: Link[] };
+	const helpHref = $derived(data.user || helpArticlesOn(data.themeSettings) ? '/help-center' : '/help-center/rules');
+	const sections = $derived<Section[]>([
+		{
+			href: data.user ? '/user/me' : '/',
+			label: 'Home',
+			match: ['/user', '/home', '/battle-pass', '/collectibles', '/draw-badge', '/logo-generator', '/register', '/forgot-password', '/reset-password', '/two-factor-challenge', '/login'],
+			links: data.user
+				? [
+						{ href: '/user/me', label: 'My page' },
+						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
+						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
+						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
+					]
+				: [
+						{ href: '/', label: 'Home' },
+						{ href: '/login', label: 'Log in', also: ['/two-factor-challenge'] },
+						{ href: '/register', label: 'Check-in!' },
+						{ href: '/forgot-password', label: 'Forgot your password?', also: ['/reset-password'] }
+					]
+		},
+		{
+			href: helpHref,
+			label: 'Help',
+			match: ['/help-center', '/safety', '/playing'],
+			links: [
+				{ href: helpHref, label: 'Help center', also: ['/help-center/tickets', '/help-center/requests'] },
+				{ href: '/help-center/rules', label: 'Rules' },
+				{ href: '/safety', label: 'Safety' },
+				{ href: '/playing/about', label: 'What is :hotel?', also: ['/playing'] }
+			]
+		},
+		{
+			href: '/shop',
+			label: 'Shop',
+			match: ['/shop', '/values'],
+			links: [
+				{ href: '/shop', label: 'Shop' },
+				{ href: '/shop/prepaid', label: 'Vouchers' },
+				...(data.user ? [{ href: '/shop/history', label: 'Purchase history' }] : []),
+				{ href: '/values', label: 'Rare values' }
+			]
+		},
+		{
+			href: '/community/articles',
+			label: 'Community',
+			match: ['/community', '/leaderboard', '/changelog'],
+			links: [
+				{ href: '/community/articles', label: 'News', also: ['/community/article'] },
+				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
+				{ href: '/community/photos', label: 'Photos' },
+				{ href: '/community/rooms', label: 'Rooms' },
+				{ href: '/community/staff', label: 'Staff', also: ['/community/staff-applications', '/community/vacancies'] },
+				{ href: '/community/teams', label: 'Teams', also: ['/community/team-applications'] },
+				{ href: '/community/fansites', label: 'Fansites' },
+				{ href: '/leaderboard', label: 'Leaderboards' },
+				...(achievementsOn(data.themeSettings) ? [{ href: '/community/achievements', label: 'Achievements' }] : []),
+				...(changelogOn(data.themeSettings) ? [{ href: '/changelog', label: 'Changelog' }] : [])
+			]
+		}
 	]);
-	const matches = (tab: Tab) => (tab.match === '/' ? path === '/' : path === tab.match || path.startsWith(tab.match === '/community/article' ? tab.match : `${tab.match}/`));
-	/** The most specific tab that matches is the active one (News over Community on /community/articles). */
-	const active = $derived(tabs.filter(matches).sort((a, b) => b.match.length - a.match.length)[0]?.href ?? null);
+	const under = (prefix: string) => prefix !== '/' && (path === prefix || path.startsWith(`${prefix}/`));
+	/** The tab of this page: the one with the longest matching path (the front page belongs to Home). */
+	const section = $derived(
+		path === '/'
+			? sections[0]
+			: (sections
+					.map((each) => ({ each, length: Math.max(-1, ...each.match.filter(under).map((prefix) => prefix.length)) }))
+					.filter((item) => item.length >= 0)
+					.sort((a, b) => b.length - a.length)[0]?.each ?? null)
+	);
+	const linkScore = (link: Link) => {
+		const own = link.href.split('?')[0];
+		if (path === own) return 1000;
+		return Math.max(-1, ...[own, ...(link.also ?? [])].filter((prefix) => prefix !== '/' && under(prefix)).map((prefix) => prefix.length));
+	};
+	/** The page of this tab that is open (the most specific match). */
+	const activeLink = $derived(section ? (section.links.map((link) => ({ link, score: linkScore(link) })).filter((item) => item.score >= 0).sort((a, b) => b.score - a.score)[0]?.link ?? null) : null);
 
 	const number = (value: number) => new Intl.NumberFormat(data.locale).format(value);
 	const languageHref = (code: string) => {
@@ -55,27 +122,36 @@
 	let failure = $state<{ loginError?: string; username?: string } | null>(null);
 	let captcha = $state<{ reset: () => void }>();
 	const hasCaptcha = $derived(!!(data.captcha.turnstile || data.captcha.recaptcha));
-	/** With the help articles on, the help center has its own look (as the Origins help site), without the hotel frame. */
-	const helpSite = $derived(helpArticlesOn(data.themeSettings) && (path === '/help-center' || path.startsWith('/help-center/')));
 </script>
 
 <svelte:head>
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
-{#if helpSite}
-	<HelpShell {data}>{@render children()}</HelpShell>
-{:else}
 <div class={['ho', design?.background && 'ho-has-design-bg']} style:--ho-design-bg={design?.background ? `url("${design.background}")` : undefined} style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
 	<!-- The Origins top bar: the login (or the player's buttons) and Play, over the whole width. -->
 	<header class="ho-topbar">
 		<div class="ho-wrap ho-topbar-inner">
 			{#if data.user}
+				<!-- The Origins player menu: the head in a ring, the name, then settings (and housekeeping) and logout. -->
 				<div class="ho-user">
-					<span class="ho-user-name">{t('Hello, :name!', { name: data.user.username })}</span>
-					<a href="/user/settings/account" class="ho-button">{t('Settings')}</a>
-					{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="ho-button">{t('Housekeeping')}</a>{/if}
-					<form method="POST" action="/logout"><button class="ho-button">{t('Logout')}</button></form>
+					<a href="/user/me" class="ho-usermenu" title={t('My page')}>
+						<span class="ho-usermenu-avatar"><img src={`${data.site.avatarImager}${data.user.look}&headonly=1&direction=3&head_direction=3&size=l`} alt="" /></span>
+						<span class="ho-usermenu-name">{data.user.username}</span>
+					</a>
+					<a href="/user/settings/account" class="ho-round-button" title={t('Settings')} aria-label={t('Settings')}>
+						<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.6 1h2.8l.5 2.3 1.6.7 2-1.3 2 2-1.3 2 .7 1.6 2.3.5v2.8l-2.3.5-.7 1.6 1.3 2-2 2-2-1.3-1.6.7-.5 2.3H8.6l-.5-2.3-1.6-.7-2 1.3-2-2 1.3-2-.7-1.6L.8 11.4V8.6l2.3-.5.7-1.6-1.3-2 2-2 2 1.3 1.6-.7zM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg>
+					</a>
+					{#if data.housekeeping}
+						<a href="/housekeeping" data-sveltekit-reload class="ho-round-button" title={t('Housekeeping')} aria-label={t('Housekeeping')}>
+							<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13 1a6 6 0 0 0-5.7 7.9L1 15.2V19h3.8v-2.2H7v-2.2h2.2l1.9-1.9A6 6 0 1 0 13 1zm1.6 3a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" /></svg>
+						</a>
+					{/if}
+					<form method="POST" action="/logout">
+						<button class="ho-round-button" title={t('Logout')} aria-label={t('Logout')}>
+							<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4.5 4.5 4.5-4.5 4.5V12H5V8h6z" /></svg>
+						</button>
+					</form>
 				</div>
 			{:else}
 				<div class="ho-login">
@@ -121,7 +197,7 @@
 		</div>
 	</header>
 
-	<div class={['ho-wrap ho-columns', !look.side_banner && 'ho-no-right']}>
+	<div class={['ho-wrap ho-columns', !showBanner && 'ho-no-right']}>
 		<aside class="ho-left">
 			<a href={data.user ? '/user/me' : '/'} class="ho-logo" aria-label={data.site.hotelName}>
 				{#if logo}<img src={logo} alt={data.site.hotelName} />{:else}<span class="ho-logo-text">{data.site.hotelName}</span>{/if}
@@ -182,11 +258,20 @@
 
 		<main class="ho-main">
 			<nav class="ho-tabs" aria-label={t('Menu')}>
-				{#each tabs as tab (tab.href)}
-					<a href={tab.href} class="ho-tab" aria-current={tab.href === active ? 'page' : undefined}>{t(tab.label)}</a>
+				{#each sections as tab (tab.label)}
+					<a href={tab.href} class="ho-tab" aria-current={tab === section ? 'page' : undefined}>{t(tab.label)}</a>
 				{/each}
 			</nav>
 			<div class="ho-page ho-frame">
+				{#if section && section.links.length > 1}
+					<nav class="ho-subnav" aria-label={t(section.label)}>
+						<ul>
+							{#each section.links as link (link.href)}
+								<li><a href={link.href} aria-current={link === activeLink ? 'page' : undefined}>{t(link.label, { hotel: data.site.hotelName })}</a></li>
+							{/each}
+						</ul>
+					</nav>
+				{/if}
 				<div class="ho-content">
 					{#if page.url.searchParams.has('reset')}
 						<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>
@@ -196,7 +281,7 @@
 			</div>
 		</main>
 
-		{#if look.side_banner}
+		{#if showBanner}
 			<aside class="ho-right-column ho-frame" aria-hidden="true"><div><img src={look.side_banner} alt="" /></div></aside>
 		{/if}
 	</div>
@@ -224,4 +309,3 @@
 		</div>
 	</footer>
 </div>
-{/if}

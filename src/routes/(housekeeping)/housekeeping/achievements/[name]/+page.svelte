@@ -50,7 +50,7 @@
 						<tr>
 							<td class="whitespace-nowrap">
 								<div class="flex items-center gap-2">
-									<img src={`${data.badgesPath}ACH_${data.name}${row.level}.gif`} alt="" class="hk-badge-image" loading="lazy" onerror={(event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden")} />
+									<span class="hk-badge-image"><img src={`${data.badgesPath}ACH_${data.name}${row.level}.gif`} alt="" loading="lazy" onerror={(event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden")} /></span>
 									<div><strong>{row.level}</strong>{#if row.title}<div class="hk-muted text-xs">{row.title}</div>{/if}</div>
 								</div>
 							</td>

@@ -6,6 +6,7 @@
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { releaseStatus } from '#lib/changelog.ts';
 	import type { ActionData, PageData } from './$types';
 
 	/** The changelog's releases, newest first: open one to edit it and its changes. */
@@ -65,10 +66,10 @@
 							<td><a href={`/housekeeping/community/changelog/${release.id}`} class="hk-row-link hk-mono">{release.version}</a></td>
 							<td>{release.title}</td>
 							<td>{release.area}</td>
-							<td>{release.status}</td>
+							<td><span class="hk-badge hk-release-status" data-status={release.status}>{releaseStatus(release.status, t()).label}</span></td>
 							<td class="hk-mono">{release.released_on}</td>
 							<td>{release.entries}</td>
-							<td><span class={['hk-badge', release.published && 'hk-badge-green']}>{release.published ? t()('Yes') : t()('Draft')}</span></td>
+							<td><span class={['hk-badge', release.published ? 'hk-badge-green hk-yes' : 'hk-no']}>{release.published ? t()('Yes') : t()('Draft')}</span></td>
 							<td class="hk-actions">
 								<a href={`/housekeeping/community/changelog/${release.id}`} class="hk-btn hk-btn-ghost hk-btn-sm"><Icon name="chevron" class="h-4 w-4" />{t()('Edit')}</a>
 								<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this release and its changes?'))) cancel(); }}>

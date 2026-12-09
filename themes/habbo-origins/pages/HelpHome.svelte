@@ -1,8 +1,9 @@
 <script lang="ts">
+	import HelpSide from '../components/help/HelpSide.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { HelpHomeData } from '#lib/theme.ts';
 
-	/** The help center's front page, as on the Origins help site: welcome line, search banner, every section. */
+	/** habbo-origins' help center: a steel welcome box with the search, then every section as an Origins box. */
 	let { data }: { data: HelpHomeData } = $props();
 	const t = useTranslator();
 	const banner = $derived(data.themeSettings['habbo-origins']?.help_banner);
@@ -10,33 +11,37 @@
 
 <svelte:head><title>{t()(':hotel Help Center', { hotel: data.site.hotelName })}</title></svelte:head>
 
-<section class="zd-welcome-text">
-	<p><strong>{t()('Welcome to the :hotel Help Tool!', { hotel: data.site.hotelName })}</strong></p>
-</section>
+<div class="ho-community ho-split">
+	<div class="ho-split-main">
+		<section class={['ho-help-hero ho-frame', banner && 'has-banner']} style:background-image={banner ? `linear-gradient(rgb(11 61 72 / 0.55), rgb(11 61 72 / 0.75)), url("${banner}")` : undefined}>
+			<h1>{t()('Welcome to the :hotel Help Tool!', { hotel: data.site.hotelName })}</h1>
+			<form role="search" action="/help-center/search" method="GET" class="ho-help-search">
+				<input type="search" name="query" maxlength="100" class="ho-field" placeholder={t()('Search')} aria-label={t()('Search')} />
+				<button class="ho-button ho-button-green">{t()('Search')}</button>
+			</form>
+		</section>
 
-<section class="zd-hero" style:background-image={banner ? `url("${banner}")` : undefined}>
-	<form role="search" class="zd-search" action="/help-center/search" method="GET">
-		<input type="search" name="query" maxlength="100" placeholder={t()('Search')} aria-label={t()('Search')} />
-		<input type="submit" value={t()('Search')} />
-	</form>
-</section>
-
-<section class="zd-knowledge-base zd-container">
-	<div class="zd-section-tree">
-		{#each data.sections as section (section.id)}
-			<section class="zd-tree-section">
-				<h3><a href={`/help-center/sections/${section.slug}`}>{section.name}</a></h3>
-				<ul class="zd-article-list">
-					{#each section.articles as article (article.id)}
-						<li><a href={`/help-center/articles/${article.slug}`}>{article.title}</a></li>
-					{/each}
-				</ul>
-				{#if section.count > section.articles.length}
-					<a href={`/help-center/sections/${section.slug}`} class="zd-see-all">{t()('See all :count articles', { count: section.count })}</a>
-				{/if}
-			</section>
+		{#if data.sections.length}
+			<div class="ho-help-sections">
+				{#each data.sections as section (section.id)}
+					<section class="ho-panel">
+						<h2 class="ho-panel-title"><a href={`/help-center/sections/${section.slug}`}>{section.name}</a></h2>
+						<div class="ho-panel-body">
+							<ul class="ho-help-list">
+								{#each section.articles as article (article.id)}
+									<li><a href={`/help-center/articles/${article.slug}`}>{article.title}</a></li>
+								{/each}
+							</ul>
+							{#if section.count > section.articles.length}
+								<a href={`/help-center/sections/${section.slug}`} class="ho-help-side-link">{t()('See all :count articles', { count: section.count })} »</a>
+							{/if}
+						</div>
+					</section>
+				{/each}
+			</div>
 		{:else}
-			<p class="zd-empty">{t()('There is currently nothing to show here')}</p>
-		{/each}
+			<p class="ho-shop-empty">{t()('There is currently nothing to show here')}</p>
+		{/if}
 	</div>
-</section>
+	<HelpSide loggedIn={!!data.user} search={false} />
+</div>

@@ -31,7 +31,7 @@ export interface Field {
 	pattern?: RegExp;
 	patternHint?: string;
 	/** For select: the choices, read when the form is shown and checked again when it is saved. */
-	options?: () => Promise<{ value: string; label: string }[]>;
+	options?: () => Promise<{ value: string; label: string; color?: string }[]>;
 	help?: string;
 	/** The value a new row's form starts with (a random voucher code). */
 	initial?: () => string;
@@ -200,7 +200,7 @@ export const RESOURCES: Resource[] = [
 		timestamps: true,
 		list: ['name', 'position', 'small_box'],
 		fields: [
-			{ name: 'name', label: 'Title', type: 'text', required: true, max: 255 },
+			{ name: 'name', label: 'Title', type: 'text', required: true, max: 255, help: 'Also the category players choose when they submit a request.' },
 			{ name: 'content', label: 'Text (HTML)', type: 'textarea', required: true, max: 20000, help: 'Cleaned before it is shown' },
 			{ name: 'position', label: 'Order (low first)', type: 'number', required: true, min: 0, max: 100000 },
 			{ name: 'image_url', label: 'Image', type: 'text', max: 255, ...PATH_OR_URL },
@@ -225,7 +225,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'title', label: 'Title', type: 'text', required: true, max: 120 },
 			{ name: 'starts_at', label: 'Starts', type: 'datetime', required: true },
 			{ name: 'ends_at', label: 'Ends', type: 'datetime', help: 'Empty: no set end.' },
-			{ name: 'category', label: 'Kind of event', type: 'select', required: true, options: async () => Object.entries(EVENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label })) },
+			{ name: 'category', label: 'Kind of event', type: 'select', required: true, options: async () => Object.entries(EVENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, color: category.color })) },
 			{ name: 'room_id', label: 'Room id', type: 'number', min: 1, max: 2_000_000_000, help: 'The room it takes place in: the site shows an "Enter room" button that opens the client there.' },
 			{ name: 'host', label: 'Host', type: 'text', max: 50, help: 'Who hosts it (a username).' },
 			{ name: 'image', label: 'Picture', type: 'image', max: 255, ...PATH_OR_URL },

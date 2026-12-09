@@ -78,7 +78,10 @@
 						<textarea id={`body_${locale}`} name={`body_${locale}`} bind:value={texts[locale].body} rows="16" class={['hk-input hk-mono', preview && 'hidden']}></textarea>
 						{#if preview}
 							<!-- The preview is the staff's own text in their own browser; the site cleans it when saved and shown. -->
-							<div class="prose max-w-none rounded border p-3">{@html texts[locale].body}</div>
+							<div class="hk-article-preview">
+								<p class="hk-article-preview-title">{texts[locale].title || texts.en?.title || ''}</p>
+								<div class="hk-article-preview-body">{@html texts[locale].body}</div>
+							</div>
 						{/if}
 						<span class="hk-help">{t()('Paragraphs (<p>), lists (<ul><li>), bold (<strong>), headings (<h2>), links (<a href="/shop">) and pictures (<img>) are kept; scripts are removed.')}</span>
 						{#if errors[`body_${locale}`]}<span class="hk-error">{errors[`body_${locale}`]}</span>{/if}

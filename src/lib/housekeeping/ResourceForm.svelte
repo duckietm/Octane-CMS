@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { tick, type Snippet } from 'svelte';
 	import Flash from './Flash.svelte';
 	import Icon from './Icon.svelte';
 	import PageHead from './PageHead.svelte';
@@ -18,15 +19,17 @@
 		min?: number;
 		help?: string;
 		patternHint?: string;
-		options: { value: string; label: string }[] | null;
+		options: { value: string; label: string; color?: string }[] | null;
 	}
 
 	interface Props {
 		data: { resource: { key: string; title: string; singular: string; section: string }; fields: Field[]; row: Record<string, Cell> | null; initial?: Record<string, Cell> | null; saved: boolean; copied?: boolean };
 		form: { errors?: Record<string, string>; submitted?: Record<string, Cell> } | null;
+		/** Optional live preview under the fields; gets the current values (checkboxes '1' or ''). */
+		preview?: Snippet<[Record<string, string>]>;
 	}
 
-	let { data, form }: Props = $props();
+	let { data, form, preview }: Props = $props();
 	const t = useTranslator();
 	const base = $derived(`/housekeeping/${data.resource.section}/${data.resource.key}`);
 	const errors = $derived(form?.errors ?? {});
@@ -39,6 +42,21 @@
 		const pad = (n: number) => String(n).padStart(2, '0');
 		return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 	};
+
+	/** What the fields hold right now, for the preview: the saved values until something is typed. */
+	let typed = $state<Record<string, string> | null>(null);
+	const values = $derived(
+		typed ??
+			Object.fromEntries(data.fields.map((f) => [f.name, f.type === 'checkbox' ? (value(f.name) === 1 || value(f.name) === true ? '1' : '') : String(value(f.name) ?? '')]))
+	);
+	const read = async (event: Event) => {
+		if (!preview) return;
+		const element = event.currentTarget as HTMLFormElement;
+		// After the update: fields such as the 24-hour date write their hidden value just after the input event.
+		await tick();
+		const formData = new FormData(element);
+		typed = Object.fromEntries(data.fields.map((f) => [f.name, f.type === 'checkbox' ? (formData.has(f.name) ? '1' : '') : String(formData.get(f.name) ?? '')]));
+	};
 </script>
 
 <PageHead title={`${data.row ? t()('Edit') : t()('Add')}: ${t()(data.resource.singular)}`}>
@@ -46,7 +64,7 @@
 </PageHead>
 <Flash success={form ? null : data.copied ? t()('This is the copy: change what you need and save.') : data.saved ? t()('Saved.') : null} error={errors.form ?? null} />
 
-<form method="POST" enctype="multipart/form-data" use:enhance={() => async ({ update }) => update({ reset: false })}>
+<form method="POST" enctype="multipart/form-data" oninput={read} onchange={read} use:enhance={() => async ({ update }) => update({ reset: false })}>
 	<Panel title={t()(data.resource.singular).replace(/^./, (c) => c.toUpperCase())}>
 		<div class="hk-form-grid hk-two max-w-4xl">
 			{#each data.fields as f (f.name)}
@@ -84,6 +102,12 @@
 				{/if}
 			{/each}
 		</div>
+		{#if preview}
+			<div class="hk-preview-block max-w-4xl">
+				<p class="hk-label">{t()('Preview')}</p>
+				{@render preview(values)}
+			</div>
+		{/if}
 		{#snippet footer()}
 			<a href={base} class="hk-btn">{t()('Cancel')}</a>
 			<button class="hk-btn hk-btn-primary">{t()('Save')}</button>
