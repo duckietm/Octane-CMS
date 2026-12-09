@@ -3,6 +3,7 @@
 @import "@fontsource/ubuntu/700.css";
 @import "@fontsource/ubuntu-condensed/400.css";
 @import "./housekeeping.css";
+@import "./cookies.css";
 
 /*
  * habbo-origins: a classic hotel website in the Origins style. Blue striped page; on the left the logo, the steel-blue
@@ -2261,8 +2262,15 @@
 	color: #3d2a00;
 }
 
+/* The way back after a social sign-in that went wrong (pages/SocialSignup.svelte). */
+.ho .ho-register-links {
+	margin: 0;
+	color: #3d2a00;
+}
+
 .ho .ho-register-intro a,
-.ho .ho-register .ho-terms a {
+.ho .ho-register .ho-terms a,
+.ho .ho-register-links a {
 	color: var(--ho-red);
 	font-weight: 700;
 	text-decoration: underline;

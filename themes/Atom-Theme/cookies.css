@@ -1,0 +1,99 @@
+/*
+ * Atom-Theme: the cookie banner and its settings window (src/lib/components/CookieConsent.svelte) as Atom's white
+ * cards: Poppins, rounded corners, the yellow accent and the green main button, and gray in dark mode. Scoped to
+ * Atom's own frame (#app.bg-gray-100): the themes that import this file have frames of their own.
+ */
+body:has(#app.bg-gray-100) :is(.occ-banner, .occ-dialog) {
+	font-family: 'Poppins', sans-serif;
+	color: #374151;
+}
+body:has(#app.bg-gray-100) .occ-banner {
+	margin: 0 16px 16px;
+	border: 1px solid #e5e7eb;
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+body:has(#app.bg-gray-100) .occ-dialog {
+	border-radius: 12px;
+}
+body:has(#app.bg-gray-100) .occ-btn {
+	border: 2px solid #e5e7eb;
+	border-radius: 8px;
+	background: #fff;
+	color: #374151;
+	font-weight: 600;
+	text-transform: none;
+}
+body:has(#app.bg-gray-100) .occ-btn:hover {
+	background: #f3f4f6;
+}
+body:has(#app.bg-gray-100) .occ-btn-main {
+	border-color: #16a34a;
+	background: #16a34a;
+	color: #fff;
+}
+body:has(#app.bg-gray-100) .occ-btn-main:hover {
+	background: #15803d;
+}
+body:has(#app.bg-gray-100) .occ-btn-plain {
+	border-color: transparent;
+	background: none;
+}
+body:has(#app.bg-gray-100) .occ-link {
+	color: var(--atom-accent-dark, #d49f1c);
+}
+body:has(#app.bg-gray-100) :is(.occ-head h2, .occ-panel h3, .occ-tabs button[aria-selected='true']) {
+	color: #111827;
+	font-weight: 600;
+}
+body:has(#app.bg-gray-100) .occ-tabs {
+	background: #f9fafb;
+}
+body:has(#app.bg-gray-100) .occ-tabs button[aria-selected='true'] {
+	border-left-color: var(--atom-accent, #eeb425);
+}
+body:has(#app.bg-gray-100) .occ-switch input:checked + span {
+	background: #16a34a;
+}
+body:has(#app.bg-gray-100) .occ-always {
+	color: #16a34a;
+}
+
+/* Dark mode. */
+.dark body:has(#app.bg-gray-100) :is(.occ-banner, .occ-dialog) {
+	border-color: #374151;
+	background: #1f2937;
+	color: #d1d5db;
+}
+.dark body:has(#app.bg-gray-100) :is(.occ-head, .occ-foot, .occ-tabs, .occ-tabs button) {
+	border-color: #374151;
+}
+.dark body:has(#app.bg-gray-100) :is(.occ-tabs, .occ-cookies li) {
+	background: #111827;
+}
+.dark body:has(#app.bg-gray-100) .occ-tabs button {
+	color: #d1d5db;
+}
+.dark body:has(#app.bg-gray-100) .occ-tabs button[aria-selected='true'] {
+	background: #1f2937;
+}
+.dark body:has(#app.bg-gray-100) :is(.occ-head h2, .occ-panel h3, .occ-tabs button[aria-selected='true']) {
+	color: #fff;
+}
+.dark body:has(#app.bg-gray-100) .occ-btn:not(.occ-btn-main, .occ-btn-plain) {
+	border-color: #4b5563;
+	background: #374151;
+	color: #e5e7eb;
+}
+.dark body:has(#app.bg-gray-100) .occ-btn-plain {
+	border-color: transparent;
+	background: none;
+}
+.dark body:has(#app.bg-gray-100) :is(.occ-close, .occ-cookies small, .occ-none) {
+	color: #9ca3af;
+}
+
+/* Atom-Theme sets its font on every element: the banner's own font reaches its buttons and texts. */
+body:has(#app.bg-gray-100) :is(.occ-banner, .occ-dialog) * {
+	font-family: inherit;
+}

@@ -1,0 +1,356 @@
+/*
+ * prime-theme: the housekeeping in the Prime look, while this theme is the website's theme. The housekeeping keeps
+ * its own layout (src/lib/housekeeping/housekeeping.css, in @layer components); this file swaps its colour tokens and
+ * dresses its parts as the website: the dark page over the hotel picture, glass boxes, a floating menu and top bar,
+ * heavy white titles and the accent colour (Theme settings → Accent colour, as --hk-theme-accent) for buttons,
+ * highlights and glows. Prime is dark only, so the housekeeping is dark in both modes and the switch is hidden.
+ */
+
+.hk {
+	--hp-hk-accent: var(--hk-theme-accent, #8edb32);
+	--hp-hk-accent-rgb: var(--hk-theme-accent-rgb, 142 219 50);
+	--hp-hk-accent-ink: var(--hk-theme-accent-text, #071005);
+	--hp-hk-glass: rgb(13 20 15 / 0.74);
+	--hp-hk-glass-2: rgb(255 255 255 / 0.035);
+	--hp-hk-line: rgb(255 255 255 / 0.08);
+
+	--hk-bg: #060a07;
+	--hk-surface: var(--hp-hk-glass);
+	--hk-surface-2: rgb(255 255 255 / 0.045);
+	--hk-border: var(--hp-hk-line);
+	--hk-border-strong: rgb(255 255 255 / 0.14);
+	--hk-text: #eef4ec;
+	--hk-muted: #a3b2a2;
+	--hk-faint: #758574;
+	--hk-accent: var(--hp-hk-accent);
+	--hk-accent-hover: color-mix(in srgb, var(--hp-hk-accent) 84%, #fff);
+	--hk-accent-soft: rgb(var(--hp-hk-accent-rgb) / 0.12);
+	--hk-accent-text: color-mix(in srgb, var(--hp-hk-accent) 70%, #fff);
+	--hk-danger: #ff7b7b;
+	--hk-danger-soft: rgb(239 68 68 / 0.12);
+	--hk-success: #6fe08a;
+	--hk-success-soft: rgb(34 197 94 / 0.12);
+	--hk-warning: #ffc861;
+	--hk-warning-soft: rgb(245 158 11 / 0.12);
+	--hk-info-soft: rgb(56 189 248 / 0.1);
+	--hk-focus: 0 0 0 3px rgb(var(--hp-hk-accent-rgb) / 0.3);
+	--hk-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+	--hk-radius: 18px;
+	--hk-nav-bg: var(--hp-hk-glass);
+	--hk-nav-text: #d6e1d4;
+	--hk-nav-muted: #7f907e;
+	--hk-nav-hover: rgb(255 255 255 / 0.05);
+	--hk-nav-active: rgb(var(--hp-hk-accent-rgb) / 0.12);
+
+	color-scheme: dark;
+	background:
+		radial-gradient(ellipse at 50% -10%, rgb(var(--hp-hk-accent-rgb) / 0.16), transparent 60%),
+		linear-gradient(rgb(5 9 6 / 0.82), rgb(5 9 6 / 0.95)),
+		var(--hk-theme-background-image, url("/themes/prime-theme/images/dusk/background_image.png")) center top / cover fixed no-repeat,
+		var(--hk-bg);
+}
+
+/* Dark only: the light / dark switch does nothing here. */
+.hk .hk-topbar-end > .hk-icon-btn {
+	display: none;
+}
+
+/* Glass: the menu, the top bar, boxes and the player menu. */
+.hk :is(.hk-sidebar, .hk-topbar, .hk-card, .hk-stat, .hk-tile, .hk-user-menu, .hk-user > summary) {
+	-webkit-backdrop-filter: blur(16px) saturate(1.2);
+	backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* The menu floats beside the page, as the website's navigation bar floats above it. */
+@media (min-width: 1024px) {
+	.hk .hk-sidebar {
+		top: 12px;
+		height: calc(100vh - 24px);
+		margin: 12px 0 12px 12px;
+		border: 1px solid var(--hp-hk-line);
+		border-radius: 22px;
+		box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+	}
+}
+
+.hk .hk-sidebar {
+	background: linear-gradient(180deg, rgb(18 28 20 / 0.86), rgb(9 14 10 / 0.9));
+}
+
+.hk .hk-brand {
+	padding: 18px 18px 12px;
+}
+
+.hk .hk-brand:has(.hk-brand-hotel) .hk-logo {
+	display: none;
+}
+
+.hk .hk-brand-hotel {
+	display: block;
+	max-width: 100%;
+	max-height: 48px;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 4px 14px rgb(var(--hp-hk-accent-rgb) / 0.25));
+}
+
+.hk .hk-brand-sub {
+	margin: 8px 0 0;
+	color: var(--hk-nav-muted);
+}
+
+.hk .hk-nav-label {
+	color: var(--hp-hk-accent);
+	font-size: 10.5px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+}
+
+.hk .hk-nav-link {
+	border: 1px solid transparent;
+	border-radius: 12px;
+	font-weight: 600;
+}
+
+.hk .hk-nav-link[aria-current="page"] {
+	border-color: rgb(var(--hp-hk-accent-rgb) / 0.28);
+	color: #fff !important;
+	font-weight: 800;
+	box-shadow: inset 0 0 18px rgb(var(--hp-hk-accent-rgb) / 0.1);
+}
+
+.hk .hk-nav-link[aria-current="page"] svg {
+	color: var(--hp-hk-accent);
+	opacity: 1;
+}
+
+/* The open page's glow, as under the open item of the website's navigation bar. */
+.hk .hk-nav-link[aria-current="page"]::before {
+	left: 14px;
+	right: 14px;
+	top: auto;
+	bottom: -1px;
+	width: auto;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--hp-hk-accent);
+	box-shadow: 0 0 12px var(--hp-hk-accent);
+}
+
+.hk .hk-nav-foot {
+	border-top-color: var(--hp-hk-line);
+}
+
+/* The top bar floats too. */
+.hk .hk-topbar {
+	top: 12px;
+	margin: 12px 12px 0;
+	border: 1px solid var(--hp-hk-line);
+	border-radius: 18px;
+	background: rgb(13 20 15 / 0.78);
+	box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+}
+
+.hk .hk-crumbs [aria-current="page"] {
+	color: #fff;
+	font-weight: 800;
+}
+
+.hk .hk-user > summary {
+	border-color: var(--hp-hk-line);
+	border-radius: 14px;
+	background: rgb(255 255 255 / 0.04);
+}
+
+.hk .hk-user > summary:hover,
+.hk .hk-user[open] > summary {
+	border-color: rgb(var(--hp-hk-accent-rgb) / 0.35);
+}
+
+.hk .hk-user-avatar {
+	border-radius: 11px;
+	background: rgb(var(--hp-hk-accent-rgb) / 0.12);
+}
+
+.hk .hk-user-rank {
+	background: rgb(var(--hp-hk-accent-rgb) / 0.14);
+	color: var(--hp-hk-accent);
+	font-weight: 800;
+}
+
+.hk .hk-user-menu {
+	background: #0e1610;
+	box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+}
+
+/* Titles: heavy, tight and white, as the website's headings. */
+.hk .hk-page-title {
+	color: #fff;
+	font-size: 30px;
+	font-weight: 900;
+	letter-spacing: -0.04em;
+}
+
+.hk .hk-card-title {
+	color: #fff;
+	font-size: 16px;
+	font-weight: 850;
+	letter-spacing: -0.02em;
+}
+
+.hk .hk-stat-value {
+	color: #fff;
+	font-weight: 900;
+	letter-spacing: -0.03em;
+}
+
+.hk .hk-stat-label,
+.hk .hk-label {
+	font-weight: 750;
+}
+
+.hk .hk-stat-icon {
+	border: 1px solid rgb(var(--hp-hk-accent-rgb) / 0.2);
+	border-radius: 14px;
+	background: rgb(var(--hp-hk-accent-rgb) / 0.1);
+	color: var(--hp-hk-accent);
+}
+
+/* Boxes: glass with a soft edge; the head sits on the glass with a thin line under it. */
+.hk .hk-card,
+.hk .hk-stat,
+.hk .hk-tile {
+	border-color: var(--hp-hk-line);
+	border-radius: 18px;
+	background: linear-gradient(180deg, rgb(20 30 22 / 0.78), rgb(11 17 13 / 0.82));
+}
+
+.hk .hk-card {
+	overflow: hidden;
+}
+
+.hk .hk-card-head,
+.hk .hk-card-foot {
+	border-color: var(--hp-hk-line);
+}
+
+.hk .hk-tile:hover {
+	border-color: rgb(var(--hp-hk-accent-rgb) / 0.3);
+	transform: translateY(-2px);
+}
+
+/* Tables: small spaced capitals in the head; rows light up in the accent. */
+.hk .hk-table th {
+	border-bottom-color: var(--hp-hk-line);
+	background: rgb(255 255 255 / 0.025);
+	color: #8fa08e;
+	font-size: 10.5px;
+	font-weight: 850;
+	letter-spacing: 0.1em;
+}
+
+.hk .hk-table td {
+	border-bottom-color: rgb(255 255 255 / 0.055);
+}
+
+.hk .hk-table tbody tr:hover td {
+	background: rgb(var(--hp-hk-accent-rgb) / 0.05);
+}
+
+/* Buttons: glass, rounded; the main one the accent with its glow, its text in capitals as on the website. */
+.hk .hk-btn {
+	border-color: var(--hp-hk-line);
+	border-radius: 12px;
+	background: rgb(255 255 255 / 0.055);
+	color: #fff;
+	font-weight: 800;
+}
+
+.hk .hk-btn:hover {
+	border-color: rgb(var(--hp-hk-accent-rgb) / 0.3);
+	background: rgb(var(--hp-hk-accent-rgb) / 0.08);
+}
+
+.hk .hk-btn-primary,
+.hk .hk-btn-success {
+	border-color: transparent;
+	background: linear-gradient(135deg, var(--hp-hk-accent), color-mix(in srgb, var(--hp-hk-accent) 75%, #000));
+	color: var(--hp-hk-accent-ink) !important;
+	box-shadow: 0 8px 24px rgb(var(--hp-hk-accent-rgb) / 0.25);
+	font-weight: 900;
+}
+
+.hk .hk-btn-primary:hover,
+.hk .hk-btn-success:hover {
+	border-color: transparent;
+	background: linear-gradient(135deg, var(--hk-accent-hover), var(--hp-hk-accent));
+	filter: none;
+	box-shadow: 0 10px 30px rgb(var(--hp-hk-accent-rgb) / 0.35);
+}
+
+.hk .hk-btn-danger {
+	border-color: rgb(239 68 68 / 0.35);
+	background: rgb(239 68 68 / 0.16);
+	color: #ff9b9b !important;
+}
+
+.hk .hk-btn-danger:hover {
+	background: rgb(239 68 68 / 0.26);
+	filter: none;
+}
+
+.hk .hk-btn-ghost {
+	border-color: transparent;
+	background: transparent;
+}
+
+/* Fields: dark wells with a soft edge, the accent ring in use. */
+.hk .hk-input {
+	border-color: var(--hp-hk-line);
+	border-radius: 12px;
+	background-color: rgb(0 0 0 / 0.25);
+	color: #fff;
+}
+
+.hk .hk-input:focus {
+	border-color: rgb(var(--hp-hk-accent-rgb) / 0.4);
+}
+
+.hk .hk-input::placeholder {
+	color: #6f7f6e;
+}
+
+/* Tabs and filters: pills, the open one in the accent. */
+.hk .hk-tabs {
+	border-color: var(--hp-hk-line);
+	border-radius: 14px;
+	background: rgb(0 0 0 / 0.22);
+}
+
+.hk .hk-tab {
+	border-radius: 10px;
+	font-weight: 750;
+}
+
+.hk .hk-tab[aria-current="page"],
+.hk .hk-tab[aria-selected="true"] {
+	background: var(--hp-hk-accent);
+	color: var(--hp-hk-accent-ink) !important;
+	font-weight: 900;
+}
+
+/* Small badges: soft glass in their colour. */
+.hk .hk-badge {
+	border-radius: 8px;
+	font-weight: 800;
+}
+
+.hk .hk-alert {
+	border-radius: 14px;
+}
+
+.hk .hk-error-code {
+	color: var(--hp-hk-accent);
+	font-weight: 900;
+	letter-spacing: -0.05em;
+	text-shadow: 0 0 30px rgb(var(--hp-hk-accent-rgb) / 0.35);
+}

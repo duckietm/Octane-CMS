@@ -1,0 +1,423 @@
+/*
+ * simple-theme: the housekeeping in the look of the hotel client's own windows, while this theme is the website's
+ * theme. The housekeeping keeps its own layout (src/lib/housekeeping/housekeeping.css, in @layer components); this
+ * file swaps its colour tokens and dresses its parts as the login screen: the sky in the theme's background colour
+ * (Theme settings → Background colour, as --hk-theme-background-colour), every box a client window with the blue title
+ * strip and the grey body, and the client's bevelled buttons: blue (OK), green (create), grey and red.
+ * Dark mode: the same windows at night, the sky darker and the bodies slate.
+ */
+
+.hk {
+	--hs-sky: var(--hk-theme-background-colour, #6eadc8);
+	--hs-frame: #283f5d;
+	--hs-strip: linear-gradient(180deg, #5ba4c4 0%, #418db0 44%, #2e6f8a 100%);
+	--hs-blue: linear-gradient(180deg, #5ba4c4 0%, #418db0 44%, #2e6f8a 100%);
+	--hs-blue-hover: linear-gradient(180deg, #6eb8d4 0%, #4a9bc0 44%, #3580a0 100%);
+	--hs-green: linear-gradient(180deg, #b6e86b 0%, #7fc828 45%, #4f9a18 100%);
+	--hs-grey: linear-gradient(180deg, #fbfbfb 0%, #e9e9e9 55%, #cfcfcf 100%);
+	--hs-red: linear-gradient(180deg, #f08a7a 0%, #d24a36 50%, #a82a17 100%);
+	--hs-bevel: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 0 rgb(0 0 0 / 0.15);
+
+	--hk-bg: var(--hs-sky);
+	--hk-surface: #dfdfdf;
+	--hk-surface-2: #ececec;
+	--hk-border: #b9b9b9;
+	--hk-border-strong: #8d8d8d;
+	--hk-text: #151515;
+	--hk-muted: #575757;
+	--hk-faint: #8a8a8a;
+	--hk-accent: #2e6f8a;
+	--hk-accent-hover: #418db0;
+	--hk-accent-soft: #d3e7f0;
+	--hk-accent-text: #1d5770;
+	--hk-danger: #a81a12;
+	--hk-danger-soft: #fde6e4;
+	--hk-success: #2e7d14;
+	--hk-success-soft: #e5f5ec;
+	--hk-warning: #8a5a00;
+	--hk-warning-soft: #fff1c9;
+	--hk-info-soft: #e0eef5;
+	--hk-focus: 0 0 0 2px rgb(65 141 176 / 0.45);
+	--hk-shadow: 0 4px 4px rgb(0 0 0 / 0.35);
+	--hk-radius: 5px;
+	--hk-nav-bg: #dfdfdf;
+	--hk-nav-text: #151515;
+	--hk-nav-muted: #575757;
+	--hk-nav-hover: #ececec;
+	--hk-nav-active: #418db0;
+
+	background: var(--hs-sky);
+	font-family: HabboAirUbuntu, UbuntuRegular, "Ubuntu", "Helvetica Neue", Arial, sans-serif;
+}
+
+:root.dark .hk {
+	--hk-bg: color-mix(in srgb, var(--hs-sky) 38%, #050a10);
+	--hk-surface: #36444d;
+	--hk-surface-2: #2d3940;
+	--hk-border: #4d5d67;
+	--hk-border-strong: #6a7b86;
+	--hk-text: #eef3f6;
+	--hk-muted: #b4c2ca;
+	--hk-faint: #85959f;
+	--hk-accent: #6eb8d4;
+	--hk-accent-hover: #8ccbe2;
+	--hk-accent-soft: #24414f;
+	--hk-accent-text: #a9dcef;
+	--hk-danger: #ff8a7a;
+	--hk-danger-soft: #3d1f1a;
+	--hk-success: #8fdc6a;
+	--hk-success-soft: #1d3a22;
+	--hk-warning: #ffc861;
+	--hk-warning-soft: #3a2f12;
+	--hk-info-soft: #1e3a4a;
+	--hk-nav-bg: #36444d;
+	--hk-nav-text: #eef3f6;
+	--hk-nav-muted: #b4c2ca;
+	--hk-nav-hover: #2d3940;
+
+	--hs-grey: linear-gradient(180deg, #5b6b75 0%, #4a5963 55%, #3c4952 100%);
+	background: color-mix(in srgb, var(--hs-sky) 38%, #050a10);
+}
+
+/* Titles in the client's condensed face with its hard shadow. */
+.hk :is(.hk-page-title, .hk-card-title, .hk-nav-label, .hk-stat-value) {
+	font-family: Ubuntu, UbuntuCondensed, "Ubuntu Condensed", sans-serif;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+/* A client window: the dark frame, the blue title strip, the grey body, the drop shadow under it. */
+.hk :is(.hk-card, .hk-stat, .hk-tile) {
+	border: 1px solid var(--hs-frame);
+	border-radius: 6px;
+	box-shadow: 0 4px 4px rgb(0 0 0 / 0.35);
+}
+
+.hk .hk-card {
+	overflow: hidden;
+}
+
+.hk .hk-card-head {
+	min-height: 33px;
+	padding: 6px 12px;
+	border-bottom: 2px solid var(--hs-frame);
+	background: var(--hs-strip);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38);
+	color: #fff;
+}
+
+.hk .hk-card-title {
+	color: #fff;
+	font-size: 19px;
+	line-height: 1.1;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.65);
+}
+
+.hk .hk-card-head .hk-card-sub {
+	color: #e3f1f7;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.4);
+}
+
+.hk .hk-card-head .hk-link,
+.hk .hk-card-head a:not(.hk-btn) {
+	color: #fff;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.5);
+}
+
+.hk .hk-card-foot {
+	border-top-color: var(--hk-border);
+}
+
+.hk .hk-stat-icon {
+	border: 2px solid #0e3f52;
+	border-radius: 5px;
+	background: var(--hs-blue);
+	color: #fff;
+	box-shadow: var(--hs-bevel);
+}
+
+.hk .hk-stat-value {
+	font-size: 26px;
+}
+
+/* The page title on the sky: white with the hard shadow, as the window titles. */
+.hk .hk-page-title {
+	color: #fff;
+	font-size: 30px;
+	text-shadow: 2px 2px 0 rgb(0 0 0 / 0.45);
+}
+
+.hk .hk-page-sub {
+	color: #f0f7fb;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* The menu: a client window standing on the sky, its title strip the brand. */
+@media (min-width: 1024px) {
+	.hk .hk-sidebar {
+		top: 12px;
+		height: calc(100vh - 24px);
+		margin: 12px 0 12px 12px;
+		border-radius: 6px;
+	}
+}
+
+.hk .hk-sidebar {
+	overflow: hidden;
+	border: 1px solid var(--hs-frame);
+	box-shadow: 0 4px 4px rgb(0 0 0 / 0.35);
+}
+
+.hk .hk-brand {
+	padding: 10px 14px 8px;
+	border-bottom: 2px solid var(--hs-frame);
+	background: var(--hs-strip);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38);
+	text-align: center;
+}
+
+.hk .hk-brand:has(.hk-brand-hotel) .hk-logo {
+	display: none;
+}
+
+.hk .hk-brand-hotel {
+	display: block;
+	max-width: 100%;
+	max-height: 52px;
+	margin: 0 auto;
+	image-rendering: pixelated;
+}
+
+.hk .hk-brand .hk-logo {
+	color: #fff;
+}
+
+.hk .hk-brand-sub {
+	margin: 4px 0 0;
+	color: #fff;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.65);
+}
+
+.hk .hk-nav-label {
+	color: #2e6f8a;
+	font-size: 14px;
+	text-transform: none;
+}
+
+:root.dark .hk .hk-nav-label {
+	color: #8ccbe2;
+}
+
+.hk .hk-nav-link {
+	border: 1px solid transparent;
+	border-radius: 4px;
+}
+
+/* The open page as the blue OK button. */
+.hk .hk-nav-link[aria-current="page"] {
+	border-color: #0e3f52;
+	background: var(--hs-blue);
+	color: #fff !important;
+	font-weight: 700;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: var(--hs-bevel);
+}
+
+.hk .hk-nav-link[aria-current="page"]::before {
+	display: none;
+}
+
+.hk .hk-nav-foot {
+	border-top: 1px solid var(--hk-border);
+}
+
+/* The top bar: a title strip across the sky. */
+.hk .hk-topbar {
+	border-bottom: 2px solid var(--hs-frame);
+	background: var(--hs-strip);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38), 0 2px 4px rgb(0 0 0 / 0.25);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.hk .hk-crumbs,
+.hk .hk-crumb-sep,
+.hk .hk-crumbs a:hover,
+.hk .hk-crumbs [aria-current="page"] {
+	color: #fff;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.5);
+}
+
+.hk .hk-topbar .hk-btn-ghost {
+	color: #fff !important;
+}
+
+.hk .hk-topbar .hk-btn-ghost:hover {
+	background: rgb(255 255 255 / 0.15);
+}
+
+.hk .hk-user > summary {
+	border: 1px solid var(--hs-frame);
+	border-radius: 5px;
+	background: #dfdfdf;
+	color: #151515;
+}
+
+:root.dark .hk .hk-user > summary {
+	background: #36444d;
+	color: #eef3f6;
+}
+
+.hk .hk-user > summary:hover,
+.hk .hk-user[open] > summary {
+	border-color: #0e3f52;
+	box-shadow: 0 0 0 2px rgb(255 255 255 / 0.4);
+}
+
+.hk .hk-user-avatar {
+	border-radius: 4px;
+}
+
+.hk .hk-user-menu {
+	border: 1px solid var(--hs-frame);
+	border-radius: 6px;
+	box-shadow: 0 4px 4px rgb(0 0 0 / 0.35);
+}
+
+/* Tables: the head a shade darker, as the client's lists. */
+.hk .hk-table th {
+	border-bottom: 1px solid var(--hk-border-strong);
+	background: #cbcbcb;
+	color: #151515;
+	font-weight: 700;
+}
+
+:root.dark .hk .hk-table th {
+	background: #2d3940;
+	color: #eef3f6;
+}
+
+.hk .hk-table tbody tr:hover td {
+	background: rgb(65 141 176 / 0.12);
+}
+
+/* Buttons: the client's bevelled buttons. */
+.hk .hk-btn:not(.hk-btn-ghost) {
+	border: 2px solid #8d8d8d;
+	border-radius: 4px;
+	background: var(--hs-grey);
+	color: #151515;
+	font-weight: 700;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(0 0 0 / 0.15);
+}
+
+:root.dark .hk .hk-btn:not(.hk-btn-ghost) {
+	border-color: #23303a;
+	color: #eef3f6;
+	box-shadow: var(--hs-bevel);
+}
+
+.hk .hk-btn:not(.hk-btn-ghost):hover {
+	filter: brightness(1.05);
+}
+
+.hk .hk-btn-primary {
+	border-color: #0e3f52 !important;
+	background: var(--hs-blue) !important;
+	color: #fff !important;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: var(--hs-bevel) !important;
+}
+
+.hk .hk-btn-primary:hover {
+	background: var(--hs-blue-hover) !important;
+	filter: none;
+}
+
+.hk .hk-btn-success {
+	border-color: #006d09 !important;
+	background: var(--hs-green) !important;
+	color: #fff !important;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: var(--hs-bevel) !important;
+}
+
+.hk .hk-btn-danger {
+	border-color: #6d0f05 !important;
+	background: var(--hs-red) !important;
+	color: #fff !important;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: var(--hs-bevel) !important;
+}
+
+/* Fields: the client's light wells. */
+.hk .hk-input {
+	border-color: #8d8d8d;
+	border-radius: 4px;
+	background-color: #f6f6f6;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+:root.dark .hk .hk-input {
+	border-color: #6a7b86;
+	background-color: #24303a;
+	box-shadow: none;
+}
+
+.hk .hk-input:focus {
+	border-color: #418db0;
+}
+
+/* Tabs and filters: grey buttons in a row, the open one blue. */
+.hk .hk-tabs {
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.hk .hk-tab {
+	border: 2px solid #8d8d8d;
+	border-radius: 4px;
+	background: var(--hs-grey);
+	color: #151515;
+	font-weight: 700;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+:root.dark .hk .hk-tab {
+	border-color: #23303a;
+	color: #eef3f6;
+	box-shadow: none;
+}
+
+.hk .hk-tab[aria-current="page"],
+.hk .hk-tab[aria-selected="true"] {
+	border-color: #0e3f52;
+	background: var(--hs-blue);
+	color: #fff;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: var(--hs-bevel);
+}
+
+.hk .hk-alert {
+	border-radius: 4px;
+}
+
+.hk .hk-error-code {
+	color: #2e6f8a;
+	font-family: Ubuntu, UbuntuCondensed, sans-serif;
+	font-weight: 400;
+	text-shadow: 2px 2px 0 #fff;
+}
+
+:root.dark .hk .hk-error-code {
+	color: #8ccbe2;
+	text-shadow: 2px 2px 0 #1e2a31;
+}
+
+/* The light / dark switch on the strip: its icon white (the button's own colour is set firmly by the core). */
+.hk .hk-topbar .hk-icon-btn svg {
+	color: #fff;
+	filter: drop-shadow(1px 1px 0 rgb(0 0 0 / 0.5));
+}

@@ -3,7 +3,6 @@
 	import { formatDate, formatDateTime } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ArticleData, ArticleForm } from '#lib/theme.ts';
-	import Classic from '../components/classic/Classic.svelte';
 	import { articleImage, grouped, plainText } from '../components/classic/news';
 
 	/**
@@ -25,7 +24,7 @@
 	{#if image}<meta property="og:image" content={image} />{/if}
 </svelte:head>
 
-<Classic {data}>
+<div class="classic-page">
 	<div class="classic-columns classic-columns-article">
 		<aside class="classic-column-side">
 			<section class="classic-box classic-box-blue">
@@ -111,4 +110,4 @@
 			</section>
 		</div>
 	</div>
-</Classic>
+</div>

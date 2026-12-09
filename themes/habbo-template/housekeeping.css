@@ -1,0 +1,406 @@
+/*
+ * habbo-template: the housekeeping in this theme's look, while it is the website's theme. The housekeeping keeps its
+ * own layout (src/lib/housekeeping/housekeeping.css, in @layer components); this file swaps its colour tokens and
+ * dresses its parts as the website: the navy top bar (Theme settings → Top bar colour, as --hk-theme-top-bar), the
+ * light menu strip with blue capitals and the open page underlined, the blue page, square blue boxes with the dark
+ * band as their head, white condensed capitals for titles, light blue links, white fields and the green button.
+ * Dark mode: the same at night, a shade deeper.
+ */
+
+.hk {
+	--ht-top: var(--hk-theme-top-bar, #0b2c40);
+	--ht-hero-from: var(--hk-theme-hero-from, #0f74b8);
+	--ht-hero-to: var(--hk-theme-hero-to, #0a5f98);
+	--ht-page-from: #135289;
+	--ht-page-to: #0d3a63;
+	--ht-box: #10619b;
+	--ht-box-head: #0c3e64;
+	--ht-nav: #eaf0f5;
+	--ht-nav-text: #1767a0;
+	--ht-link: #5fd0ff;
+
+	--hk-bg: var(--ht-page-to);
+	--hk-surface: var(--ht-box);
+	--hk-surface-2: #0e5689;
+	--hk-border: rgb(255 255 255 / 0.13);
+	--hk-border-strong: rgb(255 255 255 / 0.28);
+	--hk-text: #ffffff;
+	--hk-muted: #bfe0f7;
+	--hk-faint: #8cc4ea;
+	--hk-accent: var(--ht-link);
+	--hk-accent-hover: #9be2ff;
+	--hk-accent-soft: rgb(95 208 255 / 0.16);
+	--hk-accent-text: #bdeeff;
+	--hk-danger: #ff8a80;
+	--hk-danger-soft: rgb(229 57 53 / 0.22);
+	--hk-success: #8ef09a;
+	--hk-success-soft: rgb(47 158 60 / 0.3);
+	--hk-warning: #ffd54a;
+	--hk-warning-soft: rgb(255 193 7 / 0.2);
+	--hk-info-soft: rgb(95 208 255 / 0.14);
+	--hk-focus: 0 0 0 3px rgb(255 213 74 / 0.7);
+	--hk-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+	--hk-radius: 0px;
+	--hk-nav-bg: var(--ht-nav);
+	--hk-nav-text: var(--ht-nav-text);
+	--hk-nav-muted: #5d7f99;
+	--hk-nav-hover: #dde7ef;
+	--hk-nav-active: #ffffff;
+
+	background: linear-gradient(180deg, var(--ht-page-from), var(--ht-page-to) 900px) var(--ht-page-to);
+	font-family: "Ubuntu", "Trebuchet MS", sans-serif;
+}
+
+:root.dark .hk {
+	--ht-page-from: #0d3a63;
+	--ht-page-to: #071f36;
+	--ht-box: #0c4673;
+	--ht-box-head: #082c4a;
+	--ht-nav: #10314a;
+	--ht-nav-text: #9fd3f5;
+
+	--hk-bg: var(--ht-page-to);
+	--hk-surface: var(--ht-box);
+	--hk-surface-2: #0a3c63;
+	--hk-text: #ffffff;
+	--hk-muted: #b3d7f0;
+	--hk-faint: #7fb3d8;
+	--hk-accent: var(--ht-link);
+	--hk-accent-hover: #9be2ff;
+	--hk-accent-soft: rgb(95 208 255 / 0.16);
+	--hk-accent-text: #bdeeff;
+	--hk-danger: #ff8a80;
+	--hk-danger-soft: rgb(229 57 53 / 0.22);
+	--hk-success: #8ef09a;
+	--hk-success-soft: rgb(47 158 60 / 0.3);
+	--hk-warning: #ffd54a;
+	--hk-warning-soft: rgb(255 193 7 / 0.2);
+	--hk-info-soft: rgb(95 208 255 / 0.14);
+	--hk-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
+	--hk-nav-bg: var(--ht-nav);
+	--hk-nav-text: var(--ht-nav-text);
+	--hk-nav-muted: #6f9cbd;
+	--hk-nav-hover: #143b58;
+	--hk-nav-active: #0b2a40;
+
+	background: linear-gradient(180deg, var(--ht-page-from), var(--ht-page-to) 900px) var(--ht-page-to);
+}
+
+/* Titles: white condensed capitals. */
+.hk :is(.hk-page-title, .hk-card-title, .hk-nav-label, .hk-stat-value, .hk-table th, .hk-tab) {
+	font-family: "Ubuntu Condensed", "Ubuntu", "Arial Narrow", sans-serif;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+.hk .hk-page-title {
+	color: #fff;
+	font-size: 32px;
+	text-transform: uppercase;
+}
+
+.hk .hk-page-sub {
+	color: #e6f1fb;
+}
+
+/* The top bar: the website's navy bar. */
+.hk .hk-topbar {
+	border-bottom: 0;
+	background: var(--ht-top);
+	color: #fff;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.hk .hk-crumbs,
+.hk .hk-crumb-sep {
+	color: #9fc7e3;
+}
+
+.hk .hk-crumbs a:hover,
+.hk .hk-crumbs [aria-current="page"] {
+	color: #fff;
+}
+
+.hk .hk-topbar .hk-icon-btn svg {
+	color: #fff;
+}
+
+.hk .hk-topbar .hk-btn-ghost:hover {
+	background: rgb(255 255 255 / 0.1);
+}
+
+.hk .hk-user > summary {
+	border: 2px solid #1f4a66;
+	border-radius: 999px;
+	background: #0e3a55;
+	color: #fff;
+}
+
+.hk .hk-user > summary:hover,
+.hk .hk-user[open] > summary {
+	border-color: var(--ht-link);
+	box-shadow: none;
+}
+
+.hk .hk-user-rank {
+	background: var(--ht-link);
+	color: #0b2c40;
+}
+
+.hk .hk-user-menu {
+	border: 0;
+	border-radius: 0;
+	background: var(--ht-box);
+	box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+}
+
+/* The menu: the website's light strip stood on end, under the navy bar with the logo. */
+.hk .hk-sidebar {
+	border-right: 0;
+	box-shadow: 2px 0 8px rgb(0 0 0 / 0.2);
+}
+
+.hk .hk-brand {
+	padding: 14px 16px 12px;
+	background: var(--ht-top);
+}
+
+.hk .hk-brand:has(.hk-brand-hotel) .hk-logo {
+	display: none;
+}
+
+.hk .hk-brand-hotel {
+	display: block;
+	max-width: 100%;
+	max-height: 54px;
+	image-rendering: pixelated;
+}
+
+.hk .hk-brand .hk-logo {
+	color: #fff;
+}
+
+.hk .hk-brand-sub {
+	margin: 6px 0 0;
+	color: #9fc7e3;
+}
+
+.hk .hk-nav-label {
+	font-size: 15px;
+}
+
+/* Menu items in blue capitals; the open one darker with the blue bar, as the open item of the website's menu. */
+.hk .hk-nav-link {
+	border-radius: 0;
+	border-left: 4px solid transparent;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 16px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+/* The core sets this item's colour firmly (white); the text fill paints over it. */
+.hk .hk-nav-link[aria-current="page"] {
+	border-left-color: #1e8ad6;
+	-webkit-text-fill-color: #0b4f80;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.hk .hk-nav-link[aria-current="page"] svg {
+	color: #0b4f80;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #fff;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] svg {
+	color: #fff;
+}
+
+.hk .hk-nav-link[aria-current="page"]::before {
+	display: none;
+}
+
+.hk .hk-nav-foot {
+	border-top: 1px solid rgb(0 0 0 / 0.08);
+}
+
+/* Boxes: square, the box blue with the dark band as the head. */
+.hk :is(.hk-card, .hk-stat, .hk-tile) {
+	border: 0;
+	border-radius: 0;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hk .hk-card {
+	overflow: hidden;
+}
+
+.hk .hk-card-head {
+	border-bottom: 0;
+	background: var(--ht-box-head);
+}
+
+.hk .hk-card-title {
+	color: #fff;
+	font-size: 22px;
+	text-transform: uppercase;
+}
+
+.hk .hk-card-foot {
+	border-top-color: var(--hk-border);
+	background: rgb(0 0 0 / 0.08);
+}
+
+.hk .hk-stat-icon {
+	border-radius: 0;
+	background: var(--ht-box-head);
+	color: var(--ht-link);
+}
+
+.hk .hk-stat-value {
+	color: #fff;
+	font-size: 28px;
+}
+
+.hk .hk-tile:hover {
+	background: #126aa9;
+}
+
+/* Tables: the dark band as the head, capitals in light blue. */
+.hk .hk-table th {
+	border-bottom: 0;
+	background: rgb(12 62 100 / 0.65);
+	color: #cfe9ff;
+	font-size: 14px;
+	text-transform: uppercase;
+}
+
+.hk .hk-table tbody tr:hover td {
+	background: rgb(255 255 255 / 0.06);
+}
+
+/* Links in the box's light blue. */
+.hk .hk-link {
+	color: var(--ht-link);
+}
+
+.hk .hk-link:hover {
+	color: #fff;
+}
+
+/* Fields: white, as on the website. */
+.hk .hk-input {
+	border: 2px solid #c9dbe8;
+	border-radius: 4px;
+	background-color: #fff;
+	color: #0b2c40;
+}
+
+.hk .hk-input::placeholder {
+	color: #7d9bb2;
+}
+
+.hk .hk-input:focus {
+	border-color: var(--ht-link);
+}
+
+.hk .hk-input:disabled {
+	background-color: #dfe8ef;
+	color: #4d6b80;
+}
+
+/* Buttons: the website's buttons, capitals with the lighter rim and the drop under them. Blue, green for the main
+   one, red for removing. */
+.hk .hk-btn:not(.hk-btn-ghost) {
+	border: 2px solid #59b6f3;
+	border-radius: 4px;
+	background: #1e8ad6;
+	color: #fff !important;
+	font-weight: 500;
+	text-transform: uppercase;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hk .hk-btn:not(.hk-btn-ghost):hover {
+	background: #2a9be8;
+}
+
+.hk .hk-btn:not(.hk-btn-ghost):active {
+	transform: translateY(1px);
+}
+
+.hk .hk-btn-primary,
+.hk .hk-btn-success {
+	border-color: #5fd36c !important;
+	background: #2f9e3c !important;
+}
+
+.hk .hk-btn-primary:hover,
+.hk .hk-btn-success:hover {
+	background: #38b347 !important;
+	filter: none;
+}
+
+.hk .hk-btn-danger {
+	border-color: #ef6b6b !important;
+	background: #c62828 !important;
+}
+
+.hk .hk-btn-danger:hover {
+	background: #d83a3a !important;
+	filter: none;
+}
+
+.hk .hk-btn-ghost {
+	color: #cfe9ff !important;
+}
+
+.hk .hk-btn-ghost:hover {
+	background: rgb(255 255 255 / 0.08);
+	color: #fff !important;
+}
+
+/* Tabs: capitals, the open one white with the light blue line under it (as the page tabs on the website). */
+.hk .hk-tabs {
+	gap: 2px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.hk .hk-tab {
+	padding: 6px 12px;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	color: #cfe9ff;
+	font-size: 16px;
+	text-transform: uppercase;
+}
+
+.hk .hk-tab:hover {
+	color: #fff;
+}
+
+.hk .hk-tab[aria-current="page"],
+.hk .hk-tab[aria-selected="true"] {
+	border-bottom-color: var(--ht-link);
+	background: transparent;
+	color: #fff;
+	box-shadow: none;
+}
+
+.hk .hk-badge,
+.hk .hk-alert {
+	border-radius: 0;
+}
+
+.hk .hk-error-code {
+	color: #ffd54a;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-weight: 400;
+}

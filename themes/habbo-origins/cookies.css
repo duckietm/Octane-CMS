@@ -1,0 +1,96 @@
+/*
+ * habbo-origins: the cookie banner and its settings window (src/lib/components/CookieConsent.svelte) as an Origins
+ * box: the orange block with its yellow strip, black outline, Volter and Ubuntu, cream panels and the steel buttons.
+ */
+body:has(.ho) :is(.occ-banner, .occ-dialog) {
+	font-family: 'Ubuntu', 'Trebuchet MS', sans-serif;
+	color: var(--ho-ink, #333300);
+}
+body:has(.ho) .occ-banner {
+	border-top: 2px solid var(--ho-line, #050a0e);
+	background: var(--ho-orange, #e59e0f);
+	box-shadow: 0 -2px 0 var(--ho-tab-active, #ffb31b), 0 -6px 18px rgb(0 0 0 / 0.35);
+}
+body:has(.ho) .occ-dialog {
+	border: 2px solid var(--ho-line, #050a0e);
+	border-radius: 8px;
+	background: var(--ho-orange, #e59e0f);
+}
+body:has(.ho) .occ-head {
+	border-bottom: 2px solid var(--ho-rule, #b67e0c);
+	background: var(--ho-tab-active, #ffb31b);
+}
+body:has(.ho) :is(.occ-head h2, .occ-panel h3) {
+	font-family: 'Volter Origins', 'Ubuntu', sans-serif;
+	color: var(--ho-tab-ink, #402d0a);
+}
+body:has(.ho) .occ-close {
+	color: var(--ho-tab-ink, #402d0a);
+}
+body:has(.ho) .occ-tabs {
+	border-right: 2px solid var(--ho-rule, #b67e0c);
+	background: var(--ho-tab, #cc8a2f);
+}
+body:has(.ho) .occ-tabs button {
+	border-bottom-color: var(--ho-rule, #b67e0c);
+	color: #fff;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+body:has(.ho) .occ-tabs button[aria-selected='true'] {
+	border-left-color: var(--ho-line, #050a0e);
+	background: var(--ho-paper, #ffffcc);
+	color: var(--ho-tab-ink, #402d0a);
+	text-shadow: none;
+}
+body:has(.ho) .occ-panel {
+	background: var(--ho-paper, #ffffcc);
+}
+body:has(.ho) .occ-cookies li {
+	border: 1px solid var(--ho-cream, #f2d673);
+	background: #fff;
+}
+body:has(.ho) :is(.occ-cookies small, .occ-none) {
+	color: #7a5a1a;
+}
+body:has(.ho) .occ-foot {
+	border-top: 2px solid var(--ho-rule, #b67e0c);
+}
+body:has(.ho) .occ-link {
+	color: var(--ho-brown, #5d1208);
+}
+body:has(.ho) .occ-btn {
+	min-height: 36px;
+	border: 2px solid var(--ho-line, #050a0e);
+	border-radius: 6px;
+	background: var(--ho-steel, #335e7a);
+	color: #fff;
+	font-weight: 700;
+	text-transform: none;
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25);
+}
+body:has(.ho) .occ-btn:hover {
+	filter: brightness(1.1);
+}
+body:has(.ho) .occ-btn-main {
+	background: #3a8f2e;
+}
+body:has(.ho) .occ-btn-plain {
+	border-color: transparent;
+	background: none;
+	box-shadow: none;
+	color: var(--ho-tab-ink, #402d0a);
+}
+body:has(.ho) .occ-always {
+	color: #2c6e1f;
+}
+body:has(.ho) .occ-switch span {
+	background: #b9a26a;
+}
+body:has(.ho) .occ-switch input:checked + span {
+	background: #3a8f2e;
+}
+
+/* Atom-Theme sets its font on every element: the banner's own font reaches its buttons and texts. */
+body:has(ho) :is(.occ-banner, .occ-dialog) * {
+	font-family: inherit;
+}

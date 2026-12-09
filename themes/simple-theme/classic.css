@@ -30,8 +30,10 @@
 .classic-site *::after { box-sizing: border-box; }
 /* The site's own font is set on every element: here it is Verdana throughout, as the old pages. */
 .classic-site * { font-family: Verdana, Tahoma, Arial, sans-serif; }
-.classic-site a { color: var(--classic-link); text-decoration: none; }
-.classic-site a:hover { text-decoration: underline; }
+/* Links of the shared pages that bring their own colour (a white link on a coloured card) keep it. */
+.classic-site a:where(:not(.classic-grid a[class*='text-white'])) { color: var(--classic-link); }
+.classic-site a { text-decoration: none; }
+.classic-site a:hover:not([class*='bg-']) { text-decoration: underline; }
 .classic-site :where(h1, h2, h3, p, ul) { margin: 0; }
 .classic-wrap { width: min(960px, 100% - 32px); margin-inline: auto; }
 
@@ -214,3 +216,330 @@
 
 /* ---------------------------------------------------------------- footer */
 .classic-footer { padding: 12px 0 20px; border-top: 1px solid #bfcdd4; color: var(--classic-muted); font-size: 12px; text-align: center; }
+
+/* ---------------------------------------------------------------- the frame of every page */
+/* A design's picture (housekeeping: Themes → Designs) is the sky behind the header. */
+.classic-header[style*='--classic-header-image'] { background: linear-gradient(rgba(16, 70, 110, 0.35), rgba(16, 70, 110, 0.35)), var(--classic-header-image) center / cover no-repeat; }
+.classic-topbar { background: rgba(9, 45, 72, 0.55); border-bottom: 1px solid rgba(0, 0, 0, 0.25); color: #e4f2fb; font-size: 12px; }
+.classic-topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 30px; padding-block: 4px; }
+.classic-wallet { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; }
+.classic-wallet li { display: flex; align-items: center; gap: 5px; }
+.classic-wallet b { color: #fff; }
+.classic-wallet-icon { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.classic-topbar-links { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.classic-topbar-links > span { font-weight: bold; color: #fff; }
+.classic-site .classic-topbar-links a,
+.classic-site .classic-topbar-button { color: #cfe9fb; font: inherit; font-size: 12px; }
+.classic-site .classic-topbar-links .classic-topbar-staff { color: #ffd36a; font-weight: bold; }
+.classic-topbar-button { border: 0; padding: 0; background: none; cursor: pointer; }
+.classic-topbar-button:hover { text-decoration: underline; }
+.classic-site .classic-tab-plain { margin-left: auto; background: linear-gradient(#7d8fd8, #5866b8); }
+
+/* Under the tabs: the pages of the open tab, on the white of the active tab. */
+.classic-subtabs { background: #fff; border-bottom: 1px solid #9aa9b1; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05); }
+.classic-subtabs-inner { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-block: 6px; font-size: 12px; }
+.classic-site .classic-subtabs a { padding: 3px 9px; border-radius: 10px; color: var(--classic-link); font-weight: bold; }
+.classic-site .classic-subtabs a:hover { background: #eaf4fa; text-decoration: none; }
+.classic-site .classic-subtabs a.is-active { background: var(--classic-blue); color: #fff; }
+
+.classic-languages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 6px; }
+.classic-languages a { opacity: 0.55; }
+.classic-languages a:hover,
+.classic-languages a[aria-current] { opacity: 1; }
+.classic-languages img { height: 14px; }
+.classic-footer-button { border: 0; padding: 0; background: none; color: var(--classic-link); font: inherit; cursor: pointer; }
+.classic-footer-button:hover { text-decoration: underline; }
+.classic-main > .classic-notice { margin-bottom: 12px; }
+
+/*
+ * ---------------------------------------------------------------- the shared pages
+ * Pages that come from Atom-Theme render in .classic-grid: their white cards become the old boxes, their titles
+ * blue Verdana, their buttons and fields the glossy ones of 2010. A player's home canvas keeps its own look.
+ */
+.classic-grid { width: 100%; }
+.classic-grid :is(.bg-white, [class*='dark:bg-gray-800']):not(input, select, textarea, button, img, dialog, a):not(.home-canvas *, .bg-white *) {
+	border: 1px solid #9aa9b1;
+	border-radius: 6px !important;
+	box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08) !important;
+}
+.classic-grid :is(.bg-gray-50, .bg-gray-100):not(input, select, textarea, button, img):not(.home-canvas *) { background-color: #f2f6f8 !important; }
+.classic-grid :is(h1, h2, h3):is(.font-semibold, .font-bold, [class*='text-black'], [class*='text-xl'], [class*='text-2xl']):not(.home-canvas *, .text-white *, [class*='text-white']) {
+	color: var(--classic-blue-dark);
+	font-weight: bold;
+	letter-spacing: -0.2px;
+}
+.classic-grid :is(.text-gray-400, .text-gray-500, .text-gray-600):not(button, a[class*='bg-']):not(.home-canvas *) { color: var(--classic-muted); }
+.classic-grid :is(.border-gray-100, .border-gray-200, .border-gray-300):not(.home-canvas *) { border-color: #dde4e8; }
+.classic-site .classic-grid a:is(.hover\:underline, .underline, [class*='text-blue'], [class*='text-sky']):not(.home-canvas *) { color: var(--classic-link); }
+
+.classic-grid :is(button, a, input[type='submit']):is([class*='bg-[var(--atom-accent'], .bg-green-500, .bg-green-600, .bg-blue-500, .bg-blue-600, .bg-red-500, .bg-red-600):not(.home-canvas *) {
+	--button: var(--classic-orange);
+	--button-dark: var(--classic-orange-dark);
+	border: 1px solid var(--button-dark) !important;
+	border-radius: 5px !important;
+	background: linear-gradient(color-mix(in srgb, var(--button) 55%, #fff) 0%, var(--button) 50%, var(--button-dark) 100%) !important;
+	color: #fff !important;
+	font-weight: bold;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.classic-grid :is(button, a, input[type='submit']):is(.bg-green-500, .bg-green-600):not(.home-canvas *) { --button: var(--classic-green); --button-dark: var(--classic-green-dark); }
+.classic-grid :is(button, a, input[type='submit']):is(.bg-blue-500, .bg-blue-600):not(.home-canvas *) { --button: var(--classic-blue); --button-dark: var(--classic-blue-dark); }
+.classic-grid :is(button, a, input[type='submit']):is(.bg-red-500, .bg-red-600):not(.home-canvas *) { --button: #d9534a; --button-dark: #a52a22; }
+.classic-grid :is(button, a, input[type='submit']):is([class*='bg-[var(--atom-accent'], .bg-green-500, .bg-green-600, .bg-blue-500, .bg-blue-600, .bg-red-500, .bg-red-600):hover:not(.home-canvas *) { filter: brightness(1.08); text-decoration: none; }
+
+.classic-grid :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='file'], [type='range'], [type='color']), select, textarea):not(.home-canvas *) {
+	border: 1px solid #a9a9a9 !important;
+	border-radius: 3px !important;
+	background-color: #fff !important;
+	color: var(--classic-text) !important;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+.classic-grid :is(input, select, textarea):focus:not(.home-canvas *) { border-color: var(--classic-blue) !important; outline: 2px solid rgba(62, 142, 194, 0.25); }
+.classic-grid table:not(.home-canvas *) { border-collapse: collapse; }
+.classic-grid thead :is(th, tr):not(.home-canvas *) { background: linear-gradient(#eef4f8, #dbe6ec) !important; color: #29506b !important; }
+.classic-grid tbody tr:nth-child(even):not(.home-canvas *) { background: #f6f9fb; }
+
+/* The Atom card's head (round icon, title, line under it) becomes the glossy blue title bar of the old boxes. */
+.classic-grid section.bg-white > div.flex.gap-x-2:first-child:has(> div > h2):not(.home-canvas *) {
+	align-items: center;
+	margin: -12px -12px 0;
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--classic-blue-dark);
+	background: linear-gradient(color-mix(in srgb, var(--classic-blue) 70%, #fff) 0%, var(--classic-blue) 50%, var(--classic-blue-dark) 100%);
+}
+.classic-grid section.bg-white > div.flex.gap-x-2:first-child:has(> div > h2) > div:first-child[class*='rounded-full']:not(.home-canvas *) {
+	min-width: 38px;
+	max-width: 38px;
+	min-height: 38px;
+	max-height: 38px;
+	background-size: 90%;
+}
+.classic-site .classic-grid section.bg-white > div.flex.gap-x-2:first-child > div > h2:not(.home-canvas *) { color: #fff; font-size: 14px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.classic-grid section.bg-white > div.flex.gap-x-2:first-child > div > p:not(.home-canvas *) { color: #e4f2fb; font-size: 12px; }
+
+/* ---------------------------------------------------------------- the login page */
+.classic-login { grid-column: 1 / -1; display: flex; justify-content: center; }
+.classic-login .classic-box { width: min(420px, 100%); }
+.classic-login .classic-box-body { padding: 12px 14px 14px; }
+.classic-login-online { margin-bottom: 10px; color: var(--classic-muted); }
+/* The login button: the big green one of the old front pages. */
+.classic-site .classic-grid .classic-login button[type='submit']:not(.home-canvas *) {
+	--button: var(--classic-green);
+	--button-dark: var(--classic-green-dark);
+}
+
+/* ---------------------------------------------------------------- the settings pages */
+.classic-settings { grid-column: 1 / -1; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
+.classic-settings-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.classic-settings-menu ul { margin: 0; padding: 6px; list-style: none; }
+.classic-settings-menu a { display: block; padding: 5px 8px; border-radius: 3px; font-weight: bold; }
+.classic-settings-menu a:hover { background: #eef4f8; text-decoration: none; }
+.classic-site .classic-settings-menu a[aria-current='page'] { background: #fdf0dc; color: var(--classic-orange-dark); }
+.classic-settings-menu a[aria-current='page']::before { content: '\00bb  '; }
+.classic-settings-form { display: flex; flex-direction: column; gap: 10px; }
+.classic-settings-narrow { max-width: 460px; }
+.classic-box-body.classic-settings-narrow { max-width: none; }
+.classic-box-body.classic-settings-narrow > * { max-width: 460px; }
+.classic-settings-lead { color: var(--classic-muted); font-size: 12px; }
+.classic-settings-row { padding: 8px 10px; border: 1px solid #dde4e8; border-radius: 4px; background: #f6f9fb; }
+.classic-settings-table { overflow-x: auto; }
+.classic-settings-table table { width: 100%; font-size: 12px; text-align: left; }
+.classic-settings-table :is(th, td) { padding: 5px 6px; border-bottom: 1px solid #e3e9ed; }
+.classic-settings-ip { font-family: monospace; white-space: nowrap; }
+.classic-settings-agent { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.classic-settings-current { margin-left: 4px; padding: 0 4px; border-radius: 3px; background: var(--classic-green); color: #fff; font-family: Verdana, sans-serif; font-size: 10px; }
+.classic-settings-actions { margin-top: 10px; }
+.classic-settings-qr { display: flex; gap: 14px; align-items: flex-start; }
+.classic-settings-qr-code { flex: none; width: 180px; height: 180px; padding: 4px; border: 1px solid #dde4e8; border-radius: 4px; background: #fff; }
+.classic-settings-qr-code svg { width: 100%; height: 100%; }
+.classic-settings-secret { color: var(--classic-muted); font-family: monospace; font-size: 11px; word-break: break-all; }
+.classic-settings-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin-top: 6px; padding: 8px 10px; border: 1px solid #dde4e8; border-radius: 4px; background: #f6f9fb; font-family: monospace; font-size: 13px; list-style: none; }
+/* The glossy buttons that Atom's own components do not bring: red to remove or sign out, grey to disconnect. */
+.classic-site :is(.classic-settings-danger, .classic-settings-plain) {
+	--button: #d9534a;
+	--button-dark: #a52a22;
+	padding: 6px 16px;
+	border: 1px solid var(--button-dark);
+	border-radius: 5px;
+	background: linear-gradient(color-mix(in srgb, var(--button) 55%, #fff) 0%, var(--button) 50%, var(--button-dark) 100%);
+	color: #fff;
+	font-weight: bold;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+	cursor: pointer;
+}
+.classic-site .classic-settings-plain { --button: #9aa9b1; --button-dark: #6d7d86; }
+.classic-site :is(.classic-settings-danger, .classic-settings-plain):hover { filter: brightness(1.08); }
+/* The seasonal designs card becomes a box with the glossy title bar and an orange Save. */
+.classic-site .classic-grid .classic-settings-design .dsm { padding: 0 10px 10px; border: 1px solid #9aa9b1; border-radius: 6px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08); overflow: hidden; color: var(--classic-text); }
+.classic-site .classic-grid .classic-settings-design .dsm-title {
+	margin: 0 -10px 8px;
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--classic-blue-dark);
+	background: linear-gradient(color-mix(in srgb, var(--classic-blue) 70%, #fff) 0%, var(--classic-blue) 50%, var(--classic-blue-dark) 100%);
+	color: #fff;
+	font: bold 14px/1.4 Verdana, sans-serif;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.classic-site .classic-grid .classic-settings-design .dsm-help { color: var(--classic-muted); font-size: 12px; opacity: 1; }
+.classic-site .classic-grid .classic-settings-design .dsm-option:has(input:checked) { border-color: var(--classic-orange); background: #fdf0dc; }
+.classic-site .classic-grid .classic-settings-design .dsm-save {
+	padding: 6px 16px;
+	border: 1px solid var(--classic-orange-dark);
+	border-radius: 5px;
+	background: linear-gradient(color-mix(in srgb, var(--classic-orange) 55%, #fff) 0%, var(--classic-orange) 50%, var(--classic-orange-dark) 100%);
+	color: #fff;
+	font-weight: bold;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+@media (max-width: 760px) {
+	.classic-settings { grid-template-columns: minmax(0, 1fr); }
+	.classic-settings-qr { flex-direction: column; }
+}
+
+/*
+ * ---------------------------------------------------------------- a player's home (/home/<name>)
+ * The canvas keeps what its owner chose; around it the 2010 box: the name and the edit buttons as the glossy title
+ * bar on top of the canvas, the default widget skin as a small box, the inventory/shop window as a box as well.
+ */
+.classic-grid div[class*='max-w-[928px]']:has(> h2):not(.home-canvas *) {
+	margin-bottom: -16px;
+	padding: 6px 10px;
+	border: 1px solid var(--classic-blue-dark);
+	border-radius: 6px 6px 0 0;
+	background: linear-gradient(color-mix(in srgb, var(--classic-blue) 70%, #fff) 0%, var(--classic-blue) 50%, var(--classic-blue-dark) 100%);
+}
+.classic-site .classic-grid div[class*='max-w-[928px]'] > h2:not(.home-canvas *) { color: #fff; font: bold 14px/1.4 Verdana, sans-serif; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.classic-grid div[class*='max-w-[928px]']:has(> h2) button:not(.home-canvas *) { padding-block: 3px !important; font-size: 12px; }
+.classic-grid div[class*='max-w-[928px]']:has(> .home-canvas) { border: 1px solid #9aa9b1; border-top: 0; border-radius: 0 0 6px 6px !important; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08) !important; }
+.classic-grid .home-canvas { border: 0 !important; border-radius: 0 0 6px 6px !important; }
+.classic-grid .home-canvas[class*='border-[var(--atom-accent'] { box-shadow: inset 0 0 0 3px var(--classic-orange); }
+
+/* The default widget skin: a 2010 box with the glossy blue bar. */
+.classic-site .home-widget-default { border: 1px solid #9aa9b1; border-radius: 6px; background: #fff; color: var(--classic-text); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+.classic-site .home-widget-default .home-widget-title {
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--classic-blue-dark);
+	border-radius: 5px 5px 0 0;
+	background: linear-gradient(color-mix(in srgb, var(--classic-blue) 70%, #fff) 0%, var(--classic-blue) 50%, var(--classic-blue-dark) 100%);
+	color: #fff;
+	font: bold 12px/1.4 Verdana, sans-serif;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.classic-site .home-widget-default a { color: var(--classic-link); }
+.classic-site .home-widget-default :is(.text-gray-400, .text-gray-500, .text-gray-600) { color: var(--classic-muted); }
+
+/* The bar for the chosen item while editing, and the inventory/shop window. */
+.classic-grid .sticky[class*='z-40']:not(.home-canvas *) { border: 1px solid #9aa9b1 !important; border-radius: 6px !important; background: #fdf0dc !important; }
+.classic-grid dialog:not(.home-canvas *) { border: 1px solid #9aa9b1; border-radius: 6px; }
+.classic-grid dialog > div:first-child:not(.home-canvas *) {
+	border-bottom: 1px solid var(--classic-blue-dark);
+	background: linear-gradient(color-mix(in srgb, var(--classic-blue) 70%, #fff) 0%, var(--classic-blue) 50%, var(--classic-blue-dark) 100%) !important;
+}
+.classic-grid dialog > div:first-child > button:not(.bg-blue-500, [class*='bg-[var(--atom-accent'], .home-canvas *) { color: #fff !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+
+/* ---------------------------------------------------------------- the Me page (/user/me) */
+.classic-me { grid-column: 1 / -1; }
+.classic-me-player { display: flex; align-items: center; gap: 14px; background: linear-gradient(#f2f9ec, #fff 70%); }
+.classic-me-avatar { flex: none; display: grid; place-items: end center; width: 96px; height: 120px; border: 1px solid var(--classic-line); border-radius: 4px; background: radial-gradient(ellipse at 50% 92%, rgba(0, 0, 0, 0.18) 0 22%, transparent 23%), linear-gradient(#d9ecf7, #f4fafd); overflow: hidden; }
+.classic-me-avatar img { image-rendering: pixelated; }
+.classic-me-text { flex: 1; min-width: 0; }
+.classic-me-hello { color: var(--classic-blue-dark); font: bold 16px/1.3 Verdana, sans-serif; }
+.classic-me-motto { margin-top: 2px; color: var(--classic-muted); font-style: italic; }
+.classic-me-links { display: flex; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: bold; }
+.classic-me-links span { color: var(--classic-line); }
+.classic-site .classic-me-enter { flex: none; padding: 9px 16px; font-size: 15px; }
+.classic-me-friends { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.classic-me-friends a { display: flex; flex-direction: column; align-items: center; width: 72px; font-size: 11px; font-weight: bold; text-align: center; }
+.classic-me-friends span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.classic-me-event { display: flex; gap: 10px; align-items: center; }
+.classic-me-date { flex: none; display: flex; flex-direction: column; align-items: center; width: 46px; padding: 3px 0; border: 1px solid var(--classic-orange-dark); border-radius: 4px; background: #fdf0dc; color: var(--classic-orange-dark); line-height: 1.1; }
+.classic-me-date b { font-size: 18px; }
+.classic-me-date small { font-size: 10px; text-transform: uppercase; }
+.classic-me-event-title { font-weight: bold; }
+.classic-me-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.classic-me-more { margin-top: 8px; font-size: 12px; font-weight: bold; text-align: right; }
+.classic-me-referrals { display: flex; flex-direction: column; gap: 8px; }
+.classic-me-small { color: var(--classic-muted); font-size: 11px; }
+.classic-me-referral { display: flex; gap: 6px; }
+.classic-me-referral input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #a9a9a9; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1); font-size: 12px; }
+.classic-me-news { padding: 0; list-style: none; }
+.classic-me-news li { display: flex; flex-direction: column; padding: 4px 0 4px 14px; border-bottom: 1px dotted #d6d6d6; position: relative; }
+.classic-me-news li::before { content: '\00bb'; position: absolute; left: 0; color: var(--classic-orange-dark); font-weight: bold; }
+.classic-me-news li.classic-empty::before { content: none; }
+.classic-me-news a { font-weight: bold; }
+@media (max-width: 760px) {
+	.classic-me-player { flex-wrap: wrap; }
+	.classic-site .classic-me-enter { width: 100%; text-align: center; }
+}
+
+/* ---------------------------------------------------------------- the shop */
+.classic-shop-icon { display: inline-block; height: 18px; margin-right: 6px; vertical-align: middle; }
+.classic-shop-balance { color: var(--classic-green-dark); font: bold 22px/1.2 Verdana, sans-serif; }
+.classic-shop-notice { margin: 8px 0 0; }
+.classic-shop-packages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.classic-shop-package { display: flex; flex-direction: column; }
+.classic-shop-package-body { display: flex; flex: 1; flex-direction: column; gap: 8px; }
+.classic-shop-package-head { display: flex; align-items: center; gap: 10px; }
+.classic-shop-image { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+.classic-shop-price { padding: 2px 10px; border: 1px solid var(--classic-orange-dark); border-radius: 12px; background: #fdf0dc; color: var(--classic-orange-dark); font: bold 15px/1.4 Verdana, sans-serif; }
+.classic-shop-description { color: var(--classic-muted); font-size: 12px; white-space: pre-line; }
+.classic-shop-items { padding: 6px 8px; border: 1px solid #dde4e8; border-radius: 4px; background: #f6f9fb; font-size: 12px; list-style: none; }
+.classic-shop-items li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.classic-shop-items img { height: 20px; }
+.classic-shop-buy-form { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.classic-site .classic-shop-buy { display: block; margin-top: auto; text-align: center; }
+.classic-site .classic-shop-gift { font-size: 12px; font-weight: bold; }
+.classic-shop-wide { grid-column: 1 / -1; }
+.classic-shop-line { margin-bottom: 6px; }
+.classic-shop-history { padding: 0; list-style: none; }
+.classic-shop-history li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 5px 0; border-bottom: 1px dotted #d6d6d6; }
+.classic-shop-history-what { flex: 1; }
+.classic-shop-prepaid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 760px) {
+	.classic-shop-prepaid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------------- the rare values */
+.classic-rare-search { display: flex; gap: 6px; }
+.classic-rare-search input { flex: 1; min-width: 0; }
+.classic-rare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.classic-site .classic-rare-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 8px 6px; border: 1px solid #dde4e8; border-radius: 4px; background: #f6f9fb; color: var(--classic-text); text-align: center; }
+.classic-site .classic-rare-tile:hover { border-color: var(--classic-blue); background: #eef6fb; text-decoration: none; }
+.classic-rare-tile b { max-width: 100%; overflow: hidden; color: var(--classic-link); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.classic-rare-icon { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #dde4e8; border-radius: 4px; background: #fff; }
+.classic-rare-icon img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
+.classic-rare-icon-big { width: 120px; height: 120px; }
+.classic-rare-icon-big img { max-width: 100px; max-height: 100px; }
+.classic-rare-prices { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.classic-rare-prices span, .classic-rare-values dt { display: inline-flex; align-items: center; gap: 3px; }
+.classic-rare-prices span { padding: 0 6px; border: 1px solid #c9d6de; border-radius: 9px; background: #fff; font-size: 11px; font-weight: bold; }
+.classic-rare-prices img, .classic-rare-values img { height: 14px; }
+.classic-rare-detail { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.classic-rare-values { width: 100%; }
+.classic-rare-values > div { display: flex; justify-content: space-between; padding: 4px 6px; border-bottom: 1px dotted #d6d6d6; }
+.classic-rare-values dd { margin: 0; font-weight: bold; }
+.classic-rare-back { font-size: 12px; font-weight: bold; }
+.classic-rare-holders { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; padding: 0; list-style: none; }
+.classic-rare-holders li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid #dde4e8; border-radius: 4px; background: #f6f9fb; }
+.classic-rare-holders a { flex: 1; overflow: hidden; font-weight: bold; text-overflow: ellipsis; white-space: nowrap; }
+.classic-rare-holders img { width: 32px; height: 32px; }
+
+/* ---------------------------------------------------------------- the leaderboards */
+.classic-leaderboards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.classic-leader-icon { display: inline-block; height: 16px; margin-right: 6px; vertical-align: -2px; }
+.classic-leader-list { padding: 0; list-style: none; }
+.classic-leader-list li { display: flex; align-items: center; gap: 8px; padding: 4px 2px; border-bottom: 1px dotted #d6d6d6; }
+.classic-leader-list li:last-child { border-bottom: 0; }
+.classic-leader-list li:nth-child(-n + 3) { background: #f6f9fb; }
+.classic-leader-list a { flex: 1; min-width: 0; overflow: hidden; font-weight: bold; text-overflow: ellipsis; white-space: nowrap; }
+.classic-leader-list b { font-size: 12px; white-space: nowrap; }
+.classic-leader-place { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #b9c4ca; border-radius: 50%; background: #eef2f4; color: #5b6a72; font: bold 11px/1 Verdana, sans-serif; }
+.classic-leader-place.is-gold { border-color: #c89400; background: linear-gradient(#ffe680, #f2b705); color: #6b4a00; }
+.classic-leader-place.is-silver { border-color: #8e9aa3; background: linear-gradient(#f4f6f8, #b9c3ca); color: #3e4a52; }
+.classic-leader-place.is-bronze { border-color: #a5612a; background: linear-gradient(#f2c08f, #c97a3a); color: #4f2a0c; }
+.classic-leader-head { flex: none; width: 32px; height: 32px; }
+@media (max-width: 960px) { .classic-leaderboards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .classic-leaderboards { grid-template-columns: minmax(0, 1fr); } }

@@ -2,7 +2,6 @@
 	import { formatDate } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ArticlesData } from '#lib/theme.ts';
-	import Classic from '../components/classic/Classic.svelte';
 	import { articleImage, grouped, plainText } from '../components/classic/news';
 
 	/**
@@ -22,7 +21,7 @@
 
 <svelte:head><title>{t()('News')} - {data.site.hotelName}</title></svelte:head>
 
-<Classic {data}>
+<div class="classic-page">
 	<div class="classic-columns">
 		<div class="classic-column-main">
 			{#if promo}
@@ -83,4 +82,4 @@
 			</section>
 		</aside>
 	</div>
-</Classic>
+</div>

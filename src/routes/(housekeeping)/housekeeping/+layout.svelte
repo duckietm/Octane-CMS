@@ -9,11 +9,41 @@
 	import Icon, { type IconName } from '#lib/housekeeping/Icon.svelte';
 	import Logo from '#lib/housekeeping/Logo.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { themeName } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	const t = useTranslator();
+
+	/**
+	 * The website theme's own settings (housekeeping: Theme settings), for a theme's housekeeping skin (the wrapper
+	 * carries data-theme, so a skin in a theme other themes build on can keep to its own): its logo, and as CSS
+	 * variables each colour (--hk-theme-<key>; the accent also as --hk-theme-accent with -rgb and -text) and each
+	 * picture (--hk-theme-<key> as url(), and the site's header picture as --hk-theme-site-header). Only checked values
+	 * get through.
+	 */
+	const themeLook = $derived<Record<string, string>>(data.themeSettings?.[themeName] ?? {});
+	const brandLogo = $derived(themeLook.logo || data.site.logo);
+	const themeStyle = $derived.by(() => {
+		const variables: string[] = [];
+		const picture = (value: string | undefined) => !!value && /^(\/|https:\/\/)[\w\/.\-%]+$/.test(value);
+		const accent = themeLook.accent_colour;
+		if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+			const rgb = [1, 3, 5].map((index) => Number.parseInt(accent.slice(index, index + 2), 16));
+			const text = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 150 ? '#071005' : '#ffffff';
+			variables.push(`--hk-theme-accent:${accent}`, `--hk-theme-accent-rgb:${rgb.join(' ')}`, `--hk-theme-accent-text:${text}`);
+		}
+		// Every colour and picture setting as --hk-theme-<key> (top_bar: --hk-theme-top-bar).
+		for (const [key, value] of Object.entries(themeLook)) {
+			if (!/^[a-z0-9_]{1,64}$/.test(key)) continue;
+			const name = `--hk-theme-${key.replaceAll('_', '-')}`;
+			if (/^#[0-9a-fA-F]{6}$/.test(value)) variables.push(`${name}:${value}`);
+			else if (picture(value)) variables.push(`${name}:url("${value}")`);
+		}
+		if (picture(data.site.header)) variables.push(`--hk-theme-site-header:url("${data.site.header}")`);
+		return variables.join(';') || undefined;
+	});
 
 	/** The menu: every section in a group, shown only when the staff member may use it. */
 	const GROUPS: { label: string; items: { section: string; label: string; icon: IconName }[] }[] = [
@@ -135,7 +165,7 @@
 	{@html `<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>`}
 </svelte:head>
 
-<div class="hk">
+<div class="hk" data-theme={themeName} style={themeStyle}>
 	<div class="hk-shell">
 		{#if menuOpen}<button type="button" class="hk-backdrop" aria-label={t()('Close')} onclick={() => (menuOpen = false)}></button>{/if}
 
@@ -143,7 +173,7 @@
 			<a href="/housekeeping" class="hk-brand" aria-label={`Octane CMS · ${data.site.hotelName}`}>
 				<Logo inverse />
 				<!-- The hotel's own logo: hidden here, a theme's housekeeping skin can show it in place of the Octane mark. -->
-				{#if data.site.logo}<img src={data.site.logo} alt="" class="hk-brand-hotel" />{/if}
+				{#if brandLogo}<img src={brandLogo} alt="" class="hk-brand-hotel" />{/if}
 				<span class="hk-brand-sub">{data.site.hotelName} · {t()('Housekeeping')}</span>
 			</a>
 			<nav class="hk-nav" bind:this={nav}>

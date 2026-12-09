@@ -135,8 +135,8 @@
 .octane-login-card .remember-row { display: flex; align-items: center; gap: 6px; color: var(--octane-card-text, #151515); font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
 .octane-login-card .remember-row input { width: 13px; height: 13px; margin: 0px; cursor: pointer; }
 .octane-login-card .submit-row { display: flex; justify-content: center; margin-top: 2px; }
-.octane-login-card button.ok-button { cursor: pointer; min-height: 32px; padding: 5px 16px; border: 2px solid var(--habbo-blue-header, #0e3f52); border-radius: 4px; background: linear-gradient(rgb(91, 164, 196) 0%, rgb(65, 141, 176) 44%, rgb(46, 111, 138) 100%); color: rgb(255, 255, 255); font-size: 14px; font-weight: 700; text-shadow: rgba(0, 0, 0, 0.35) 1px 1px 0px; box-shadow: rgba(255, 255, 255, 0.35) 0px 1px inset, rgba(0, 0, 0, 0.15) 0px 1px; }
-.octane-login-card button.ok-button:hover { background: linear-gradient(rgb(110, 184, 212) 0%, rgb(74, 155, 192) 44%, rgb(53, 128, 160) 100%); }
+.octane-login-card :is(button, a).ok-button { display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; min-height: 32px; padding: 5px 16px; border: 2px solid var(--habbo-blue-header, #0e3f52); border-radius: 4px; background: linear-gradient(rgb(91, 164, 196) 0%, rgb(65, 141, 176) 44%, rgb(46, 111, 138) 100%); color: rgb(255, 255, 255); font-size: 14px; font-weight: 700; text-shadow: rgba(0, 0, 0, 0.35) 1px 1px 0px; box-shadow: rgba(255, 255, 255, 0.35) 0px 1px inset, rgba(0, 0, 0, 0.15) 0px 1px; }
+.octane-login-card :is(button, a).ok-button:hover { background: linear-gradient(rgb(110, 184, 212) 0%, rgb(74, 155, 192) 44%, rgb(53, 128, 160) 100%); }
 .octane-login-card button.ok-button:disabled { opacity: 0.55; cursor: not-allowed; }
 .octane-login-card .forgot { display: block; width: 100%; text-align: center; margin-top: 6px; font-size: 11px; line-height: 14px; color: var(--habbo-blue-dark, #2e6f8a); text-decoration: underline; cursor: pointer; }
 .octane-login-card .error-line { color: rgb(168, 26, 18); background: rgb(253, 230, 228); border: 1px solid rgb(224, 167, 162); border-radius: 4px; padding: 4px 6px; font-size: 13px; text-align: center; }
@@ -167,7 +167,7 @@
 .octane-login-card .step-footer-split { justify-content: space-between; }
 .octane-login-card .step-indicator { font-size: 13px; color: var(--octane-card-muted, #666666); font-weight: 600; }
 .octane-login-card .back-button { border-color: var(--habbo-blue-header-border, #376275); background: linear-gradient(rgb(242, 248, 251) 0%, rgb(212, 230, 239) 44%, rgb(168, 201, 216) 45%, rgb(217, 233, 240) 100%); color: var(--octane-card-text, #151515); text-shadow: rgba(255, 255, 255, 0.75) 0px 1px 0px; }
-.octane-login-card button.ok-button.back-button:hover { background: linear-gradient(rgb(255, 255, 255) 0%, rgb(224, 239, 246) 44%, rgb(184, 213, 228) 45%, rgb(232, 243, 248) 100%); }
+.octane-login-card :is(button, a).ok-button.back-button:hover { background: linear-gradient(rgb(255, 255, 255) 0%, rgb(224, 239, 246) 44%, rgb(184, 213, 228) 45%, rgb(232, 243, 248) 100%); }
 .octane-login-card .gender-row { display: flex; justify-content: center; gap: 22px; font-size: 13px; font-weight: 600; }
 .octane-login-card .gender-row label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .octane-login-card .avatar-preview-panel { display: flex; flex-direction: column; align-self: stretch; justify-content: center; overflow: hidden; border: 1px solid var(--habbo-tab, #b6bec5); border-radius: 5px; background: linear-gradient(rgb(255, 255, 255) 0%, rgb(233, 240, 243) 100%); }
@@ -232,7 +232,8 @@
 .octane-card-content-shell {
   & h1, & h2, & h3, & h4, & h5, & h6 { font-family: Ubuntu, sans-serif; font-weight: 700; line-height: 1.15; color: var(--octane-card-text); }
   & p, & span, & label, & li, & td, & th, & input, & textarea, & select, & .octane-select-trigger, & button { font-family: Ubuntu, sans-serif; color: var(--octane-card-text); }
-  & p, & label, & li, & td, & th, & input, & textarea, & select, & .octane-select-trigger, & button { font-size: 12px; line-height: 1.25; }
+  & p, & label, & li, & td, & th, & input, & textarea, & select, & .octane-select-trigger, & button, & a.ok-button { font-size: 12px; line-height: 1.25; }
+  & a.ok-button { font-family: Ubuntu, sans-serif; }
 }
 .octane-card-header-shell {
   & > .flex, & > div:not(.octane-card-close-button):not(.octane-card-header-close) { width: 100%; }

@@ -1,5 +1,7 @@
 /* The atom theme of AtomCMS (MIT, resources/themes/atom/css/app.css), without Flowbite; asset URLs point at /assets. */
 @import "tailwindcss";
+@import "./housekeeping.css";
+@import "./cookies.css";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,4 +1,6 @@
 @import "../Atom-Theme/theme.css";
+@import "./housekeeping.css";
+@import "./cookies.css";
 
 /*
  * habbo-template: a classic hotel front page. Every colour is a variable, so a hotel restyles it by overriding
@@ -1993,33 +1995,52 @@
 
 .hb-modal-box {
 	position: relative;
-	padding: 22px 24px 24px;
-	background: var(--hb-top);
+	background: var(--hb-box);
 	color: #fff;
 	box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
 }
 
-.hb-modal-box h3 {
-	font-size: 30px;
-	text-transform: uppercase;
+.hb-modal-head {
+	justify-content: space-between;
 }
 
-.hb-modal-lead {
-	margin: 2px 0 14px;
-	color: #cfe9ff;
+.hb-modal-head :is(h1, h3) {
+	font-size: 28px;
+	line-height: 1.1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-modal-body {
+	padding: 18px 24px 22px;
+}
+
+/* The login panel of the front page sits on the box's blue here, without its own dark plate. */
+.hb-modal-body .hb-login {
+	margin: 0;
+	padding: 0;
+	background: none;
+	box-shadow: none;
 }
 
 .hb-modal-close {
-	position: absolute;
-	top: 8px;
-	right: 12px;
+	flex: none;
+	align-self: flex-start;
 	font-size: 30px;
 	line-height: 1;
-	color: #cfe9ff;
+	color: #9fc8ea;
+	cursor: pointer;
 }
 
 .hb-modal-close:hover {
 	color: #fff;
+}
+
+/* The login page (/login): the same box, in the middle of the page. */
+.hb-login-page {
+	grid-column: 1 / -1;
+	justify-self: center;
+	width: min(560px, 100%);
 }
 
 /* ---------------------------------------------------------------- the shop */
@@ -3480,4 +3501,275 @@ select.hb-input {
 
 .hb-table-wrap {
 	overflow-x: auto;
+}
+
+/* ---------------------------------------------------------------- the error page */
+
+.hb-oops {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: center;
+}
+
+.hb-oops-bare {
+	min-height: 100vh;
+	align-items: center;
+	padding: 16px;
+	background: linear-gradient(180deg, var(--hb-page-from), var(--hb-page-to));
+	font-family: 'Ubuntu', 'Trebuchet MS', sans-serif;
+}
+
+.hb-oops-box {
+	width: min(560px, 100%);
+}
+
+.hb-oops-head {
+	gap: 16px;
+}
+
+.hb-oops-code {
+	font-size: 54px;
+	line-height: 1;
+	color: #ffd54a;
+	text-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb-oops-head h1 {
+	font-size: 26px;
+	line-height: 1.1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-oops-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.hb-oops-detail {
+	font-weight: 700;
+	color: #fff;
+}
+
+.hb-oops-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+/* ----------------------------------------------------------------
+   Pages that still come from Atom-Theme (the help articles, achievements, the seasonal designs card): their white
+   cards become the hotel's blue boxes, their text light, their yellow buttons the theme's green ones.
+*/
+
+.hb-content :is(section, div, article, aside, form):is(.bg-white, [class*='dark:bg-gray-800']):not(.home-canvas *) {
+	border-radius: 0 !important;
+	background: var(--hb-box) !important;
+	color: #e6f1fb;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2) !important;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(h1, h2, h3):is(.font-semibold, [class*='text-lg'], [class*='text-xl']):not(.home-canvas *) {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 22px;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.text-gray-400, .text-gray-500, .text-gray-600):not(.home-canvas *) {
+	color: #9fc8ea;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) a:not([class*='bg-'], .hb-btn, .home-canvas *) {
+	color: var(--hb-link);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.divide-y > *, .border-t, hr):not(.home-canvas *) {
+	border-color: rgb(255 255 255 / 0.12);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.prose, .prose :is(p, li, strong, h2, h3, h4, blockquote)):not(.home-canvas *) {
+	color: #e6f1fb;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) .prose a:not(.home-canvas *) {
+	color: var(--hb-link);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(input:not([type='checkbox'], [type='radio']), select, textarea):not(.hb-input, .home-canvas *) {
+	border: 2px solid #e9eef2 !important;
+	border-radius: 2px !important;
+	background: #fff !important;
+	color: #1d3b52 !important;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(th, td):not(.home-canvas *) {
+	border-color: rgb(255 255 255 / 0.1);
+	color: #e6f1fb;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) thead :is(th, td):not(.home-canvas *) {
+	color: #9fc8ea;
+	font-size: 12px;
+	text-transform: uppercase;
+}
+
+/* Atom's yellow buttons: the theme's green one, white text. */
+.hb-content :is(a, button, input[type='submit'])[class*='bg-[var(--atom-accent']:not(.home-canvas *) {
+	border: 2px solid #5fd36c !important;
+	border-radius: 4px !important;
+	background: var(--hb-green) !important;
+	color: #fff !important;
+	text-transform: uppercase;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb-content :is(a, button, input[type='submit'])[class*='bg-[var(--atom-accent']:hover:not(.home-canvas *) {
+	background: var(--hb-green-hover) !important;
+}
+
+/* The seasonal designs card on the settings page. */
+.hb .hb-content .dsm {
+	border: 0;
+	border-radius: 0;
+	background: var(--hb-box);
+	color: #e6f1fb;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .dsm .dsm-title {
+	margin: -14px -14px 10px;
+	padding: 10px 20px;
+	background: var(--hb-box-head);
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 24px;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb .hb-content .dsm .dsm-help {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .dsm .dsm-option {
+	border: 2px solid rgb(255 255 255 / 0.15);
+	border-radius: 2px;
+	background: rgb(0 0 0 / 0.15);
+	color: #fff;
+}
+
+.hb .hb-content .dsm .dsm-option small {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .dsm .dsm-option:has(input:checked) {
+	border-color: #5fd0ff;
+	background: rgb(95 208 255 / 0.15);
+	box-shadow: none;
+}
+
+.hb .hb-content .dsm .dsm-save {
+	min-height: 40px;
+	padding: 0 22px;
+	border: 2px solid #5fd36c;
+	border-radius: 4px;
+	background: var(--hb-green);
+	color: #fff;
+	text-transform: uppercase;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb .hb-content .dsm .dsm-save:hover {
+	background: var(--hb-green-hover);
+}
+
+/* Achievements: the boxes and cards in the hotel blue, the head in the dark blue of the box heads. */
+.hb .hb-content .ach {
+	--ach-ink: #e6f1fb;
+	--ach-paper: var(--hb-box);
+	--ach-paper-dark: var(--hb-box-head);
+	--ach-blue: var(--hb-blue);
+	--ach-blue-dark: #9fc8ea;
+	--ach-green: var(--hb-green);
+}
+
+.hb .hb-content .ach .ach-box,
+.hb .hb-content .ach .ach-card,
+.hb .hb-content .ach .ach-tab,
+.hb .hb-content .ach .ach-toggle {
+	border: 0;
+	border-radius: 0;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-hero {
+	background: var(--hb-box-head);
+}
+
+.hb .hb-content .ach h2 {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 22px;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb .hb-content .ach .ach-tab.is-active {
+	background: var(--hb-blue);
+	box-shadow: inset 0 -3px 0 #5fd0ff;
+}
+
+.hb .hb-content .ach .ach-card.is-done {
+	background: linear-gradient(180deg, #1d7a3a, var(--hb-box));
+	box-shadow: inset 0 0 0 2px #5fd36c, 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-badge {
+	border: 0;
+	border-radius: 2px;
+	background: rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-card h3 {
+	color: #fff;
+}
+
+.hb .hb-content .ach .ach-points {
+	color: #ffd54a;
+}
+
+.hb .hb-content .ach :is(.ach-progress, .ach-desc, .ach-empty, .is-locked .ach-level) {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .ach .ach-progress.is-done {
+	color: #7fe08a;
+}
+
+.hb .hb-content .ach .ach-bar {
+	border-color: var(--hb-box-head);
+}
+
+.hb .hb-content .ach .ach-leaders li:nth-child(odd) {
+	background: rgb(0 0 0 / 0.15);
+}
+
+.hb .hb-content .ach :is(.ach-search button, .ach-mine) {
+	border: 2px solid #5fd36c;
+	border-radius: 4px;
+	background: var(--hb-green);
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+	color: #fff !important;
+	text-transform: uppercase;
+}
+
+.hb .hb-content .ach .ach-search input {
+	border: 2px solid #e9eef2;
+	border-radius: 2px;
+	color: #1d3b52;
 }
