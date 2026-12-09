@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobba's",
+			"articles": [
+				{
+					"title": "Wat doen Hobba's?",
+					"body": "<p>Hobba's zijn ervaren spelers die helpen om :hotel gezellig en leuk te houden. Ze beantwoorden vragen van nieuwe Habbo's, houden de openbare kamers in de gaten en grijpen in als iemand zich niet aan de <a href=\"/help-center/rules\">Habbo Way</a> houdt.</p><p>Een Hobba kan een speler waarschuwen, een melding sturen of iemand even laten zwijgen. Grotere problemen worden doorgegeven aan het hotelpersoneel.</p>"
+				},
+				{
+					"title": "Hoe weet ik of iemand een Hobba is?",
+					"body": "<p>Hobba's dragen de Hobba-badge en staan op de pagina's <a href=\"/community/staff\">Staff</a> en <a href=\"/community/teams\">Teams</a>. Zegt iemand dat hij een Hobba is, maar kun je hem daar niet vinden? Dan is hij het niet.</p><p>Een echte Hobba vraagt nooit om je wachtwoord, je e-mailadres of je meubi.</p>"
+				},
+				{
+					"title": "Wat als ik zie dat een Hobba zich niet netjes gedraagt, of als ik het niet eens ben met een waarschuwing of mute? Kan ik hem melden?",
+					"body": "<p>Ja. Ook Hobba's moeten zich aan de Habbo Way houden. Vind je dat een Hobba je oneerlijk heeft behandeld? <a href=\"/help-center/tickets/create\">Stuur ons een ticket</a> met zijn naam, de kamer, het tijdstip en wat er gebeurd is.</p><p>Het personeel leest elke melding over een Hobba. We vertellen niemand wie de melding heeft gestuurd.</p>"
+				},
+				{
+					"title": "Kan ik hacks en dat soort dingen bij Hobba's melden?",
+					"body": "<p>Hobba's kunnen niet in accounts kijken, dus ze kunnen je niet helpen met een gestolen account, oplichting of verdwenen meubi. <a href=\"/help-center/tickets/create\">Stuur in plaats daarvan een ticket</a> naar het personeel en vertel zoveel mogelijk: je Habbonaam, wat er gebeurd is en wanneer.</p><p>Is iemand anders in je account gekomen? Verander dan meteen je wachtwoord op de pagina <a href=\"/user/settings/password\">Wachtwoord</a>.</p>"
+				},
+				{
+					"title": "Hoe kiezen jullie Hobba's? Ik kan nergens een sollicitatie vinden.",
+					"body": "<p>Het personeel zoekt vriendelijke, behulpzame spelers die het hotel goed kennen en zich aan de Habbo Way houden. Zoekt het hotel nieuwe helpers, dan staat dat in het nieuws en op de pagina <a href=\"/community/staff-applications\">staff-sollicitaties</a>.</p><p>Is er geen sollicitatie open, dan kun je nog nergens op solliciteren. Een Hobba of personeelslid om de baan vragen helpt niet.</p>"
+				},
+				{
+					"title": "Wat is het verschil tussen Hobba's en personeel?",
+					"body": "<p>Hobba's zijn vrijwilligers die spelers in het hotel zelf helpen. Het personeel runt het hotel: zij behandelen tickets, bans en bezwaren, accountproblemen en evenementen.</p><p>Kan een Hobba je niet helpen, dan verwijst hij je door naar het personeel.</p>"
+				},
+				{
+					"title": "Kunnen Hobba's mij bannen?",
+					"body": "<p>Hobba's kunnen je een melding sturen, je waarschuwen en je even laten zwijgen. Langere straffen en bans worden door het personeel bepaald, nadat ze hebben bekeken wat er gebeurd is.</p><p>Lees meer in <a href=\"/help-center/search?query=bezwaar\">Informatie over bans en bezwaren</a>.</p>"
+				},
+				{
+					"title": "Krijgen Hobba's betaald of gratis spullen?",
+					"body": "<p>Nee. Hobba's zijn vrijwilligers die helpen omdat ze het hotel en de spelers leuk vinden. Een Hobba die je om credits of meubi vraagt in ruil voor hulp, breekt de regels: <a href=\"/help-center/tickets/create\">meld het</a> dan.</p>"
+				}
+			]
+		},
+		{
+			"name": "Gebruiksvoorwaarden en contact",
+			"articles": [
+				{
+					"title": "Hoe maak ik een ticket aan voor hulp?",
+					"body": "<p>Log in en ga naar <a href=\"/help-center/tickets/create\">Een verzoek indienen</a>. Kies het onderwerp dat het beste past, geef je ticket een korte titel en beschrijf je probleem. Zet er je Habbonaam, kamernamen en tijden bij als dat helpt.</p><p>Je kunt je ticket en de antwoorden van het personeel volgen onder <a href=\"/help-center/requests\">Mijn verzoeken</a>. Stuur één ticket per probleem.</p>"
+				},
+				{
+					"title": "Hoe neem ik contact op met het hotelpersoneel?",
+					"body": "<p>De beste manier is een <a href=\"/help-center/tickets/create\">ticket</a>: elk ticket wordt gelezen en je ziet het antwoord op de website. Je vindt het personeel op de pagina <a href=\"/community/staff\">Staff</a>.</p><p>Stuur niet dezelfde vraag naar meerdere personeelsleden in het hotel: je krijgt er niet sneller antwoord door.</p>"
+				},
+				{
+					"title": "Inbreukbeleid",
+					"body": "<p>Gebruikt iets in :hotel jouw werk, naam of merk zonder jouw toestemming (een kamer, een plaatje, een groep of een link naar een fansite)? <a href=\"/help-center/tickets/create\">Stuur ons een ticket</a>. Vertel ons wat het is, waar we het kunnen vinden en waarom het van jou is.</p><p>We bekijken elke melding en halen weg wat tegen de regels ingaat.</p>"
+				},
+				{
+					"title": "Cookiebeleid",
+					"body": "<p>De website gebruikt een paar cookies die nodig zijn om te werken: één die je ingelogd houdt, één die je taal onthoudt en één die je cookiekeuze onthoudt.</p><p>Andere cookies, bijvoorbeeld van een captcha of statistieken, worden alleen gebruikt als je dat toestaat. Je kunt je keuze altijd aanpassen via <strong>Cookie-instellingen</strong> onderaan elke pagina.</p>"
+				},
+				{
+					"title": "Hotelregels",
+					"body": "<p>Iedereen in :hotel houdt zich aan dezelfde regels: de <a href=\"/help-center/rules\">Habbo Way</a>. Lees ze voordat je begint: als je ze breekt, kun je een mute, een waarschuwing of een ban krijgen.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO-AANKOPEN EN VALUTA",
+			"articles": [
+				{
+					"title": "Kost het geld om Habbo te spelen?",
+					"body": "<p>Nee. Een Habbo maken, chatten, kamers bezoeken en je eigen kamer bouwen is gratis. In de <a href=\"/shop\">shop</a> kun je extra's kopen, zoals valuta en lidmaatschappen, maar dat hoeft nooit.</p>"
+				},
+				{
+					"title": "Hoe kan ik credits en Habbo Club kopen?",
+					"body": "<p>Log in en open de <a href=\"/shop\">shop</a>. Kies een pakket en betaal met een van de betaalmethodes die de shop laat zien. Je kunt je websitesaldo ook opwaarderen met een vouchercode onder <a href=\"/shop/prepaid\">Prepaid</a>.</p><p>Koop altijd in de shop van de website zelf: betaal nooit een andere speler voor credits.</p>"
+				},
+				{
+					"title": "Hoe wissel ik een vouchercode in?",
+					"body": "<p>Ga naar <a href=\"/shop/prepaid\">Prepaid</a> in de shop, typ de code precies zoals je hem hebt gekregen en klik op Inwisselen. De waarde wordt meteen bij je saldo opgeteld.</p><p>Elke code kan maar één keer worden gebruikt. Werkt een code niet? Controleer of je geen typfouten hebt gemaakt en <a href=\"/help-center/tickets/create\">stuur dan een ticket</a>.</p>"
+				},
+				{
+					"title": "Wanneer krijg ik mijn gekochte spullen?",
+					"body": "<p>Meteen. Ben je op dat moment in het hotel, dan word je er misschien even uit gehaald zodat de spullen kunnen worden toegevoegd: ga dan gewoon opnieuw het hotel in.</p><p>Alles wat je hebt gekocht, staat in je <a href=\"/shop/history\">aankoopgeschiedenis</a>.</p>"
+				},
+				{
+					"title": "Er ging iets mis met mijn aankoop. Wat moet ik doen?",
+					"body": "<p>Kijk eerst in je <a href=\"/shop/history\">aankoopgeschiedenis</a> en ga opnieuw het hotel in. Staat de aankoop er niet, of heb je betaald maar niets gekregen? <a href=\"/help-center/tickets/create\">Stuur dan een ticket</a> met de datum, het pakket en, als je die hebt, de betalingsreferentie.</p>"
+				}
+			]
+		},
+		{
+			"name": "COMMUNITY EN MODERATIE",
+			"articles": [
+				{
+					"title": "Hoe kan ik een andere speler melden?",
+					"body": "<p>Klik in het hotel op de Habbo en kies <strong>Rapporteer</strong>, of gebruik de hulpknop om hulp te vragen. Een Hobba of personeelslid kijkt ernaar.</p><p>Voor iets wat eerder gebeurd is, of buiten een kamer, <a href=\"/help-center/tickets/create\">stuur je een ticket</a> met de naam van de Habbo, de kamer en het tijdstip.</p>"
+				},
+				{
+					"title": "Waarom is mijn kamernaam veranderd in 'niet acceptabel voor het hotelmanagement'?",
+					"body": "<p>Een kamernaam of -beschrijving die tegen de <a href=\"/help-center/rules\">Habbo Way</a> ingaat (schelden, persoonlijke gegevens, links naar andere sites of reclame) wordt door het personeel vervangen.</p><p>Je kunt je kamer een nieuwe naam geven in de kamerinstellingen, zolang die zich aan de regels houdt. Doe je het nog een keer, dan kun je een straf krijgen.</p>"
+				},
+				{
+					"title": "Informatie over bans en bezwaren in Habbo",
+					"body": "<p>Als je gebannen bent, laat de website zien wat voor ban het is, waarom en wanneer hij afloopt. Een korte ban loopt vanzelf af.</p><p>Denk je dat de ban een fout is? Dan kun je één keer bezwaar maken met een <a href=\"/help-center/tickets/create\">ticket</a>: vertel ons je Habbonaam en waarom je denkt dat de ban niet klopt. Een nieuw account maken om een ban te omzeilen maakt de ban langer.</p>"
+				},
+				{
+					"title": "Ons moderatiesysteem",
+					"body": "<p>Hobba's en personeel houden het hotel in de gaten. De meeste problemen zijn met een vriendelijk woord opgelost. Blijft iemand de regels breken, dan volgen een waarschuwing, een mute, een korte ban en, bij ernstige of herhaalde gevallen, een lange of permanente ban.</p><p>Alles wat het personeel doet, wordt bij het account genoteerd, zodat duidelijk is wat er eerder is gebeurd.</p>"
+				},
+				{
+					"title": "Veiligheidstips",
+					"body": "<ul><li>Geef je wachtwoord nooit aan iemand, ook niet aan personeel.</li><li>Deel je echte naam, adres, telefoonnummer of school niet.</li><li>Spreek niet in het echt af met mensen uit het hotel.</li><li>Klik niet op links van vreemden.</li><li>Meld iedereen bij wie je je niet fijn voelt.</li></ul><p>Meer tips vind je op de pagina <a href=\"/safety\">Veiligheid</a>.</p>"
+				},
+				{
+					"title": "Habbo Way",
+					"body": "<p>De Habbo Way zijn de regels voor iedereen in :hotel: wees vriendelijk, houd het netjes, houd je persoonlijke gegevens voor jezelf en speel eerlijk. Je kunt alle regels lezen op de pagina <a href=\"/help-center/rules\">regels</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "ACCOUNTPROBLEMEN EN STRAFFEN",
+			"articles": [
+				{
+					"title": "Hoe kan ik mijn Habbonaam veranderen?",
+					"body": "<p>Als het hotel het toestaat, kun je je naam één keer veranderen onder <a href=\"/user/settings/account\">Accountinstellingen</a>. De nieuwe naam moet vrij zijn en zich aan de Habbo Way houden.</p><p>Zie je daar geen naamveld? Dan zijn naamswijzigingen niet beschikbaar voor jouw account.</p>"
+				},
+				{
+					"title": "Hoe verander ik mijn wachtwoord?",
+					"body": "<p>Log in en ga naar <a href=\"/user/settings/password\">Instellingen → Wachtwoord</a>. Typ je huidige wachtwoord en daarna twee keer het nieuwe.</p><p>Een goed wachtwoord heeft minstens 12 tekens, met hoofdletters en kleine letters, een cijfer en een symbool. Gebruik het nergens anders.</p>"
+				},
+				{
+					"title": "Ik ben mijn wachtwoord vergeten. Hoe kom ik weer binnen?",
+					"body": "<p>Gebruik <a href=\"/forgot-password\">Wachtwoord vergeten?</a> en typ het e-mailadres van je account. Je krijgt een e-mail met een link om een nieuw wachtwoord te kiezen.</p><p>Geen e-mail? Kijk in je spammap en wacht een paar minuten. De link werkt maar korte tijd.</p>"
+				},
+				{
+					"title": "Mag ik meer dan één Habbo hebben?",
+					"body": "<p>Het hotel staat een klein aantal accounts per verbinding toe. Extra accounts gebruiken om een ban te omzeilen, om vals te spelen bij games of wedstrijden, of om jezelf respect te geven, is tegen de regels.</p>"
+				}
+			]
+		},
+		{
+			"name": "ACCOUNTBEVEILIGING EN PERSOONLIJKE VEILIGHEID",
+			"articles": [
+				{
+					"title": "Hoe verander ik het e-mailadres van mijn account?",
+					"body": "<p>Ga naar <a href=\"/user/settings/account\">Accountinstellingen</a>, typ het nieuwe adres en je huidige wachtwoord en sla op. Vanaf dan gaan e-mails om je wachtwoord te herstellen naar het nieuwe adres.</p>"
+				},
+				{
+					"title": "Waarom moet ik mijn huidige wachtwoord invullen om het te veranderen?",
+					"body": "<p>Zodat niemand anders het kan veranderen. Vergeet je uit te loggen op de computer van iemand anders, dan kan die persoon je toch niet buitensluiten zonder je wachtwoord te kennen.</p>"
+				},
+				{
+					"title": "Hoe zet ik tweestapsverificatie aan?",
+					"body": "<p>Ga naar <a href=\"/user/settings/two-factor\">Instellingen → Tweestapsverificatie</a> en scan de code met een authenticator-app op je telefoon. Vanaf dan vraagt het inloggen naast je wachtwoord ook om een code uit die app.</p><p>Bewaar de herstelcodes op een veilige plek: je hebt ze nodig als je je telefoon kwijtraakt.</p>"
+				},
+				{
+					"title": "Waar kan ik zien waar mijn account is gebruikt?",
+					"body": "<p>Onder <a href=\"/user/settings/session-logs\">Instellingen → Sessielogboek</a> zie je wanneer en vanaf waar er op je account is ingelogd. Zie je iets wat je niet herkent? <a href=\"/user/settings/password\">Verander dan meteen je wachtwoord</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "TECHNISCHE PROBLEMEN EN VRAGEN",
+			"articles": [
+				{
+					"title": "Het hotel laadt niet. Wat kan ik doen?",
+					"body": "<ul><li>Laad de pagina opnieuw en probeer het nog eens.</li><li>Gebruik een up-to-date browser, zoals Chrome, Firefox, Edge of Safari.</li><li>Zet adblockers en browserextensies uit voor deze site.</li><li>Wis de cache van je browser.</li></ul><p>Werkt het nog steeds niet? <a href=\"/help-center/tickets/create\">Stuur een ticket</a> en vertel ons welke browser je gebruikt en wat je ziet.</p>"
+				},
+				{
+					"title": "Waarom zie ik niet al mijn meubi?",
+					"body": "<p>Je inventaris laat je meubi in pagina's zien: scroll naar beneden of gebruik de tabbladen om alles te zien. Meubi die je in een kamer hebt gezet, staat in die kamer en niet in je inventaris.</p><p>Is er echt meubi weg? <a href=\"/help-center/tickets/create\">Stuur een ticket</a> met de naam ervan en wanneer je het voor het laatst zag.</p>"
+				},
+				{
+					"title": "Waarom werken mijn teleporters niet?",
+					"body": "<p>Teleporters werken in gekoppelde paren. Controleer of ze allebei in een kamer staan, of je ze samen als paar hebt gekocht en of er niets voor hun deuren staat. Loop erin, wacht tot de deur dichtgaat en je komt uit bij de andere.</p>"
+				},
+				{
+					"title": "Ik heb meubi gekocht, maar ik heb het niet. Waar is het?",
+					"body": "<p>Meubi die je koopt, gaat naar je inventaris. Sluit de inventaris en open hem opnieuw, of verlaat het hotel en ga er weer in. Spullen die je op de website koopt, komen de volgende keer dat je het hotel in gaat.</p>"
+				},
+				{
+					"title": "Waarom ben ik teruggestuurd naar het Hotel View-scherm?",
+					"body": "<p>Dat gebeurt als de kamer waar je was gesloten of verwijderd is, als je eruit bent gezet, als je verbinding even weg was of als het hotel opnieuw is opgestart. Ga gewoon weer een kamer in.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO-FUNCTIES EN TOOLS",
+			"articles": [
+				{
+					"title": "Wat is de battle pass?",
+					"body": "<p>De <a href=\"/battle-pass\">battle pass</a> loopt in seizoenen. Voltooi missies in het hotel om punten te verdienen, ga omhoog in de levels en verzamel de beloningen van elk level. De beste spelers van een seizoen kunnen extra prijzen winnen.</p>"
+				},
+				{
+					"title": "Hoe werken prestaties?",
+					"body": "<p>Je verdient prestaties door te spelen: chatten, inrichten, games spelen, respect krijgen en nog veel meer. Elke prestatie geeft je een badge en punten voor je prestatiescore. Bekijk ze allemaal op de pagina <a href=\"/community/achievements\">prestaties</a>.</p>"
+				},
+				{
+					"title": "Hoe krijg ik badges?",
+					"body": "<p>Badges krijg je van prestaties, evenementen en wedstrijden, uit de shop en op speciale momenten in het hotel. In je inventaris kies je welke badges je draagt.</p>"
+				},
+				{
+					"title": "Waar vind ik evenementen?",
+					"body": "<p>De pagina <a href=\"/community/events\">evenementen</a> laat zien wat er binnenkort in het hotel gebeurt en welke kamers andere spelers promoten. Je kunt een herinnering aanvragen, dan laat het hotel je weten wanneer het evenement begint.</p>"
+				},
+				{
+					"title": "Hoe open ik een cadeau?",
+					"body": "<p>Zet het cadeau in je kamer, klik erop en kies <strong>Openen</strong>. Wat erin zat, gaat naar je kamer of je inventaris.</p>"
+				},
+				{
+					"title": "Waarom kan ik in sommige kamers niet handelen?",
+					"body": "<p>De eigenaar van een kamer bepaalt in de kamerinstellingen of er gehandeld mag worden. Sommige openbare kamers staan handelen helemaal niet toe. Ga naar een kamer waar handelen aan staat, of naar je eigen kamer.</p>"
+				},
+				{
+					"title": "Waarom kan ik niet horen wat mensen zeggen?",
+					"body": "<p>Je ziet alleen de chat van de kamer waar je bent. Als een Habbo naar iemand anders fluistert, zie jij dat niet, en Habbo's die je negeert zie je ook niet. Zie je van niemand chat? Laad het hotel dan opnieuw.</p>"
+				}
+			]
+		},
+		{
+			"name": "Gastenkamers",
+			"articles": [
+				{
+					"title": "Wat zijn rechten?",
+					"body": "<p>Een Habbo met rechten in jouw kamer kan daar meubi verplaatsen, neerzetten en oppakken, net als jij. Geef alleen rechten aan mensen die je vertrouwt: ze kunnen je hele kamer omgooien.</p>"
+				},
+				{
+					"title": "Hoe geef ik rechten aan een andere Habbo?",
+					"body": "<p>Klik in je kamer op de Habbo en kies <strong>Rechten geven</strong>. Je kunt ze op dezelfde manier weer afpakken, of de rechten van iedereen weghalen in de kamerinstellingen.</p>"
+				},
+				{
+					"title": "Hoe zet ik een wachtwoord of deurbel op mijn kamer?",
+					"body": "<p>Open de instellingen van je kamer en kies wie er binnen mag: iedereen, alleen met de deurbel (jij laat bezoekers binnen) of alleen met een wachtwoord. Sla de instellingen op.</p>"
+				},
+				{
+					"title": "Waarom kan ik mijn behang of vloer niet oppakken?",
+					"body": "<p>Behang, vloeren en uitzichten worden op de kamer aangebracht en kun je niet meer oppakken. Als je een nieuwe neerzet, vervangt die de oude.</p>"
+				},
+				{
+					"title": "Hoe kan ik mijn kamer verwijderen?",
+					"body": "<p>Open de kamerinstellingen en kies <strong>Kamer verwijderen</strong>. Pak eerst de meubi op die je wilt houden: meubi die nog in de kamer staat, kan verloren gaan als de kamer wordt verwijderd.</p>"
+				},
+				{
+					"title": "Welke regels gelden er in gastenkamers?",
+					"body": "<p>De <a href=\"/help-center/rules\">Habbo Way</a> geldt overal, ook in je eigen kamer. De eigenaar kan eigen kamerregels toevoegen, zoals niet handelen of een thema, en kan bezoekers die zich er niet aan houden eruit zetten of laten zwijgen.</p>"
+				}
+			]
+		},
+		{
+			"name": "Meubi",
+			"articles": [
+				{
+					"title": "Hoe koop ik meubi uit de Catalogus?",
+					"body": "<p>Open de Catalogus in het hotel, kies een pagina en klik op het item dat je wilt. Klik op <strong>Kopen</strong>: de prijs gaat van je credits of andere valuta af en de meubi gaat naar je inventaris.</p>"
+				},
+				{
+					"title": "Waar zijn de spullen die ik uit de Catalogus heb gekocht?",
+					"body": "<p>In je inventaris, onder het tabblad Meubi. Vanaf daar kun je ze naar een kamer slepen waar je rechten hebt.</p>"
+				},
+				{
+					"title": "Hoe gebruik ik meubi?",
+					"body": "<p>Dubbelklik op meubi om het te gebruiken: een lamp aanzetten, een dobbelsteen gooien of een hek openen. Klik één keer op meubi om de naam te zien en, in een kamer waar je rechten hebt, om het te verplaatsen, te draaien of op te pakken.</p>"
+				},
+				{
+					"title": "Hoe handel ik meubi?",
+					"body": "<p>Klik op de andere Habbo en kies <strong>Handelen</strong>. Jullie slepen allebei meubi in het handelsvenster, bekijken wat de ander aanbiedt en accepteren. De handel gaat pas door als jullie allebei twee keer hebben geaccepteerd.</p><p>Geef nooit eerst meubi in ruil voor een belofte: zulke handel kan niet ongedaan worden gemaakt.</p>"
+				},
+				{
+					"title": "Hoe weet ik wat een zeldzaam meubi waard is?",
+					"body": "<p>De pagina <a href=\"/values\">zeldzaamwaarden</a> laat de zeldzame meubi van het hotel zien, met hun waarde en wie ze heeft. Waarden veranderen, dus gebruik ze als richtlijn.</p>"
+				}
+			]
+		},
+		{
+			"name": "Je Habbo besturen",
+			"articles": [
+				{
+					"title": "Hoe loop, zit en lig ik?",
+					"body": "<p>Klik op een tegel om ernaartoe te lopen. Klik op een stoel om erop te zitten, of klik op je Habbo en kies <strong>Zitten</strong> om op de grond te gaan zitten. Klik op een bed om erop te liggen.</p>"
+				},
+				{
+					"title": "Hoe dans ik?",
+					"body": "<p>Klik op je Habbo en kies <strong>Dansen</strong>. Habbo Club-leden kunnen uit meer dansjes kiezen. Loop of klik op Stop met dansen om te stoppen.</p>"
+				},
+				{
+					"title": "Hoe zwaai ik?",
+					"body": "<p>Klik op je Habbo en kies <strong>Zwaaien</strong>, of typ o/ in de chat.</p>"
+				},
+				{
+					"title": "Hoe verander ik de badge die ik draag?",
+					"body": "<p>Open je inventaris en ga naar het tabblad Badges. Klik op een badge en kies ervoor om hem te dragen; klik op een badge die je draagt om hem af te doen. Andere Habbo's zien je badges als ze op je klikken.</p>"
+				},
+				{
+					"title": "Hoe verander ik mijn uiterlijk?",
+					"body": "<p>Klik op je Habbo en kies <strong>Uiterlijk veranderen</strong>. Kies kleren, haar en kleuren en sla op. Sommige kleren zijn alleen voor Habbo Club-leden.</p>"
+				},
+				{
+					"title": "Hoe verander ik mijn motto?",
+					"body": "<p>Klik op je Habbo en typ een nieuw motto onder je naam, of verander het onder <a href=\"/user/settings/account\">Accountinstellingen</a>. Je motto moet zich aan de Habbo Way houden.</p>"
+				},
+				{
+					"title": "Hoe fluister en schreeuw ik?",
+					"body": "<p>Om te fluisteren klik je op een Habbo en kies je <strong>Fluisteren</strong>: alleen die Habbo ziet je bericht. Om te schreeuwen houd je Shift ingedrukt terwijl je op Enter drukt.</p>"
+				},
+				{
+					"title": "Hoe typ ik hartjes en andere symbolen?",
+					"body": "<p>Je kunt symbolen en emoji gewoon in de chat typen of plakken, zoals ♥ ★ ☺ ♪. Symbolen die door het woordfilter van het hotel worden geblokkeerd, worden niet getoond.</p>"
+				},
+				{
+					"title": "Hoe voeg ik vrienden toe?",
+					"body": "<p>Klik op een Habbo en kies <strong>Vraag als vriend</strong>. Als hij accepteert, zie je hem in je vriendenlijst en kun je hem volgen naar de kamer waar hij is.</p>"
+				}
+			]
+		}
+	]
+}

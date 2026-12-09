@@ -2,8 +2,13 @@
 	import { enhance } from '$app/forms';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { NameCheck } from '#lib/nameCheck.svelte.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { RegisterData, RegisterForm } from '#lib/theme.ts';
+	import PasswordInput from '../components/reception/PasswordInput.svelte';
 	import Modal from '../components/reception/Modal.svelte';
+	import PasswordMatch from '../components/reception/PasswordMatch.svelte';
+	import PasswordRules from '../components/reception/PasswordRules.svelte';
 	import Reception from '../components/reception/Reception.svelte';
 	import T from '../components/reception/T.svelte';
 
@@ -31,6 +36,8 @@
 	let busy = $state(false);
 	let localError = $state<string | null>(null);
 	let captcha = $state<{ reset: () => void }>();
+	// Whether the Habbo name is free, asked while it is typed.
+	const nameCheck = new NameCheck();
 
 	const looks = $derived(data.looks[gender] as readonly string[]);
 	const look = $derived(looks[Math.min(lookIndex, looks.length - 1)] ?? '');
@@ -60,8 +67,11 @@
 		event.preventDefault();
 		localError = null;
 		if (!credentialsValid) return;
-		if (password !== confirm) {
-			localError = t('The two passwords do not match.');
+		// The server's password rules are checked here already, so the player does not fill in the second step for nothing.
+		const problem = newPasswordError(password, confirm);
+		if (problem) {
+			localError = t(problem);
+			document.getElementById(problem === 'The two passwords do not match.' ? 'register-confirm' : 'register-password')?.focus();
 			return;
 		}
 		step = 'avatar';
@@ -85,7 +95,7 @@
 <Reception {data}>
 	<Modal title={t('Habbo Details')} titleId="register-dialog-title" closeLabel={t('Close')} dialogClass={step === 'avatar' ? 'dialog-avatar' : ''}>
 		{#if step === 'credentials'}
-			<form class="card-body octane-card-content-shell" autocomplete="on" onsubmit={next}>
+			<form class="card-body octane-card-content-shell" autocomplete="on" onsubmit={next} oninput={() => (localError = null)}>
 				<div class="register-intro octane-card-panel">
 					<T text={t("Let's create your account. Enter your email and pick a password.")} />
 				</div>
@@ -96,11 +106,13 @@
 				</div>
 				<div class="field">
 					<label for="register-password"><T text={t('Password')} /></label>
-					<input id="register-password" name="password" type="password" maxlength="128" autocomplete="new-password" bind:value={password} />
+					<PasswordInput id="register-password" name="password" autocomplete="new-password" bind:value={password} describedby="register-password-rules" />
+					<PasswordRules id="register-password-rules" {password} />
 				</div>
 				<div class="field">
 					<label for="register-confirm"><T text={t('Confirm password')} /></label>
-					<input id="register-confirm" name="confirm" type="password" maxlength="128" autocomplete="new-password" bind:value={confirm} />
+					<PasswordInput id="register-confirm" name="confirm" autocomplete="new-password" bind:value={confirm} />
+					<PasswordMatch {password} repeat={confirm} />
 				</div>
 				{#if credentialsError}<div class="error-line">{credentialsError}</div>{/if}
 				<div class="step-footer">
@@ -113,8 +125,14 @@
 				class="card-body octane-card-content-shell"
 				method="POST"
 				autocomplete="on"
-				use:enhance={() => {
+				use:enhance={({ cancel }) => {
 					localError = null;
+					if (nameCheck.state === 'taken') {
+						localError = nameCheck.message;
+						cancel();
+						document.getElementById('register-username')?.focus();
+						return;
+					}
 					busy = true;
 					return async ({ result, update }) => {
 						busy = false;
@@ -134,7 +152,10 @@
 					<T text={t("Now it's time to make your own Habbo character! To make your own Habbo, please start by choosing your Habbo Name.")} />
 				</div>
 				<div class="field">
-					<input id="register-username" name="username" type="text" maxlength="16" autocomplete="username" placeholder={t('HabboName')} bind:value={username} />
+					<input id="register-username" name="username" type="text" maxlength="16" autocomplete="username" placeholder={t('HabboName')} bind:value={username} oninput={() => nameCheck.check(username)} aria-describedby="register-username-check" />
+					<p id="register-username-check" class="name-check" class:is-met={nameCheck.state === 'free'} class:is-empty={nameCheck.state !== 'free' && nameCheck.state !== 'taken'} aria-live="polite">
+						{#if nameCheck.state === 'taken'}<span class="password-rule-mark">✗</span> <T text={nameCheck.message ?? ''} />{:else if nameCheck.state === 'free'}<span class="password-rule-mark">✓</span> <T text={t('This name is free.')} />{/if}
+					</p>
 				</div>
 
 				<div class="gender-row">

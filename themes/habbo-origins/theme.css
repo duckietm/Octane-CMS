@@ -9,13 +9,13 @@
 
 @font-face {
 	font-family: "Volter Origins";
-	src: url("./assets/Volter.ttf") format("truetype");
+	src: url("./assets/Volter.woff2") format("woff2");
 	font-weight: 400;
 }
 
 @font-face {
 	font-family: "Volter Origins";
-	src: url("./assets/Volter-Bold.ttf") format("truetype");
+	src: url("./assets/Volter-Bold.woff2") format("woff2");
 	font-weight: 700;
 }
 

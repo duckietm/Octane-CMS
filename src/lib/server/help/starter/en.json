@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobbas",
+			"articles": [
+				{
+					"title": "What do Hobbas do?",
+					"body": "<p>Hobbas are experienced players who help keep :hotel friendly and fun. They answer questions from new Habbos, keep an eye on public rooms and step in when someone breaks the <a href=\"/help-center/rules\">Habbo Way</a>.</p><p>A Hobba can warn a player, send an alert or mute someone for a short while. Bigger problems are passed on to the hotel staff.</p>"
+				},
+				{
+					"title": "How do I know someone is a Hobba?",
+					"body": "<p>Hobbas wear the Hobba badge and are listed on the <a href=\"/community/staff\">Staff</a> and <a href=\"/community/teams\">Teams</a> pages. If someone says they are a Hobba but you cannot find them there, they are not one.</p><p>A real Hobba will never ask for your password, your email address or your furni.</p>"
+				},
+				{
+					"title": "What if I see a Hobba being inappropriate or I don't agree with their alert or mute? Can I report them?",
+					"body": "<p>Yes. Hobbas have to follow the Habbo Way too. If you think a Hobba treated you unfairly, <a href=\"/help-center/tickets/create\">send us a ticket</a> with their name, the room, the time and what happened.</p><p>The staff read every report about a Hobba. We do not tell anyone who sent it.</p>"
+				},
+				{
+					"title": "Can I report hacking incidents and stuff like that to Hobbas?",
+					"body": "<p>Hobbas cannot look into accounts, so they cannot help with a stolen account, scams or missing furni. Please <a href=\"/help-center/tickets/create\">send a ticket</a> to the staff instead and tell us as much as you can: your Habbo name, what happened and when.</p><p>If someone else got into your account, change your password straight away on the <a href=\"/user/settings/password\">Password</a> page.</p>"
+				},
+				{
+					"title": "How do you pick Hobbas? I can't see an application anywhere.",
+					"body": "<p>The staff look for friendly, helpful players who know the hotel well and follow the Habbo Way. When the hotel is looking for new helpers, it is posted in the news and on the <a href=\"/community/staff-applications\">staff applications</a> page.</p><p>When there is no open application, there is nothing to apply for yet. Asking a Hobba or staff member for the job will not help.</p>"
+				},
+				{
+					"title": "What's the difference between Hobbas and staff?",
+					"body": "<p>Hobbas are volunteers who help players in the hotel itself. The staff run the hotel: they handle tickets, bans and appeals, account problems and events.</p><p>If a Hobba cannot help you, they will point you to the staff.</p>"
+				},
+				{
+					"title": "Can Hobbas ban me?",
+					"body": "<p>Hobbas can send alerts, warn you and mute you for a short time. Longer sanctions and bans are decided by the staff, after they have looked at what happened.</p><p>Read more in <a href=\"/help-center/search?query=appeal\">Bans and appeals information</a>.</p>"
+				},
+				{
+					"title": "Do Hobbas get paid or get free items?",
+					"body": "<p>No. Hobbas are volunteers who help because they like the hotel and its players. A Hobba who asks you for credits or furni in return for help is breaking the rules: please <a href=\"/help-center/tickets/create\">report it</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "Terms of Service and Contact",
+			"articles": [
+				{
+					"title": "How do I create tickets for assistance?",
+					"body": "<p>Log in and go to <a href=\"/help-center/tickets/create\">Submit a request</a>. Choose the subject that fits best, give the ticket a short title and describe your problem. Add your Habbo name, room names and times where they help.</p><p>You can follow your ticket and the staff's answers under <a href=\"/help-center/requests\">My requests</a>. Please send one ticket per problem.</p>"
+				},
+				{
+					"title": "How do I contact the hotel staff?",
+					"body": "<p>The best way is a <a href=\"/help-center/tickets/create\">ticket</a>: every ticket is read, and you can see the answer on the website. You can find the staff team on the <a href=\"/community/staff\">Staff</a> page.</p><p>Please do not send the same question to several staff members in the hotel: it does not make the answer come faster.</p>"
+				},
+				{
+					"title": "Infringements Policy",
+					"body": "<p>If something in :hotel uses your work, name or trademark without your permission (a room, a picture, a group or a fansite link), <a href=\"/help-center/tickets/create\">send us a ticket</a>. Tell us what it is, where we can find it and why it is yours.</p><p>We look at every report and remove what breaks the rules.</p>"
+				},
+				{
+					"title": "Cookie Policy",
+					"body": "<p>The website uses a few cookies it needs to work: one that keeps you logged in, one that remembers your language and one that remembers your cookie choice.</p><p>Other cookies, for example from a captcha or statistics, are only used when you allow them. You can change your choice at any time with <strong>Cookie settings</strong> at the bottom of every page.</p>"
+				},
+				{
+					"title": "Hotel rules",
+					"body": "<p>Everybody in :hotel follows the same rules, the <a href=\"/help-center/rules\">Habbo Way</a>. Read them before you start: breaking them can lead to a mute, a warning or a ban.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO PURCHASES AND CURRENCIES",
+			"articles": [
+				{
+					"title": "Does it cost to play Habbo?",
+					"body": "<p>No. Making a Habbo, chatting, visiting rooms and building your own room are free. In the <a href=\"/shop\">shop</a> you can buy extras, such as currency and memberships, but you never have to.</p>"
+				},
+				{
+					"title": "How can I purchase credits and Habbo Club?",
+					"body": "<p>Log in and open the <a href=\"/shop\">shop</a>. Pick a package and pay with one of the payment methods the shop shows. You can also top up your website balance with a voucher code under <a href=\"/shop/prepaid\">Prepaid</a>.</p><p>Always buy in the shop of the website itself: never pay another player for credits.</p>"
+				},
+				{
+					"title": "How do I redeem a voucher code?",
+					"body": "<p>Go to <a href=\"/shop/prepaid\">Prepaid</a> in the shop, type the code exactly as you got it and press Redeem. The value is added to your balance straight away.</p><p>Each code can be used once. If a code does not work, check for typing mistakes, then <a href=\"/help-center/tickets/create\">send a ticket</a>.</p>"
+				},
+				{
+					"title": "When do I get my purchased items?",
+					"body": "<p>Straight away. If you are in the hotel at that moment, you may be taken out of it for a moment so the items can be added: just enter the hotel again.</p><p>Everything you bought is listed in your <a href=\"/shop/history\">purchase history</a>.</p>"
+				},
+				{
+					"title": "Something went wrong with my purchase. What do I do?",
+					"body": "<p>First check your <a href=\"/shop/history\">purchase history</a> and enter the hotel again. If the purchase is not there, or you paid but got nothing, <a href=\"/help-center/tickets/create\">send a ticket</a> with the date, the package and, if you have it, the payment reference.</p>"
+				}
+			]
+		},
+		{
+			"name": "COMMUNITY AND MODERATION",
+			"articles": [
+				{
+					"title": "How can I report another player?",
+					"body": "<p>In the hotel, click the Habbo and choose <strong>Report</strong>, or use the help button to call for help. A Hobba or staff member will look at it.</p><p>For something that happened earlier, or outside a room, <a href=\"/help-center/tickets/create\">send a ticket</a> with the Habbo's name, the room and the time.</p>"
+				},
+				{
+					"title": "Why has my room name been changed to unacceptable to Hotel Management?",
+					"body": "<p>A room name or description that breaks the <a href=\"/help-center/rules\">Habbo Way</a> (bad language, personal details, links to other sites or adverts) is replaced by the staff.</p><p>You can give your room a new name in its settings, as long as it follows the rules. Doing it again can lead to a sanction.</p>"
+				},
+				{
+					"title": "Bans and appeals information in Habbo",
+					"body": "<p>When you are banned, the website shows the type of ban, the reason and when it ends. A short ban ends by itself.</p><p>If you think the ban is a mistake, you can appeal once with a <a href=\"/help-center/tickets/create\">ticket</a>: tell us your Habbo name and why you think the ban is wrong. Making a new account to get around a ban makes the ban longer.</p>"
+				},
+				{
+					"title": "Our moderation system",
+					"body": "<p>Hobbas and staff keep an eye on the hotel. Most problems end with a friendly word. When someone keeps breaking the rules, the steps are a warning, a mute, a short ban and, for serious or repeated cases, a long or permanent ban.</p><p>Everything the staff do is noted on the account, so it is clear what happened before.</p>"
+				},
+				{
+					"title": "Safety Tips",
+					"body": "<ul><li>Never give your password to anyone, not even to staff.</li><li>Do not share your real name, address, phone number or school.</li><li>Do not meet people from the hotel in real life.</li><li>Do not click links from strangers.</li><li>Report anyone who makes you feel uncomfortable.</li></ul><p>More tips are on the <a href=\"/safety\">Safety</a> page.</p>"
+				},
+				{
+					"title": "Habbo Way",
+					"body": "<p>The Habbo Way is the set of rules for everybody in :hotel: be friendly, keep it clean, keep your personal details to yourself and play fair. You can read all the rules on the <a href=\"/help-center/rules\">rules</a> page.</p>"
+				}
+			]
+		},
+		{
+			"name": "ACCOUNT ISSUES AND SANCTIONS",
+			"articles": [
+				{
+					"title": "How can I change my Habbo name?",
+					"body": "<p>When the hotel allows it, you can change your name once under <a href=\"/user/settings/account\">Account settings</a>. The new name has to be free and follow the Habbo Way.</p><p>If you do not see the name field there, name changes are not open for your account.</p>"
+				},
+				{
+					"title": "How do I change my password?",
+					"body": "<p>Log in and go to <a href=\"/user/settings/password\">Settings → Password</a>. Type your current password, then the new one twice.</p><p>A good password has at least 12 characters, with upper and lower case letters, a number and a symbol. Do not use it anywhere else.</p>"
+				},
+				{
+					"title": "I forgot my password. How do I get back in?",
+					"body": "<p>Use <a href=\"/forgot-password\">Forgotten your password?</a> and type the email address of your account. You get an email with a link to choose a new password.</p><p>No email? Check your spam folder and wait a few minutes. The link only works for a short time.</p>"
+				},
+				{
+					"title": "Can I have more than one Habbo?",
+					"body": "<p>The hotel allows a small number of accounts per connection. Using extra accounts to get around a ban, to cheat in games or competitions, or to give yourself respects is against the rules.</p>"
+				}
+			]
+		},
+		{
+			"name": "ACCOUNT SECURITY AND PERSONAL SAFETY",
+			"articles": [
+				{
+					"title": "How do I change the email address on my account?",
+					"body": "<p>Go to <a href=\"/user/settings/account\">Account settings</a>, type the new address and your current password, and save. From then on, password reset emails go to the new address.</p>"
+				},
+				{
+					"title": "Why do I have to enter my current password to change it?",
+					"body": "<p>So nobody else can change it. If you forget to log out on someone else's computer, they still cannot lock you out of your account without knowing your password.</p>"
+				},
+				{
+					"title": "How do I turn on two-factor authentication?",
+					"body": "<p>Go to <a href=\"/user/settings/two-factor\">Settings → Two factor</a> and scan the code with an authenticator app on your phone. From then on, logging in asks for a code from that app as well as your password.</p><p>Keep the recovery codes somewhere safe: you need them if you lose your phone.</p>"
+				},
+				{
+					"title": "Where can I see where my account was used?",
+					"body": "<p>Under <a href=\"/user/settings/session-logs\">Settings → Session logs</a> you can see when and from where your account logged in. If you see something you do not recognise, <a href=\"/user/settings/password\">change your password</a> straight away.</p>"
+				}
+			]
+		},
+		{
+			"name": "TECHNICAL PROBLEMS AND QUESTIONS",
+			"articles": [
+				{
+					"title": "The hotel won't load. What can I do?",
+					"body": "<ul><li>Reload the page and try again.</li><li>Use an up-to-date browser, such as Chrome, Firefox, Edge or Safari.</li><li>Switch off ad blockers and browser extensions for this site.</li><li>Clear your browser's cache.</li></ul><p>Still not working? <a href=\"/help-center/tickets/create\">Send a ticket</a> and tell us your browser and what you see.</p>"
+				},
+				{
+					"title": "Why can't I see all my furni?",
+					"body": "<p>Your inventory shows your furni in pages: scroll down or use the tabs to see everything. Furni you placed in a room is in that room, not in your inventory.</p><p>If furni is really missing, <a href=\"/help-center/tickets/create\">send a ticket</a> with its name and when you last saw it.</p>"
+				},
+				{
+					"title": "Why don't my teleports work?",
+					"body": "<p>Teleports work in linked pairs. Check that both are placed in rooms, that you bought them together as a pair and that nothing stands in front of their doors. Walk in, wait for the door to close and you arrive at the other one.</p>"
+				},
+				{
+					"title": "I've bought furni, but it's not in my hand. Where is it?",
+					"body": "<p>Furni you buy goes to your inventory. Close and open the inventory, or leave the hotel and enter it again. Items bought on the website arrive the next time you enter the hotel.</p>"
+				},
+				{
+					"title": "Why have I been returned to the Hotel View page?",
+					"body": "<p>This happens when the room you were in was closed or deleted, when you were kicked out of it, when your connection was lost for a moment or when the hotel restarted. Just enter a room again.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO FEATURES AND TOOLS",
+			"articles": [
+				{
+					"title": "What is the battle pass?",
+					"body": "<p>The <a href=\"/battle-pass\">battle pass</a> runs in seasons. Complete missions in the hotel to earn points, go up the tiers and collect the rewards of each tier. The best players of a season can win extra prizes.</p>"
+				},
+				{
+					"title": "How do achievements work?",
+					"body": "<p>You earn achievements by playing: chatting, decorating, playing games, getting respects and much more. Each one gives you a badge and points for your achievement score. See them all on the <a href=\"/community/achievements\">achievements</a> page.</p>"
+				},
+				{
+					"title": "How do I get badges?",
+					"body": "<p>Badges come from achievements, events and competitions, the shop and special moments in the hotel. You can choose which badges you wear in your inventory.</p>"
+				},
+				{
+					"title": "Where can I find events?",
+					"body": "<p>The <a href=\"/community/events\">events</a> page lists what is coming up in the hotel and the rooms other players are promoting. You can ask for a reminder, and the hotel tells you when the event starts.</p>"
+				},
+				{
+					"title": "How do I open a present?",
+					"body": "<p>Place the present in your room, click it and choose <strong>Open</strong>. What was inside goes to your room or your inventory.</p>"
+				},
+				{
+					"title": "Why can't I trade in some rooms?",
+					"body": "<p>The owner of a room decides whether trading is allowed there, in the room settings. Some public rooms do not allow trading at all. Go to a room where trading is on, or to your own room.</p>"
+				},
+				{
+					"title": "Why can't I hear what people say?",
+					"body": "<p>You only see chat from the room you are in. A Habbo who whispers to someone else is not shown to you, and you do not see Habbos you have ignored. If nobody's chat shows, reload the hotel.</p>"
+				}
+			]
+		},
+		{
+			"name": "Guest Rooms",
+			"articles": [
+				{
+					"title": "What are rights?",
+					"body": "<p>A Habbo with rights in your room can move, place and pick up furni there, just like you. Only give rights to people you trust: they can rearrange your whole room.</p>"
+				},
+				{
+					"title": "How do I give rights to another Habbo?",
+					"body": "<p>In your room, click the Habbo and choose <strong>Give rights</strong>. You can take them back in the same way, or remove everyone's rights in the room settings.</p>"
+				},
+				{
+					"title": "How do I put a password or doorbell on my room?",
+					"body": "<p>Open your room's settings and choose who may enter: everyone, only with the doorbell (you let visitors in), or only with a password. Save the settings.</p>"
+				},
+				{
+					"title": "Why can't I pick up my wallpaper or floor?",
+					"body": "<p>Wallpaper, floors and landscapes are applied to the room and cannot be picked up again. Placing a new one replaces the old one.</p>"
+				},
+				{
+					"title": "How can I delete my room?",
+					"body": "<p>Open the room settings and choose <strong>Delete room</strong>. Pick up the furni you want to keep first: furni still in a room may be lost when the room is deleted.</p>"
+				},
+				{
+					"title": "What rules are there in guest rooms?",
+					"body": "<p>The <a href=\"/help-center/rules\">Habbo Way</a> applies everywhere, also in your own room. The owner can add room rules of their own, such as no trading or a theme, and can kick or mute visitors who do not follow them.</p>"
+				}
+			]
+		},
+		{
+			"name": "Furni",
+			"articles": [
+				{
+					"title": "How do I buy Catalogue furni?",
+					"body": "<p>Open the Catalogue in the hotel, pick a page and click the item you want. Press <strong>Buy</strong>: the price is taken from your credits or other currency, and the furni goes to your inventory.</p>"
+				},
+				{
+					"title": "Where are the items I bought from the Catalogue?",
+					"body": "<p>In your inventory, under the Furni tab. From there you can drag them into a room where you have rights.</p>"
+				},
+				{
+					"title": "How do I interact with furni?",
+					"body": "<p>Double-click furni to use it: switch a lamp on, roll a dice or open a gate. Click furni once to see its name and, in a room where you have rights, to move, rotate or pick it up.</p>"
+				},
+				{
+					"title": "How do I trade furniture?",
+					"body": "<p>Click the other Habbo and choose <strong>Trade</strong>. Both of you drag furni into the trade window, check what the other offers and accept. The trade only goes through when both have accepted twice.</p><p>Never give furni first in return for a promise: such trades cannot be undone.</p>"
+				},
+				{
+					"title": "How do I know what a rare is worth?",
+					"body": "<p>The <a href=\"/values\">rare values</a> page lists the rares of the hotel with their value and who owns them. Values change, so use them as a guide.</p>"
+				}
+			]
+		},
+		{
+			"name": "Controlling Your Habbo",
+			"articles": [
+				{
+					"title": "How do I walk, sit and lay down?",
+					"body": "<p>Click a tile to walk there. Click a chair to sit on it, or click your Habbo and choose <strong>Sit</strong> to sit on the floor. Click a bed to lay down on it.</p>"
+				},
+				{
+					"title": "How do I dance?",
+					"body": "<p>Click your Habbo and choose <strong>Dance</strong>. Habbo Club members can choose from more dances. Walk or click Stop dancing to stop.</p>"
+				},
+				{
+					"title": "How do I wave?",
+					"body": "<p>Click your Habbo and choose <strong>Wave</strong>, or type o/ in the chat.</p>"
+				},
+				{
+					"title": "How do I change the badge I'm wearing?",
+					"body": "<p>Open your inventory and go to the Badges tab. Click a badge and choose to wear it; click a badge you are wearing to take it off. Other Habbos see your badges when they click you.</p>"
+				},
+				{
+					"title": "How do I change my look?",
+					"body": "<p>Click your Habbo and choose <strong>Change looks</strong>. Pick clothes, hair and colours, then save. Some clothes are only for Habbo Club members.</p>"
+				},
+				{
+					"title": "How do I change my motto?",
+					"body": "<p>Click your Habbo and type a new motto under your name, or change it under <a href=\"/user/settings/account\">Account settings</a>. Your motto has to follow the Habbo Way.</p>"
+				},
+				{
+					"title": "How do I whisper and shout?",
+					"body": "<p>To whisper, click a Habbo and choose <strong>Whisper</strong>: only that Habbo sees your message. To shout, hold Shift while you press Enter.</p>"
+				},
+				{
+					"title": "How do I type hearts and other symbols?",
+					"body": "<p>You can type or paste symbols and emoji straight into the chat, such as ♥ ★ ☺ ♪. Symbols that the hotel's word filter blocks are not shown.</p>"
+				},
+				{
+					"title": "How do I add friends?",
+					"body": "<p>Click a Habbo and choose <strong>Ask to be a friend</strong>. When they accept, you see them in your friends list and can follow them to the room they are in.</p>"
+				}
+			]
+		}
+	]
+}

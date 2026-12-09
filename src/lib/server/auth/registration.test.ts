@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordProblems, phpRegex, REGISTRATION_LOOKS, validateRegistration, type RegistrationInput } from './registration';
+import { passwordProblems, phpRegex, REGISTRATION_LOOKS, usernameFormatError, validateRegistration, type RegistrationInput } from './registration';
 
 const valid: RegistrationInput = {
 	username: 'Alice_01',
@@ -44,5 +44,14 @@ describe('registration rules', () => {
 		expect(phpRegex('/^[a-z]+$/i').test('ABC')).toBe(true);
 		expect(phpRegex('not a regex').source).toBe('^[a-zA-Z0-9_.-]+$');
 		expect(phpRegex('/(unclosed/').source).toBe('^[a-zA-Z0-9_.-]+$');
+	});
+
+	it('checks the form of a name the same way for the live check and for registering', () => {
+		const pattern = phpRegex('/^[a-zA-Z0-9_.-]+$/');
+		expect(usernameFormatError('Fresh.Name99', pattern)).toBeNull();
+		expect(usernameFormatError('', pattern)).toBe('The username field is required.');
+		expect(usernameFormatError('bad name!', pattern)).toBe('The username field format is invalid.');
+		expect(usernameFormatError('x'.repeat(26), pattern)).toBe('The username field must not be greater than 25 characters.');
+		expect(validateRegistration({ ...valid, username: 'bad name!' }, pattern).username).toBe(usernameFormatError('bad name!', pattern));
 	});
 });

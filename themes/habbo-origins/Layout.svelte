@@ -6,7 +6,8 @@
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
+	import HelpShell from './components/help/HelpShell.svelte';
 	import type { Snippet } from 'svelte';
 
 	/**
@@ -36,7 +37,7 @@
 		...(battlePassOn(data.themeSettings) && data.user ? [{ href: '/battle-pass', label: 'Battle pass', match: '/battle-pass' }] : []),
 		{ href: '/shop', label: 'Shop', match: '/shop' },
 		{ href: '/leaderboard', label: 'Leaderboards', match: '/leaderboard' },
-		{ href: data.user ? '/help-center' : '/help-center/rules', label: 'Help center', match: '/help-center' }
+		{ href: data.user || helpArticlesOn(data.themeSettings) ? '/help-center' : '/help-center/rules', label: 'Help center', match: '/help-center' }
 	]);
 	const matches = (tab: Tab) => (tab.match === '/' ? path === '/' : path === tab.match || path.startsWith(tab.match === '/community/article' ? tab.match : `${tab.match}/`));
 	/** The most specific tab that matches is the active one (News over Community on /community/articles). */
@@ -54,12 +55,17 @@
 	let failure = $state<{ loginError?: string; username?: string } | null>(null);
 	let captcha = $state<{ reset: () => void }>();
 	const hasCaptcha = $derived(!!(data.captcha.turnstile || data.captcha.recaptcha));
+	/** With the help articles on, the help center has its own look (as the Origins help site), without the hotel frame. */
+	const helpSite = $derived(helpArticlesOn(data.themeSettings) && (path === '/help-center' || path.startsWith('/help-center/')));
 </script>
 
 <svelte:head>
 	<title>{data.site.hotelName}</title>
 </svelte:head>
 
+{#if helpSite}
+	<HelpShell {data}>{@render children()}</HelpShell>
+{:else}
 <div class={['ho', design?.background && 'ho-has-design-bg']} style:--ho-design-bg={design?.background ? `url("${design.background}")` : undefined} style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
 	<!-- The Origins top bar: the login (or the player's buttons) and Play, over the whole width. -->
 	<header class="ho-topbar">
@@ -218,3 +224,4 @@
 		</div>
 	</footer>
 </div>
+{/if}

@@ -1,0 +1,218 @@
+/* What the CMS needs on top of the Prime stylesheets. */
+
+/* The wrapper stands in for <body>: it fills the window, the real body only keeps the Prime base colour. */
+body:has(> div > .hp-body),
+body:has(.hp-body) {
+	margin: 0;
+	padding: 0;
+	background: var(--hp-global-bg-base, #010403);
+	font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.hp-body {
+	display: flow-root;
+	/* The real <body> is a flex column (app.html): the wrapper takes its whole width and height. */
+	flex: 1 0 auto;
+	width: 100%;
+}
+
+/* Pages that come from Atom-Theme (not drawn by Prime yet) sit below the floating navigation bar, on a Prime card. */
+.hp-page > .hp-fallback {
+	width: min(100% - 56px, 1320px);
+	margin: 0 auto;
+	padding: 132px 0 72px;
+}
+
+.hp-fallback__card {
+	border-radius: 24px;
+	background: linear-gradient(180deg, rgba(18, 28, 21, 0.9), rgba(8, 14, 10, 0.86));
+	border: 1px solid rgba(255, 255, 255, 0.075);
+	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.33);
+	padding: 26px;
+	color: #e9f1e7;
+}
+
+@media (max-width: 640px) {
+	.hp-page > .hp-fallback {
+		width: min(100% - 24px, 1320px);
+		padding-top: 104px;
+	}
+}
+
+.hp-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.hp-fallback-notice {
+	width: min(100% - 56px, 1320px);
+	margin: 120px auto -96px;
+	position: relative;
+	z-index: 2;
+	padding: 14px 18px;
+	border-radius: 16px;
+	background: rgba(var(--prime-accent-rgb), 0.14);
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.32);
+	color: var(--prime-accent-hover);
+	font-weight: 800;
+}
+
+.hp-footer-prime__bottom .hp-footer-prime__cookies {
+	/* A button that looks like the footer links next to it. */
+	padding: 7px 9px;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: #98a393;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.hp-footer-prime__bottom .hp-footer-prime__cookies:hover {
+	color: #fff;
+	background: rgba(255, 255, 255, 0.045);
+}
+
+.hp-footer-prime__languages {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hp-footer-prime__languages a[aria-current] {
+	color: var(--prime-accent-hover);
+}
+
+/* Atom-Theme sets "* { font-family: poppins }". Prime is Inter: everything inherits it from .hp-body, at the lowest
+   specificity, so the Prime stylesheets' own fonts (monospace codes) still win. */
+:where(.hp-body) :where(*) {
+	font-family: inherit;
+}
+
+/* The elevated navigation (hubbo-prime-navigation-elevated.css) gives every action button the same dark fill, which
+   left Register with dark text on dark: it gets the accent fill of "Enter hotel". */
+@media (min-width: 1181px) {
+	.hp-navbar .hp-action--register {
+		color: #071005;
+		border-color: rgba(var(--prime-accent-rgb), 0.65);
+		background: linear-gradient(135deg, var(--hp-green-2), var(--hp-green));
+		box-shadow: 0 12px 24px rgba(var(--prime-accent-rgb), 0.24), inset 0 1px rgba(255, 255, 255, 0.35);
+	}
+}
+
+/* The CMS cookie banner and its settings window (CookieConsent.svelte) in the Prime glass look. */
+body:has(.hp-body) .occ-banner {
+	background: linear-gradient(180deg, rgba(15, 20, 17, 0.94), rgba(7, 10, 8, 0.96));
+	border-top: 1px solid rgba(var(--prime-accent-rgb, 142, 219, 50), 0.22);
+	box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+	backdrop-filter: blur(18px);
+	color: #dfe8dd;
+	font-family: Inter, system-ui, sans-serif;
+}
+
+body:has(.hp-body) .occ-dialog {
+	background: #0d120f;
+	color: #dfe8dd;
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 20px;
+	font-family: Inter, system-ui, sans-serif;
+}
+
+body:has(.hp-body) .occ-head,
+body:has(.hp-body) .occ-foot {
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+body:has(.hp-body) .occ-btn {
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.06);
+	color: #fff;
+	font-weight: 800;
+}
+
+body:has(.hp-body) .occ-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+body:has(.hp-body) .occ-btn-main {
+	border-color: rgba(var(--prime-accent-rgb, 142, 219, 50), 0.65);
+	background: linear-gradient(135deg, var(--prime-accent-hover, #a6e65a), var(--prime-accent, #8edb32));
+	color: #071005;
+}
+
+body:has(.hp-body) .occ-btn-plain {
+	border-color: transparent;
+	background: none;
+}
+
+body:has(.hp-body) .occ-link {
+	color: var(--prime-accent-hover, #a6e65a);
+}
+
+/* Longer words in other languages ("Home pagina", "Bestenliste") stay on one line in the navigation bar. */
+.hp-navbar .hp-nav-link > span:not(.hp-nav-icon),
+.hp-navbar .hp-action {
+	white-space: nowrap;
+}
+
+/* No gap above the footer: pages darken towards their bottom with their own background, and a footer margin let
+   the lighter backdrop show through as a strip between the page and the footer. Pages keep their own bottom padding. */
+.hp-body.hubbo-prime-body > .hubbo-site-shell + .hp-footer-prime {
+	margin-top: 0 !important;
+}
+
+/* Front page "What is happening": the head-only picture is pulled up so the whole head shows in its frame
+   (the old rule pushed it down, cutting off the face). */
+.hp-body .hp-index-activity__avatar img {
+	width: 52px;
+	height: auto;
+	transform: translateY(-10px);
+	image-rendering: pixelated;
+}
+
+/* Login fields: clearer text, and no light-blue box when the browser fills in a saved username or password
+   (autofill paints its own background; an inset shadow in the field colour covers it, the text stays light). */
+.hp-body .hp-index-field__control input {
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	color: #f5faf2;
+	caret-color: var(--prime-accent-hover, #9be15d);
+	/* Clear of the line between the icon and the text. */
+	padding-left: 14px !important;
+}
+.hp-body .hp-index-field__control input::placeholder {
+	color: rgba(210, 223, 207, 0.42);
+	font-weight: 600;
+}
+.hp-body .hp-index-field__control input[type='password'] {
+	letter-spacing: 0.18em;
+}
+.hp-body .hp-index-field__control input[type='password']::placeholder {
+	letter-spacing: 0.01em;
+}
+.hp-body input:-webkit-autofill,
+.hp-body input:-webkit-autofill:hover,
+.hp-body input:-webkit-autofill:focus,
+.hp-body input:-webkit-autofill:active {
+	-webkit-text-fill-color: #f5faf2 !important;
+	caret-color: #f5faf2;
+	-webkit-box-shadow: 0 0 0 1000px #050a07 inset !important;
+	box-shadow: 0 0 0 1000px #050a07 inset !important;
+	transition: background-color 9999s ease-out 0s;
+}
+.hp-body input:autofill {
+	background-color: transparent !important;
+}

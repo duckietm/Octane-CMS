@@ -3,9 +3,13 @@
 	import Input from '#theme/components/form/Input.svelte';
 	import Label from '#theme/components/form/Label.svelte';
 	import PrimaryButton from '#theme/components/form/PrimaryButton.svelte';
+	import PasswordMatch from '#theme/components/form/PasswordMatch.svelte';
+	import PasswordRules from '#theme/components/form/PasswordRules.svelte';
 	import SocialButtons from '#theme/components/SocialButtons.svelte';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { NameCheck } from '#lib/nameCheck.svelte.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { RegisterData, RegisterForm } from '#lib/theme.ts';
 
 	let { data, form }: { data: RegisterData; form: RegisterForm } = $props();
@@ -15,9 +19,23 @@
 	let look = $state('');
 	let busy = $state(false);
 	let captcha = $state<{ reset: () => void }>();
+	let username = $state('');
+	// Whether the name is free, asked while it is typed.
+	const nameCheck = new NameCheck();
+	let password = $state('');
+	let repeat = $state('');
+	// A password the server would refuse is not sent: the first rule it misses shows under the field.
+	let passwordError = $state<string | null>(null);
+	const checkPassword = (cancel: () => void) => {
+		const problem = newPasswordError(password, repeat);
+		passwordError = problem ? t()(problem) : null;
+		if (problem) cancel();
+		return !problem;
+	};
 
 	$effect(() => {
 		if (form?.values) {
+			username = form.values.username ?? username;
 			gender = form.values.gender === 'F' ? 'F' : 'M';
 			look = form.values.look ?? '';
 		}
@@ -48,7 +66,14 @@
 				<form
 					method="POST"
 					class="w-full lg:max-w-[420px]"
-					use:enhance={() => {
+					oninput={() => (passwordError = null)}
+					use:enhance={({ cancel }) => {
+						if (nameCheck.state === 'taken') {
+							cancel();
+							document.getElementById('username')?.focus();
+							return;
+						}
+						if (!checkPassword(cancel)) return;
 						busy = true;
 						return async ({ result, update }) => {
 							busy = false;
@@ -68,7 +93,8 @@
 
 					<div>
 						<Label for="username">{t()('Username')}</Label>
-						<Input name="username" value={form?.values?.username ?? ''} placeholder={t()('Username')} autofocus error={errors.username} autocomplete="username" />
+						<Input name="username" bind:value={username} oninput={() => nameCheck.check(username)} placeholder={t()('Username')} autofocus error={(nameCheck.state === 'taken' ? nameCheck.message : null) ?? errors.username} autocomplete="username" />
+						{#if nameCheck.state === 'free'}<p class="mt-1 flex items-center gap-x-1 text-xs text-green-600 dark:text-green-500" aria-live="polite"><span class="w-3 flex-none text-center font-bold">✓</span>{t()('This name is free.')}</p>{/if}
 						<p class="mt-1 text-xs text-gray-500">
 							{t()('Your username is what you will have to use, when logging into :hotel. It is also what other users will know you as, so make sure you select a username that you like!', { hotel: data.site.hotelName })}
 						</p>
@@ -82,12 +108,13 @@
 					<div class="mt-4 flex flex-col gap-y-6 rounded-md bg-[#efefef] p-3 dark:bg-gray-800">
 						<div>
 							<Label for="password">{t()('Password')}</Label>
-							<Input name="password" type="password" placeholder={t()('Choose a secure password')} error={errors.password} autocomplete="new-password" />
-							<p class="mt-1 text-xs text-gray-500">{t()('At least 12 characters, with upper and lower case letters, a number and a symbol.')}</p>
+							<Input name="password" type="password" bind:value={password} placeholder={t()('Choose a secure password')} error={passwordError ?? errors.password} autocomplete="new-password" />
+							<PasswordRules id="password-rules" {password} />
 						</div>
 						<div>
 							<Label for="password_confirmation">{t()('Repeat Password')}</Label>
-							<Input name="password_confirmation" type="password" placeholder={t()('Repeat your chosen password')} autocomplete="new-password" />
+							<Input name="password_confirmation" type="password" bind:value={repeat} placeholder={t()('Repeat your chosen password')} autocomplete="new-password" />
+							<PasswordMatch {password} {repeat} />
 						</div>
 					</div>
 

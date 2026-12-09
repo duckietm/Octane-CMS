@@ -5,6 +5,8 @@
 	import SocialLinks from '#theme/components/SocialLinks.svelte';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { NameCheck } from '#lib/nameCheck.svelte.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { RegisterData, RegisterForm } from '#lib/theme.ts';
 
 	/** Join for free: one-click sign-up, then name, email, password, look and the rules, with the hotel art beside it. */
@@ -16,9 +18,15 @@
 	let look = $state('');
 	let busy = $state(false);
 	let captcha = $state<{ reset: () => void }>();
+	// A password the server would refuse is not sent: the first rule it misses shows under the field.
+	let passwordError = $state<string | null>(null);
+	// Whether the name is free, asked while it is typed.
+	const nameCheck = new NameCheck();
+	let username = $state('');
 
 	$effect(() => {
 		if (form?.values) {
+			username = form.values.username ?? username;
 			gender = form.values.gender === 'F' ? 'F' : 'M';
 			look = form.values.look ?? '';
 		}
@@ -43,7 +51,20 @@
 				method="POST"
 				class="hb-reg-form"
 				novalidate
-				use:enhance={() => {
+				oninput={() => (passwordError = null)}
+				use:enhance={({ formData, cancel }) => {
+					if (nameCheck.state === 'taken') {
+						cancel();
+						document.getElementById('username')?.focus();
+						return;
+					}
+					const problem = newPasswordError(String(formData.get('password') ?? ''), String(formData.get('password_confirmation') ?? ''));
+					passwordError = problem ? t()(problem) : null;
+					if (problem) {
+						cancel();
+						document.getElementById(problem === 'The two passwords do not match.' ? 'password_confirmation' : 'password')?.focus();
+						return;
+					}
 					busy = true;
 					return async ({ result, update }) => {
 						busy = false;
@@ -64,8 +85,10 @@
 				<fieldset class="hb-reg-field">
 					<label for="username">{t()('Username')}</label>
 					<p>{t()('Your username is what you will have to use, when logging into :hotel. It is also what other users will know you as, so make sure you select a username that you like!', { hotel })}</p>
-					<input id="username" name="username" class="hb-input" value={form?.values?.username ?? ''} autocomplete="username" autocapitalize="none" spellcheck="false" aria-invalid={errors.username ? 'true' : undefined} />
-					{#if errors.username}<p class="hb-reg-error">{errors.username}</p>{/if}
+					<input id="username" name="username" class="hb-input" bind:value={username} oninput={() => nameCheck.check(username)} autocomplete="username" autocapitalize="none" spellcheck="false" aria-invalid={errors.username || nameCheck.state === 'taken' ? 'true' : undefined} />
+					{#if nameCheck.state === 'taken'}<p class="hb-reg-error" aria-live="polite">{nameCheck.message}</p>
+					{:else if nameCheck.state === 'free'}<p class="hb-pw-match" aria-live="polite">✓ {t()('This name is free.')}</p>
+					{:else if errors.username}<p class="hb-reg-error">{errors.username}</p>{/if}
 				</fieldset>
 
 				<fieldset class="hb-reg-field">
@@ -76,7 +99,7 @@
 				</fieldset>
 
 				<div class="hb-reg-box">
-					<PasswordFields error={errors.password ?? null} />
+					<PasswordFields error={passwordError ?? errors.password ?? null} />
 				</div>
 
 				<div class="hb-reg-box hb-reg-field" role="radiogroup" aria-labelledby="look-title">

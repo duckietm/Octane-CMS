@@ -1,3 +1,4 @@
+import { seedHelpArticles } from './help/seed';
 import { sql, type Kysely } from 'kysely';
 import type { Database } from './db/schema';
 import defaultHomeItems from './homes/defaultItems.json';
@@ -869,6 +870,23 @@ export const MIGRATIONS: Migration[] = [
 		// starts with these columns) is not added twice; a table or column this emulator does not have is skipped.
 		up: async (db) => {
 			for (const [table, name, columns] of PAGE_INDEXES) await addIndex(db, table, name, columns);
+		}
+	},
+	{
+		id: 49,
+		name: 'help articles',
+		// The help center's articles in sections, every name, title and text per language (English is shown where a
+		// language has none). A new hotel starts with a set of starter articles in every language of the site.
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			await create(db, 'octane_cms_help_sections', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, position INT NOT NULL DEFAULT 0, ${stamps}`);
+			await create(db, 'octane_cms_help_section_texts', `section_id INT UNSIGNED NOT NULL, locale VARCHAR(5) NOT NULL, name VARCHAR(120) NOT NULL,
+				PRIMARY KEY (section_id, locale)`);
+			await create(db, 'octane_cms_help_articles', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, section_id INT UNSIGNED NOT NULL, position INT NOT NULL DEFAULT 0,
+				published TINYINT(1) NOT NULL DEFAULT 1, ${stamps}, INDEX octane_cms_help_articles_section (section_id, published, position)`);
+			await create(db, 'octane_cms_help_article_texts', `article_id INT UNSIGNED NOT NULL, locale VARCHAR(5) NOT NULL, title VARCHAR(255) NOT NULL, body MEDIUMTEXT NOT NULL,
+				PRIMARY KEY (article_id, locale), INDEX octane_cms_help_article_texts_locale (locale)`);
+			await seedHelpArticles(db);
 		}
 	}
 ];

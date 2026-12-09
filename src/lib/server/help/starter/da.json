@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobbas",
+			"articles": [
+				{
+					"title": "Hvad laver Hobbas?",
+					"body": "<p>Hobbas er erfarne spillere, der hjælper med at gøre :hotel venligt og sjovt. De svarer på spørgsmål fra nye Habbos, holder øje med de offentlige rum og griber ind, når nogen bryder <a href=\"/help-center/rules\">Habbo Way</a>.</p><p>En Hobba kan advare en spiller, sende en besked eller gøre nogen tavs i kort tid. Større problemer bliver sendt videre til hotellets staff.</p>"
+				},
+				{
+					"title": "Hvordan ved jeg, om nogen er Hobba?",
+					"body": "<p>Hobbas har Hobba-badget på og står på siderne <a href=\"/community/staff\">Staff</a> og <a href=\"/community/teams\">Teams</a>. Hvis nogen siger, at de er Hobba, men du ikke kan finde dem der, så er de ikke.</p><p>En rigtig Hobba vil aldrig spørge om din adgangskode, din e-mailadresse eller dine møbler.</p>"
+				},
+				{
+					"title": "Hvad hvis en Hobba opfører sig dårligt, eller jeg er uenig i deres advarsel eller tavshed? Kan jeg anmelde dem?",
+					"body": "<p>Ja. Hobbas skal også følge Habbo Way. Hvis du synes, en Hobba har behandlet dig uretfærdigt, så <a href=\"/help-center/tickets/create\">send os en ticket</a> med deres navn, rummet, tidspunktet og hvad der skete.</p><p>Staff læser alle anmeldelser af Hobbas. Vi fortæller aldrig nogen, hvem der har sendt den.</p>"
+				},
+				{
+					"title": "Kan jeg fortælle Hobbas om hacking og den slags?",
+					"body": "<p>Hobbas kan ikke se ind i konti, så de kan ikke hjælpe med en stjålet konto, svindel eller forsvundne møbler. <a href=\"/help-center/tickets/create\">Send i stedet en ticket</a> til staff, og fortæl os så meget du kan: dit Habbo-navn, hvad der skete og hvornår.</p><p>Hvis en anden er kommet ind på din konto, så skift din adgangskode med det samme på siden <a href=\"/user/settings/password\">Adgangskode</a>.</p>"
+				},
+				{
+					"title": "Hvordan vælger I Hobbas? Jeg kan ikke finde en ansøgning nogen steder.",
+					"body": "<p>Staff kigger efter venlige og hjælpsomme spillere, der kender hotellet godt og følger Habbo Way. Når hotellet søger nye hjælpere, bliver det skrevet i nyhederne og på siden <a href=\"/community/staff-applications\">staff-ansøgninger</a>.</p><p>Hvis der ikke er en åben ansøgning, er der ikke noget at søge endnu. Det hjælper ikke at spørge en Hobba eller nogen fra staff om jobbet.</p>"
+				},
+				{
+					"title": "Hvad er forskellen på Hobbas og staff?",
+					"body": "<p>Hobbas er frivillige, der hjælper spillerne inde på hotellet. Staff driver hotellet: de tager sig af tickets, bans og klager, problemer med konti og events.</p><p>Hvis en Hobba ikke kan hjælpe dig, viser de dig videre til staff.</p>"
+				},
+				{
+					"title": "Kan Hobbas banne mig?",
+					"body": "<p>Hobbas kan sende beskeder, advare dig og gøre dig tavs i kort tid. Længere straffe og bans bliver besluttet af staff, efter de har set på, hvad der skete.</p><p>Læs mere i <a href=\"/help-center/search?query=klage\">Information om bans og klager</a>.</p>"
+				},
+				{
+					"title": "Får Hobbas løn eller gratis ting?",
+					"body": "<p>Nej. Hobbas er frivillige, der hjælper, fordi de kan lide hotellet og spillerne. En Hobba, der beder dig om credits eller møbler for at hjælpe, bryder reglerne: <a href=\"/help-center/tickets/create\">anmeld det</a>, tak.</p>"
+				}
+			]
+		},
+		{
+			"name": "Vilkår og kontakt",
+			"articles": [
+				{
+					"title": "Hvordan laver jeg en ticket for at få hjælp?",
+					"body": "<p>Log ind og gå til <a href=\"/help-center/tickets/create\">Send en forespørgsel</a>. Vælg det emne, der passer bedst, giv din ticket en kort titel og beskriv dit problem. Skriv dit Habbo-navn, rumnavne og tidspunkter, hvis det hjælper.</p><p>Du kan følge din ticket og staffs svar under <a href=\"/help-center/requests\">Mine forespørgsler</a>. Send én ticket per problem.</p>"
+				},
+				{
+					"title": "Hvordan kontakter jeg hotellets staff?",
+					"body": "<p>Den bedste måde er en <a href=\"/help-center/tickets/create\">ticket</a>: alle tickets bliver læst, og du kan se svaret på hjemmesiden. Du kan finde staff-holdet på siden <a href=\"/community/staff\">Staff</a>.</p><p>Send ikke det samme spørgsmål til flere fra staff inde på hotellet: svaret kommer ikke hurtigere af det.</p>"
+				},
+				{
+					"title": "Politik om krænkelser",
+					"body": "<p>Hvis noget på :hotel bruger dit arbejde, dit navn eller dit varemærke uden din tilladelse (et rum, et billede, en gruppe eller et link til en fansite), så <a href=\"/help-center/tickets/create\">send os en ticket</a>. Fortæl os, hvad det er, hvor vi kan finde det, og hvorfor det er dit.</p><p>Vi kigger på alle anmeldelser og fjerner det, der bryder reglerne.</p>"
+				},
+				{
+					"title": "Cookiepolitik",
+					"body": "<p>Hjemmesiden bruger nogle få cookies, som den skal bruge for at virke: én der holder dig logget ind, én der husker dit sprog og én der husker dit cookievalg.</p><p>Andre cookies, for eksempel fra en captcha eller statistik, bliver kun brugt, hvis du tillader dem. Du kan altid ændre dit valg med <strong>Cookie-indstillinger</strong> nederst på hver side.</p>"
+				},
+				{
+					"title": "Hotellets regler",
+					"body": "<p>Alle på :hotel følger de samme regler, <a href=\"/help-center/rules\">Habbo Way</a>. Læs dem, før du starter: hvis du bryder dem, kan du blive gjort tavs, få en advarsel eller et ban.</p>"
+				}
+			]
+		},
+		{
+			"name": "KØB OG VALUTA PÅ HABBO",
+			"articles": [
+				{
+					"title": "Koster det noget at spille Habbo?",
+					"body": "<p>Nej. Det er gratis at lave en Habbo, chatte, besøge rum og bygge dit eget rum. I <a href=\"/shop\">butikken</a> kan du købe ekstra ting, som valuta og medlemskaber, men du skal aldrig.</p>"
+				},
+				{
+					"title": "Hvordan køber jeg credits og Habbo Club?",
+					"body": "<p>Log ind og åbn <a href=\"/shop\">butikken</a>. Vælg en pakke og betal med en af de betalingsmetoder, butikken viser. Du kan også fylde din saldo op på hjemmesiden med en værdikode under <a href=\"/shop/prepaid\">Forudbetalt</a>.</p><p>Køb altid i hjemmesidens egen butik: betal aldrig en anden spiller for credits.</p>"
+				},
+				{
+					"title": "Hvordan indløser jeg en værdikode?",
+					"body": "<p>Gå til <a href=\"/shop/prepaid\">Forudbetalt</a> i butikken, skriv koden præcis som du fik den, og tryk på Indløs. Værdien bliver lagt på din saldo med det samme.</p><p>Hver kode kan kun bruges én gang. Hvis en kode ikke virker, så tjek for tastefejl og <a href=\"/help-center/tickets/create\">send derefter en ticket</a>.</p>"
+				},
+				{
+					"title": "Hvornår får jeg de ting, jeg har købt?",
+					"body": "<p>Med det samme. Hvis du er på hotellet lige der, bliver du måske sendt ud et øjeblik, så tingene kan blive tilføjet: gå bare ind på hotellet igen.</p><p>Alt, hvad du har købt, står i din <a href=\"/shop/history\">købshistorik</a>.</p>"
+				},
+				{
+					"title": "Noget gik galt med mit køb. Hvad gør jeg?",
+					"body": "<p>Tjek først din <a href=\"/shop/history\">købshistorik</a>, og gå ind på hotellet igen. Hvis købet ikke står der, eller du har betalt men ikke fået noget, så <a href=\"/help-center/tickets/create\">send en ticket</a> med datoen, pakken og betalingsreferencen, hvis du har den.</p>"
+				}
+			]
+		},
+		{
+			"name": "FÆLLESSKAB OG MODERATION",
+			"articles": [
+				{
+					"title": "Hvordan anmelder jeg en anden spiller?",
+					"body": "<p>Klik på Habboen inde på hotellet og vælg <strong>Anmeld</strong>, eller brug hjælpeknappen til at kalde på hjælp. En Hobba eller en fra staff kigger på det.</p><p>Hvis det skete tidligere, eller uden for et rum, så <a href=\"/help-center/tickets/create\">send en ticket</a> med Habboens navn, rummet og tidspunktet.</p>"
+				},
+				{
+					"title": "Hvorfor er mit rums navn blevet ændret til uacceptabelt af hotellets ledelse?",
+					"body": "<p>Et rumnavn eller en beskrivelse, der bryder <a href=\"/help-center/rules\">Habbo Way</a> (grimt sprog, personlige oplysninger, links til andre sider eller reklamer), bliver skiftet ud af staff.</p><p>Du kan give dit rum et nyt navn i rummets indstillinger, så længe det følger reglerne. Gør du det igen, kan du få en straf.</p>"
+				},
+				{
+					"title": "Information om bans og klager på Habbo",
+					"body": "<p>Når du er bannet, viser hjemmesiden, hvilken slags ban det er, grunden og hvornår det slutter. Et kort ban slutter af sig selv.</p><p>Hvis du mener, at dit ban er en fejl, kan du klage én gang med en <a href=\"/help-center/tickets/create\">ticket</a>: fortæl os dit Habbo-navn, og hvorfor du mener, at banet er forkert. Hvis du laver en ny konto for at komme uden om et ban, bliver banet længere.</p>"
+				},
+				{
+					"title": "Vores moderationssystem",
+					"body": "<p>Hobbas og staff holder øje med hotellet. De fleste problemer bliver løst med et venligt ord. Når nogen bliver ved med at bryde reglerne, er trinene en advarsel, tavshed, et kort ban og, ved alvorlige eller gentagne tilfælde, et langt eller permanent ban.</p><p>Alt, hvad staff gør, bliver noteret på kontoen, så det er tydeligt, hvad der er sket før.</p>"
+				},
+				{
+					"title": "Sikkerhedstips",
+					"body": "<ul><li>Giv aldrig din adgangskode til nogen, heller ikke til staff.</li><li>Del ikke dit rigtige navn, din adresse, dit telefonnummer eller din skole.</li><li>Mød ikke folk fra hotellet i det virkelige liv.</li><li>Klik ikke på links fra fremmede.</li><li>Anmeld alle, der får dig til at føle dig utilpas.</li></ul><p>Der er flere tips på siden <a href=\"/safety\">Sikkerhed</a>.</p>"
+				},
+				{
+					"title": "Habbo Way",
+					"body": "<p>Habbo Way er reglerne for alle på :hotel: vær venlig, hold en pæn tone, hold dine personlige oplysninger for dig selv og spil fair. Du kan læse alle reglerne på siden <a href=\"/help-center/rules\">regler</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "KONTOPROBLEMER OG STRAFFE",
+			"articles": [
+				{
+					"title": "Hvordan skifter jeg mit Habbo-navn?",
+					"body": "<p>Når hotellet tillader det, kan du skifte dit navn én gang under <a href=\"/user/settings/account\">Kontoindstillinger</a>. Det nye navn skal være ledigt og følge Habbo Way.</p><p>Hvis du ikke kan se navnefeltet der, er navneskift ikke åbent for din konto.</p>"
+				},
+				{
+					"title": "Hvordan skifter jeg min adgangskode?",
+					"body": "<p>Log ind og gå til <a href=\"/user/settings/password\">Indstillinger → Adgangskode</a>. Skriv din nuværende adgangskode og derefter den nye to gange.</p><p>En god adgangskode har mindst 12 tegn med store og små bogstaver, et tal og et symbol. Brug den ikke andre steder.</p>"
+				},
+				{
+					"title": "Jeg har glemt min adgangskode. Hvordan kommer jeg ind igen?",
+					"body": "<p>Brug <a href=\"/forgot-password\">Glemt din adgangskode?</a> og skriv din kontos e-mailadresse. Du får en e-mail med et link, hvor du kan vælge en ny adgangskode.</p><p>Ingen e-mail? Tjek din spam-mappe og vent et par minutter. Linket virker kun i kort tid.</p>"
+				},
+				{
+					"title": "Må jeg have mere end én Habbo?",
+					"body": "<p>Hotellet tillader et lille antal konti per forbindelse. Det er imod reglerne at bruge ekstra konti til at komme uden om et ban, snyde i spil eller konkurrencer eller give dig selv respekt.</p>"
+				}
+			]
+		},
+		{
+			"name": "KONTOSIKKERHED OG PERSONLIG SIKKERHED",
+			"articles": [
+				{
+					"title": "Hvordan skifter jeg e-mailadressen på min konto?",
+					"body": "<p>Gå til <a href=\"/user/settings/account\">Kontoindstillinger</a>, skriv den nye adresse og din nuværende adgangskode, og gem. Derefter bliver e-mails til nulstilling af adgangskoden sendt til den nye adresse.</p>"
+				},
+				{
+					"title": "Hvorfor skal jeg skrive min nuværende adgangskode for at skifte den?",
+					"body": "<p>Så ingen andre kan skifte den. Hvis du glemmer at logge ud på en andens computer, kan de stadig ikke låse dig ude af din konto uden at kende din adgangskode.</p>"
+				},
+				{
+					"title": "Hvordan slår jeg totrinsbekræftelse til?",
+					"body": "<p>Gå til <a href=\"/user/settings/two-factor\">Indstillinger → Totrinsbekræftelse</a> og scan koden med en godkendelsesapp på din telefon. Derefter skal du bruge en kode fra appen og din adgangskode, når du logger ind.</p><p>Gem gendannelseskoderne et sikkert sted: du skal bruge dem, hvis du mister din telefon.</p>"
+				},
+				{
+					"title": "Hvor kan jeg se, hvor min konto er blevet brugt?",
+					"body": "<p>Under <a href=\"/user/settings/session-logs\">Indstillinger → Sessionslog</a> kan du se, hvornår og hvorfra der er logget ind på din konto. Hvis du ser noget, du ikke kender, så <a href=\"/user/settings/password\">skift din adgangskode</a> med det samme.</p>"
+				}
+			]
+		},
+		{
+			"name": "TEKNISKE PROBLEMER OG SPØRGSMÅL",
+			"articles": [
+				{
+					"title": "Hotellet vil ikke indlæse. Hvad kan jeg gøre?",
+					"body": "<ul><li>Genindlæs siden og prøv igen.</li><li>Brug en opdateret browser, som Chrome, Firefox, Edge eller Safari.</li><li>Slå adblockere og browserudvidelser fra for denne side.</li><li>Ryd din browsers cache.</li></ul><p>Virker det stadig ikke? <a href=\"/help-center/tickets/create\">Send en ticket</a> og fortæl os, hvilken browser du bruger, og hvad du ser.</p>"
+				},
+				{
+					"title": "Hvorfor kan jeg ikke se alle mine møbler?",
+					"body": "<p>Dit inventar viser dine møbler på flere sider: scroll ned eller brug fanerne for at se det hele. Møbler, du har stillet i et rum, er i det rum og ikke i dit inventar.</p><p>Hvis et møbel virkelig er væk, så <a href=\"/help-center/tickets/create\">send en ticket</a> med dets navn, og hvornår du sidst så det.</p>"
+				},
+				{
+					"title": "Hvorfor virker mine teleportere ikke?",
+					"body": "<p>Teleportere virker i forbundne par. Tjek at begge står i et rum, at du har købt dem sammen som et par, og at der ikke står noget foran dørene. Gå ind, vent til døren lukker, og så kommer du frem ved den anden.</p>"
+				},
+				{
+					"title": "Jeg har købt et møbel, men jeg har det ikke. Hvor er det?",
+					"body": "<p>Møbler, du køber, kommer i dit inventar. Luk og åbn inventaret, eller forlad hotellet og gå ind igen. Ting, der er købt på hjemmesiden, kommer næste gang du går ind på hotellet.</p>"
+				},
+				{
+					"title": "Hvorfor er jeg blevet sendt tilbage til hotelvisningen?",
+					"body": "<p>Det sker, når rummet, du var i, blev lukket eller slettet, når du blev smidt ud af det, når din forbindelse forsvandt et øjeblik, eller når hotellet blev genstartet. Gå bare ind i et rum igen.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO-FUNKTIONER OG VÆRKTØJER",
+			"articles": [
+				{
+					"title": "Hvad er battle passet?",
+					"body": "<p><a href=\"/battle-pass\">Battle passet</a> kører i sæsoner. Klar missioner på hotellet for at få point, stige i niveau og hente belønningerne for hvert niveau. De bedste spillere i en sæson kan vinde ekstra præmier.</p>"
+				},
+				{
+					"title": "Hvordan virker præstationer?",
+					"body": "<p>Du får præstationer ved at spille: chatte, indrette, spille spil, få respekt og meget mere. Hver præstation giver dig et badge og point til din præstationsscore. Se dem alle på siden <a href=\"/community/achievements\">præstationer</a>.</p>"
+				},
+				{
+					"title": "Hvordan får jeg badges?",
+					"body": "<p>Badges får du fra præstationer, events og konkurrencer, butikken og særlige øjeblikke på hotellet. Du kan vælge, hvilke badges du har på, i dit inventar.</p>"
+				},
+				{
+					"title": "Hvor kan jeg finde events?",
+					"body": "<p>Siden <a href=\"/community/events\">events</a> viser, hvad der snart sker på hotellet, og hvilke rum andre spillere reklamerer for. Du kan bede om en påmindelse, så siger hotellet til, når eventet starter.</p>"
+				},
+				{
+					"title": "Hvordan åbner jeg en gave?",
+					"body": "<p>Stil gaven i dit rum, klik på den og vælg <strong>Åbn</strong>. Det, der var i gaven, kommer i dit rum eller dit inventar.</p>"
+				},
+				{
+					"title": "Hvorfor kan jeg ikke bytte i nogle rum?",
+					"body": "<p>Ejeren af et rum bestemmer i rummets indstillinger, om man må bytte der. Nogle offentlige rum tillader slet ikke bytte. Gå til et rum, hvor bytte er slået til, eller til dit eget rum.</p>"
+				},
+				{
+					"title": "Hvorfor kan jeg ikke se, hvad folk siger?",
+					"body": "<p>Du ser kun chat fra det rum, du er i. Når en Habbo hvisker til en anden, kan du ikke se det, og du ser heller ikke Habbos, du har ignoreret. Hvis ingen chat vises, så genindlæs hotellet.</p>"
+				}
+			]
+		},
+		{
+			"name": "Gæsterum",
+			"articles": [
+				{
+					"title": "Hvad er rettigheder?",
+					"body": "<p>En Habbo med rettigheder i dit rum kan flytte, stille og samle møbler op der, præcis som dig. Giv kun rettigheder til folk, du stoler på: de kan lave hele dit rum om.</p>"
+				},
+				{
+					"title": "Hvordan giver jeg rettigheder til en anden Habbo?",
+					"body": "<p>Klik på Habboen i dit rum og vælg <strong>Giv rettigheder</strong>. Du kan tage dem tilbage på samme måde eller fjerne alles rettigheder i rummets indstillinger.</p>"
+				},
+				{
+					"title": "Hvordan sætter jeg adgangskode eller dørklokke på mit rum?",
+					"body": "<p>Åbn dit rums indstillinger og vælg, hvem der må komme ind: alle, kun med dørklokke (du lukker gæsterne ind) eller kun med adgangskode. Gem indstillingerne.</p>"
+				},
+				{
+					"title": "Hvorfor kan jeg ikke samle mit tapet eller gulv op?",
+					"body": "<p>Tapet, gulve og landskaber bliver sat på rummet og kan ikke samles op igen. Når du sætter et nyt på, erstatter det det gamle.</p>"
+				},
+				{
+					"title": "Hvordan sletter jeg mit rum?",
+					"body": "<p>Åbn rummets indstillinger og vælg <strong>Slet rum</strong>. Saml først de møbler op, du vil beholde: møbler, der stadig er i rummet, kan forsvinde, når rummet bliver slettet.</p>"
+				},
+				{
+					"title": "Hvilke regler gælder i gæsterum?",
+					"body": "<p><a href=\"/help-center/rules\">Habbo Way</a> gælder overalt, også i dit eget rum. Ejeren kan lave sine egne regler for rummet, som ingen bytte eller et tema, og kan smide gæster ud eller gøre dem tavse, hvis de ikke følger dem.</p>"
+				}
+			]
+		},
+		{
+			"name": "Møbler",
+			"articles": [
+				{
+					"title": "Hvordan køber jeg møbler i kataloget?",
+					"body": "<p>Åbn kataloget på hotellet, vælg en side og klik på den ting, du vil have. Tryk på <strong>Køb</strong>: prisen bliver trukket fra dine credits eller en anden valuta, og møblet kommer i dit inventar.</p>"
+				},
+				{
+					"title": "Hvor er de ting, jeg har købt i kataloget?",
+					"body": "<p>I dit inventar under fanen Møbler. Derfra kan du trække dem ind i et rum, hvor du har rettigheder.</p>"
+				},
+				{
+					"title": "Hvordan bruger jeg møbler?",
+					"body": "<p>Dobbeltklik på et møbel for at bruge det: tænd en lampe, kast en terning eller åbn en låge. Klik én gang på et møbel for at se dets navn og, i et rum hvor du har rettigheder, for at flytte, dreje eller samle det op.</p>"
+				},
+				{
+					"title": "Hvordan bytter jeg møbler?",
+					"body": "<p>Klik på den anden Habbo og vælg <strong>Byt</strong>. I trækker begge møbler ind i byttevinduet, tjekker hvad den anden tilbyder og accepterer. Byttet går kun igennem, når I begge har accepteret to gange.</p><p>Giv aldrig møbler først for et løfte: sådan en byttehandel kan ikke laves om.</p>"
+				},
+				{
+					"title": "Hvordan ved jeg, hvad en rare er værd?",
+					"body": "<p>Siden <a href=\"/values\">rare-værdier</a> viser hotellets rares med deres værdi, og hvem der ejer dem. Værdierne ændrer sig, så brug dem som en rettesnor.</p>"
+				}
+			]
+		},
+		{
+			"name": "Styr din Habbo",
+			"articles": [
+				{
+					"title": "Hvordan går, sidder og ligger jeg?",
+					"body": "<p>Klik på en flise for at gå derhen. Klik på en stol for at sætte dig på den, eller klik på din Habbo og vælg <strong>Sid</strong> for at sidde på gulvet. Klik på en seng for at lægge dig i den.</p>"
+				},
+				{
+					"title": "Hvordan danser jeg?",
+					"body": "<p>Klik på din Habbo og vælg <strong>Dans</strong>. Habbo Club-medlemmer kan vælge mellem flere danse. Gå eller klik på Stop med at danse for at stoppe.</p>"
+				},
+				{
+					"title": "Hvordan vinker jeg?",
+					"body": "<p>Klik på din Habbo og vælg <strong>Vink</strong>, eller skriv o/ i chatten.</p>"
+				},
+				{
+					"title": "Hvordan skifter jeg det badge, jeg har på?",
+					"body": "<p>Åbn dit inventar og gå til fanen Badges. Klik på et badge og vælg at tage det på; klik på et badge, du har på, for at tage det af. Andre Habbos ser dine badges, når de klikker på dig.</p>"
+				},
+				{
+					"title": "Hvordan ændrer jeg mit udseende?",
+					"body": "<p>Klik på din Habbo og vælg <strong>Skift udseende</strong>. Vælg tøj, hår og farver, og gem. Noget tøj er kun for Habbo Club-medlemmer.</p>"
+				},
+				{
+					"title": "Hvordan ændrer jeg mit motto?",
+					"body": "<p>Klik på din Habbo og skriv et nyt motto under dit navn, eller skift det under <a href=\"/user/settings/account\">Kontoindstillinger</a>. Dit motto skal følge Habbo Way.</p>"
+				},
+				{
+					"title": "Hvordan hvisker og råber jeg?",
+					"body": "<p>For at hviske skal du klikke på en Habbo og vælge <strong>Hvisk</strong>: kun den Habbo ser din besked. For at råbe skal du holde Shift nede, mens du trykker på Enter.</p>"
+				},
+				{
+					"title": "Hvordan skriver jeg hjerter og andre symboler?",
+					"body": "<p>Du kan skrive eller indsætte symboler og emojis direkte i chatten, som ♥ ★ ☺ ♪. Symboler, som hotellets ordfilter blokerer, bliver ikke vist.</p>"
+				},
+				{
+					"title": "Hvordan tilføjer jeg venner?",
+					"body": "<p>Klik på en Habbo og vælg <strong>Bliv venner</strong>. Når de accepterer, kan du se dem på din venneliste og følge dem til det rum, de er i.</p>"
+				}
+			]
+		}
+	]
+}

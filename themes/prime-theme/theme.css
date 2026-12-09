@@ -1,0 +1,20 @@
+@import "../Atom-Theme/theme.css";
+
+/*
+ * prime-theme: Hubbo Prime (the AtomCMS dusk theme). A dark page with the hotel picture behind it, glass cards, one
+ * accent colour (housekeeping: Theme settings) with lighter / darker shades, a floating navigation bar and Inter.
+ *
+ * The Prime stylesheets are kept as they were (css/), with two changes: their body selectors are .hp-body (the
+ * layout's wrapper, which carries the page context classes the old layout put on <body>), and their images come
+ * from /themes/prime-theme/images. The stylesheets of single pages are imported by those pages.
+ */
+@import "./css/hubbo-prime.css";
+@import "./css/hubbo-unity.css";
+@import "./css/horizon-notifications.css";
+@import "./css/hubbo-identity.css";
+@import "./css/hubbo-prime-background.css";
+@import "./css/hubbo-prime-design-system.css";
+@import "./css/hubbo-prime-public-contexts.css";
+@import "./css/hubbo-prime-navigation-elevated.css";
+@import "./css/hubbo-prime-seasonal.css";
+@import "./prime.css";

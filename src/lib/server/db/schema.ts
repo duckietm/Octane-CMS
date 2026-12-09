@@ -558,6 +558,37 @@ export interface WebsiteHelpCenterCategoriesTable {
 	small_box: number;
 }
 
+/** Help articles (knowledge base): sections, each with its name per language. */
+export interface OctaneCmsHelpSectionsTable {
+	id: Generated<number>;
+	position: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsHelpSectionTextsTable {
+	section_id: number;
+	locale: string;
+	name: string;
+}
+
+/** A help article in a section; its title and text per language are in octane_cms_help_article_texts. */
+export interface OctaneCmsHelpArticlesTable {
+	id: Generated<number>;
+	section_id: number;
+	position: number;
+	published: number;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsHelpArticleTextsTable {
+	article_id: number;
+	locale: string;
+	title: string;
+	body: string;
+}
+
 export interface WebsiteHelpCenterTicketsTable {
 	id: Generated<number>;
 	user_id: number | null;
@@ -892,6 +923,10 @@ export interface Database {
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
+	octane_cms_help_sections: OctaneCmsHelpSectionsTable;
+	octane_cms_help_section_texts: OctaneCmsHelpSectionTextsTable;
+	octane_cms_help_articles: OctaneCmsHelpArticlesTable;
+	octane_cms_help_article_texts: OctaneCmsHelpArticleTextsTable;
 	website_help_center_tickets: WebsiteHelpCenterTicketsTable;
 	website_help_center_ticket_replies: WebsiteHelpCenterTicketRepliesTable;
 	website_shop_categories: WebsiteShopCategoriesTable;

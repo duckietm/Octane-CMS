@@ -118,6 +118,20 @@ those, and the site's checks do the rest.
 `themes/<name>/static/` and use them as `/themes/<name>/...`: when the dev server or a build starts, they are copied
 to `static/themes/<name>/` (not in git; change the files in the theme folder).
 
+## CSS copied from elsewhere
+
+A theme can bring CSS taken from somewhere else, such as simple-theme's `reception.css` from the Octane client.
+Such a file often has rules for windows that never show on the website. Leave those out with
+
+```sh
+npm run theme:prune-css -- simple-theme reception.css             # writes the smaller file
+npm run theme:prune-css -- simple-theme reception.css --dry-run   # only tells how much would go
+```
+
+A rule stays when every class it needs is written somewhere in the theme, Atom-Theme or `src/`. A class put together
+in code (`"login-" + name`) only counts when the whole name is written somewhere, so check the pages that use the
+file before you ship it. Run it again after copying in a new version.
+
 ## A theme in one folder
 
 Everything a theme brings lives in `themes/<name>/`, so a theme can be kept private or left out: without its folder
@@ -131,3 +145,9 @@ it is not in the build, not in the housekeeping (Theme settings, Designs) and no
 | `lang/<locale>.json` | texts only this theme uses (merged over `src/lib/server/i18n/lang/`) |
 
 The `changelog` toggle switches /changelog on or off for the theme.
+
+The `help_articles` toggle turns /help-center into a knowledge base: sections of help articles in every language
+(housekeeping: Community → Help articles), a search, Submit a request and My requests (/help-center/requests). A new
+hotel starts with 64 starter articles in 11 sections, in all 12 languages (`src/lib/server/help/starter/<locale>.json`),
+whose links go to this website's own pages. habbo-origins has it on by default and shows the help center in the look of
+the Origins help site (its own header and footer, `components/help/`); other themes get Atom-Theme's pages.

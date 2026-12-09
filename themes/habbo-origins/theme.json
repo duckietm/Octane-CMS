@@ -138,6 +138,27 @@
 			"help": "The paper of the news block (241 x 58: title and dotted bar on top, torn edge at the bottom; it is stretched by its middle)."
 		},
 		{
+			"key": "help_brand_colour",
+			"label": "Help center colour",
+			"type": "color",
+			"default": "#64cafc",
+			"help": "The light blue of the help center (with the help articles on): the search banner, buttons and the chosen article."
+		},
+		{
+			"key": "help_banner",
+			"label": "Help center banner",
+			"type": "image",
+			"default": "",
+			"help": "A picture behind the search box on the help center's front page. Empty: only the help center colour."
+		},
+		{
+			"key": "help_articles",
+			"label": "Help articles",
+			"type": "toggle",
+			"default": "1",
+			"help": "The help center as a knowledge base: sections of help articles in every language (housekeeping: Help center → Help articles), search, Submit a request and My requests. Off: the help center shows the ticket boxes."
+		},
+		{
 			"key": "changelog",
 			"label": "Changelog",
 			"type": "toggle",

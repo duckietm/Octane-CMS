@@ -56,7 +56,7 @@ export const actions: Actions = {
 		if (!ticket.can.delete) error(403);
 
 		await deleteTicket(ticket.id);
-		redirect(303, '/help-center?deleted');
+		redirect(303, '/help-center/requests?deleted');
 	},
 	deleteReply: async (event) => {
 		const { user, ticket } = await current(event);

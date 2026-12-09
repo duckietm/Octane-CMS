@@ -8,10 +8,11 @@
 		autofocus?: boolean;
 		autocomplete?: HTMLInputElement['autocomplete'];
 		required?: boolean;
+		oninput?: (event: Event) => void;
 	}
 
 	/** A hotel text field (Atom's props), with its error under it. */
-	let { name, type = 'text', value = $bindable(''), placeholder = '', error = null, autofocus = false, autocomplete, required = true }: Props = $props();
+	let { name, type = 'text', value = $bindable(''), placeholder = '', error = null, autofocus = false, autocomplete, required = true, oninput }: Props = $props();
 </script>
 
 <!-- svelte-ignore a11y_autofocus -->
@@ -20,6 +21,7 @@
 	{name}
 	{type}
 	bind:value
+	{oninput}
 	{placeholder}
 	{required}
 	{autofocus}

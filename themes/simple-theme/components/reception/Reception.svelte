@@ -7,6 +7,7 @@
 	import type { LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import { draggable } from './draggable';
+	import PasswordInput from './PasswordInput.svelte';
 	import ArticleWindow from './ArticleWindow.svelte';
 	import NewsWindow, { type NewsItem } from './NewsWindow.svelte';
 	import T from './T.svelte';
@@ -146,7 +147,7 @@
 				</div>
 				<div class="field">
 					<label for="login-password"><T text={t('Password')} /></label>
-					<input id="login-password" name="password" autocomplete="current-password" type="password" maxlength="128" />
+					<PasswordInput id="login-password" name="password" autocomplete="current-password" />
 				</div>
 				{#if toHousekeeping}<input type="hidden" name="next" value="/housekeeping" />{/if}
 				{#if data.captcha.turnstile || data.captcha.recaptcha}

@@ -1,0 +1,286 @@
+/* From the Hubbo Prime theme (AtomCMS dusk): hubbo-prime-public-contexts.css. body selectors -> .hp-body (the layout wrapper), images -> /themes/prime-theme/images. */
+/* v40.3.1.9.20 — theme/season integration plus recruitment detail controls. */
+
+.hp-body.hp-seasonal-theme {
+    --hp-global-bg-base: var(--prime-seasonal-surface-deep);
+}
+
+.hp-body.hp-seasonal-theme .hp-index__background {
+    background-image: var(--hp-global-bg-image, url('/themes/prime-theme/images/dusk/background_image.png'));
+    filter: saturate(.96) contrast(1.04);
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme {
+    --hpl-bg: var(--prime-seasonal-surface-deep);
+    --hpl-panel: color-mix(in srgb, var(--prime-seasonal-surface) 88%, transparent);
+    --hpl-panel-soft: color-mix(in srgb, var(--prime-seasonal-surface-raised) 84%, transparent);
+    --hpl-green: var(--prime-accent);
+    --hpl-green-bright: var(--prime-accent-hover);
+    --hpl-green-deep: var(--prime-accent-strong);
+    --hpl-green-border: color-mix(in srgb, var(--prime-accent) 32%, transparent);
+}
+
+/* The standalone launch stylesheet still contains legacy green literals.
+   Bridge its design tokens to the active site accent so seasonal and custom
+   themes color the complete page consistently. */
+.hp-body.hp-launch-body {
+    --hpl-green: var(--prime-accent, #8edb32);
+    --hpl-green-bright: var(--prime-accent-hover, #b1ff49);
+    --hpl-green-deep: var(--prime-accent-strong, #49aa18);
+    --hpl-green-border: color-mix(in srgb, var(--prime-accent, #8edb32) 32%, transparent);
+}
+
+.hp-body.hp-launch-body .hp-launch-hero h1 em,
+.hp-body.hp-launch-body .hp-launch-brand small,
+.hp-body.hp-launch-body .hp-launch-section-head > div > span,
+.hp-body.hp-launch-body .hp-launch-roadmap-kicker,
+.hp-body.hp-launch-body .hp-launch-final-cta > div:first-child > span {
+    color: var(--prime-accent-hover, #b1ff49);
+}
+
+.hp-body.hp-launch-body .hp-launch-topbar__phase {
+    border-color: color-mix(in srgb, var(--prime-accent, #8edb32) 28%, transparent);
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 9%, transparent);
+}
+
+.hp-body.hp-launch-body .hp-launch-topbar__phase i,
+.hp-body.hp-launch-body .hp-launch-progress-track > span,
+.hp-body.hp-launch-body .hp-launch-roadmap-progress::after,
+.hp-body.hp-launch-body .hp-launch-roadmap-progress > span.is-complete,
+.hp-body.hp-launch-body .hp-launch-roadmap-progress > span.is-current {
+    background: var(--prime-accent, #8edb32);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-progress > span.is-complete,
+.hp-body.hp-launch-body .hp-launch-roadmap-progress > span.is-current {
+    border-color: var(--prime-accent-hover, #b1ff49);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-progress > span.is-current {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--prime-accent, #8edb32) 18%, transparent);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-card.is-current .hp-launch-roadmap-card__status,
+.hp-body.hp-launch-body .hp-launch-status__line > b,
+.hp-body.hp-launch-body .hp-launch-roadmap-heading p strong {
+    color: var(--prime-accent-hover, #b1ff49);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-card.is-current {
+    border-left-color: var(--prime-accent, #8edb32);
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 8%, transparent);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-card.is-current .hp-launch-roadmap-card__marker {
+    border-color: var(--prime-accent-hover, #b1ff49);
+    background: var(--prime-accent, #8edb32);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap-progress::after {
+    background: linear-gradient(90deg, var(--prime-accent, #8edb32) 0 var(--hpl-roadmap-complete), transparent var(--hpl-roadmap-complete) 100%);
+}
+
+.hp-body.hp-launch-body .hp-launch-progress-track > span {
+    background: linear-gradient(90deg, var(--prime-accent, #8edb32), var(--prime-accent-hover, #b1ff49));
+}
+
+.hp-launch-status__milestones {
+    display: block;
+    margin-top: 8px;
+    color: #9aa69c;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-bg {
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--prime-seasonal-surface-deep) 56%, transparent), color-mix(in srgb, var(--prime-seasonal-surface-deep) 96%, transparent) 86%),
+        radial-gradient(circle at 17% 12%, rgba(var(--prime-accent-rgb), .2), transparent 35%),
+        var(--hp-global-bg-image) center / cover no-repeat;
+    filter: saturate(.9);
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-bg__glow--one {
+    background: rgba(var(--prime-accent-rgb), .46);
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-bg__glow--two {
+    background: rgba(var(--prime-seasonal-secondary-rgb), .42);
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-button--primary,
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-register-submit {
+    background: linear-gradient(135deg, var(--prime-accent-hover), var(--prime-accent));
+    color: var(--prime-accent-text);
+    border-color: color-mix(in srgb, var(--prime-accent) 75%, white 25%);
+}
+
+.hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-hero h1 em {
+    color: var(--prime-accent-hover);
+}
+
+/* Remove the remaining fixed green surfaces from the launch page. Use a
+   warm-neutral base tinted by the actual theme accent instead of legacy
+   green literals, while retaining Habbo's gold recruitment treatment. */
+.hp-body.hp-launch-body .hp-launch-topbar,
+.hp-body.hp-launch-body .hp-launch-roadmap,
+.hp-body.hp-launch-body .hp-launch-footer {
+    border-color: color-mix(in srgb, var(--prime-accent, #8edb32) 26%, rgba(255, 255, 255, .08));
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 5%, #100e0b);
+}
+
+.hp-body.hp-launch-body .hp-launch-roadmap {
+    border-top: 3px solid color-mix(in srgb, var(--prime-accent, #8edb32) 78%, transparent);
+}
+
+.hp-body.hp-launch-body .hp-launch-media--gallery-only .hp-launch-gallery-grid a {
+    border-color: color-mix(in srgb, var(--prime-accent, #8edb32) 24%, rgba(255, 255, 255, .1));
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 4%, #100e0b);
+}
+
+.hp-body.hp-launch-body .hp-launch-button--discord {
+    border-color: color-mix(in srgb, var(--prime-accent, #8edb32) 52%, transparent);
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 5%, #0b100c);
+}
+
+.hp-body.hp-launch-body .hp-launch-button--discord:hover {
+    border-color: var(--prime-accent-hover, #b1ff49);
+    background: color-mix(in srgb, var(--prime-accent, #8edb32) 11%, #0b100c);
+}
+
+.hp-body.hp-maintenance-body.hp-seasonal-theme {
+    --hpm-accent: var(--prime-accent);
+    --hpm-accent-rgb: var(--prime-accent-rgb);
+}
+
+.hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-bg {
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--prime-seasonal-surface-deep) 50%, transparent), color-mix(in srgb, var(--prime-seasonal-surface-deep) 96%, transparent)),
+        radial-gradient(circle at 18% 18%, rgba(var(--prime-accent-rgb), .2), transparent 36%),
+        var(--hp-global-bg-image) center / cover fixed no-repeat;
+}
+
+.hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-live-dot,
+.hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-progress__track > span,
+.hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-task.is-active .hp-maintenance-task__status i {
+    background-color: var(--prime-accent);
+}
+
+.hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-button--primary {
+    background: linear-gradient(135deg, var(--prime-accent-hover), var(--prime-accent));
+    color: var(--prime-accent-text);
+    border-color: color-mix(in srgb, var(--prime-accent) 72%, white 28%);
+}
+
+.hp-body.hp-register-context.hp-seasonal-theme .hp-onboard-button--primary,
+.hp-body.hp-register-context.hp-seasonal-theme .hp-onboard-button--submit {
+    background: linear-gradient(135deg, var(--prime-accent-hover), var(--prime-accent));
+    color: var(--prime-accent-text);
+    border-color: color-mix(in srgb, var(--prime-accent) 72%, white 28%);
+}
+
+.hp-body.hp-register-context.hp-seasonal-theme .hp-onboard-progress__line i,
+.hp-body.hp-register-context.hp-seasonal-theme .hp-onboard-progress__item.is-active > span,
+.hp-body.hp-register-context.hp-seasonal-theme .hp-onboard-progress__item.is-complete > span {
+    background-color: var(--prime-accent);
+}
+
+/* Career portal: inherit the same active theme/season as the launch page.
+   Keep per-position department colors intact; only neutral page surfaces and
+   shared emphasis follow the selected accent. */
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-topbar,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__panel,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-position-card,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-values article,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-empty,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-form-card,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-success {
+    border-color: color-mix(in srgb, var(--prime-accent) 25%, rgba(255, 255, 255, .09));
+    background: color-mix(in srgb, var(--prime-accent) 5%, #100e0b);
+}
+
+/* Recruitment detail/application view: the first seasonal pass covered the
+   shared portal surfaces, but these detail-only cards and controls retained
+   the launch stylesheet's default green. Keep them on the active season too. */
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-side-card {
+    border-color: color-mix(in srgb, var(--prime-accent) 24%, rgba(255, 255, 255, .09));
+    background: color-mix(in srgb, var(--prime-accent) 6%, #100e0b);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-side-card > span,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-form-section__number {
+    border-color: color-mix(in srgb, var(--prime-accent) 32%, transparent);
+    background: color-mix(in srgb, var(--prime-accent) 11%, #100e0b);
+    color: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-side-card ol li > b {
+    border-color: color-mix(in srgb, var(--prime-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--prime-accent) 10%, #100e0b);
+    color: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-submit {
+    border-color: color-mix(in srgb, var(--prime-accent) 75%, #17110a);
+    background: var(--prime-accent);
+    color: var(--prime-accent-contrast, #17110a);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-submit:hover {
+    background: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-submit:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--prime-accent) 48%, transparent);
+    outline-offset: 3px;
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__panel ol li {
+    border-color: color-mix(in srgb, var(--prime-accent) 20%, rgba(255, 255, 255, .08));
+    background: color-mix(in srgb, var(--prime-accent) 4%, #100e0b);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-topbar,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-footer {
+    border-color: color-mix(in srgb, var(--prime-accent) 30%, rgba(255, 255, 255, .08));
+    background: color-mix(in srgb, var(--prime-accent) 5%, #100e0b);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__copy h1 em,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__copy .hp-launch-eyebrow,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-panel__eyebrow,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-section-head > div > span,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-values article > span {
+    color: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-phase,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-phase i,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__copy .hp-launch-eyebrow i,
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-hero__panel ol li > b {
+    border-color: color-mix(in srgb, var(--prime-accent) 36%, transparent);
+    background-color: color-mix(in srgb, var(--prime-accent) 12%, #100e0b);
+    color: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-position-card__link {
+    color: var(--prime-accent-hover);
+}
+
+.hp-body.hp-recruit-body.hp-seasonal-theme .hp-recruit-success__icon {
+    border-color: color-mix(in srgb, var(--prime-accent) 42%, transparent);
+    background: color-mix(in srgb, var(--prime-accent) 12%, #100e0b);
+    color: var(--prime-accent-hover);
+}
+
+@media (max-width: 700px) {
+    .hp-body.hp-seasonal-theme .hp-index__background {
+        background-position: center top;
+    }
+
+    .hp-body.hp-launch-body.hp-seasonal-theme .hp-launch-bg,
+    .hp-body.hp-maintenance-body.hp-seasonal-theme .hp-maintenance-bg {
+        background-attachment: scroll;
+    }
+}
