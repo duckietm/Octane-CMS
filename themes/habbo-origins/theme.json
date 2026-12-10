@@ -138,6 +138,27 @@
 			"help": "The paper of the news block (241 x 58: title and dotted bar on top, torn edge at the bottom; it is stretched by its middle)."
 		},
 		{
+			"key": "community_news",
+			"label": "Community opens the news",
+			"type": "toggle",
+			"default": "1",
+			"help": "As on Origins: /community shows the news with its categories. Off: /community is the community overview (search, friends, rooms, tags)."
+		},
+		{
+			"key": "help_banner",
+			"label": "Help center banner",
+			"type": "image",
+			"default": "",
+			"help": "A picture behind the welcome box and search on the help center's front page. Empty: the steel blue of Origins."
+		},
+		{
+			"key": "help_articles",
+			"label": "Help articles",
+			"type": "toggle",
+			"default": "1",
+			"help": "The help center as a knowledge base: sections of help articles in every language (housekeeping: Help center → Help articles), search, Submit a request and My requests. Off: the help center shows the ticket boxes."
+		},
+		{
 			"key": "changelog",
 			"label": "Changelog",
 			"type": "toggle",

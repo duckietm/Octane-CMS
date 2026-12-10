@@ -1,8 +1,9 @@
-import { fail } from '@sveltejs/kit';
+import { fail, type RequestEvent } from '@sveltejs/kit';
 import { levelOf } from '#lib/battlePass.ts';
 import { addXp, playerPass, seasonRewards, setGoldByStaff } from '#lib/server/battlePass.ts';
 import { db } from '#lib/server/database.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
+import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Battle pass → Players: one player's pass in a season; staff can give or take XP and the Gold pass. */
@@ -68,9 +69,18 @@ const target = async (form: FormData) => {
 	if (!Number.isInteger(seasonId) || !Number.isInteger(userId) || seasonId < 1 || userId < 1) return null;
 	const [season, user] = await Promise.all([
 		db().selectFrom('octane_cms_bp_seasons').select(['id', 'name']).where('id', '=', seasonId).executeTakeFirst(),
-		db().selectFrom('users').select(['id', 'username']).where('id', '=', userId).executeTakeFirst()
+		db().selectFrom('users').select(['id', 'username', 'rank']).where('id', '=', userId).executeTakeFirst()
 	]);
 	return season && user ? { season, user } : null;
+};
+
+/**
+ * XP and the Gold pass lead to rewards (currency, badges, furni): as with gifts on a player's page, only for players
+ * below one's own rank, and for oneself only as the hotel's owner (top rank).
+ */
+const mayChange = async (event: RequestEvent, player: { id: number; rank: number }): Promise<boolean> => {
+	const me = event.locals.user!;
+	return player.id === me.id ? isTopRank(me.rank) : player.rank < me.rank;
 };
 
 export const actions: Actions = {
@@ -78,6 +88,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const found = await target(form);
 		if (!found) return fail(404, { error: 'Unknown player or season.' });
+		if (!(await mayChange(event, found.user))) return fail(403, { error: 'You can only change players below your own rank.' });
 		const amount = Number(form.get('amount'));
 		if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 1_000_000) return fail(422, { error: 'Enter a whole number of XP (negative takes XP away).' });
 		const reason = String(form.get('reason') ?? '').trim().slice(0, 80);
@@ -89,6 +100,7 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const found = await target(form);
 		if (!found) return fail(404, { error: 'Unknown player or season.' });
+		if (!(await mayChange(event, found.user))) return fail(403, { error: 'You can only change players below your own rank.' });
 		const gold = form.get('gold') === '1';
 		await setGoldByStaff(found.season.id, found.user.id, gold);
 		await audit(event, 'battlepass.players.gold', found.user.id, { season: found.season.id, user: found.user.username, gold });

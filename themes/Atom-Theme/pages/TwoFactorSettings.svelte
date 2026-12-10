@@ -10,6 +10,7 @@
 	let { data, form }: { data: TwoFactorSettingsData; form: TwoFactorSettingsForm } = $props();
 	const t = useTranslator();
 	const state = $derived(data.twoFactor);
+	const codes = $derived(form && 'recoveryCodes' in form ? form.recoveryCodes : []);
 	const error = (action: string) => (form && 'error' in form && form.action === action ? form.error : null);
 </script>
 
@@ -42,16 +43,20 @@
 		<div class="mt-6">
 			<p class="text-sm font-semibold">{t()('Recovery codes:')}</p>
 			<p class="text-sm text-gray-500">{t()('Please save your recovery codes somewhere safe! If you lose access to your 2FA codes, those recovery codes will be needed to regain access your account.')}</p>
-			<ul class="mt-2 grid grid-cols-1 gap-1 rounded bg-gray-100 p-3 font-mono text-sm sm:grid-cols-2 dark:bg-gray-800">
-				{#each state.recoveryCodes as code (code)}<li>{code}</li>{/each}
-			</ul>
+			{#if codes.length > 0}
+				<ul class="mt-2 grid grid-cols-1 gap-1 rounded bg-gray-100 p-3 font-mono text-sm sm:grid-cols-2 dark:bg-gray-800">
+					{#each codes as code (code)}<li>{code}</li>{/each}
+				</ul>
+			{/if}
 		</div>
 	{/if}
 
 	{#if !state.pending}
 		<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} use:enhance class="mt-6 flex max-w-md flex-col gap-2">
 			<Label for="current_password">{t()('Current password')}</Label>
-			<Input name="current_password" type="password" autocomplete="current-password" error={error(state.enabled ? 'disable' : 'enable')} />
+			<Input name="current_password" type="password" autocomplete="current-password" error={(state.enabled ? (error('disable') ?? error('codes')) : error('enable'))} />
+			<!-- First in the form, so Enter in the password field shows the codes and never switches two-factor off. -->
+			{#if state.enabled && codes.length === 0}<button formaction="?/codes" class="w-full rounded border-2 border-gray-300 bg-white px-6 py-2 font-semibold text-gray-700 transition duration-200 ease-in-out hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">{t()('Show recovery codes')}</button>{/if}
 			<PrimaryButton>{state.enabled ? t()('Disable 2FA') : t()('Activate 2FA')}</PrimaryButton>
 		</form>
 	{/if}

@@ -1,4 +1,6 @@
 @import "../Atom-Theme/theme.css";
+@import "./housekeeping.css";
+@import "./cookies.css";
 
 /*
  * habbo-template: a classic hotel front page. Every colour is a variable, so a hotel restyles it by overriding
@@ -883,6 +885,30 @@
 		font-size: 18px;
 	}
 
+	/* Tablets: a smaller logo and a short play button leave the online line room to sit on two lines, not ten. */
+	.hb-logo img {
+		max-width: 220px;
+	}
+
+	.hb-play-text {
+		display: none;
+	}
+
+	/* A full menu on a tablet: words only, and a second row rather than running off the side. */
+	.hb-nav-many svg {
+		display: none;
+	}
+
+	.hb-nav-many a {
+		min-height: 52px;
+	}
+
+	.hb-nav ul {
+		flex-wrap: wrap;
+		justify-content: center;
+		column-gap: 12px;
+	}
+
 	.hb-tagline-online {
 		font-size: 16px;
 	}
@@ -948,7 +974,7 @@
 	.hb-nav ul {
 		display: none;
 		flex-direction: column;
-		padding-bottom: 8px;
+		padding-bottom: 8px;		flex-wrap: nowrap;
 	}
 
 	.hb-nav[data-open='true'] ul {
@@ -1602,6 +1628,7 @@
 
 .hb-fansites li {
 	padding: 14px 18px;
+	overflow-wrap: anywhere;
 	background: rgb(0 0 0 / 0.15);
 }
 
@@ -1993,33 +2020,52 @@
 
 .hb-modal-box {
 	position: relative;
-	padding: 22px 24px 24px;
-	background: var(--hb-top);
+	background: var(--hb-box);
 	color: #fff;
 	box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
 }
 
-.hb-modal-box h3 {
-	font-size: 30px;
-	text-transform: uppercase;
+.hb-modal-head {
+	justify-content: space-between;
 }
 
-.hb-modal-lead {
-	margin: 2px 0 14px;
-	color: #cfe9ff;
+.hb-modal-head :is(h1, h3) {
+	font-size: 28px;
+	line-height: 1.1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-modal-body {
+	padding: 18px 24px 22px;
+}
+
+/* The login panel of the front page sits on the box's blue here, without its own dark plate. */
+.hb-modal-body .hb-login {
+	margin: 0;
+	padding: 0;
+	background: none;
+	box-shadow: none;
 }
 
 .hb-modal-close {
-	position: absolute;
-	top: 8px;
-	right: 12px;
+	flex: none;
+	align-self: flex-start;
 	font-size: 30px;
 	line-height: 1;
-	color: #cfe9ff;
+	color: #9fc8ea;
+	cursor: pointer;
 }
 
 .hb-modal-close:hover {
 	color: #fff;
+}
+
+/* The login page (/login): the same box, in the middle of the page. */
+.hb-login-page {
+	grid-column: 1 / -1;
+	justify-self: center;
+	width: min(560px, 100%);
 }
 
 /* ---------------------------------------------------------------- the shop */
@@ -3481,3 +3527,991 @@ select.hb-input {
 .hb-table-wrap {
 	overflow-x: auto;
 }
+
+/* ---------------------------------------------------------------- the error page */
+
+.hb-oops {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: center;
+}
+
+.hb-oops-bare {
+	min-height: 100vh;
+	align-items: center;
+	padding: 16px;
+	background: linear-gradient(180deg, var(--hb-page-from), var(--hb-page-to));
+	font-family: 'Ubuntu', 'Trebuchet MS', sans-serif;
+}
+
+.hb-oops-box {
+	width: min(560px, 100%);
+}
+
+.hb-oops-head {
+	gap: 16px;
+}
+
+.hb-oops-code {
+	font-size: 54px;
+	line-height: 1;
+	color: #ffd54a;
+	text-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb-oops-head h1 {
+	font-size: 26px;
+	line-height: 1.1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-oops-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.hb-oops-detail {
+	font-weight: 700;
+	color: #fff;
+}
+
+.hb-oops-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+/* ----------------------------------------------------------------
+   Pages that still come from Atom-Theme (the help articles, achievements, the seasonal designs card): their white
+   cards become the hotel's blue boxes, their text light, their yellow buttons the theme's green ones.
+*/
+
+.hb-content :is(section, div, article, aside, form):is(.bg-white, [class*='dark:bg-gray-800']):not(.home-canvas *) {
+	border-radius: 0 !important;
+	background: var(--hb-box) !important;
+	color: #e6f1fb;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2) !important;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(h1, h2, h3):is(.font-semibold, [class*='text-lg'], [class*='text-xl']):not(.home-canvas *) {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 22px;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.text-gray-400, .text-gray-500, .text-gray-600):not(.home-canvas *) {
+	color: #9fc8ea;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) a:not([class*='bg-'], .hb-btn, .home-canvas *) {
+	color: var(--hb-link);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.divide-y > *, .border-t, hr):not(.home-canvas *) {
+	border-color: rgb(255 255 255 / 0.12);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(.prose, .prose :is(p, li, strong, h2, h3, h4, blockquote)):not(.home-canvas *) {
+	color: #e6f1fb;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) .prose a:not(.home-canvas *) {
+	color: var(--hb-link);
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(input:not([type='checkbox'], [type='radio']), select, textarea):not(.hb-input, .home-canvas *) {
+	border: 2px solid #e9eef2 !important;
+	border-radius: 2px !important;
+	background: #fff !important;
+	color: #1d3b52 !important;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) :is(th, td):not(.home-canvas *) {
+	border-color: rgb(255 255 255 / 0.1);
+	color: #e6f1fb;
+}
+
+.hb-content :is(.bg-white, [class*='dark:bg-gray-800']) thead :is(th, td):not(.home-canvas *) {
+	color: #9fc8ea;
+	font-size: 12px;
+	text-transform: uppercase;
+}
+
+/* Atom's yellow buttons: the theme's green one, white text. */
+.hb-content :is(a, button, input[type='submit'])[class*='bg-[var(--atom-accent']:not(.home-canvas *) {
+	border: 2px solid #5fd36c !important;
+	border-radius: 4px !important;
+	background: var(--hb-green) !important;
+	color: #fff !important;
+	text-transform: uppercase;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb-content :is(a, button, input[type='submit'])[class*='bg-[var(--atom-accent']:hover:not(.home-canvas *) {
+	background: var(--hb-green-hover) !important;
+}
+
+/* The seasonal designs card on the settings page. */
+.hb .hb-content .dsm {
+	border: 0;
+	border-radius: 0;
+	background: var(--hb-box);
+	color: #e6f1fb;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .dsm .dsm-title {
+	margin: -14px -14px 10px;
+	padding: 10px 20px;
+	background: var(--hb-box-head);
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 24px;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb .hb-content .dsm .dsm-help {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .dsm .dsm-option {
+	border: 2px solid rgb(255 255 255 / 0.15);
+	border-radius: 2px;
+	background: rgb(0 0 0 / 0.15);
+	color: #fff;
+}
+
+.hb .hb-content .dsm .dsm-option small {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .dsm .dsm-option:has(input:checked) {
+	border-color: #5fd0ff;
+	background: rgb(95 208 255 / 0.15);
+	box-shadow: none;
+}
+
+.hb .hb-content .dsm .dsm-save {
+	min-height: 40px;
+	padding: 0 22px;
+	border: 2px solid #5fd36c;
+	border-radius: 4px;
+	background: var(--hb-green);
+	color: #fff;
+	text-transform: uppercase;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb .hb-content .dsm .dsm-save:hover {
+	background: var(--hb-green-hover);
+}
+
+/* Achievements: the boxes and cards in the hotel blue, the head in the dark blue of the box heads. */
+.hb .hb-content .ach {
+	--ach-ink: #e6f1fb;
+	--ach-paper: var(--hb-box);
+	--ach-paper-dark: var(--hb-box-head);
+	--ach-blue: var(--hb-blue);
+	--ach-blue-dark: #9fc8ea;
+	--ach-green: var(--hb-green);
+}
+
+.hb .hb-content .ach .ach-box,
+.hb .hb-content .ach .ach-card,
+.hb .hb-content .ach .ach-tab,
+.hb .hb-content .ach .ach-toggle {
+	border: 0;
+	border-radius: 0;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-hero {
+	background: var(--hb-box-head);
+}
+
+.hb .hb-content .ach h2 {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-size: 22px;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hb .hb-content .ach .ach-tab.is-active {
+	background: var(--hb-blue);
+	box-shadow: inset 0 -3px 0 #5fd0ff;
+}
+
+.hb .hb-content .ach .ach-card.is-done {
+	background: linear-gradient(180deg, #1d7a3a, var(--hb-box));
+	box-shadow: inset 0 0 0 2px #5fd36c, 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-badge {
+	border: 0;
+	border-radius: 2px;
+	background: rgb(0 0 0 / 0.2);
+}
+
+.hb .hb-content .ach .ach-card h3 {
+	color: #fff;
+}
+
+.hb .hb-content .ach .ach-points {
+	color: #ffd54a;
+}
+
+.hb .hb-content .ach :is(.ach-progress, .ach-desc, .ach-empty, .is-locked .ach-level) {
+	color: #9fc8ea;
+}
+
+.hb .hb-content .ach .ach-progress.is-done {
+	color: #7fe08a;
+}
+
+.hb .hb-content .ach .ach-bar {
+	border-color: var(--hb-box-head);
+}
+
+.hb .hb-content .ach .ach-leaders li:nth-child(odd) {
+	background: rgb(0 0 0 / 0.15);
+}
+
+.hb .hb-content .ach :is(.ach-search button, .ach-mine) {
+	border: 2px solid #5fd36c;
+	border-radius: 4px;
+	background: var(--hb-green);
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+	color: #fff !important;
+	text-transform: uppercase;
+}
+
+.hb .hb-content .ach .ach-search input {
+	border: 2px solid #e9eef2;
+	border-radius: 2px;
+	color: #1d3b52;
+}
+
+/* Battle pass: the shared page (Atom-Theme/pages/BattlePass.svelte) in Habbo Template's look: navy boxes with the
+   dark title bar, condensed capitals, flat green and blue buttons. The game window has no site layout around it, so
+   nothing here leans on the page's own background. */
+.hb-bp {
+	grid-column: 1 / -1;
+	min-width: 0;
+	font-family: 'Ubuntu', 'Trebuchet MS', sans-serif;
+}
+
+.hb-bp .bp {
+	--bp-ink: #06192a;
+	--bp-paper: #10619b;
+	--bp-paper-dark: #0c3e64;
+	--bp-blue: #1e8ad6;
+	--bp-blue-dark: #0c3e64;
+	--bp-gold: #ffcc2e;
+	--bp-gold-dark: #c89300;
+	--bp-green: #2f9e3c;
+	--bp-green-dark: #22772c;
+	color: #fff;
+}
+
+.hb-bp.hb-bp-embedded .bp.is-embedded {
+	background: linear-gradient(#135289, #0d3a63);
+}
+
+.hb-bp .bp :is(h1, h2, .bp-lane-label, .bp-tab, .bp-btn, .bp-claim) {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', 'Arial Narrow', sans-serif;
+}
+
+/* Boxes: the navy box of the site with its darker title bar. */
+.hb-bp .bp .bp-box {
+	padding: 0 16px 16px;
+	overflow: hidden;
+	border: 0;
+	border-radius: 0;
+	background: #10619b;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb-bp .bp .bp-box-head,
+.hb-bp .bp .bp-track-head {
+	min-height: 44px;
+	margin: 0 -16px 14px;
+	padding: 6px 16px;
+	background: #0c3e64;
+}
+
+.hb-bp .bp .bp-box h2 {
+	color: #fff;
+	font-size: 22px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hb-bp .bp .bp-note,
+.hb-bp .bp .bp-reset {
+	color: #5fd0ff;
+}
+
+/* The season: the blue of the hero. */
+.hb-bp .bp .bp-hero,
+.hb-bp .bp .bp-empty {
+	border: 0;
+	border-radius: 0;
+	color: #fff;
+	background-color: #0a5f98;
+	background-image: linear-gradient(135deg, #0f74b8, #0a5f98);
+	background-size: auto;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb-bp .bp .bp-hero.has-banner {
+	background-size: cover, cover;
+}
+
+.hb-bp .bp .bp-hero h1,
+.hb-bp .bp .bp-empty h1 {
+	color: #fff;
+	font-size: 34px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hb-bp .bp .bp-kicker {
+	color: #ffcc2e;
+}
+
+.hb-bp .bp .bp-chip {
+	border-color: rgb(255 255 255 / 0.2);
+	border-radius: 4px;
+	background: #0b2c40;
+}
+
+.hb-bp .bp .bp-xp-bar {
+	border-radius: 2px;
+	background: #0b2c40;
+}
+
+.hb-bp .bp .bp-xp-bar span {
+	border-radius: 2px;
+	background-image: linear-gradient(#3ec1ef, #1e8ad6);
+}
+
+.hb-bp .bp .bp-gold-offer {
+	border: 0;
+	border-radius: 0;
+	background: #0c3e64;
+	color: #cfe9ff;
+}
+
+.hb-bp .bp .bp-gold-offer strong {
+	color: #ffcc2e;
+	font-family: 'Ubuntu Condensed', 'Ubuntu', sans-serif;
+	font-size: 20px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hb-bp .bp .bp-gold-offer :is(p, small, span) {
+	color: #cfe9ff;
+}
+
+/* Buttons: the flat buttons of the site. */
+.hb-bp .bp .bp-btn,
+.hb-bp .bp .bp-claim,
+.hb-bp .bp .bp-arrow {
+	border: 2px solid transparent;
+	border-radius: 4px;
+	font-weight: 500;
+	text-transform: uppercase;
+	text-shadow: none;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.hb-bp .bp .bp-btn {
+	font-size: 16px;
+}
+
+.hb-bp .bp .bp-btn-green,
+.hb-bp .bp .bp-claim {
+	background: #2f9e3c;
+}
+
+.hb-bp .bp .bp-arrow {
+	background: #1e8ad6;
+}
+
+.hb-bp .bp .bp-btn-gold {
+	background: #ffcc2e;
+	color: #06192a !important;
+}
+
+.hb-bp .bp .bp-btn-plain {
+	background: #1e8ad6;
+	color: #fff !important;
+}
+
+.hb-bp .bp .bp-btn:active,
+.hb-bp .bp .bp-claim:active,
+.hb-bp .bp .bp-arrow:active {
+	box-shadow: none;
+}
+
+/* The reward track. */
+.hb-bp .bp .bp-lane-label {
+	border: 0;
+	border-radius: 0;
+	background: #0c3e64;
+	color: #fff;
+	font-size: 18px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hb-bp .bp .bp-lane-label.is-gold {
+	background: #ffcc2e;
+	color: #06192a;
+}
+
+.hb-bp .bp .bp-line {
+	background: #0c3e64;
+}
+
+.hb-bp .bp .bp-line i {
+	background: #3ec1ef;
+}
+
+.hb-bp .bp .bp-node {
+	border-color: #0b2c40;
+	background: #0c3e64;
+	color: #8fc9ee;
+}
+
+.hb-bp .bp .bp-node.is-reached {
+	background: #1e8ad6;
+	color: #fff;
+}
+
+.hb-bp .bp .bp-node.is-current {
+	background: #ffcc2e;
+	color: #06192a;
+	box-shadow: 0 0 0 5px rgb(255 204 46 / 0.35);
+}
+
+.hb-bp .bp .bp-card {
+	border: 2px solid #0c3e64;
+	border-radius: 0;
+	background: #135289;
+	color: #fff;
+	box-shadow: none;
+}
+
+.hb-bp .bp .bp-card :is(b, strong, span, small) {
+	color: inherit;
+}
+
+.hb-bp .bp .bp-card.is-empty {
+	border-style: dashed;
+	background: transparent;
+}
+
+.hb-bp .bp .bp-card.is-gold:not(.is-empty) {
+	background: #1d4f7a;
+}
+
+.hb-bp .bp .bp-card.is-open {
+	border-color: #2f9e3c;
+	box-shadow: 0 0 0 3px rgb(47 158 60 / 0.4);
+}
+
+.hb-bp .bp .bp-card.is-gold.is-open {
+	border-color: #ffcc2e;
+	box-shadow: 0 0 0 3px rgb(255 204 46 / 0.4);
+}
+
+.hb-bp .bp .bp-card.is-done {
+	background: #1a5a3a;
+}
+
+/* Missions: the tabs as the site's underlined tabs. */
+.hb-bp .bp .bp-tabs {
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.hb-bp .bp .bp-tab {
+	border: 0;
+	border-radius: 0;
+	background: #0c3e64;
+	color: #8fc9ee;
+	font-size: 15px;
+	font-weight: 400;
+	text-transform: uppercase;
+	text-shadow: none;
+}
+
+.hb-bp .bp .bp-tab.is-active {
+	background: #1e8ad6;
+	color: #fff;
+}
+
+.hb-bp .bp .bp-mission,
+.hb-bp .bp .bp-prizes li {
+	border: 0;
+	border-radius: 0;
+	background: #135289;
+	color: #fff;
+	box-shadow: none;
+}
+
+.hb-bp .bp .bp-mission.is-gold {
+	background: #1d4f7a;
+}
+
+.hb-bp .bp .bp-mission.is-ready {
+	box-shadow: inset 4px 0 0 #2f9e3c;
+}
+
+.hb-bp .bp .bp-mission-icon {
+	border: 0;
+	border-radius: 0;
+	background: #0c3e64;
+}
+
+.hb-bp .bp .bp-mission-bar {
+	border-radius: 2px;
+	background: #0b2c40;
+}
+
+.hb-bp .bp .bp-xp-chip {
+	border: 0;
+	border-radius: 2px;
+	background: #ffcc2e;
+	color: #06192a;
+}
+
+/* Top players: like the site's lists. */
+.hb-bp .bp .bp-leaders li {
+	border: 0;
+	border-radius: 0;
+	background: #135289;
+	color: #fff;
+	box-shadow: none;
+}
+
+.hb-bp .bp .bp-leaders li.bp-note {
+	background: none;
+}
+
+.hb-bp .bp .bp-rank {
+	background: #0c3e64;
+	color: #fff;
+}
+
+.hb-bp .bp .is-1 .bp-rank {
+	background: #ffcc2e;
+	color: #06192a;
+}
+
+.hb-bp .bp .bp-toast {
+	border-radius: 0;
+	background: #0c3e64;
+	color: #fff;
+}
+
+.hb-bp .bp .bp-toast.is-ok {
+	border-left-color: #2f9e3c;
+}
+
+.hb-bp .bp .bp-toast.is-error {
+	border-left-color: #d9372b;
+}
+
+.hb-bp .bp .bp-btn-gold * {
+	color: #06192a !important;
+}
+
+.hb-bp .bp .bp-prizes li:is(.is-1, .is-2, .is-3, .is-mine) {
+	background: #135289;
+	color: #fff;
+}
+
+.hb-bp .bp .bp-prizes li.is-1 {
+	box-shadow: inset 4px 0 0 #ffcc2e;
+}
+
+.hb-bp .bp .bp-prizes li.is-2 {
+	box-shadow: inset 4px 0 0 #c9d6df;
+}
+
+.hb-bp .bp .bp-prizes li.is-3 {
+	box-shadow: inset 4px 0 0 #d08a4a;
+}
+
+.hb-bp .bp .bp-prizes li * {
+	color: inherit;
+}
+
+/* ---------------------------------------------------------------- achievements */
+.hb-ach-main,
+.hb-ach-side {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.hb-box h1.hb-ach-title,
+.hb-box h2.hb-ach-title {
+	padding: 10px 24px;
+	background: var(--hb-box-head);
+	font-size: 25px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hb-ach-player {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+	color: #fff;
+}
+
+.hb-ach-avatar {
+	flex: none;
+	display: grid;
+	place-items: end center;
+	width: 90px;
+	height: 130px;
+	background: rgb(0 0 0 / 0.18);
+	overflow: hidden;
+}
+
+.hb-ach-avatar img {
+	image-rendering: pixelated;
+}
+
+.hb-ach-player-body {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.hb-ach-motto,
+.hb-ach-muted,
+.hb-ach-empty {
+	color: var(--hb-link);
+}
+
+.hb-ach-empty {
+	padding: 30px;
+	background: rgb(0 0 0 / 0.15);
+	text-align: center;
+}
+
+.hb-ach-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hb-ach-stats span {
+	display: flex;
+	flex-direction: column;
+	min-width: 100px;
+	padding: 6px 10px;
+	background: var(--hb-box-head);
+}
+
+.hb-ach-stats b {
+	font-family: 'Ubuntu Condensed', 'Ubuntu', sans-serif;
+	font-size: 22px;
+	font-weight: 400;
+}
+
+.hb-ach-stats small,
+.hb-ach-bar-text {
+	color: var(--hb-link);
+	font-size: 12px;
+}
+
+.hb-ach-bar {
+	display: block;
+	height: 8px;
+	overflow: hidden;
+	background: var(--hb-top);
+}
+
+.hb-ach-bar > span {
+	display: block;
+	height: 100%;
+	background: linear-gradient(90deg, var(--hb-sky), var(--hb-blue));
+}
+
+.hb-ach-bar-big {
+	height: 12px;
+}
+
+.hb-ach-search {
+	display: flex;
+	gap: 8px;
+}
+
+.hb-ach-search .hb-btn {
+	min-height: 34px;
+}
+
+.hb-ach-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.hb-ach-tab {
+	padding: 8px 12px;
+	border-bottom: 3px solid transparent;
+	background: var(--hb-box-head);
+	color: #cfe9ff;
+	font-family: 'Ubuntu Condensed', 'Ubuntu', sans-serif;
+	font-size: 16px;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.hb-ach-tab small {
+	color: var(--hb-link);
+}
+
+.hb-ach-tab:hover,
+.hb-ach-tab.is-on {
+	color: #fff;
+}
+
+.hb-ach-tab.is-on {
+	background: var(--hb-box);
+	border-bottom-color: #5fd0ff;
+}
+
+.hb-ach-toggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	color: #cfe9ff;
+	font-size: 14px;
+}
+
+.hb-ach-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.hb-ach-card {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	background: var(--hb-box);
+	color: #fff;
+	box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb-ach-card.is-locked {
+	background: #164a73;
+}
+
+.hb-ach-card.is-locked .hb-ach-badge img {
+	filter: grayscale(1);
+	opacity: 0.6;
+}
+
+.hb-ach-card.is-done {
+	box-shadow: inset 4px 0 0 var(--hb-green), 0 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.hb-ach-badge {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	background: var(--hb-box-head);
+}
+
+.hb-ach-badge > * {
+	grid-area: 1 / 1;
+}
+
+.hb-ach-badge > span {
+	font-size: 22px;
+	opacity: 0.35;
+}
+
+.hb-ach-badge img {
+	image-rendering: pixelated;
+}
+
+.hb-ach-card-body {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	color: var(--hb-link);
+	font-size: 13px;
+}
+
+.hb-ach-card-body b {
+	overflow: hidden;
+	color: #fff;
+	font-family: 'Ubuntu Condensed', 'Ubuntu', sans-serif;
+	font-size: 17px;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.hb-ach-points {
+	margin-left: 6px;
+	color: #ffcc2e;
+}
+
+.hb-ach-complete {
+	color: #7be08a;
+}
+
+.hb-ach-desc {
+	color: #cfe9ff;
+}
+
+.hb-ach-leaders li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 0;
+	border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.hb-ach-leaders li:last-child {
+	border-bottom: 0;
+}
+
+.hb-ach-leaders li.is-me {
+	background: rgb(255 255 255 / 0.08);
+}
+
+.hb-ach-leaders a {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: #fff;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hb-ach-leaders b {
+	color: #fff;
+}
+
+.hb-ach-place {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	background: var(--hb-box-head);
+	color: #fff;
+	font-size: 13px;
+}
+
+.hb-ach-place.is-1 {
+	background: #ffcc2e;
+	color: #06192a;
+}
+
+.hb-ach-place.is-2 {
+	background: #c9d6df;
+	color: #06192a;
+}
+
+.hb-ach-place.is-3 {
+	background: #d08a4a;
+	color: #06192a;
+}
+
+.hb-ach-head {
+	flex: none;
+	width: 30px;
+	height: 30px;
+}
+
+@media (max-width: 640px) {
+	.hb-ach-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hb-ach-player {
+		flex-direction: column;
+	}
+}
+
+.hb-bp .bp .bp-how,
+.hb-bp .bp .bp-how :is(p, li),
+.hb-bp .bp .bp-mission-body :is(p, small, span:not(.bp-xp-chip)) {
+	color: #cfe9ff;
+}
+
+/* Grey text in the blue card boxes (the borrowed pages' tables and empty lines, e.g. My requests). */
+.hb-content .hb-card-box :is(.text-gray-400, .text-gray-500, .text-gray-600):not(.home-canvas *) {
+	color: #c3def3;
+}
+
+/* The help line under each choice in the seasonal designs card: full strength on the blue. */
+.hb-content .dsm-option small {
+	color: #e6f1fb !important;
+	opacity: 1 !important;
+}
+
+/* News titles and teasers written without spaces wrap inside their card instead of widening the page. */
+.hb-card,
+.hb-featured,
+.hb-article,
+.hb-news-box,
+.hb-me-news li {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Wide tables and code lines in an article scroll inside the article instead of widening the page. */
+.hb-article-body table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-wrap: normal;
+}
+
+.hb-article-body :where(th, td) {
+	padding: 4px 10px;
+	text-align: left;
+	vertical-align: top;
+}
+
+.hb-article-body pre {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+/* Tags: a long tag wraps inside its pill instead of running out of the box. */
+.hb-tags-cloud { overflow-wrap: anywhere; }
+.hb-tags-cloud > *, .hb-tags-mine, .hb-tag { max-width: 100%; min-width: 0; }

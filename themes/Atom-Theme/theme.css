@@ -1,5 +1,7 @@
 /* The atom theme of AtomCMS (MIT, resources/themes/atom/css/app.css), without Flowbite; asset URLs point at /assets. */
 @import "tailwindcss";
+@import "./housekeeping.css";
+@import "./cookies.css";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -160,6 +162,10 @@ html.dark .camera-icon {
 
 .friends-icon {
     background: #b17f85 url("/assets/images/icons/friends.png") no-repeat center;
+}
+
+.rules-icon {
+    background: #a8443f url("/assets/images/icons/navigation/rules.gif") no-repeat center;
 }
 
 .nav-credit-icon {

@@ -86,10 +86,10 @@
 		<ContentCard icon="friends-icon" title={t()('My tags')} subtitle={t()('You can have a maximum of :max tags.', { max: data.max })}>
 			<div class="flex flex-wrap gap-2">
 				{#each data.mine as tag (tag)}
-					<form method="POST" action="?/remove" use:enhance class="flex items-center gap-1 rounded-full bg-[var(--atom-accent,#eeb425)] py-1 pr-1 pl-3 text-sm text-white">
-						<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="hover:underline">{tag}</a>
+					<form method="POST" action="?/remove" use:enhance class="flex max-w-full items-center gap-1 rounded-full bg-[var(--atom-accent,#eeb425)] py-1 pr-1 pl-3 text-sm text-white [overflow-wrap:anywhere]">
+						<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="min-w-0 hover:underline">{tag}</a>
 						<input type="hidden" name="tag" value={tag} />
-						<button class="flex h-5 w-5 items-center justify-center rounded-full bg-white/30 leading-none hover:bg-white/50" aria-label={`${t()('Remove')} ${tag}`}>&times;</button>
+						<button class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/30 leading-none hover:bg-white/50" aria-label={`${t()('Remove')} ${tag}`}>&times;</button>
 					</form>
 				{:else}
 					<p class="text-sm text-gray-500">{t()('You have no tags yet. Add a tag that describes you!')}</p>
@@ -108,7 +108,7 @@
 	<ContentCard icon="chat-icon" title={t()('Popular tags')} subtitle={t()('Find new friends')}>
 		<div class="flex flex-wrap gap-2">
 			{#each data.popular as tag (tag.tag)}
-				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class={['rounded-full px-3 py-1 text-sm hover:bg-[var(--atom-accent,#eeb425)] hover:text-white', data.found?.tag === tag.tag ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-200']}>{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
+				<a href={`/community/tags?tag=${encodeURIComponent(tag.tag)}`} class={['max-w-full rounded-full px-3 py-1 text-sm [overflow-wrap:anywhere] hover:bg-[var(--atom-accent,#eeb425)] hover:text-white', data.found?.tag === tag.tag ? 'bg-[var(--atom-accent,#eeb425)] text-white' : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-200']}>{tag.tag} <span class="text-xs opacity-60">{tag.count}</span></a>
 			{:else}
 				<p class="text-sm text-gray-500">{t()('Nobody has added a tag yet.')}</p>
 			{/each}

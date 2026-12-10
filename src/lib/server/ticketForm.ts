@@ -8,7 +8,7 @@ export const readTicketForm = async (event: RequestEvent): Promise<{ input: Tick
 	const t = (text: string) => translate(event.locals.locale, text);
 	const form = await event.request.formData();
 	const input: TicketInput = {
-		categoryId: Number(form.get('category_id')) || 0,
+		categoryId: Number(form.get('category_id')) || null,
 		title: String(form.get('title') ?? '').trim(),
 		content: String(form.get('content') ?? '').trim()
 	};

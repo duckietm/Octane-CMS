@@ -6,9 +6,13 @@ import { onlineFriends } from '#lib/server/me.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
 import { popularTags } from '#lib/server/userTags.ts';
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
+	// A theme can make /community the news, as on Origins (Theme settings → Community opens the news).
+	if ((await themeValues())[themeName]?.community_news === '1') redirect(307, '/community/articles');
+
 	const [search, news, rooms, top, tags, friends, rank, team, overview, photos, events] = await Promise.all([
 		searchCommunity(url.searchParams.get('q') ?? ''),
 		articlePage(1, '', 4),

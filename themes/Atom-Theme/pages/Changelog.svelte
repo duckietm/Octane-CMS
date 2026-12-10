@@ -22,11 +22,11 @@
 
 <svelte:head><title>{t('Changelog')} - {data.site.hotelName}</title></svelte:head>
 
-<div class="col-span-12 flex flex-col gap-4 lg:col-span-4">
+<div class="col-span-12 flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere] lg:col-span-4">
 	<ContentCard icon="chat-icon" title={t('Changelog')} subtitle={t('Releases') + ': ' + data.overview.releases + ' · ' + t('Changes') + ': ' + data.overview.changes}>
 		<form method="GET" action="/changelog" class="flex gap-2" role="search">
-			<input type="search" name="q" value={data.search} maxlength="100" placeholder={t('Version or feature ...')} aria-label={t('Search the changelog')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
-			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white">{t('Search')}</button>
+			<input type="search" name="q" value={data.search} maxlength="100" placeholder={t('Version or feature ...')} aria-label={t('Search the changelog')} class="w-full min-w-0 rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
+			<button class="shrink-0 rounded bg-[var(--atom-accent,#eeb425)] px-4 font-semibold text-white [overflow-wrap:normal]">{t('Search')}</button>
 		</form>
 		{#if data.overview.areas.length}
 			<p class="text-sm font-semibold">{t('Areas')}</p>
@@ -45,7 +45,7 @@
 	</ContentCard>
 </div>
 
-<div class="col-span-12 flex flex-col gap-4 lg:col-span-8">
+<div class="col-span-12 flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere] lg:col-span-8">
 	{#each data.releases as release (release.id)}
 		<ContentCard icon="chat-icon" title={`${release.version} — ${release.title}`} subtitle={`${release.area} · ${releaseStatus(release.status, t).label} · ${release.releasedOn}`}>
 			{#if release.summary}<p class="text-sm opacity-90">{release.summary}</p>{/if}
@@ -54,7 +54,7 @@
 					{@const meta = changeType(entry.type, t)}
 					<li class="flex gap-2 rounded border border-current/20 p-2">
 						<span class="font-bold text-[var(--atom-accent,#eeb425)]" aria-hidden="true">{meta.icon}</span>
-						<span><span class="text-xs font-semibold uppercase opacity-70">{meta.label}</span><strong class="block">{entry.title}</strong>{#if entry.body}<span class="block text-sm opacity-85">{entry.body}</span>{/if}</span>
+						<span class="min-w-0"><span class="text-xs font-semibold uppercase opacity-70">{meta.label}</span><strong class="block">{entry.title}</strong>{#if entry.body}<span class="block text-sm opacity-85">{entry.body}</span>{/if}</span>
 					</li>
 				{/each}
 			</ul>

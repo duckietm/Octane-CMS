@@ -17,4 +17,8 @@ describe('cleanHtml', () => {
 		expect(cleanHtml('<iframe src="https://www.youtube.com/embed/abc"></iframe>')).toContain('youtube.com/embed/abc');
 		expect(cleanHtml('<p style="color:#f00;position:fixed">x</p>')).toBe('<p style="color:#f00">x</p>');
 	});
+
+	it('drops class, so staff text cannot borrow the site\'s own looks', () => {
+		expect(cleanHtml('<div class="fixed inset-0 hk-card"><span class="x">a</span></div>')).toBe('<div><span>a</span></div>');
+	});
 });

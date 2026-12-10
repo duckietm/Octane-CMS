@@ -791,8 +791,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 64px;
-		height: 64px;
+		width: 76px;
+		height: 76px;
 		border: 2px solid rgb(255 255 255 / 0.12);
 		border-radius: 4px;
 		background: rgb(0 0 0 / 0.2);
@@ -808,11 +808,13 @@
 		background: rgb(255 213 74 / 0.12);
 	}
 
+	/* A picture that fits is shown at its own size (sharp); a bigger one is scaled down smoothly: pixel scaling of
+	   an odd step drops whole rows of pixels and makes the preview look broken. */
 	.uh-tile img {
-		max-width: 56px;
-		max-height: 56px;
+		max-width: 68px;
+		max-height: 68px;
 		object-fit: contain;
-		image-rendering: pixelated;
+		image-rendering: auto;
 	}
 
 	.uh-badge {
@@ -903,10 +905,10 @@
 	}
 
 	.uh-offer-pic {
-		max-width: 72px;
-		max-height: 72px;
+		max-width: 120px;
+		max-height: 120px;
 		object-fit: contain;
-		image-rendering: pixelated;
+		image-rendering: auto;
 	}
 
 	.uh-offer-price {

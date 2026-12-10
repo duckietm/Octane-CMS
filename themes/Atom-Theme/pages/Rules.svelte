@@ -15,17 +15,17 @@
 	</ContentCard>
 
 	{#each data.categories as category (category.id)}
-		<section class="rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800 dark:text-gray-200">
+		<section class="rounded-lg bg-white p-4 shadow-sm [overflow-wrap:anywhere] dark:bg-gray-800 dark:text-gray-200">
 			<div class="mb-3 flex items-center gap-3">
 				{#if category.badge}<img src={`${data.site.badgesPath}${category.badge}.gif`} alt="" />{/if}
-				<div>
+				<div class="min-w-0">
 					<h2 class="text-lg font-semibold">{category.name}</h2>
 					<p class="text-sm text-gray-500">{category.description}</p>
 				</div>
 			</div>
 			<ol class="flex flex-col gap-2">
 				{#each category.rules as rule (rule.id)}
-					<li class="flex gap-3"><span class="font-semibold text-[var(--atom-accent,#eeb425)]">{rule.paragraph}</span><span class="whitespace-pre-line">{rule.rule}</span></li>
+					<li class="flex gap-3"><span class="shrink-0 font-semibold text-[var(--atom-accent,#eeb425)]">{rule.paragraph}</span><span class="min-w-0 whitespace-pre-line">{rule.rule}</span></li>
 				{/each}
 			</ol>
 		</section>

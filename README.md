@@ -22,6 +22,35 @@ Development: `npm run dev` (reads the same variables from the environment).
 | `npm run check` | type check (svelte-check) |
 | `npm test` | unit tests (Vitest) |
 | `npm run theme:new -- My-Theme` | start a theme (see [docs/THEMES.md](docs/THEMES.md)) |
+| `npm run theme:prune-css -- <theme> <file.css>` | leave out CSS rules no page uses (see [docs/THEMES.md](docs/THEMES.md)) |
+
+### Caching pictures behind a proxy
+
+Pictures and fonts in `static/` (`/assets/...`, `/images/...`, `/themes/...`) are served by the Node server with an
+ETag but no cache time, so browsers ask for them again on every page (a quick "not modified", but still a round trip
+each). The server cannot add one for these files, so set it in the proxy in front of it. Only pictures and fonts:
+`/octane/*.js` and the theme CSS keep their names between versions, and a cached old copy would outlive an update.
+
+Traefik v3 (file provider; with Docker labels use the same rule and header on the router and middleware):
+
+```yaml
+http:
+  routers:
+    octane-pictures:
+      rule: Host(`hotel.example.com`) && PathRegexp(`^/(assets|images|themes)/.+\.(png|gif|jpe?g|webp|svg|ico|woff2?)$`)
+      service: octane            # the service of your main Octane CMS router
+      middlewares: [octane-cache-pictures]
+      priority: 100              # before the main router
+      tls: {}                    # as on your main router
+  middlewares:
+    octane-cache-pictures:
+      headers:
+        customResponseHeaders:
+          Cache-Control: public, max-age=86400
+```
+
+Behind Cloudflare most of this is already done: without a cache time Cloudflare gives browsers its Browser Cache TTL
+(4 hours by default, Caching > Configuration).
 
 ## How it fits the hotel
 

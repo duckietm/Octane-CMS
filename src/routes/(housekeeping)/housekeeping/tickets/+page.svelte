@@ -44,9 +44,9 @@
 							<td class="hk-muted">{ticket.category ?? '–'}</td>
 							<td class="hk-num">{ticket.replies}</td>
 							<td>
-								{#if !ticket.open}<span class="hk-badge">{t()('Closed')}</span>
-								{:else if ticket.waiting}<span class="hk-badge hk-badge-amber">{t()('Waiting for staff')}</span>
-								{:else}<span class="hk-badge hk-badge-blue">{t()('Answered')}</span>{/if}
+								{#if !ticket.open}<span class="hk-badge hk-ticket-closed">{t()('Closed')}</span>
+								{:else if ticket.waiting}<span class="hk-badge hk-badge-amber hk-ticket-waiting">{t()('Waiting for staff')}</span>
+								{:else}<span class="hk-badge hk-badge-blue hk-ticket-answered">{t()('Answered')}</span>{/if}
 							</td>
 							<td class="text-xs whitespace-nowrap">{ticket.createdAt ? formatDateTime(new Date(ticket.createdAt), data.locale) : ''}</td>
 						</tr>

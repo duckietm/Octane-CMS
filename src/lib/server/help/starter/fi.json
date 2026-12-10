@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobbat",
+			"articles": [
+				{
+					"title": "Mitä Hobbat tekevät?",
+					"body": "<p>Hobbat ovat kokeneita pelaajia, jotka auttavat pitämään :hotel-hotellin mukavana ja hauskana. He vastaavat uusien Habbojen kysymyksiin, pitävät silmällä julkisia huoneita ja puuttuvat asiaan, kun joku rikkoo <a href=\"/help-center/rules\">Habbo-tapaa</a>.</p><p>Hobba voi antaa pelaajalle varoituksen, lähettää hälytyksen tai mykistää jonkun hetkeksi. Isommat ongelmat Hobba välittää hotellin henkilökunnalle.</p>"
+				},
+				{
+					"title": "Mistä tiedän, että joku on Hobba?",
+					"body": "<p>Hobbilla on Hobba-merkki, ja heidät löytyy <a href=\"/community/staff\">Henkilökunta</a>- ja <a href=\"/community/teams\">Tiimit</a>-sivuilta. Jos joku sanoo olevansa Hobba, mutta et löydä häntä sieltä, hän ei ole Hobba.</p><p>Oikea Hobba ei koskaan kysy salasanaasi, sähköpostiosoitettasi tai kalusteitasi.</p>"
+				},
+				{
+					"title": "Entä jos Hobba käyttäytyy huonosti tai olen eri mieltä hänen hälytyksestään tai mykistyksestään? Voinko ilmoittaa hänestä?",
+					"body": "<p>Kyllä. Myös Hobbien täytyy noudattaa Habbo-tapaa. Jos sinusta tuntuu, että Hobba kohteli sinua epäreilusti, <a href=\"/help-center/tickets/create\">lähetä meille tiketti</a>, jossa kerrot hänen nimensä, huoneen, ajan ja mitä tapahtui.</p><p>Henkilökunta lukee jokaisen Hobbasta tehdyn ilmoituksen. Emme kerro kenellekään, kuka ilmoituksen lähetti.</p>"
+				},
+				{
+					"title": "Voinko kertoa Hobbille hakkeroinneista ja muista sellaisista?",
+					"body": "<p>Hobbat eivät pääse katsomaan tilejä, joten he eivät voi auttaa varastetun tilin, huijausten tai kadonneiden kalusteiden kanssa. <a href=\"/help-center/tickets/create\">Lähetä</a> silloin tiketti henkilökunnalle ja kerro niin paljon kuin pystyt: Habbo-nimesi, mitä tapahtui ja milloin.</p><p>Jos joku muu on päässyt tilillesi, vaihda salasanasi heti <a href=\"/user/settings/password\">Salasana</a>-sivulla.</p>"
+				},
+				{
+					"title": "Miten Hobbat valitaan? En näe hakemusta missään.",
+					"body": "<p>Henkilökunta etsii ystävällisiä ja auttavaisia pelaajia, jotka tuntevat hotellin hyvin ja noudattavat Habbo-tapaa. Kun hotelli etsii uusia auttajia, siitä kerrotaan uutisissa ja <a href=\"/community/staff-applications\">henkilökuntahakemukset</a>-sivulla.</p><p>Jos hakua ei ole auki, mihinkään ei voi vielä hakea. Paikan pyytäminen Hobbalta tai henkilökunnalta ei auta.</p>"
+				},
+				{
+					"title": "Mikä ero on Hobbilla ja henkilökunnalla?",
+					"body": "<p>Hobbat ovat vapaaehtoisia, jotka auttavat pelaajia itse hotellissa. Henkilökunta pyörittää hotellia: he hoitavat tiketit, bannit ja valitukset, tiliongelmat ja tapahtumat.</p><p>Jos Hobba ei voi auttaa sinua, hän ohjaa sinut henkilökunnalle.</p>"
+				},
+				{
+					"title": "Voiko Hobba bannata minut?",
+					"body": "<p>Hobbat voivat lähettää hälytyksiä, antaa varoituksen ja mykistää sinut hetkeksi. Pidemmistä rangaistuksista ja banneista päättää henkilökunta, kun se on selvittänyt, mitä tapahtui.</p><p>Lue lisää: <a href=\"/help-center/search?query=valitus\">Tietoa banneista ja valituksista</a>.</p>"
+				},
+				{
+					"title": "Saavatko Hobbat palkkaa tai ilmaisia tavaroita?",
+					"body": "<p>Eivät. Hobbat ovat vapaaehtoisia, jotka auttavat, koska he tykkäävät hotellista ja sen pelaajista. Jos Hobba pyytää sinulta kolikoita tai kalusteita avusta, hän rikkoo sääntöjä: <a href=\"/help-center/tickets/create\">ilmoita siitä</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "Käyttöehdot ja yhteystiedot",
+			"articles": [
+				{
+					"title": "Miten teen tiketin saadakseni apua?",
+					"body": "<p>Kirjaudu sisään ja mene sivulle <a href=\"/help-center/tickets/create\">Lähetä pyyntö</a>. Valitse aihe, joka sopii parhaiten, anna tiketille lyhyt otsikko ja kerro ongelmastasi. Lisää Habbo-nimesi, huoneiden nimet ja kellonajat, jos niistä on apua.</p><p>Voit seurata tikettiäsi ja henkilökunnan vastauksia kohdassa <a href=\"/help-center/requests\">Omat pyynnöt</a>. Lähetä yksi tiketti jokaisesta ongelmasta.</p>"
+				},
+				{
+					"title": "Miten otan yhteyttä hotellin henkilökuntaan?",
+					"body": "<p>Paras tapa on <a href=\"/help-center/tickets/create\">tiketti</a>: jokainen tiketti luetaan, ja näet vastauksen sivustolla. Henkilökunnan löydät <a href=\"/community/staff\">Henkilökunta</a>-sivulta.</p><p>Älä lähetä samaa kysymystä monelle henkilökunnan jäsenelle hotellissa: se ei nopeuta vastausta.</p>"
+				},
+				{
+					"title": "Loukkauksia koskeva käytäntö",
+					"body": "<p>Jos jokin :hotel-hotellissa käyttää työtäsi, nimeäsi tai tavaramerkkiäsi ilman lupaasi (huone, kuva, ryhmä tai fanisivun linkki), <a href=\"/help-center/tickets/create\">lähetä meille tiketti</a>. Kerro, mistä on kyse, mistä löydämme sen ja miksi se on sinun.</p><p>Käymme läpi jokaisen ilmoituksen ja poistamme sen, mikä rikkoo sääntöjä.</p>"
+				},
+				{
+					"title": "Evästekäytäntö",
+					"body": "<p>Sivusto käyttää muutamaa evästettä, joita se tarvitsee toimiakseen: yksi pitää sinut kirjautuneena, yksi muistaa kielesi ja yksi muistaa evästevalintasi.</p><p>Muita evästeitä, esimerkiksi captchan tai tilastojen evästeitä, käytetään vain, jos sallit ne. Voit muuttaa valintaasi milloin tahansa jokaisen sivun alareunasta kohdasta <strong>Evästeasetukset</strong>.</p>"
+				},
+				{
+					"title": "Hotellin säännöt",
+					"body": "<p>Kaikki :hotel-hotellissa noudattavat samoja sääntöjä, eli <a href=\"/help-center/rules\">Habbo-tapaa</a>. Lue ne ennen kuin aloitat: sääntöjen rikkomisesta voi seurata mykistys, varoitus tai banni.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO-OSTOKSET JA VALUUTAT",
+			"articles": [
+				{
+					"title": "Maksaako Habbon pelaaminen?",
+					"body": "<p>Ei. Habbon luominen, chattailu, huoneissa vierailu ja oman huoneen rakentaminen ovat ilmaisia. <a href=\"/shop\">Kaupasta</a> voit ostaa lisäjuttuja, kuten valuuttaa ja jäsenyyksiä, mutta sinun ei ikinä ole pakko.</p>"
+				},
+				{
+					"title": "Miten ostan kolikoita ja Habbo Clubin?",
+					"body": "<p>Kirjaudu sisään ja avaa <a href=\"/shop\">kauppa</a>. Valitse paketti ja maksa jollakin kaupassa näkyvällä maksutavalla. Voit myös ladata sivuston saldoa koodilla kohdassa <a href=\"/shop/prepaid\">Prepaid</a>.</p><p>Osta aina sivuston omasta kaupasta: älä koskaan maksa toiselle pelaajalle kolikoista.</p>"
+				},
+				{
+					"title": "Miten lunastan koodin?",
+					"body": "<p>Mene kaupassa kohtaan <a href=\"/shop/prepaid\">Prepaid</a>, kirjoita koodi täsmälleen sellaisena kuin sait sen ja paina Lunasta. Arvo lisätään saldoosi heti.</p><p>Jokaisen koodin voi käyttää vain kerran. Jos koodi ei toimi, tarkista kirjoitusvirheet ja <a href=\"/help-center/tickets/create\">lähetä sitten tiketti</a>.</p>"
+				},
+				{
+					"title": "Milloin saan ostamani tavarat?",
+					"body": "<p>Heti. Jos olet hotellissa juuri silloin, sinut voidaan viedä hetkeksi ulos hotellista, jotta tavarat voidaan lisätä: mene vain takaisin hotelliin.</p><p>Kaikki ostoksesi näkyvät <a href=\"/shop/history\">ostohistoriassasi</a>.</p>"
+				},
+				{
+					"title": "Ostoksessani meni jotain pieleen. Mitä teen?",
+					"body": "<p>Tarkista ensin <a href=\"/shop/history\">ostohistoriasi</a> ja mene uudelleen hotelliin. Jos ostos ei näy siellä tai maksoit etkä saanut mitään, <a href=\"/help-center/tickets/create\">lähetä tiketti</a>, jossa kerrot päivämäärän, paketin ja, jos sinulla on se, maksun viitteen.</p>"
+				}
+			]
+		},
+		{
+			"name": "YHTEISÖ JA VALVONTA",
+			"articles": [
+				{
+					"title": "Miten ilmoitan toisesta pelaajasta?",
+					"body": "<p>Klikkaa hotellissa Habboa ja valitse <strong>Ilmoita</strong>, tai pyydä apua apu-napista. Hobba tai henkilökunnan jäsen katsoo asian.</p><p>Jos jotain tapahtui aiemmin tai huoneen ulkopuolella, <a href=\"/help-center/tickets/create\">lähetä tiketti</a>, jossa kerrot Habbon nimen, huoneen ja ajan.</p>"
+				},
+				{
+					"title": "Miksi huoneeni nimeksi on vaihdettu \"Hotellin johdon mielestä sopimaton\"?",
+					"body": "<p>Jos huoneen nimi tai kuvaus rikkoo <a href=\"/help-center/rules\">Habbo-tapaa</a> (rumat sanat, henkilötiedot, linkit muille sivuille tai mainokset), henkilökunta vaihtaa sen.</p><p>Voit antaa huoneellesi uuden nimen sen asetuksissa, kunhan se noudattaa sääntöjä. Jos teet saman uudelleen, voit saada rangaistuksen.</p>"
+				},
+				{
+					"title": "Tietoa banneista ja valituksista Habbossa",
+					"body": "<p>Kun saat bannin, sivusto näyttää bannin tyypin, syyn ja sen, milloin se päättyy. Lyhyt banni päättyy itsestään.</p><p>Jos uskot, että banni on virhe, voit valittaa siitä kerran <a href=\"/help-center/tickets/create\">tiketillä</a>: kerro Habbo-nimesi ja miksi banni on mielestäsi väärä. Jos teet uuden tilin kiertääksesi bannin, banni pitenee.</p>"
+				},
+				{
+					"title": "Valvontajärjestelmämme",
+					"body": "<p>Hobbat ja henkilökunta pitävät hotellia silmällä. Useimmat ongelmat ratkeavat ystävällisellä sanalla. Jos joku rikkoo sääntöjä yhä uudelleen, seuraukset ovat varoitus, mykistys, lyhyt banni ja vakavissa tai toistuvissa tapauksissa pitkä tai pysyvä banni.</p><p>Kaikki henkilökunnan toimet merkitään tiliin, joten on selvää, mitä aiemmin on tapahtunut.</p>"
+				},
+				{
+					"title": "Turvallisuusvinkit",
+					"body": "<ul><li>Älä koskaan anna salasanaasi kenellekään, et edes henkilökunnalle.</li><li>Älä kerro oikeaa nimeäsi, osoitettasi, puhelinnumeroasi tai kouluasi.</li><li>Älä tapaa hotellin ihmisiä oikeassa elämässä.</li><li>Älä klikkaa tuntemattomien lähettämiä linkkejä.</li><li>Ilmoita jokaisesta, joka saa sinut tuntemaan olosi epämukavaksi.</li></ul><p>Lisää vinkkejä löydät <a href=\"/safety\">Turvallisuus</a>-sivulta.</p>"
+				},
+				{
+					"title": "Habbo-tapa",
+					"body": "<p>Habbo-tapa on kaikkia :hotel-hotellin pelaajia koskevat säännöt: ole ystävällinen, älä kiroile, pidä henkilötietosi omana tietonasi ja pelaa reilusti. Voit lukea kaikki säännöt <a href=\"/help-center/rules\">säännöt</a>-sivulta.</p>"
+				}
+			]
+		},
+		{
+			"name": "TILIONGELMAT JA RANGAISTUKSET",
+			"articles": [
+				{
+					"title": "Miten vaihdan Habbo-nimeni?",
+					"body": "<p>Kun hotelli sallii sen, voit vaihtaa nimesi kerran kohdassa <a href=\"/user/settings/account\">Tilin asetukset</a>. Uuden nimen täytyy olla vapaana ja noudattaa Habbo-tapaa.</p><p>Jos et näe siellä nimikenttää, nimenvaihto ei ole auki tilillesi.</p>"
+				},
+				{
+					"title": "Miten vaihdan salasanani?",
+					"body": "<p>Kirjaudu sisään ja mene kohtaan <a href=\"/user/settings/password\">Asetukset → Salasana</a>. Kirjoita nykyinen salasanasi ja sitten uusi salasana kahdesti.</p><p>Hyvässä salasanassa on vähintään 12 merkkiä: isoja ja pieniä kirjaimia, numero ja erikoismerkki. Älä käytä sitä missään muualla.</p>"
+				},
+				{
+					"title": "Unohdin salasanani. Miten pääsen takaisin sisään?",
+					"body": "<p>Valitse <a href=\"/forgot-password\">Unohditko salasanasi?</a> ja kirjoita tilisi sähköpostiosoite. Saat sähköpostin, jossa on linkki uuden salasanan valitsemiseen.</p><p>Eikö sähköpostia tullut? Katso roskapostikansio ja odota muutama minuutti. Linkki toimii vain hetken.</p>"
+				},
+				{
+					"title": "Saanko pitää useampaa kuin yhtä Habboa?",
+					"body": "<p>Hotelli sallii muutaman tilin yhtä yhteyttä kohden. Lisätilien käyttäminen bannin kiertämiseen, huijaamiseen peleissä tai kilpailuissa tai kunnioitusten antamiseen itselle on sääntöjen vastaista.</p>"
+				}
+			]
+		},
+		{
+			"name": "TILIN TURVALLISUUS JA HENKILÖKOHTAINEN TURVALLISUUS",
+			"articles": [
+				{
+					"title": "Miten vaihdan tilini sähköpostiosoitteen?",
+					"body": "<p>Mene kohtaan <a href=\"/user/settings/account\">Tilin asetukset</a>, kirjoita uusi osoite ja nykyinen salasanasi ja tallenna. Siitä lähtien salasanan palautusviestit menevät uuteen osoitteeseen.</p>"
+				},
+				{
+					"title": "Miksi minun täytyy kirjoittaa nykyinen salasanani, kun vaihdan sen?",
+					"body": "<p>Jotta kukaan muu ei voi vaihtaa sitä. Jos unohdat kirjautua ulos jonkun toisen tietokoneella, hän ei silti voi lukita sinua ulos tililtäsi, ellei hän tiedä salasanaasi.</p>"
+				},
+				{
+					"title": "Miten otan kaksivaiheisen tunnistautumisen käyttöön?",
+					"body": "<p>Mene kohtaan <a href=\"/user/settings/two-factor\">Asetukset → Kaksivaiheinen tunnistautuminen</a> ja skannaa koodi puhelimesi todennussovelluksella. Siitä lähtien kirjautuessa tarvitset salasanan lisäksi koodin sovelluksesta.</p><p>Säilytä palautuskoodit turvallisessa paikassa: tarvitset niitä, jos hukkaat puhelimesi.</p>"
+				},
+				{
+					"title": "Mistä näen, missä tiliäni on käytetty?",
+					"body": "<p>Kohdasta <a href=\"/user/settings/session-logs\">Asetukset → Istuntoloki</a> näet, milloin ja mistä tilillesi on kirjauduttu. Jos näet jotain, mitä et tunnista, <a href=\"/user/settings/password\">vaihda salasanasi</a> heti.</p>"
+				}
+			]
+		},
+		{
+			"name": "TEKNISET ONGELMAT JA KYSYMYKSET",
+			"articles": [
+				{
+					"title": "Hotelli ei lataudu. Mitä voin tehdä?",
+					"body": "<ul><li>Lataa sivu uudelleen ja yritä uudestaan.</li><li>Käytä ajantasaista selainta, kuten Chromea, Firefoxia, Edgeä tai Safaria.</li><li>Poista mainosten estäjät ja selainlaajennukset käytöstä tällä sivustolla.</li><li>Tyhjennä selaimesi välimuisti.</li></ul><p>Eikö vieläkään toimi? <a href=\"/help-center/tickets/create\">Lähetä tiketti</a> ja kerro, mitä selainta käytät ja mitä näet.</p>"
+				},
+				{
+					"title": "Miksi en näe kaikkia kalusteitani?",
+					"body": "<p>Tavaralistasi näyttää kalusteet sivuittain: vieritä alas tai käytä välilehtiä nähdäksesi kaiken. Huoneeseen asettamasi kalusteet ovat siinä huoneessa, eivät tavaralistassasi.</p><p>Jos kaluste on oikeasti kadonnut, <a href=\"/help-center/tickets/create\">lähetä tiketti</a>, jossa kerrot sen nimen ja milloin näit sen viimeksi.</p>"
+				},
+				{
+					"title": "Miksi teleporttini eivät toimi?",
+					"body": "<p>Teleportit toimivat yhdistettyinä pareina. Tarkista, että molemmat on asetettu huoneisiin, että ostit ne yhdessä parina ja ettei niiden ovien edessä ole mitään. Kävele sisään, odota, että ovi sulkeutuu, ja päädyt toiseen teleporttiin.</p>"
+				},
+				{
+					"title": "Ostin kalusteen, mutta se ei ole kädessäni. Missä se on?",
+					"body": "<p>Ostamasi kalusteet menevät tavaralistaasi. Sulje tavaralista ja avaa se uudelleen, tai poistu hotellista ja tule takaisin. Sivustolta ostetut tavarat tulevat, kun menet seuraavan kerran hotelliin.</p>"
+				},
+				{
+					"title": "Miksi minut palautettiin Hotellinäkymään?",
+					"body": "<p>Näin käy, kun huone, jossa olit, suljettiin tai poistettiin, kun sinut potkittiin sieltä ulos, kun yhteytesi katkesi hetkeksi tai kun hotelli käynnistettiin uudelleen. Mene vain uudelleen johonkin huoneeseen.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBON OMINAISUUDET JA TYÖKALUT",
+			"articles": [
+				{
+					"title": "Mikä on taistelupassi?",
+					"body": "<p><a href=\"/battle-pass\">Taistelupassi</a> kulkee kausittain. Suorita tehtäviä hotellissa ansaitaksesi pisteitä, nouse tasoilla ylöspäin ja kerää jokaisen tason palkinnot. Kauden parhaat pelaajat voivat voittaa lisäpalkintoja.</p>"
+				},
+				{
+					"title": "Miten saavutukset toimivat?",
+					"body": "<p>Saavutuksia ansaitaan pelaamalla: chattailemalla, sisustamalla, pelaamalla pelejä, saamalla kunnioituksia ja paljon muuta. Jokaisesta saat merkin ja pisteitä saavutuspisteisiisi. Katso ne kaikki <a href=\"/community/achievements\">saavutukset</a>-sivulta.</p>"
+				},
+				{
+					"title": "Miten saan merkkejä?",
+					"body": "<p>Merkkejä saa saavutuksista, tapahtumista ja kilpailuista, kaupasta ja hotellin erityisistä hetkistä. Voit valita tavaralistassasi, mitä merkkejä pidät.</p>"
+				},
+				{
+					"title": "Mistä löydän tapahtumia?",
+					"body": "<p><a href=\"/community/events\">Tapahtumat</a>-sivulla näet, mitä hotellissa on tulossa ja mitä huoneita muut pelaajat mainostavat. Voit pyytää muistutuksen, ja hotelli kertoo sinulle, kun tapahtuma alkaa.</p>"
+				},
+				{
+					"title": "Miten avaan lahjan?",
+					"body": "<p>Aseta lahja huoneeseesi, klikkaa sitä ja valitse <strong>Avaa</strong>. Sen sisältö menee huoneeseesi tai tavaralistaasi.</p>"
+				},
+				{
+					"title": "Miksi en voi vaihtaa tavaroita joissakin huoneissa?",
+					"body": "<p>Huoneen omistaja päättää huoneen asetuksissa, saako siellä vaihtaa tavaroita. Jotkin julkiset huoneet eivät salli vaihtamista ollenkaan. Mene huoneeseen, jossa vaihtaminen on päällä, tai omaan huoneeseesi.</p>"
+				},
+				{
+					"title": "Miksi en kuule, mitä ihmiset sanovat?",
+					"body": "<p>Näet vain sen huoneen chatin, jossa olet. Et näe, kun Habbo kuiskaa jollekulle toiselle, etkä näe Habboja, jotka olet jättänyt huomiotta. Jos kenenkään chat ei näy, lataa hotelli uudelleen.</p>"
+				}
+			]
+		},
+		{
+			"name": "Käyttäjien huoneet",
+			"articles": [
+				{
+					"title": "Mitä oikeudet ovat?",
+					"body": "<p>Habbo, jolla on oikeudet huoneessasi, voi siirtää, asettaa ja poimia kalusteita siellä aivan kuten sinäkin. Anna oikeudet vain ihmisille, joihin luotat: he voivat järjestellä koko huoneesi uusiksi.</p>"
+				},
+				{
+					"title": "Miten annan oikeudet toiselle Habbolle?",
+					"body": "<p>Klikkaa huoneessasi Habboa ja valitse <strong>Anna oikeudet</strong>. Voit ottaa ne pois samalla tavalla, tai poistaa kaikkien oikeudet huoneen asetuksista.</p>"
+				},
+				{
+					"title": "Miten laitan huoneeseeni salasanan tai ovikellon?",
+					"body": "<p>Avaa huoneesi asetukset ja valitse, kuka saa tulla sisään: kaikki, vain ovikellon kautta (sinä päästät vieraat sisään) tai vain salasanalla. Tallenna asetukset.</p>"
+				},
+				{
+					"title": "Miksi en voi poimia tapettiani tai lattiaani?",
+					"body": "<p>Tapetit, lattiat ja maisemat lisätään huoneeseen, eikä niitä voi poimia takaisin. Kun asetat uuden, se korvaa vanhan.</p>"
+				},
+				{
+					"title": "Miten poistan huoneeni?",
+					"body": "<p>Avaa huoneen asetukset ja valitse <strong>Poista huone</strong>. Poimi ensin kalusteet, jotka haluat pitää: huoneeseen jääneet kalusteet voivat kadota, kun huone poistetaan.</p>"
+				},
+				{
+					"title": "Mitä sääntöjä käyttäjien huoneissa on?",
+					"body": "<p><a href=\"/help-center/rules\">Habbo-tapa</a> pätee kaikkialla, myös omassa huoneessasi. Omistaja voi lisätä omia huonesääntöjään, kuten ei vaihtamista tai tietty teema, ja voi potkia ulos tai mykistää vieraat, jotka eivät noudata niitä.</p>"
+				}
+			]
+		},
+		{
+			"name": "Kalusteet",
+			"articles": [
+				{
+					"title": "Miten ostan kalusteita Kuvastosta?",
+					"body": "<p>Avaa Kuvasto hotellissa, valitse sivu ja klikkaa haluamaasi tavaraa. Paina <strong>Osta</strong>: hinta vähennetään kolikoistasi tai muusta valuutasta, ja kaluste menee tavaralistaasi.</p>"
+				},
+				{
+					"title": "Missä ovat Kuvastosta ostamani tavarat?",
+					"body": "<p>Tavaralistassasi, Kalusteet-välilehdellä. Sieltä voit vetää ne huoneeseen, jossa sinulla on oikeudet.</p>"
+				},
+				{
+					"title": "Miten käytän kalusteita?",
+					"body": "<p>Tuplaklikkaa kalustetta käyttääksesi sitä: sytytä lamppu, heitä noppaa tai avaa portti. Klikkaa kalustetta kerran nähdäksesi sen nimen ja, jos sinulla on huoneessa oikeudet, siirtääksesi, kääntääksesi tai poimiaksesi sen.</p>"
+				},
+				{
+					"title": "Miten vaihdan kalusteita?",
+					"body": "<p>Klikkaa toista Habboa ja valitse <strong>Vaihda</strong>. Vetäkää molemmat kalusteita vaihtoikkunaan, tarkistakaa, mitä toinen tarjoaa, ja hyväksykää. Vaihto tapahtuu vasta, kun molemmat ovat hyväksyneet kahdesti.</p><p>Älä koskaan anna kalusteita ensin pelkkää lupausta vastaan: sellaisia vaihtoja ei voi perua.</p>"
+				},
+				{
+					"title": "Mistä tiedän, paljonko harvinaisuus on arvoinen?",
+					"body": "<p><a href=\"/values\">Harvinaisuuksien arvot</a> -sivulla näet hotellin harvinaisuudet, niiden arvon ja sen, kenellä niitä on. Arvot muuttuvat, joten käytä niitä suuntaa antavina.</p>"
+				}
+			]
+		},
+		{
+			"name": "Habbon ohjaaminen",
+			"articles": [
+				{
+					"title": "Miten kävelen, istun ja käyn makuulle?",
+					"body": "<p>Klikkaa ruutua kävelläksesi sinne. Klikkaa tuolia istuaksesi siihen, tai klikkaa Habboasi ja valitse <strong>Istu</strong> istuaksesi lattialle. Klikkaa sänkyä käydäksesi makuulle.</p>"
+				},
+				{
+					"title": "Miten tanssin?",
+					"body": "<p>Klikkaa Habboasi ja valitse <strong>Tanssi</strong>. Habbo Clubin jäsenet voivat valita useammista tansseista. Lopeta tanssiminen kävelemällä tai klikkaamalla Lopeta tanssi.</p>"
+				},
+				{
+					"title": "Miten vilkutan?",
+					"body": "<p>Klikkaa Habboasi ja valitse <strong>Vilkuta</strong>, tai kirjoita chattiin o/.</p>"
+				},
+				{
+					"title": "Miten vaihdan merkkiä, jota pidän?",
+					"body": "<p>Avaa tavaralistasi ja mene Merkit-välilehdelle. Klikkaa merkkiä ja valitse, että pidät sitä; klikkaa käytössä olevaa merkkiä ottaaksesi sen pois. Muut Habbot näkevät merkkisi, kun he klikkaavat sinua.</p>"
+				},
+				{
+					"title": "Miten vaihdan ulkonäköäni?",
+					"body": "<p>Klikkaa Habboasi ja valitse <strong>Vaihda vaatteita</strong>. Valitse vaatteet, hiukset ja värit ja tallenna. Osa vaatteista on vain Habbo Clubin jäsenille.</p>"
+				},
+				{
+					"title": "Miten vaihdan mottoani?",
+					"body": "<p>Klikkaa Habboasi ja kirjoita uusi motto nimesi alle, tai vaihda se kohdassa <a href=\"/user/settings/account\">Tilin asetukset</a>. Mottosi täytyy noudattaa Habbo-tapaa.</p>"
+				},
+				{
+					"title": "Miten kuiskaan ja huudan?",
+					"body": "<p>Kuiskataksesi klikkaa Habboa ja valitse <strong>Kuiskaa</strong>: vain se Habbo näkee viestisi. Huutaaksesi pidä Shift-näppäintä pohjassa, kun painat Enteriä.</p>"
+				},
+				{
+					"title": "Miten kirjoitan sydämiä ja muita merkkejä?",
+					"body": "<p>Voit kirjoittaa tai liittää merkkejä ja emojeja suoraan chattiin, esimerkiksi ♥ ★ ☺ ♪. Merkit, jotka hotellin sanasuodatin estää, eivät näy.</p>"
+				},
+				{
+					"title": "Miten lisään kavereita?",
+					"body": "<p>Klikkaa Habboa ja valitse <strong>Pyydä kaveriksi</strong>. Kun hän hyväksyy, näet hänet kaverilistallasi ja voit seurata häntä huoneeseen, jossa hän on.</p>"
+				}
+			]
+		}
+	]
+}

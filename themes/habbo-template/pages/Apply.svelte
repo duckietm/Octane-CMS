@@ -23,7 +23,6 @@
 
 <section class="hb-box hb-apply col-span-12" aria-labelledby="hb-apply-title">
 	<header class="hb-box-head">
-		<span class="hb-box-icon staff-icon" aria-hidden="true"></span>
 		<h1 id="hb-apply-title" class="hb-condensed">{t()('Apply for :position', { position: position.name })}</h1>
 	</header>
 	<div class="hb-box-body hb-box-flow">

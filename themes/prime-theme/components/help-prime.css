@@ -1,0 +1,856 @@
+/*
+ * help group: what the help pages need on top of the Prime stylesheets.
+ * - .hp-help-flash: the CMS success / error messages, in the look of the Prime ticket notes.
+ * - .hubbo-legal-*: the Prime text-page look (privacy.blade.php / impressum.blade.php kept it in an inline <style>),
+ *   used by the Playing and Safety pages.
+ * - .hp-draw-badge: the badge drawer (draw-badge.blade.php: the dark Atom content cards inside the Prime frame).
+ */
+
+/* Messages ---------------------------------------------------------------------------------------------------- */
+.hp-help-flash {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	margin: 0 0 16px;
+	padding: 14px 17px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.26);
+	border-radius: 15px;
+	background: rgba(var(--prime-accent-rgb), 0.09);
+	color: #eaf7e3;
+	font-size: 13px;
+	font-weight: 750;
+}
+
+.hp-help-flash > span {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 11px;
+	background: rgba(var(--prime-accent-rgb), 0.16);
+	color: var(--prime-accent-hover);
+	font-weight: 950;
+}
+
+.hp-help-flash.is-error {
+	border-color: rgba(255, 119, 119, 0.3);
+	background: rgba(160, 32, 32, 0.12);
+	color: #ffd1d1;
+}
+
+.hp-help-flash.is-error > span {
+	background: rgba(255, 119, 119, 0.14);
+	color: #ff7777;
+}
+
+.hp-horizon__content > .hp-help-flash {
+	margin: 16px 0 0;
+}
+
+/* Ticket pages: small CMS additions to the Prime ticket markup. */
+.hp-ticket-detail-head__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hp-ticket-detail-head__actions form {
+	margin: 0;
+}
+
+.hp-ticket-button--danger {
+	color: #ffd1d1;
+	border-color: rgba(255, 119, 119, 0.32);
+	background: rgba(120, 28, 28, 0.42);
+}
+
+.hp-ticket-message__delete {
+	display: flex;
+	justify-content: flex-end;
+	margin: 0;
+	padding: 0 18px 14px;
+}
+
+.hp-ticket-message__delete button {
+	padding: 5px 9px;
+	border: 1px solid rgba(255, 119, 119, 0.24);
+	border-radius: 9px;
+	background: rgba(120, 28, 28, 0.3);
+	color: #ffb4b4;
+	font: inherit;
+	font-size: 9px;
+	font-weight: 900;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.hp-ticket-message__body.is-text {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.hp-ticket-manage-row__user > i.is-initial {
+	display: grid;
+	place-items: center;
+	color: var(--prime-accent-hover);
+	font-style: normal;
+	font-weight: 950;
+}
+
+.hp-horizon-ticket-row__avatar.is-initial {
+	display: grid;
+	place-items: center;
+	color: var(--prime-accent-hover);
+	font-weight: 950;
+}
+
+.hp-horizon-article__answer .hp-help-box-content > :first-child {
+	margin-top: 0;
+}
+
+.hp-horizon-article__answer .hp-help-box-content a {
+	color: var(--prime-accent-hover);
+	text-decoration: underline;
+}
+
+.hp-horizon-article__answer .hp-help-box-button {
+	display: inline-flex;
+	margin-top: 12px;
+	padding: 9px 14px;
+	border: 2px solid transparent;
+	border-radius: 11px;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.035em;
+	text-transform: uppercase;
+}
+
+.hp-horizon-category__icon img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+/* Text pages (privacy.blade.php) ------------------------------------------------------------------------------- */
+.hubbo-legal-page {
+	position: relative;
+	padding: 128px 0 72px;
+	color: #f7fbf4;
+}
+
+.hubbo-legal-shell {
+	width: min(1120px, calc(100% - 32px));
+	margin: 0 auto;
+}
+
+.hubbo-legal-hero {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.15);
+	border-radius: 30px;
+	padding: clamp(28px, 5vw, 54px);
+	background:
+		radial-gradient(circle at 16% 14%, rgba(var(--prime-accent-rgb), 0.16), transparent 36%),
+		linear-gradient(135deg, rgba(13, 27, 16, 0.94), rgba(5, 12, 7, 0.92));
+	box-shadow: 0 38px 120px rgba(0, 0, 0, 0.48), inset 0 1px rgba(255, 255, 255, 0.035);
+	scroll-margin-top: 148px;
+}
+
+.hubbo-legal-hero::after {
+	content: "";
+	position: absolute;
+	right: -80px;
+	top: -80px;
+	width: 260px;
+	height: 260px;
+	border-radius: 999px;
+	background: rgba(var(--prime-accent-rgb), 0.12);
+	filter: blur(2px);
+	pointer-events: none;
+}
+
+.hubbo-legal-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--prime-accent-hover);
+	font-size: 12px;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+.hubbo-legal-eyebrow span {
+	width: 10px;
+	height: 10px;
+	border-radius: 999px;
+	background: var(--prime-accent);
+	box-shadow: 0 0 18px rgba(var(--prime-accent-rgb), 0.85);
+}
+
+.hubbo-legal-hero h1 {
+	margin: 18px 0 12px;
+	max-width: 760px;
+	color: #fff;
+	font-size: clamp(38px, 7vw, 74px);
+	line-height: 0.95;
+	font-weight: 950;
+	letter-spacing: -0.06em;
+	overflow-wrap: anywhere;
+}
+
+.hubbo-legal-hero h1 strong {
+	color: var(--prime-accent);
+	font-weight: inherit;
+}
+
+.hubbo-legal-hero p {
+	max-width: 820px;
+	color: rgba(223, 232, 221, 0.82);
+	font-size: 16px;
+	line-height: 1.75;
+}
+
+.hubbo-legal-meta {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.hubbo-legal-meta span,
+.hubbo-legal-meta a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 38px;
+	padding: 0 14px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.14);
+	border-radius: 999px;
+	background: linear-gradient(180deg, rgba(18, 25, 21, 0.88), rgba(9, 17, 11, 0.88));
+	color: var(--prime-accent-hover);
+	font-size: 13px;
+	font-weight: 800;
+	text-decoration: none;
+}
+
+.hubbo-legal-meta a.is-active {
+	border-color: rgba(var(--prime-accent-rgb), 0.45);
+	background: rgba(var(--prime-accent-rgb), 0.16);
+	color: #fff;
+}
+
+.hubbo-legal-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+	gap: 22px;
+	margin-top: 24px;
+	align-items: start;
+}
+
+.hubbo-legal-nav,
+.hubbo-legal-card {
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.14);
+	border-radius: 24px;
+	background: linear-gradient(180deg, rgba(18, 25, 21, 0.88), rgba(9, 17, 11, 0.88));
+	box-shadow: 0 34px 88px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.045);
+	backdrop-filter: blur(18px);
+}
+
+.hubbo-legal-nav {
+	position: sticky;
+	top: 132px;
+	padding: 18px;
+}
+
+.hubbo-legal-nav strong {
+	display: block;
+	margin-bottom: 12px;
+	color: #fff;
+	font-size: 14px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.hubbo-legal-nav a {
+	display: block;
+	padding: 11px 12px;
+	border-radius: 14px;
+	color: #aeb8af;
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.hubbo-legal-nav a:hover,
+.hubbo-legal-nav a.is-active {
+	background: rgba(var(--prime-accent-rgb), 0.095);
+	color: #f7fff4;
+}
+
+.hubbo-legal-stack {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.hubbo-legal-card {
+	padding: clamp(20px, 3vw, 32px);
+	scroll-margin-top: 148px;
+	overflow-wrap: anywhere;
+}
+
+.hubbo-legal-card h2 {
+	margin: 0 0 14px;
+	color: #fff;
+	font-size: clamp(24px, 3vw, 34px);
+	font-weight: 950;
+	letter-spacing: -0.04em;
+}
+
+.hubbo-legal-card h3 {
+	margin: 24px 0 10px;
+	color: var(--prime-accent);
+	font-size: 18px;
+	font-weight: 900;
+}
+
+.hubbo-legal-card p,
+.hubbo-legal-card li {
+	color: rgba(223, 232, 221, 0.82);
+	line-height: 1.75;
+	font-size: 15px;
+}
+
+.hubbo-legal-card p {
+	margin: 0 0 12px;
+}
+
+.hubbo-legal-card a {
+	color: var(--prime-accent-hover);
+	text-decoration: underline;
+}
+
+.hubbo-legal-card strong {
+	color: #fff;
+}
+
+.hubbo-legal-card ul,
+.hubbo-legal-card ol {
+	margin: 12px 0 12px 20px;
+	padding: 0;
+}
+
+.hubbo-legal-card ul {
+	list-style: disc;
+}
+
+.hubbo-legal-card ol {
+	list-style: decimal;
+}
+
+.hubbo-legal-card hr {
+	margin: 20px 0;
+	border: 0;
+	border-top: 1px solid rgba(var(--prime-accent-rgb), 0.14);
+}
+
+.hubbo-legal-card img {
+	max-width: 100%;
+	margin: 6px 0 14px;
+	border-radius: 14px;
+}
+
+.hubbo-legal-card img.is-right {
+	float: right;
+	max-width: min(42%, 260px);
+	margin: 0 0 12px 18px;
+}
+
+.hubbo-legal-card::after {
+	content: "";
+	display: block;
+	clear: both;
+}
+
+.hubbo-legal-note {
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.22);
+	border-radius: 18px;
+	padding: 16px;
+	background: rgba(var(--prime-accent-rgb), 0.075);
+	color: var(--prime-accent-hover) !important;
+	font-weight: 700;
+}
+
+.hubbo-legal-tip {
+	display: flex;
+	gap: 18px;
+	align-items: flex-start;
+}
+
+.hubbo-legal-tip__number {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: 46px;
+	height: 46px;
+	border-radius: 15px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.24);
+	background: rgba(var(--prime-accent-rgb), 0.1);
+	color: var(--prime-accent-hover);
+	font-size: 18px;
+	font-weight: 950;
+}
+
+.hubbo-legal-tip h2 {
+	font-size: clamp(20px, 2.4vw, 26px);
+	margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+	.hubbo-legal-page {
+		padding-top: 112px;
+	}
+
+	.hubbo-legal-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.hubbo-legal-nav {
+		position: static;
+	}
+}
+
+@media (max-width: 560px) {
+	.hubbo-legal-card img.is-right {
+		float: none;
+		max-width: 100%;
+		margin: 6px 0 14px;
+	}
+
+	.hubbo-legal-tip {
+		flex-direction: column;
+		gap: 10px;
+	}
+}
+
+/* Badge drawer (draw-badge.blade.php) -------------------------------------------------------------------------- */
+.hp-draw-badge {
+	position: relative;
+	padding: 132px 0 72px;
+}
+
+.hp-draw-badge__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.hp-draw-badge__side {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.hp-draw-badge__card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	overflow: hidden;
+	padding-bottom: 16px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.12);
+	border-radius: 18px;
+	background: linear-gradient(180deg, rgba(18, 25, 21, 0.92), rgba(9, 17, 11, 0.9));
+	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.33), inset 0 1px rgba(255, 255, 255, 0.04);
+	color: #e9f1e7;
+	font-size: 14px;
+}
+
+.hp-draw-badge__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px;
+	background: rgba(3, 8, 5, 0.55);
+	border-bottom: 1px solid rgba(var(--prime-accent-rgb), 0.1);
+}
+
+.hp-draw-badge__icon {
+	position: relative;
+	flex: 0 0 auto;
+	width: 50px;
+	height: 50px;
+	border-radius: 999px;
+}
+
+.hp-draw-badge__head p {
+	margin: 0;
+	font-size: 14px;
+}
+
+.hp-draw-badge__head p:first-child {
+	color: #fff;
+	font-weight: 800;
+}
+
+.hp-draw-badge__head p + p {
+	color: #9aa59b;
+}
+
+.hp-draw-badge__body {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 0 16px;
+}
+
+.hp-draw-badge__label {
+	margin: 0 0 4px;
+	color: #fff;
+	font-weight: 700;
+}
+
+.hp-draw-badge__tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.hp-draw-badge__tool {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 42px;
+	padding: 0 14px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.18);
+	border-radius: 11px;
+	background: rgba(31, 50, 35, 0.68);
+	color: #dce6dd;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 800;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+}
+
+.hp-draw-badge__tool:hover:not(:disabled) {
+	transform: translateY(-1px);
+	filter: brightness(1.1);
+}
+
+.hp-draw-badge__tool:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.hp-draw-badge__tool[aria-pressed="true"] {
+	color: #102005;
+	border-color: var(--prime-accent-hover);
+	background: linear-gradient(180deg, var(--prime-accent-hover), var(--prime-accent));
+}
+
+.hp-draw-badge__board {
+	position: relative;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+	aspect-ratio: 1;
+	touch-action: none;
+	user-select: none;
+	background-color: #1c2620;
+	background-image:
+		linear-gradient(45deg, #2a3730 25%, transparent 25%),
+		linear-gradient(-45deg, #2a3730 25%, transparent 25%),
+		linear-gradient(45deg, transparent 75%, #2a3730 75%),
+		linear-gradient(-45deg, transparent 75%, #2a3730 75%);
+	background-size: 5% 5%;
+	background-position: 0 0, 0 2.5%, 2.5% -2.5%, -2.5% 0;
+	border-radius: 6px;
+}
+
+.hp-draw-badge__board canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.22);
+	image-rendering: pixelated;
+	cursor: crosshair;
+}
+
+.hp-draw-badge__board canvas.is-pick {
+	cursor: copy;
+}
+
+.hp-draw-badge__board-grid {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image:
+		linear-gradient(to right, rgb(255 255 255 / 0.12) 1px, transparent 1px),
+		linear-gradient(to bottom, rgb(255 255 255 / 0.12) 1px, transparent 1px);
+	background-size: 2.5% 2.5%;
+}
+
+.hp-draw-badge__colours {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.hp-draw-badge__colours > div {
+	display: flex;
+	flex: 1 1 260px;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.hp-draw-badge__current {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.hp-draw-badge__current input[type="color"] {
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 2px solid rgba(var(--prime-accent-rgb), 0.3);
+	border-radius: 10px;
+	background: transparent;
+	cursor: pointer;
+}
+
+.hp-draw-badge__current span {
+	flex: 1;
+	height: 48px;
+	border: 2px solid rgba(255, 255, 255, 0.14);
+	border-radius: 10px;
+}
+
+.hp-draw-badge__swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hp-draw-badge__swatch {
+	display: block;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 2px solid rgba(255, 255, 255, 0.16);
+	border-radius: 7px;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+button.hp-draw-badge__swatch {
+	cursor: pointer;
+}
+
+.hp-draw-badge__swatch.is-active {
+	outline: 2px solid var(--prime-accent-hover);
+	outline-offset: 2px;
+}
+
+.hp-draw-badge__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.hp-draw-badge__actions > button,
+.hp-draw-badge__buy {
+	flex: 1 1 200px;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid transparent;
+	border-radius: 11px;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 900;
+	letter-spacing: 0.035em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.hp-draw-badge__clear {
+	color: #ffd1d1;
+	border-color: rgba(255, 119, 119, 0.32) !important;
+	background: rgba(120, 28, 28, 0.5);
+}
+
+.hp-draw-badge__download {
+	color: #dce6dd;
+	border-color: rgba(var(--prime-accent-rgb), 0.18) !important;
+	background: rgba(31, 50, 35, 0.68);
+}
+
+.hp-draw-badge__buy {
+	flex: 0 0 auto;
+	width: 100%;
+	color: #102005;
+	border-color: var(--prime-accent-hover);
+	background: linear-gradient(180deg, var(--prime-accent-hover), var(--prime-accent));
+	box-shadow: 0 10px 25px rgba(var(--prime-accent-rgb), 0.2), inset 0 1px rgba(255, 255, 255, 0.36);
+}
+
+.hp-draw-badge__buy:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* The avatar box of the old drawer (badgecreator/avatarbox.png): the player, their name and the badge. */
+.hp-draw-badge__avatarbox {
+	position: relative;
+	width: 199px;
+	height: 180px;
+	margin: 0 auto;
+	background: url('/themes/prime-theme/images/badgecreator/avatarbox.png') no-repeat;
+}
+
+.hp-draw-badge__avatarbox .username {
+	position: absolute;
+	top: 13px;
+	left: 30px;
+	right: 10px;
+	overflow: hidden;
+	color: #fff;
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.hp-draw-badge__avatarbox .avatara {
+	position: absolute;
+	top: 40px;
+	left: 15px;
+	width: 60px;
+	height: 120px;
+	background-repeat: no-repeat;
+}
+
+.hp-draw-badge__avatarbox canvas {
+	position: absolute;
+	top: 47px;
+	left: 90px;
+	width: 40px;
+	height: 40px;
+	image-rendering: pixelated;
+}
+
+.hp-draw-badge__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	color: #fff;
+	font-weight: 700;
+}
+
+.hp-draw-badge__field input {
+	width: 100%;
+	min-height: 42px;
+	padding: 0 12px;
+	border: 1px solid rgba(var(--prime-accent-rgb), 0.18);
+	border-radius: 11px;
+	background: rgba(3, 9, 5, 0.55);
+	color: #eef5ec;
+	font: inherit;
+	font-weight: 600;
+}
+
+.hp-draw-badge__field input:focus {
+	outline: none;
+	border-color: var(--prime-accent);
+	box-shadow: 0 0 0 3px rgba(var(--prime-accent-rgb), 0.18);
+}
+
+.hp-draw-badge__hint {
+	margin: 0;
+	color: #8f9a91;
+	font-size: 12px;
+}
+
+.hp-draw-badge__mine {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hp-draw-badge__mine li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.hp-draw-badge__mine img {
+	width: 40px;
+	height: 40px;
+	image-rendering: pixelated;
+}
+
+.hp-draw-badge__mine span:not(.hp-ticket-status) {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+@media (max-width: 1023px) {
+	.hp-draw-badge__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 680px) {
+	.hp-draw-badge {
+		padding-top: 104px;
+	}
+
+	.hp-draw-badge .hp-container {
+		width: min(100% - 24px, 1320px);
+	}
+}
+
+/* The quick answers fill the width on phones (the Prime flex column kept them at their text width). */
+@media (max-width: 760px) {
+	.hp-horizon-faq__columns .hp-horizon-faq-item {
+		align-self: stretch;
+	}
+}
+
+/* The forms plugin of the base stylesheet gives search fields a border and a focus ring of their own. */
+.hp-horizon-search input[type="search"],
+.hp-horizon-search input[type="search"]:focus {
+	border: 0;
+	outline: none;
+	box-shadow: none;
+}
+
+@media (max-width: 760px) {
+	.hp-ticket-detail-head__actions {
+		display: grid;
+	}
+
+	.hp-ticket-detail-head__actions .hp-ticket-button {
+		width: 100%;
+	}
+}
+
+/* The CMS knows two ticket states (open, closed): two counters fill the row. */
+.hp-ticket-page--management .hp-ticket-stats {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}

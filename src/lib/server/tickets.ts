@@ -21,7 +21,8 @@ export const categories = async () =>
 		content: cleanHtml(row.content),
 		imageUrl: row.image_url,
 		buttonText: row.button_text,
-		buttonUrl: row.button_url,
+		// Only a path on this site or a web address: nothing that would run as a script when clicked.
+		buttonUrl: row.button_url && /^(https?:\/\/|\/(?!\/))[^\s"'<>()]*$/.test(row.button_url) ? row.button_url : null,
 		buttonColor: row.button_color,
 		buttonBorderColor: row.button_border_color,
 		small: row.small_box === 1
@@ -113,7 +114,8 @@ export const openTicketCount = async (userId: number): Promise<number> =>
 	Number((await db().selectFrom('website_help_center_tickets').select((eb) => eb.fn.countAll<number>().as('count')).where('user_id', '=', userId).where('open', '=', 1).executeTakeFirst())?.count ?? 0);
 
 export interface TicketInput {
-	categoryId: number;
+	/** null when the hotel has no categories (Help center boxes): then a ticket has none. */
+	categoryId: number | null;
 	title: string;
 	content: string;
 }
@@ -121,7 +123,10 @@ export interface TicketInput {
 export const validateTicket = async (input: TicketInput): Promise<Record<string, string>> => {
 	const errors: Record<string, string> = {};
 
-	if (!(await db().selectFrom('website_help_center_categories').select('id').where('id', '=', input.categoryId).executeTakeFirst())) errors.category_id = 'Choose a category.';
+	// A category is asked only while there are some to choose from.
+	if (input.categoryId === null) {
+		if (await db().selectFrom('website_help_center_categories').select('id').limit(1).executeTakeFirst()) errors.category_id = 'Choose a category.';
+	} else if (!(await db().selectFrom('website_help_center_categories').select('id').where('id', '=', input.categoryId).executeTakeFirst())) errors.category_id = 'Choose a category.';
 	if (input.title.length < 10 || input.title.length > 255) errors.title = 'The title must be between 10 and 255 characters.';
 	if (input.content.length < 10 || input.content.length > 10000) errors.content = 'The text must be between 10 and 10000 characters.';
 

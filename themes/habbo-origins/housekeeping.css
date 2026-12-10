@@ -1,0 +1,1219 @@
+/*
+ * habbo-origins: the housekeeping in the Origins style, while this theme is the website's theme. The housekeeping
+ * keeps its own layout (src/lib/housekeeping/housekeeping.css, in @layer components); this file only swaps its colour
+ * tokens and gives its parts the Origins dress: the striped blue page, the steel-blue top bar and menu with the bright
+ * orange for the open page, paper cards with a brown rim and the orange strip as their head, the green PLAY button as
+ * the main button and the brown Origins button for the others. Dark mode is the same at night: deep teal.
+ */
+
+.hk {
+	--hk-bg: #2c708f;
+	--hk-surface: #fffbe6;
+	--hk-surface-2: #fff2c2;
+	--hk-border: #e2c27a;
+	--hk-border-strong: #b57809;
+	--hk-text: #2f2200;
+	--hk-muted: #6b4f12;
+	--hk-faint: #a08544;
+	--hk-accent: #2f9c22;
+	--hk-accent-hover: #36ad28;
+	--hk-accent-soft: #fff0b0;
+	--hk-accent-text: #6b4300;
+	--hk-danger: #b31100;
+	--hk-danger-soft: #ffe1d6;
+	--hk-success: #1f7a12;
+	--hk-success-soft: #e3f6d4;
+	--hk-warning: #a35f00;
+	--hk-warning-soft: #fff0c4;
+	--hk-info-soft: #dcf0fa;
+	--hk-focus: 0 0 0 3px rgb(255 179 27 / 0.55);
+	--hk-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+	--hk-radius: 10px;
+	--hk-nav-bg: #325d7a;
+	--hk-nav-text: #e6f1f7;
+	--hk-nav-muted: #9fc3d6;
+	--hk-nav-hover: #3d6d8c;
+	--hk-nav-active: #ffb31b;
+
+	background:
+		repeating-linear-gradient(135deg, rgb(0 0 0 / 0.12) 0 3px, transparent 3px 7px),
+		var(--hk-bg);
+	font-family: "Ubuntu", "Trebuchet MS", Verdana, sans-serif;
+}
+
+:root.dark .hk {
+	--hk-bg: #0f2d3b;
+	--hk-surface: #183f4f;
+	--hk-surface-2: #1d4a5c;
+	--hk-border: #2c5f73;
+	--hk-border-strong: #3a7789;
+	--hk-text: #f1ead2;
+	--hk-muted: #b9c9b0;
+	--hk-faint: #7f9a96;
+	--hk-accent: #36ad28;
+	--hk-accent-hover: #42c233;
+	--hk-accent-soft: #2a4d3a;
+	--hk-accent-text: #ffd35c;
+	--hk-danger: #ff7a62;
+	--hk-danger-soft: #3d1f1a;
+	--hk-success: #7ddc6a;
+	--hk-success-soft: #173a22;
+	--hk-warning: #ffc24a;
+	--hk-warning-soft: #3a2f12;
+	--hk-info-soft: #163a4c;
+	--hk-shadow: -3px 3px 0 rgb(0 0 0 / 0.35);
+	--hk-nav-bg: #0b2633;
+	--hk-nav-text: #d8e8ef;
+	--hk-nav-muted: #7fa3b3;
+	--hk-nav-hover: #143a4b;
+	--hk-nav-active: #cc8a2f;
+}
+
+/* The menu: steel blue with a dark edge, the open page in the bright orange with brown text (as the open tab). */
+.hk .hk-sidebar {
+	border-right: 2px solid #050a0e;
+}
+
+.hk .hk-nav-label {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	letter-spacing: 0.04em;
+}
+
+.hk .hk-nav-link[aria-current="page"] {
+	color: #5c3c00 !important;
+	font-weight: 700;
+	box-shadow: inset 0 0 0 1px #8a5a14;
+}
+
+.hk .hk-nav-link[aria-current="page"]::before {
+	background: #fff12b;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] {
+	color: #fff !important;
+}
+
+/* The top bar: the Origins top bar, the crumbs white, the player as the dark teal pill. */
+.hk .hk-topbar {
+	border-bottom: 2px solid #050a0e;
+	background: #325d7a;
+	color: #fff;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+}
+
+:root.dark .hk .hk-topbar {
+	background: #0b2633;
+}
+
+.hk .hk-crumbs,
+.hk .hk-crumb-sep {
+	color: #b8d6e6;
+}
+
+.hk .hk-crumbs a:hover,
+.hk .hk-crumbs [aria-current="page"] {
+	color: #fff;
+}
+
+.hk .hk-topbar .hk-btn-ghost {
+	color: #e6f1f7 !important;
+}
+
+.hk .hk-topbar .hk-btn-ghost:hover {
+	background: #3d6d8c;
+	color: #fff !important;
+}
+
+.hk .hk-user > summary {
+	border: 2px solid #3a7789;
+	background: #0b3d48;
+	color: #fff;
+}
+
+.hk .hk-user > summary:hover,
+.hk .hk-user[open] > summary {
+	border-color: #ffb31b;
+	box-shadow: none;
+}
+
+.hk .hk-user-caret {
+	border-color: #b8d6e6;
+}
+
+.hk .hk-user-rank {
+	background: #ffb31b;
+	color: #5c3c00;
+}
+
+/* Page title on the striped blue: white condensed capitals, as the titles in the Origins block. */
+.hk .hk-page-title {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 28px;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: #fff;
+	text-transform: uppercase;
+	text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+.hk .hk-page-sub {
+	color: #d9ecf5;
+}
+
+.hk .hk-page-head > * {
+	color: inherit;
+}
+
+/* Cards and stat tiles: paper with the dark Origins rim, the bright strip as their head. */
+.hk .hk-card,
+.hk .hk-stat {
+	border: 2px solid #050a0e;
+	border-radius: 12px;
+	box-shadow: 0 2px 0 2px rgb(34 88 112 / 0.85);
+}
+
+.hk .hk-card {
+	overflow: hidden;
+}
+
+.hk .hk-card-head {
+	border-bottom: 1px solid #d39014;
+	background: #ffb31b;
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-card-head {
+	border-bottom-color: #8a5a14;
+	background: #cc8a2f;
+	color: #2f1d00;
+}
+
+.hk .hk-card-title {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 18px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hk .hk-card-head .hk-card-sub {
+	color: #6b4300;
+}
+
+:root.dark .hk .hk-card-head .hk-card-sub {
+	color: #3d2800;
+}
+
+.hk .hk-card-foot {
+	border-top-color: #e2c27a;
+	border-radius: 0;
+}
+
+.hk .hk-stat-icon {
+	border: 2px solid #8a5a14;
+	background: #ffb31b;
+	color: #5c3c00;
+}
+
+.hk .hk-stat-value {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-weight: 400;
+}
+
+/* Tables: the head as the bright strip; rows light up yellow. */
+.hk .hk-table th {
+	border-bottom: 1px solid #d39014;
+	background: #ffe08a;
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-table th {
+	border-bottom-color: #8a5a14;
+	background: #2a5566;
+	color: #ffd35c;
+}
+
+.hk .hk-table tbody tr:hover td {
+	background: rgb(255 179 27 / 0.16);
+}
+
+/* Buttons: the brown Origins button; primary the green PLAY button; danger red; all with a rim. */
+.hk .hk-btn:not(.hk-btn-ghost) {
+	border: 2px solid #ffb31b;
+	border-radius: 4px;
+	background: #cc8a2f;
+	color: #402d0a;
+	box-shadow: 0 0 0 1px #8a5a14;
+	font-weight: 700;
+}
+
+.hk .hk-btn:not(.hk-btn-ghost):hover {
+	background: #d99536;
+}
+
+/* Dark mode: the card heads are the button's own brown, so a button on one is a shade darker with cream text. */
+:root.dark .hk .hk-card-head .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger) {
+	background: #8a5a14;
+	color: #fff3d0;
+}
+
+:root.dark .hk .hk-card-head .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger):hover {
+	background: #9c6719;
+}
+
+.hk .hk-btn-primary,
+.hk .hk-btn-success {
+	border-color: #6ed35f !important;
+	background: #2f9c22 !important;
+	box-shadow: 0 0 0 1px #1b5a12 !important;
+}
+
+.hk .hk-btn-primary:hover,
+.hk .hk-btn-success:hover {
+	background: #36ad28 !important;
+	filter: none;
+}
+
+.hk .hk-btn-danger {
+	border-color: #f06a54 !important;
+	background: #b31100 !important;
+	box-shadow: 0 0 0 1px #5d1208 !important;
+}
+
+/* Fields: light and square with a brown rim, a yellow ring in use. */
+.hk .hk-input {
+	border-color: #b57809;
+	border-radius: 4px;
+	background-color: #fffdf2;
+}
+
+:root.dark .hk .hk-input {
+	border-color: #3a7789;
+	background-color: #0f2d3b;
+}
+
+/* A switched-off field (the hour and minutes without a date) stays readable on the dark fill. */
+:root.dark .hk .hk-input:disabled {
+	color: #8fb3bf;
+	opacity: 1;
+}
+
+.hk .hk-input:focus {
+	border-color: #8a5a14;
+}
+
+.hk .hk-check:checked {
+	background-color: #2f9c22;
+	border-color: #1b5a12;
+}
+
+/* Tabs inside a page: small Origins tabs, the open one bright. */
+.hk .hk-tabs {
+	border-color: #b57809;
+	background: #cc8a2f;
+}
+
+.hk .hk-tab {
+	color: #402d0a;
+}
+
+.hk .hk-tab[aria-current="page"] {
+	background: #ffb31b;
+	color: #5c3c00;
+	box-shadow: inset 0 0 0 1px #8a5a14;
+}
+
+.hk .hk-link {
+	color: #b35a00;
+}
+
+:root.dark .hk .hk-link {
+	color: #ffd35c;
+}
+
+.hk .hk-badge-blue {
+	background: #ffe08a;
+	color: #5c3c00;
+}
+
+/* Status pills as the website's: solid green, red and yellow with a darker rim (Live, Shown, done, failed, Yes...).
+   Page rules further down (ticket states, help articles) still win. */
+.hk .hk-badge-green {
+	background: #2f9c22;
+	color: #fff;
+	box-shadow: inset 0 0 0 1px #1f7016;
+}
+
+.hk .hk-badge-red {
+	background: #b31100;
+	color: #fff;
+	box-shadow: inset 0 0 0 1px #6e0a00;
+}
+
+.hk .hk-badge-amber {
+	background: #ffb31b;
+	color: #5c3c00;
+	box-shadow: inset 0 0 0 1px #d39014;
+}
+
+/* Notices: solid Origins strips with the dark rim (info steel blue, error red, success green), readable in both modes. */
+.hk .hk-alert {
+	border: 2px solid #050a0e;
+	border-radius: 8px;
+	box-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+}
+
+.hk .hk-alert-info {
+	background: #335e7a;
+	color: #e6f1f7;
+}
+
+.hk .hk-alert-error {
+	background: #b31100;
+	color: #fff;
+}
+
+.hk .hk-alert-success {
+	background: #2f9c22;
+	color: #fff;
+}
+
+.hk .hk-alert :is(p, a) {
+	color: inherit;
+}
+
+.hk .hk-alert-info a {
+	color: #ffd35c;
+}
+
+/* Fonts: the housekeeping sets Inter on every element (outside its layer); here Ubuntu, as on the website, with the
+   condensed capitals for titles and the monospace kept for codes. */
+.hk.hk,
+.hk.hk * {
+	font-family: "Ubuntu", "Trebuchet MS", Verdana, sans-serif;
+}
+
+.hk.hk :is(.hk-page-title, .hk-card-title, .hk-nav-label, .hk-stat-value) {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+}
+
+.hk.hk :is(.hk-mono, .hk-mono *, .hk-settings-key, code, pre, code *, pre *) {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.hk .hk-topbar-end .hk-btn-ghost svg {
+	color: #fff;
+	opacity: 1;
+}
+
+/* The player's menu under the pill: an Origins window (paper, dark rim, the bright strip on hover). It sits in the
+   top bar, whose white text it must not take over. */
+.hk .hk-user-menu {
+	border: 2px solid #050a0e;
+	border-radius: 10px;
+	background: var(--hk-surface);
+	color: var(--hk-text);
+	box-shadow: 0 2px 0 2px rgb(34 88 112 / 0.85), 0 12px 28px rgb(0 0 0 / 0.25);
+}
+
+.hk .hk-user-menu :is(a, button) {
+	color: var(--hk-text);
+	font-weight: 600;
+}
+
+.hk .hk-user-menu :is(a, button):hover {
+	background: #ffb31b;
+	color: #5c3c00;
+}
+
+.hk .hk-user-menu form button {
+	color: var(--hk-danger);
+}
+
+.hk .hk-user-menu form button:hover {
+	background: var(--hk-danger);
+	color: #fff;
+}
+
+.hk .hk-user-menu hr {
+	border-top-color: var(--hk-border);
+}
+
+/* Battle pass: the tier grid and the player's XP bar as the website's reward track: the free lane steel blue, the
+   Gold lane bright yellow, the tiers as round markers, a striped yellow bar in a dark teal track. */
+.hk .bp-hk-grid .bp-hk-cell {
+	border: 2px solid var(--hk-border-strong);
+	border-radius: 6px;
+	background: #fff8de;
+}
+
+.hk .bp-hk-grid .bp-hk-gold {
+	border-color: #b67e0c;
+	background: #ffe9a3;
+}
+
+.hk .bp-hk-grid .bp-hk-head .bp-hk-cell {
+	border-color: #050a0e;
+	background: #335e7a;
+	color: #fff;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 15px;
+	font-weight: 400;
+	text-transform: uppercase;
+	box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.15);
+}
+
+.hk .bp-hk-grid .bp-hk-head .bp-hk-gold-label {
+	background: #ffb31b;
+	color: #402d0a;
+}
+
+.hk .bp-hk-grid .bp-hk-head .bp-hk-tier {
+	color: var(--hk-muted);
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 14px;
+	text-transform: uppercase;
+}
+
+.hk .bp-hk-grid .bp-hk-tier strong {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 2px solid #050a0e;
+	border-radius: 50%;
+	background: #335e7a;
+	color: #fff;
+	font-size: 13px;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+.hk .bp-hk-grid .bp-hk-reward:hover {
+	background: rgb(255 255 255 / 0.6);
+}
+
+.hk .bp-hk-grid .bp-hk-featured {
+	box-shadow: inset 0 0 0 2px #ffb31b, 0 0 0 2px #fff12b;
+}
+
+.hk .bp-hk-player-stats strong {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 17px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hk .bp-hk-player .bp-hk-bar {
+	height: 16px;
+	border: 2px solid #050a0e;
+	border-radius: 4px;
+	background: #0b3d48;
+}
+
+.hk .bp-hk-player .bp-hk-bar span {
+	border-radius: 2px;
+	background:
+		repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.25) 0 6px, transparent 6px 12px),
+		linear-gradient(#fff12b, #ffb31b);
+}
+
+:root.dark .hk .bp-hk-grid .bp-hk-cell {
+	background: var(--hk-surface-2);
+}
+
+:root.dark .hk .bp-hk-grid .bp-hk-gold {
+	border-color: #8a6410;
+	background: #3a3a1c;
+}
+
+:root.dark .hk .bp-hk-grid .bp-hk-head .bp-hk-cell {
+	background: #0b2633;
+}
+
+:root.dark .hk .bp-hk-grid .bp-hk-head .bp-hk-gold-label {
+	background: #cc8a2f;
+	color: #2a1c00;
+}
+
+:root.dark .hk .bp-hk-grid .bp-hk-reward:hover {
+	background: rgb(255 255 255 / 0.08);
+}
+
+/* Help tickets: the states as on the website (waiting bright orange, answered steel blue, closed grey), and a ticket
+   as a conversation of paper notes with a dark rim, the writer's name on a strip, staff answers in steel blue. */
+.hk .hk-ticket-waiting {
+	background: #ffb31b;
+	color: #402d0a;
+	box-shadow: inset 0 0 0 1px #b67e0c;
+}
+
+.hk .hk-ticket-answered {
+	background: #335e7a;
+	color: #fff;
+}
+
+.hk .hk-ticket-closed {
+	background: #d8d2bb;
+	color: #4a4530;
+}
+
+.hk .hk-thread {
+	gap: 14px;
+}
+
+.hk .hk-message {
+	padding: 0;
+	gap: 10px;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.hk .hk-message img {
+	width: 54px;
+	height: 62px;
+	border: 2px solid #050a0e;
+	border-radius: 8px;
+	background: #fff8de;
+	object-position: center 30%;
+}
+
+.hk .hk-message-body {
+	position: relative;
+	border: 2px solid #050a0e;
+	border-radius: 10px;
+	background: #ffffcc;
+	box-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+}
+
+/* The little point towards the head. */
+.hk .hk-message-body::before {
+	content: '';
+	position: absolute;
+	top: 18px;
+	left: -9px;
+	width: 14px;
+	height: 14px;
+	border-bottom: 2px solid #050a0e;
+	border-left: 2px solid #050a0e;
+	background: #fff3c4;
+	transform: rotate(45deg);
+}
+
+.hk .hk-message-head {
+	margin: 0;
+	padding: 7px 12px;
+	border-bottom: 1px dashed #d39014;
+	border-radius: 8px 8px 0 0;
+	background: #fff3c4;
+}
+
+.hk .hk-message-body > p {
+	margin: 0;
+	padding: 10px 12px 12px;
+	font-size: 15px;
+	line-height: 1.45;
+}
+
+.hk .hk-message.is-staff {
+	border-left: 0;
+}
+
+.hk .hk-message.is-staff img {
+	border-color: #335e7a;
+}
+
+.hk .hk-message.is-staff .hk-message-body {
+	background: #dcebf3;
+}
+
+.hk .hk-message.is-staff .hk-message-head,
+.hk .hk-message.is-staff .hk-message-body::before {
+	border-bottom-color: #8fb3c8;
+	background: #c3dbe8;
+}
+
+.hk .hk-message.is-staff .hk-message-body::before {
+	border-bottom-color: #050a0e;
+}
+
+.hk .hk-message.is-staff .hk-badge-blue {
+	background: #335e7a;
+	color: #fff;
+}
+
+:root.dark .hk .hk-message-body {
+	background: var(--hk-surface);
+}
+
+:root.dark .hk .hk-message-head,
+:root.dark .hk .hk-message-body::before {
+	border-bottom-color: var(--hk-border);
+	background: var(--hk-surface-2);
+}
+
+:root.dark .hk .hk-message-body::before {
+	border-bottom-color: #050a0e;
+}
+
+:root.dark .hk .hk-message img {
+	background: var(--hk-surface-2);
+}
+
+:root.dark .hk .hk-message.is-staff .hk-message-body {
+	background: #1d3f58;
+}
+
+:root.dark .hk .hk-message.is-staff .hk-message-head,
+:root.dark .hk .hk-message.is-staff .hk-message-body::before {
+	border-bottom-color: #2f5a78;
+	background: #24506e;
+}
+
+:root.dark .hk .hk-message.is-staff .hk-message-body::before {
+	border-bottom-color: #050a0e;
+}
+
+:root.dark .hk .hk-ticket-closed {
+	background: #3a4a4c;
+	color: #d8e0df;
+}
+
+/* Help articles: the preview as the article on the website (paper with the dark rim, the title on the bright
+   strip, condensed capitals for headings, brown links), and the badges as the website's pills. */
+.hk .hk-article-preview {
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid #050a0e;
+	border-radius: 10px;
+	background: #ffffcc;
+	color: #2e2000;
+	box-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+}
+
+.hk .hk-article-preview-title {
+	margin: 0;
+	padding: 7px 14px 5px;
+	border-bottom: 1px solid #d39014;
+	background: #ffb31b;
+	color: #5c3c00;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 18px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hk .hk-article-preview-body {
+	padding: 14px 16px;
+	font-size: 15px;
+}
+
+.hk .hk-article-preview-body :is(h2, h3, h4) {
+	color: #5c3c00;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 19px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hk .hk-article-preview-body a {
+	color: #8a4b00;
+	font-weight: 700;
+}
+
+.hk .hk-article-preview-body img {
+	border: 2px solid #050a0e;
+	border-radius: 6px;
+}
+
+.hk .hk-article-preview-body blockquote {
+	margin: 12px 0;
+	padding: 8px 12px;
+	border-left: 4px solid #ffb31b;
+	background: #fff3c4;
+}
+
+.hk .hk-published,
+.hk .hk-lang-all,
+.hk .hk-yes {
+	background: #2f9c22;
+	color: #fff;
+	box-shadow: inset 0 0 0 1px #1f7016;
+}
+
+.hk .hk-no,
+.hk .hk-unpublished {
+	background: #d8d2bb;
+	color: #4a4530;
+}
+
+.hk .hk-lang-missing {
+	background: #ffb31b;
+	color: #402d0a;
+	box-shadow: inset 0 0 0 1px #b67e0c;
+}
+
+.hk :is(.hk-published, .hk-unpublished) {
+	cursor: pointer;
+}
+
+.hk :is(.hk-published, .hk-unpublished):hover {
+	filter: brightness(1.08);
+}
+
+:root.dark .hk .hk-no,
+:root.dark .hk .hk-unpublished {
+	background: #3a4a4c;
+	color: #d8e0df;
+}
+
+/* Ghost buttons and "Remove" on the yellow card heads: dark brown and deep red so they stay readable in both modes.
+   Set through the variables, because the base rules use !important inside a layer. */
+.hk .hk-card-head {
+	--hk-muted: #5c3c00;
+	--hk-danger: #8b1200;
+}
+
+:root.dark .hk .hk-card-head {
+	--hk-muted: #2f1d00;
+	--hk-danger: #7a1000;
+}
+
+/* Help center boxes: the preview uses the article preview's paper box; the picture sits in the body's padding and the
+   button gets the website's rim and bottom shade. */
+.hk .hk-box-preview-main {
+	padding-left: 16px;
+}
+
+.hk .hk-box-preview-img {
+	margin-top: 14px;
+}
+
+.hk .hk-box-preview .hk-article-preview-body {
+	padding-left: 0;
+}
+
+.hk .hk-box-preview-small .hk-article-preview-body {
+	padding-left: 0;
+	font-size: 14px;
+}
+
+.hk .hk-box-preview-btn {
+	border-radius: 7px;
+	box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 0 0 1px #050a0e;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* Changelog: the release status as a coloured pill; each change a dashed paper card like on the website's changelog, its
+   number a round rimmed marker in the colour of its type (added green, feature steel, fixed lime, security red...). */
+.hk .hk-release-status[data-status="stable"] {
+	background: #2f9c22;
+	color: #fff;
+}
+
+.hk .hk-release-status[data-status="rc"] {
+	background: #335e7a;
+	color: #fff;
+}
+
+.hk .hk-release-status[data-status="beta"] {
+	background: #ffb31b;
+	color: #5c3c00;
+}
+
+.hk .hk-release-status[data-status="hotfix"] {
+	background: #b31100;
+	color: #fff;
+}
+
+.hk .hk-changes .hk-change {
+	border: 1px dashed #d39014;
+	border-radius: 8px;
+	background: #fffbe0;
+}
+
+:root.dark .hk .hk-changes .hk-change {
+	border-color: #8a5a14;
+	background: #16303d;
+}
+
+.hk .hk-change .hk-change__number {
+	border-radius: 50%;
+	background: #ffb31b;
+	color: #5c3c00;
+	box-shadow: 0 0 0 2px #050a0e;
+}
+
+.hk .hk-change[data-kind="is-new"] .hk-change__number { background: #2f9c22; color: #fff; }
+.hk .hk-change[data-kind="is-feature"] .hk-change__number { background: #335e7a; color: #fff; }
+.hk .hk-change[data-kind="is-improvement"] .hk-change__number { background: #1d8aa8; color: #fff; }
+.hk .hk-change[data-kind="is-change"] .hk-change__number { background: #e08a00; color: #fff; }
+.hk .hk-change[data-kind="is-fix"] .hk-change__number { background: #7ab62a; color: #fff; }
+.hk .hk-change[data-kind="is-security"] .hk-change__number { background: #b31100; color: #fff; }
+.hk .hk-change[data-kind="is-design"] .hk-change__number { background: #8a4fc1; color: #fff; }
+.hk .hk-change[data-kind=""] .hk-change__number { background: #d8d2bb; color: #4a4530; }
+
+/* Events: the preview as a row of the website's event calendar (paper card, the kind's colour as a wide left edge, the
+   red date block, condensed title, green "Enter room"); in the lists the kind is a pill in its own colour. */
+.hk .hk-event-preview {
+	flex-wrap: wrap;
+	padding: 12px;
+	border: 2px solid #050a0e;
+	border-left: 8px solid var(--hk-kind, #8edb32);
+	border-radius: 10px;
+	background: #ffffcc;
+	color: #333300;
+	box-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+}
+
+.hk .hk-event-preview-date {
+	width: 54px;
+	height: 54px;
+	padding: 0;
+	border: 2px solid #8a5a14;
+	border-radius: 6px;
+	background: #fff8de;
+	color: #c82a00;
+	text-transform: uppercase;
+}
+
+.hk .hk-event-preview-date small {
+	color: #5c3c00;
+}
+
+.hk .hk-event-preview-img {
+	width: 96px;
+	height: 64px;
+	border: 2px solid #d39014;
+	border-radius: 6px;
+}
+
+.hk .hk-event-preview-text {
+	flex: 1 1 220px;
+}
+
+.hk .hk-event-preview-text > b {
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 19px;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+.hk .hk-event-preview-text > small,
+.hk .hk-event-preview-text > .hk-event-preview-kind {
+	color: #5c3c00;
+}
+
+.hk .hk-event-preview-btn {
+	border: 2px solid #6ed35f;
+	border-radius: 7px;
+	background: #2f9c22;
+	box-shadow: 0 0 0 1px #1b5a12, 2px 2px 0 1px rgb(27 90 18 / 0.5);
+}
+
+.hk .hk-kind {
+	padding: 2px 10px 2px 4px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--hk-kind) 30%, #fff);
+	color: #2e2000;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hk-kind) 70%, #000);
+}
+
+.hk .hk-kind::before {
+	width: 14px;
+	height: 14px;
+	box-shadow: 0 0 0 1px #050a0e;
+}
+
+:root.dark .hk .hk-kind {
+	background: color-mix(in srgb, var(--hk-kind) 25%, #16303d);
+	color: #f0f4f2;
+}
+
+/* News categories: the preview on the orange of the news page (the strip with the chosen one white and bold, the line
+   under an article with the category yellow and underlined); the colour swatches in the list with the dark rim. */
+.hk .hk-cat-preview {
+	padding: 14px 16px;
+	border: 2px solid #050a0e;
+	border-radius: 10px;
+	background: #e59e0f;
+	color: #402d0a;
+	box-shadow: -3px 3px 0 rgb(11 61 72 / 0.35);
+}
+
+.hk .hk-cat-preview-strip {
+	justify-self: stretch;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #c98a0b;
+	color: #6b4300;
+	text-align: center;
+}
+
+.hk .hk-cat-preview-strip span::after,
+.hk .hk-cat-preview-info span {
+	color: #6b4300;
+}
+
+.hk .hk-cat-preview-strip b {
+	color: #fff;
+}
+
+.hk .hk-cat-preview-info {
+	color: #402d0a;
+}
+
+.hk .hk-cat-preview-info u {
+	color: #fff12b;
+	text-shadow: 0 1px 0 rgb(107 67 0 / 0.35);
+}
+
+.hk .hk-cat-preview-desc {
+	font-size: 14px;
+}
+
+.hk .hk-cat-preview-url {
+	color: #5c3c00;
+}
+
+.hk .hk-table td > .inline-flex > .rounded {
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #050a0e;
+}
+
+/* Error pages: the status as the website's big red number with the yellow shadow, the hotel guide beside it (luggage
+   when something is gone, the warning sign when it broke), on the paper card. */
+.hk .hk-error-box::before {
+	content: "";
+	flex: none;
+	width: 80px;
+	height: 96px;
+	background: url("/themes/habbo-origins/guide-hello.png") center / contain no-repeat;
+	image-rendering: pixelated;
+}
+
+.hk .hk-error-is-missing .hk-error-box::before {
+	background-image: url("/themes/habbo-origins/guide-luggage.png");
+}
+
+.hk .hk-error-is-broken .hk-error-box::before {
+	width: 66px;
+	background-image: url("/themes/habbo-origins/warning.png");
+}
+
+.hk .hk-error-code {
+	color: #cc1100;
+	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
+	font-size: 64px;
+	font-weight: 400;
+	text-shadow: 3px 3px 0 #ffb31b;
+}
+
+:root.dark .hk .hk-error-code {
+	color: #ff5c3d;
+	text-shadow: 3px 3px 0 #8a5a14;
+}
+
+/*
+ * The Origins frame, as on the website: the hotel logo over a steel menu box on the striped blue, and every page in
+ * the orange block with the bright strip as its head (the page title in it, as the sub-menu strip on the website).
+ * Paper is the website's own pale yellow, and boxes cast the same small shadow to the lower left.
+ */
+.hk {
+	--hk-surface: #ffffcc;
+	--hk-shadow: -3px 3px 0 rgb(0 0 0 / 0.25);
+}
+
+.hk .hk-sidebar {
+	border-right: 0;
+	background:
+		repeating-linear-gradient(135deg, rgb(0 0 0 / 0.12) 0 3px, transparent 3px 7px),
+		var(--hk-bg);
+}
+
+/* The hotel logo in place of the Octane mark; the line under it stays. */
+.hk .hk-brand {
+	padding: 16px 16px 10px;
+	text-align: center;
+}
+
+.hk .hk-brand:has(.hk-brand-hotel) .hk-logo {
+	display: none;
+}
+
+.hk .hk-brand-hotel {
+	display: block;
+	max-width: 100%;
+	max-height: 64px;
+	margin: 0 auto;
+	image-rendering: pixelated;
+}
+
+.hk .hk-brand-sub {
+	margin: 6px 0 0;
+	color: #d9ecf5;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* The menu and the way back: steel boxes with the dark edge, as the boxes beside the website's pages. */
+.hk .hk-nav,
+.hk .hk-nav-foot {
+	margin: 0 12px 12px;
+	border: 2px solid #050a0e;
+	border-radius: 10px;
+	background: var(--hk-nav-bg);
+	box-shadow: -3px 3px 0 rgb(0 0 0 / 0.25);
+}
+
+.hk .hk-nav {
+	padding: 2px 8px 10px;
+	scrollbar-color: #6f9bb5 transparent;
+}
+
+.hk .hk-nav-foot {
+	padding: 6px 8px;
+}
+
+.hk .hk-nav-group {
+	margin-top: 10px;
+}
+
+.hk .hk-nav-label {
+	color: #ffd35c;
+}
+
+.hk .hk-nav-link {
+	border: 1px solid transparent;
+}
+
+/* The open page as the open tab: bright orange, brown text, its own edge. */
+.hk .hk-nav-link[aria-current="page"] {
+	border-color: #8a5a14;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+.hk .hk-nav-link[aria-current="page"]::before {
+	display: none;
+}
+
+/* Every page in the orange block. */
+.hk .hk-content {
+	max-width: 1320px;
+	margin: 18px auto 32px;
+	width: calc(100% - 32px);
+	padding: 16px 16px 24px;
+	border: 1px solid #b57809;
+	border-radius: 10px;
+	background: #e59e0f;
+	box-shadow: 0 1px 0 1px rgb(34 88 112 / 0.6);
+}
+
+@media (min-width: 768px) {
+	.hk .hk-content {
+		width: calc(100% - 48px);
+		padding: 16px 24px 28px;
+	}
+}
+
+/* The page head as the bright strip at the top of the block, the title in brown. */
+.hk .hk-content > .hk-page-head:first-child {
+	align-items: center;
+	margin: -16px -16px 20px;
+	padding: 12px 16px 10px;
+	border-bottom: 1px solid #d39014;
+	border-radius: 9px 9px 0 0;
+	background: #ffb31b;
+	box-shadow: 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+@media (min-width: 768px) {
+	.hk .hk-content > .hk-page-head:first-child {
+		margin: -16px -24px 20px;
+		padding: 12px 24px 10px;
+	}
+}
+
+.hk .hk-content > .hk-page-head:first-child .hk-page-title {
+	color: #5c3c00;
+	font-size: 26px;
+	text-shadow: none;
+}
+
+.hk .hk-content > .hk-page-head:first-child .hk-page-sub {
+	color: #6b4300;
+}
+
+/* Boxes on the orange: the website's shadow. */
+.hk .hk-card,
+.hk .hk-stat {
+	box-shadow: -3px 3px 0 rgb(0 0 0 / 0.25);
+}
+
+/* Night: the block in deep teal, the strip in the darker orange. */
+:root.dark .hk {
+	--hk-shadow: -3px 3px 0 rgb(0 0 0 / 0.35);
+}
+
+:root.dark .hk .hk-nav,
+:root.dark .hk .hk-nav-foot {
+	border-color: #02090d;
+}
+
+:root.dark .hk .hk-content {
+	border-color: #050a0e;
+	background: #123444;
+	box-shadow: 0 1px 0 1px rgb(0 0 0 / 0.5);
+}
+
+:root.dark .hk .hk-content > .hk-page-head:first-child {
+	border-bottom-color: #8a5a14;
+	background: #cc8a2f;
+}
+
+:root.dark .hk .hk-content > .hk-page-head:first-child .hk-page-title {
+	color: #2f1d00;
+}
+
+:root.dark .hk .hk-content > .hk-page-head:first-child .hk-page-sub {
+	color: #3d2800;
+}
+
+/* The core sets the colour of buttons and the open menu item firmly (!important in its layer, which beats this
+   file's !important), so the text fill paints the Origins colours over it: dark brown on the orange. */
+.hk .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #5c3c00;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #2f1d00;
+}
+
+.hk .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger) {
+	-webkit-text-fill-color: #402d0a;
+}
+
+:root.dark .hk .hk-card-head .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger) {
+	-webkit-text-fill-color: #fff3d0;
+}
+
+/* Links in an orange card head (View all): the head's own brown. */
+.hk .hk-card-head .hk-link {
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-card-head .hk-link {
+	color: #2f1d00;
+}
+
+.hk .hk-nav-link[aria-current="page"] svg {
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] svg {
+	color: #2f1d00;
+}
+
+/* Dark mode: a back link in the orange page head, painted the head's brown over the core's firm colour. */
+:root.dark .hk .hk-page-head .hk-btn-ghost {
+	-webkit-text-fill-color: #2f1d00;
+}

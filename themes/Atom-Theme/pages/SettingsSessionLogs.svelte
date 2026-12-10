@@ -20,17 +20,17 @@
 	<Notice success={form?.success ?? null} />
 
 	<div class="mt-2 overflow-x-auto">
-		<table class="w-full text-left text-sm">
+		<table class="w-full min-w-[29rem] text-left text-sm">
 			<thead class="text-gray-500">
-				<tr><th class="py-2">{t()('IP address')}</th><th>{t()('Browser')}</th><th>{t()('Signed in')}</th><th>{t()('Last activity')}</th></tr>
+				<tr class="[&>th]:pr-2"><th class="py-2">{t()('IP address')}</th><th>{t()('Browser')}</th><th>{t()('Signed in')}</th><th>{t()('Last activity')}</th></tr>
 			</thead>
 			<tbody>
 				{#each data.sessions as session, index (index)}
-					<tr class="border-t dark:border-gray-800">
-						<td class="py-2 font-mono">{session.ip}{#if session.current} <span class="ml-1 rounded bg-green-600 px-1 text-xs text-white">{t()('This device')}</span>{/if}</td>
-						<td class="max-w-[280px] truncate" title={session.userAgent}>{session.userAgent}</td>
-						<td>{when(session.createdAt)}</td>
-						<td>{when(session.lastActivity)}</td>
+					<tr class="border-t dark:border-gray-800 [&>td]:pr-2">
+						<td class="py-2 font-mono whitespace-nowrap">{session.ip}{#if session.current} <span class="ml-1 rounded bg-green-600 px-1 text-xs text-white">{t()('This device')}</span>{/if}</td>
+						<td class="max-w-[7rem] truncate lg:max-w-[280px]" title={session.userAgent}>{session.userAgent}</td>
+						<td class="whitespace-nowrap">{when(session.createdAt)}</td>
+						<td class="whitespace-nowrap">{when(session.lastActivity)}</td>
 					</tr>
 				{/each}
 			</tbody>

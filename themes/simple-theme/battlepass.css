@@ -1,0 +1,378 @@
+/* Battle pass: the shared page (Atom-Theme/pages/BattlePass.svelte) in the 2010 frame: white boxes with the glossy
+   blue title bar, glossy buttons, Verdana. Loaded from theme.css (not classic.css), because the game window shows the
+   page without the site's frame. */
+.classic-bp {
+	grid-column: 1 / -1;
+	min-width: 0;
+	font-family: Verdana, Tahoma, sans-serif;
+}
+
+.classic-bp .bp {
+	--bp-ink: #222;
+	--bp-paper: #fff;
+	--bp-paper-dark: #dde4e8;
+	--bp-blue: #3e8ec2;
+	--bp-blue-dark: #1d6496;
+	--bp-gold: #f6c33b;
+	--bp-gold-dark: #c8920c;
+	--bp-green: #6bb33a;
+	--bp-green-dark: #448a17;
+	gap: 14px;
+	color: #222;
+	font-size: 12px;
+}
+
+.classic-bp.classic-bp-embedded .bp.is-embedded {
+	background: linear-gradient(#6eadc8, #3d84a8);
+}
+
+/* Boxes: white with a glossy blue title bar. */
+.classic-bp .bp .bp-box {
+	padding: 0 10px 10px;
+	overflow: hidden;
+	border: 1px solid #9aa9b1;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.08);
+}
+
+.classic-bp .bp .bp-box-head,
+.classic-bp .bp .bp-track-head {
+	min-height: 32px;
+	margin: 0 -10px 10px;
+	padding: 3px 10px;
+	border-bottom: 1px solid #1d6496;
+	background: linear-gradient(#8bbbdb 0%, #3e8ec2 50%, #1d6496 100%);
+}
+
+.classic-bp .bp .bp-box h2 {
+	color: #fff;
+	font: bold 14px/1.4 Verdana, sans-serif;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+}
+
+.classic-bp .bp .bp-box-head .bp-note,
+.classic-bp .bp .bp-box-head .bp-reset {
+	color: #e8f4fb;
+}
+
+.classic-bp .bp .bp-note,
+.classic-bp .bp .bp-reset {
+	color: #7a7a7a;
+	font-size: 12px;
+}
+
+/* The season: the blue of the site's header. */
+.classic-bp .bp .bp-hero,
+.classic-bp .bp .bp-empty {
+	padding: 16px;
+	border: 1px solid #1d6496;
+	color: #fff;
+	background-color: #2a78ad;
+	background-image: linear-gradient(#5aa7d6, #2a78ad 55%, #1d6496);
+	background-size: auto;
+}
+
+.classic-bp .bp .bp-hero.has-banner {
+	background-size: cover, cover;
+}
+
+.classic-bp .bp .bp-hero h1,
+.classic-bp .bp .bp-empty h1 {
+	color: #fff;
+	font: bold 24px/1.2 Verdana, sans-serif;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+}
+
+.classic-bp .bp .bp-kicker {
+	color: #ffd65a;
+}
+
+.classic-bp .bp .bp-chip {
+	border-color: rgb(255 255 255 / 0.35);
+	border-radius: 4px;
+	background: rgb(0 0 0 / 0.25);
+	font-size: 11px;
+}
+
+.classic-bp .bp .bp-xp-bar {
+	border-radius: 4px;
+	background: #164f78;
+}
+
+.classic-bp .bp .bp-xp-bar span {
+	border-radius: 3px;
+	background-image: linear-gradient(#ffe27a, #f6c33b 55%, #d89c0e);
+}
+
+.classic-bp .bp .bp-gold-offer {
+	border: 1px solid #c8920c;
+	border-radius: 6px;
+	background: linear-gradient(#fffbe9, #fff1c4);
+	color: #222;
+}
+
+.classic-bp .bp .bp-gold-offer strong {
+	color: #8a5a00;
+	font: bold 14px Verdana, sans-serif;
+}
+
+/* Buttons: the glossy buttons of the site. */
+.classic-bp .bp .bp-btn,
+.classic-bp .bp .bp-claim,
+.classic-bp .bp .bp-arrow {
+	border: 1px solid #448a17;
+	border-radius: 5px;
+	font-family: Verdana, sans-serif;
+	font-weight: bold;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.classic-bp .bp .bp-btn {
+	min-height: 34px;
+	font-size: 13px;
+}
+
+.classic-bp .bp .bp-claim {
+	font-size: 11px;
+}
+
+.classic-bp .bp .bp-btn-green,
+.classic-bp .bp .bp-claim,
+.classic-bp .bp .bp-arrow {
+	background: linear-gradient(#a6d97d 0%, #6bb33a 50%, #448a17 100%);
+}
+
+.classic-bp .bp .bp-btn-gold {
+	border-color: #c8920c;
+	background: linear-gradient(#ffe7a0 0%, #f6c33b 50%, #d89c0e 100%);
+	color: #4a3300 !important;
+	text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.classic-bp .bp .bp-btn-plain {
+	border-color: #9aa9b1;
+	background: linear-gradient(#fff, #e9eef1);
+	color: #1d6496 !important;
+	text-shadow: none;
+}
+
+.classic-bp .bp .bp-btn:active,
+.classic-bp .bp .bp-claim:active,
+.classic-bp .bp .bp-arrow:active {
+	box-shadow: none;
+}
+
+/* The reward track. */
+.classic-bp .bp .bp-lane-label {
+	border: 1px solid #1d6496;
+	border-radius: 6px;
+	background: linear-gradient(#5aa7d6, #2a78ad);
+	color: #fff;
+	font: bold 12px Verdana, sans-serif;
+}
+
+.classic-bp .bp .bp-lane-label.is-gold {
+	border-color: #c8920c;
+	background: linear-gradient(#ffe7a0, #f6c33b);
+	color: #4a3300;
+}
+
+.classic-bp .bp .bp-line {
+	background: #dde4e8;
+}
+
+.classic-bp .bp .bp-line i {
+	background: #3e8ec2;
+}
+
+.classic-bp .bp .bp-node {
+	border-color: #9aa9b1;
+	background: #fff;
+	color: #7a7a7a;
+}
+
+.classic-bp .bp .bp-node.is-reached {
+	border-color: #1d6496;
+	background: #3e8ec2;
+	color: #fff;
+}
+
+.classic-bp .bp .bp-node.is-current {
+	border-color: #c8920c;
+	background: #f6c33b;
+	color: #222;
+	box-shadow: 0 0 0 4px rgb(246 195 59 / 0.4);
+}
+
+.classic-bp .bp .bp-card {
+	border: 1px solid #dde4e8;
+	border-radius: 4px;
+	background: #f6f9fb;
+	box-shadow: none;
+}
+
+.classic-bp .bp .bp-card.is-empty {
+	border-style: dashed;
+	background: transparent;
+}
+
+.classic-bp .bp .bp-card.is-gold:not(.is-empty) {
+	background: #fffbe9;
+}
+
+.classic-bp .bp .bp-card.is-reached:not(.is-empty) {
+	border-color: #9aa9b1;
+}
+
+.classic-bp .bp .bp-card.is-open {
+	border-color: #448a17;
+	box-shadow: 0 0 0 3px rgb(107 179 58 / 0.3);
+}
+
+.classic-bp .bp .bp-card.is-gold.is-open {
+	border-color: #c8920c;
+	box-shadow: 0 0 0 3px rgb(246 195 59 / 0.45);
+}
+
+.classic-bp .bp .bp-card.is-done {
+	background: #eef8e6;
+}
+
+/* Missions: the tabs as the site's small pills. */
+.classic-bp .bp .bp-tabs {
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.classic-bp .bp .bp-tab {
+	border: 1px solid #9aa9b1;
+	border-radius: 12px;
+	background: linear-gradient(#fff, #e9eef1);
+	color: #1d6496;
+	font: bold 11px Verdana, sans-serif;
+	text-shadow: none;
+}
+
+.classic-bp .bp .bp-tab.is-active {
+	border-color: #d0700c;
+	background: linear-gradient(#ffc061, #f39b2b);
+	color: #fff;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+.classic-bp .bp .bp-mission,
+.classic-bp .bp .bp-prizes li {
+	border: 1px solid #dde4e8;
+	border-radius: 4px;
+	background: #f6f9fb;
+	box-shadow: none;
+}
+
+.classic-bp .bp .bp-mission.is-gold {
+	background: #fffbe9;
+}
+
+.classic-bp .bp .bp-mission.is-ready {
+	border-color: #448a17;
+	box-shadow: 0 0 0 3px rgb(107 179 58 / 0.25);
+}
+
+.classic-bp .bp .bp-mission-icon {
+	border-color: #dde4e8;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.classic-bp .bp .bp-mission-bar {
+	border-radius: 4px;
+	background: #dde4e8;
+}
+
+.classic-bp .bp .bp-xp-chip {
+	border-color: #c8920c;
+	border-radius: 4px;
+	background: #f6c33b;
+	color: #4a3300;
+}
+
+/* Top players: like the leaderboards. */
+.classic-bp .bp .bp-leaders li {
+	border: 0;
+	border-bottom: 1px dotted #d6d6d6;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.classic-bp .bp .bp-leaders li.bp-note {
+	border: 0;
+}
+
+.classic-bp .bp .bp-rank {
+	border: 1px solid #b9c4ca;
+	background: #eef2f4;
+	color: #5b6a72;
+}
+
+.classic-bp .bp .is-1 .bp-rank {
+	border-color: #c89400;
+	background: linear-gradient(#ffe680, #f2b705);
+	color: #6b4a00;
+}
+
+.classic-bp .bp .bp-toast {
+	border-radius: 6px;
+	background: #fff;
+	color: #222;
+}
+
+.classic-bp .bp .bp-toast.is-ok {
+	border-left-color: #6bb33a;
+}
+
+.classic-bp .bp .bp-toast.is-error {
+	border-left-color: #b13a2a;
+}
+
+/* The reward cards in the site's light blue; the Gold lane in the site's orange instead of Atom's cream and gold. */
+.classic-bp .bp .bp-card:not(.is-empty) {
+	background: linear-gradient(#fff, #eef6fb);
+	border-color: #c4d9e6;
+}
+
+.classic-bp .bp .bp-card.is-gold:not(.is-empty) {
+	background: linear-gradient(#fff, #fdf0dc);
+	border-color: #f1c58a;
+}
+
+.classic-bp .bp .bp-card.is-reached:not(.is-empty) {
+	border-color: #3e8ec2;
+}
+
+.classic-bp .bp .bp-card.is-gold.is-reached:not(.is-empty) {
+	border-color: #d0700c;
+}
+
+.classic-bp .bp .bp-card.is-done:not(.is-empty) {
+	background: linear-gradient(#fff, #eef8e6);
+}
+
+.classic-bp .bp .bp-card.is-featured:not(.is-empty)::before {
+	opacity: 0.6;
+}
+
+.classic-bp .bp .bp-lane-label.is-gold {
+	border-color: #d0700c;
+	background: linear-gradient(#ffc061, #f39b2b 55%, #d0700c);
+	color: #fff;
+	text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+}
+
+.classic-bp .bp .bp-mission.is-gold,
+.classic-bp .bp .bp-gold-offer {
+	background: linear-gradient(#fff, #fdf0dc);
+	border-color: #f1c58a;
+}

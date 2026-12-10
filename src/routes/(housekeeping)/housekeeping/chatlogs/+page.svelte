@@ -36,12 +36,12 @@
 {#if tab === 'room'}
 	<Panel title={t()('Room chat')} flush>
 		{#snippet actions()}
-			<form method="GET" class="hk-toolbar" role="search">
+			<form method="GET" class="hk-toolbar max-w-full" role="search">
 				<label class="hk-search"><Icon name="search" /><input name="player" value={data.filter.player} placeholder={t()('Player name')} aria-label={t()('Player name')} class="hk-input" /></label>
 				<input name="room" value={data.filter.room ?? ''} inputmode="numeric" placeholder={t()('Room id')} aria-label={t()('Room id')} class="hk-input max-w-28" />
 				<input name="text" value={data.filter.text} placeholder={t()('Text')} aria-label={t()('Text')} class="hk-input max-w-40" />
-				<span class="w-80"><DateTime24 name="from" value={data.filter.from} /></span>
-				<span class="w-80"><DateTime24 name="to" value={data.filter.to} /></span>
+				<span class="w-full max-w-80"><DateTime24 name="from" value={data.filter.from} /></span>
+				<span class="w-full max-w-80"><DateTime24 name="to" value={data.filter.to} /></span>
 				<button class="hk-btn hk-btn-primary">{t()('Filter')}</button>
 			</form>
 		{/snippet}

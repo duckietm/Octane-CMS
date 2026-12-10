@@ -2,8 +2,12 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { newPasswordError } from '#lib/passwordStrength.ts';
 	import type { LayoutData, ResetPasswordForm } from '#lib/theme.ts';
+	import PasswordInput from '../components/reception/PasswordInput.svelte';
 	import Modal from '../components/reception/Modal.svelte';
+	import PasswordMatch from '../components/reception/PasswordMatch.svelte';
+	import PasswordRules from '../components/reception/PasswordRules.svelte';
 	import Reception from '../components/reception/Reception.svelte';
 	import T from '../components/reception/T.svelte';
 
@@ -14,6 +18,8 @@
 	const data = $derived(page.data as LayoutData);
 	let busy = $state(false);
 	let localError = $state<string | null>(null);
+	let password = $state('');
+	let repeat = $state('');
 </script>
 
 <svelte:head><title>{t('Choose a new password')} - {data.site.hotelName}</title></svelte:head>
@@ -24,10 +30,12 @@
 			class="card-body octane-card-content-shell"
 			method="POST"
 			autocomplete="on"
-			use:enhance={({ formData, cancel }) => {
-				localError = null;
-				if (String(formData.get('password') ?? '') !== String(formData.get('password_confirmation') ?? '')) {
-					localError = t('The two passwords do not match.');
+			oninput={() => (localError = null)}
+			use:enhance={({ cancel }) => {
+				// The server's own rules, so a password it would refuse is not sent.
+				const problem = newPasswordError(password, repeat);
+				localError = problem ? t(problem) : null;
+				if (problem) {
 					cancel();
 					return;
 				}
@@ -40,11 +48,13 @@
 		>
 			<div class="field">
 				<label for="reset-new-password"><T text={t('New password')} /></label>
-				<input id="reset-new-password" name="password" type="password" maxlength="200" autocomplete="new-password" />
+				<PasswordInput id="reset-new-password" name="password" maxlength={200} autocomplete="new-password" bind:value={password} describedby="reset-password-rules" />
+				<PasswordRules id="reset-password-rules" {password} />
 			</div>
 			<div class="field">
 				<label for="reset-confirm-password"><T text={t('Repeat new password')} /></label>
-				<input id="reset-confirm-password" name="password_confirmation" type="password" maxlength="200" autocomplete="new-password" />
+				<PasswordInput id="reset-confirm-password" name="password_confirmation" maxlength={200} autocomplete="new-password" bind:value={repeat} />
+				<PasswordMatch {password} repeat={repeat} />
 			</div>
 			{#if localError || form?.error}<div class="error-line">{localError ?? form?.error}</div>{/if}
 			<div class="submit-row">

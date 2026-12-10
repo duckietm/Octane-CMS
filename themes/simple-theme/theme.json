@@ -41,6 +41,13 @@
 			"help": "Shown where the background picture does not reach."
 		},
 		{
+			"key": "help_articles",
+			"label": "Help articles",
+			"type": "toggle",
+			"default": "0",
+			"help": "The help center as a knowledge base: sections of help articles in every language (housekeeping: Help center → Help articles), search, Submit a request and My requests. Off: the help center shows the ticket boxes."
+		},
+		{
 			"key": "changelog",
 			"label": "Changelog",
 			"type": "toggle",

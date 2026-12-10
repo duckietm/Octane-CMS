@@ -13,7 +13,7 @@
 	interface Props {
 		data: {
 			resource: { key: string; title: string; singular: string; section: string };
-			columns: { name: string; label: string; type: string; options: { value: string; label: string }[] | null }[];
+			columns: { name: string; label: string; type: string; options: { value: string; label: string; color?: string }[] | null }[];
 			rows: Record<string, Cell>[];
 			locale: string;
 			generate?: number | null;
@@ -71,7 +71,10 @@
 							{#each data.columns as column, index (column.name)}
 								<td>
 									{#if index === 0}<a href={`${base}/${row.id}`} class="hk-row-link">{show(column, row[column.name])}</a>
-									{:else if column.type === 'checkbox'}<span class={['hk-badge', row[column.name] === 1 || row[column.name] === true ? 'hk-badge-green' : '']}>{row[column.name] === 1 || row[column.name] === true ? t()('Yes') : t()('No')}</span>
+									{:else if column.type === 'checkbox'}<span class={['hk-badge', row[column.name] === 1 || row[column.name] === true ? 'hk-badge-green hk-yes' : 'hk-no']}>{row[column.name] === 1 || row[column.name] === true ? t()('Yes') : t()('No')}</span>
+									{:else if column.options?.find((option) => option.value === String(row[column.name]))?.color}
+										{@const option = column.options.find((option) => option.value === String(row[column.name]))}
+										<span class="hk-kind" style:--hk-kind={option?.color}>{t()(option?.label ?? '')}</span>
 									{:else if column.type === 'color' && row[column.name]}<span class="inline-flex items-center gap-2"><span class="inline-block h-4 w-4 rounded" style:background-color={String(row[column.name])}></span><span class="hk-mono">{row[column.name]}</span></span>
 									{:else}{show(column, row[column.name])}{/if}
 								</td>

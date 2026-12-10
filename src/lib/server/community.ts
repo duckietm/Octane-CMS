@@ -1,5 +1,6 @@
+import { notStaff } from './rankings';
 import { sql } from 'kysely';
-import { memo } from './memo';
+import { memo, memoPage } from './memo';
 import { db, now } from './database';
 import { cleanHtml } from './html';
 import { hasPermission } from './permissions';
@@ -377,15 +378,14 @@ export const leaderboards = async (): Promise<Record<string, Entry[]>> => {
 	if (boardCache && boardCache.staff === staff && Date.now() - boardCache.at < 60_000) return boardCache.boards;
 
 	const minStaff = staff ? Number.MAX_SAFE_INTEGER : Number(values.get('min_staff_rank')) || 4;
-	const notStaff = (column: 'u.rank') => sql<boolean>`${sql.ref(column)} < ${minStaff}`;
 	const fields = ['u.username', 'u.look', 'u.motto', 'u.online'] as const;
 	const toEntries = (rows: { username: string; look: string; motto: string; online: string; value: number }[]) => rows.map((row) => ({ user: publicUser(row)!, value: Number(row.value) }));
 
-	const credits = db().selectFrom('users as u').select([...fields, 'u.credits as value']).where(notStaff('u.rank')).orderBy('u.credits', 'desc').limit(9).execute();
+	const credits = db().selectFrom('users as u').select([...fields, 'u.credits as value']).where(notStaff('u.id', minStaff)).orderBy('u.credits', 'desc').limit(9).execute();
 	const currency = (type: number) =>
-		db().selectFrom('users_currency as c').innerJoin('users as u', 'u.id', 'c.user_id').select([...fields, 'c.amount as value']).where('c.type', '=', type).where(notStaff('u.rank')).orderBy('c.amount', 'desc').limit(9).execute();
+		db().selectFrom('users_currency as c').innerJoin('users as u', 'u.id', 'c.user_id').select([...fields, 'c.amount as value']).where('c.type', '=', type).where(notStaff('c.user_id', minStaff)).orderBy('c.amount', 'desc').limit(9).execute();
 	const stat = (column: 'online_time' | 'respects_received' | 'achievement_score') =>
-		db().selectFrom('users_settings as s').innerJoin('users as u', 'u.id', 's.user_id').select([...fields, `s.${column} as value`]).where(notStaff('u.rank')).orderBy(`s.${column}`, 'desc').limit(9).execute();
+		db().selectFrom('users_settings as s').innerJoin('users as u', 'u.id', 's.user_id').select([...fields, `s.${column} as value`]).where(notStaff('s.user_id', minStaff)).orderBy(`s.${column}`, 'desc').limit(9).execute();
 
 	const [c, d, dia, online, respects, achievements] = await Promise.all([credits, currency(0), currency(5), stat('online_time'), stat('respects_received'), stat('achievement_score')]);
 
@@ -415,7 +415,7 @@ export const photoPage = async (page: number, perPage = 8, viewerId: number | nu
 		.where('c.visible', '=', 1)
 		.where((eb) => eb.or([eb('c.url', 'like', 'https://%'), eb('c.url', 'like', 'http://%'), eb('c.url', 'like', '/%')]));
 	// The same for every viewer: kept 30 seconds (the likes below are the viewer's own).
-	const [rows, total] = await memo(`photos:${page}:${perPage}`, 30_000, () =>
+	const [rows, total] = await memoPage(`photos:${perPage}`, page, 30_000, () =>
 		Promise.all([
 			base.select(['c.id', 'c.url', 'c.timestamp', 'u.username', 'u.look', 'u.motto', 'u.online']).orderBy('c.id', 'desc').limit(perPage).offset((page - 1) * perPage).execute(),
 			base.select((eb) => eb.fn.countAll<number>().as('count')).executeTakeFirst()

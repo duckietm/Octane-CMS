@@ -1,0 +1,303 @@
+/*
+ * Atom-Theme: the housekeeping in the Atom look, while Atom-Theme itself is the website's theme. The other themes
+ * import this theme's stylesheet, so every rule keeps to .hk[data-theme="Atom-Theme"] (the housekeeping layout puts
+ * the theme's name there). The housekeeping keeps its own layout (src/lib/housekeeping/housekeeping.css, in
+ * @layer components); this file swaps its colour tokens and dresses its parts as the website: the light grey page
+ * with the hotel picture faded in (Theme settings → Page background, light and dark), the hotel's header picture
+ * behind the logo, white rounded cards with a soft shadow, bold capitals in the menu with the yellow mark on the
+ * open page, the yellow and green buttons, and the dark navy of the dark mode.
+ */
+
+.hk[data-theme="Atom-Theme"] {
+	--at-yellow: #eeb425;
+	--at-yellow-dark: #c99412;
+	/* Text on the yellow (white does not read on it), and the yellow as text on white. */
+	--at-on-yellow: #3b2a00;
+	--at-yellow-text: #9a6f00;
+	--at-green: #16a34a;
+	--at-green-hover: #15803d;
+
+	--hk-bg: #f3f4f6;
+	--hk-surface: #ffffff;
+	--hk-surface-2: #f9fafb;
+	--hk-border: #e5e7eb;
+	--hk-border-strong: #d1d5db;
+	--hk-text: #1f2937;
+	--hk-muted: #6b7280;
+	--hk-faint: #9ca3af;
+	--hk-accent: var(--at-yellow);
+	--hk-accent-hover: var(--at-yellow-dark);
+	--hk-accent-soft: #fdf3d7;
+	--hk-accent-text: #9a6c00;
+	--hk-danger: #dc2626;
+	--hk-danger-soft: #fef2f2;
+	--hk-success: #16a34a;
+	--hk-success-soft: #ecfdf3;
+	--hk-warning: #b45309;
+	--hk-warning-soft: #fffbeb;
+	--hk-info-soft: #eff6ff;
+	--hk-focus: 0 0 0 3px rgb(238 180 37 / 0.35);
+	--hk-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06);
+	--hk-radius: 6px;
+	--hk-nav-bg: #ffffff;
+	--hk-nav-text: #374151;
+	--hk-nav-muted: #6b7280;
+	--hk-nav-hover: #f9fafb;
+	--hk-nav-hover-text: #111827;
+	--hk-nav-active: #fdf6e3;
+
+	background:
+		var(--hk-theme-background-light, url("/assets/images/background-light.jpg")) right bottom / auto no-repeat fixed,
+		var(--hk-bg);
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] {
+	--hk-bg: #111827;
+	--hk-surface: #1f2937;
+	--hk-surface-2: #263244;
+	--hk-border: #374151;
+	--hk-border-strong: #4b5563;
+	--hk-text: #e5e7eb;
+	--hk-muted: #9ca3af;
+	--hk-faint: #6b7280;
+	--hk-accent-soft: #3a3220;
+	--hk-accent-text: #f3c65a;
+	--hk-danger: #f87171;
+	--hk-danger-soft: #3b1d1d;
+	--hk-success: #4ade80;
+	--hk-success-soft: #173323;
+	--hk-warning: #fbbf24;
+	--hk-warning-soft: #33290f;
+	--hk-info-soft: #1e2a40;
+	--hk-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+	--hk-nav-bg: #1f2937;
+	--hk-nav-text: #e5e7eb;
+	--hk-nav-muted: #6b7280;
+	--hk-nav-hover: #263244;
+	--hk-nav-hover-text: #fff;
+	--hk-nav-active: #2a2f2a;
+
+	background:
+		var(--hk-theme-background-dark, url("/assets/images/background-dark.jpg")) right bottom / auto no-repeat fixed,
+		var(--hk-bg);
+}
+
+/* The menu: white, as the website's menu bar, under the header picture with the logo. */
+.hk[data-theme="Atom-Theme"] .hk-sidebar {
+	border-right: 1px solid var(--hk-border);
+	box-shadow: 1px 0 3px rgb(0 0 0 / 0.05);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-brand {
+	padding: 26px 16px 16px;
+	background:
+		linear-gradient(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.35)),
+		var(--hk-theme-header-image, var(--hk-theme-site-header, linear-gradient(#374151, #1f2937))) center / cover no-repeat;
+	text-align: center;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-brand:has(.hk-brand-hotel) .hk-logo {
+	display: none;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-brand-hotel {
+	display: block;
+	max-width: 100%;
+	max-height: 56px;
+	margin: 0 auto;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
+}
+
+.hk[data-theme="Atom-Theme"] .hk-brand .hk-logo {
+	color: #fff;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-brand-sub {
+	display: inline-block;
+	margin: 8px 0 0;
+	padding: 2px 10px;
+	border-radius: 6px;
+	background: #fff;
+	color: #1f2937;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] .hk-brand-sub {
+	background: #1f2937;
+	color: #e5e7eb;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-nav-label {
+	color: var(--hk-nav-muted);
+	font-weight: 600;
+}
+
+/* Menu items in the website's bold capitals; the open one with the yellow mark (as the open item's yellow line). */
+.hk[data-theme="Atom-Theme"] .hk-nav-link {
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #111827;
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #fff;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-nav-link[aria-current="page"] svg {
+	color: var(--at-yellow);
+	opacity: 1;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-nav-link[aria-current="page"]::before {
+	left: -12px;
+	top: 6px;
+	bottom: 6px;
+	width: 4px;
+	background: var(--at-yellow);
+}
+
+/* The top bar: the website's light strip above the header. */
+.hk[data-theme="Atom-Theme"] .hk-topbar {
+	border-bottom: 1px solid var(--hk-border);
+	background: rgb(249 250 251 / 0.92);
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] .hk-topbar {
+	background: rgb(17 24 39 / 0.92);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-user > summary:hover,
+.hk[data-theme="Atom-Theme"] .hk-user[open] > summary {
+	border-color: var(--at-yellow);
+	box-shadow: 0 0 0 3px rgb(238 180 37 / 0.2);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-user-rank {
+	background: var(--at-yellow);
+	color: var(--at-on-yellow);
+}
+
+/* The page head as the website's page header: a white card with the bold title and the line under it. */
+.hk[data-theme="Atom-Theme"] .hk-content > .hk-page-head:first-child {
+	align-items: center;
+	padding: 14px 18px;
+	border-radius: 6px;
+	background: var(--hk-surface);
+	box-shadow: var(--hk-shadow);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-page-title {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+/* Cards: white, rounded, soft shadow, no edge; bold titles. */
+.hk[data-theme="Atom-Theme"] :is(.hk-card, .hk-stat, .hk-tile) {
+	border: 0;
+	border-radius: 6px;
+	box-shadow: var(--hk-shadow);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-card-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-stat-icon {
+	border-radius: 6px;
+	background: var(--at-yellow);
+	color: #fff;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-tile:hover {
+	box-shadow: 0 4px 10px rgb(0 0 0 / 0.1);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-table th {
+	font-weight: 600;
+}
+
+/* Links in the yellow, a shade darker on white so they read. */
+.hk[data-theme="Atom-Theme"] .hk-link {
+	color: var(--hk-accent-text);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-link:hover {
+	color: var(--at-yellow);
+}
+
+/* Fields: the website's thick light edge, yellow in use. */
+.hk[data-theme="Atom-Theme"] .hk-input {
+	border: 3px solid var(--hk-border);
+	border-radius: 6px;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-input:focus {
+	border-color: var(--at-yellow);
+	box-shadow: none;
+}
+
+/* Buttons: rounded and bold; the main one the website's green, removing red. */
+.hk[data-theme="Atom-Theme"] .hk-btn {
+	border-radius: 6px;
+	font-weight: 600;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-btn-primary,
+.hk[data-theme="Atom-Theme"] .hk-btn-success {
+	border-color: var(--at-green);
+	background: var(--at-green);
+	color: #fff !important;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-btn-primary:hover,
+.hk[data-theme="Atom-Theme"] .hk-btn-success:hover {
+	border-color: var(--at-green-hover);
+	background: var(--at-green-hover);
+	filter: none;
+}
+
+/* Tabs: the open one the yellow button with white text (as Online Friends on the website). */
+.hk[data-theme="Atom-Theme"] .hk-tabs {
+	border-radius: 6px;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-tab {
+	border-radius: 5px;
+	font-weight: 600;
+}
+
+.hk[data-theme="Atom-Theme"] .hk-tab[aria-current="page"],
+.hk[data-theme="Atom-Theme"] .hk-tab[aria-selected="true"] {
+	background: var(--at-yellow);
+	color: var(--at-on-yellow);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+.hk[data-theme="Atom-Theme"] .hk-error-code {
+	color: var(--at-yellow-text);
+	font-weight: 700;
+}
+
+/* Dark mode: yellow reads as text on the dark page; the red buttons keep the deeper red so their white text reads. */
+:root.dark .hk[data-theme="Atom-Theme"] {
+	--at-yellow-text: var(--at-yellow);
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] .hk-btn-danger,
+:root.dark .hk[data-theme="Atom-Theme"] .hk-btn-danger:hover {
+	border-color: #dc2626;
+	background: #dc2626;
+}
+
+/* The time in the dashboard's change feed: the muted grey, the faint one does not read on white. */
+.hk[data-theme="Atom-Theme"] .hk-feed-time {
+	color: var(--hk-muted);
+}

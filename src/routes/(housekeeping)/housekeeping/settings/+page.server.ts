@@ -55,7 +55,7 @@ export const actions: Actions = {
 		return { action: 'settings', success: `${saved} ${note}` };
 	},
 	permissions: async (event) => {
-		const result = await savePermissions(formValues(await event.request.formData(), 'permission:'), event.locals.user!.rank);
+		const result = await savePermissions(formValues(await event.request.formData(), 'permission:'), event.locals.user!.rank, await isTopRank(event.locals.user!.rank));
 
 		if (Object.keys(result.errors).length > 0) return fail(422, { action: 'permissions', errors: result.errors });
 

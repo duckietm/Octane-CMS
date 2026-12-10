@@ -1,0 +1,20 @@
+/* From the Hubbo Prime theme (AtomCMS dusk): hubbo-prime-design-collection.css. body selectors -> .hp-body (the layout wrapper), images -> /themes/prime-theme/images. */
+/* Design collection layout recovery: loaded after the legacy settings styles. */
+.hp-body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-identity-card {
+    margin-top: 26px !important;
+}
+
+.hp-design-inventory__action { display: none; }
+
+.hp-body.hp-settings-context form.hp-identity-stack > .hp-design-inventory + .hp-identity-card,
+.hp-body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-design-inventory {
+    margin-top: 26px !important;
+}
+
+@media (max-width: 760px) {
+    .hp-body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-identity-card,
+    .hp-body.hp-settings-context form.hp-identity-stack > .hp-design-inventory + .hp-identity-card,
+    .hp-body.hp-settings-context form.hp-identity-stack > .hp-identity-card + .hp-design-inventory {
+        margin-top: 16px !important;
+    }
+}

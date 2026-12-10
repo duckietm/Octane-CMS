@@ -8,9 +8,11 @@
 		active?: boolean;
 		uppercase?: boolean;
 		classes?: string;
+		/** Open towards the left, for a menu at the right edge. */
+		end?: boolean;
 	}
 
-	let { label, children, icon, active = false, uppercase = false, classes = '' }: Props = $props();
+	let { label, children, icon, active = false, uppercase = false, classes = '', end = false }: Props = $props();
 	let open = $state(false);
 	let root: HTMLDivElement | undefined = $state();
 	const id = `dropdown-${Math.random().toString(36).slice(2, 9)}`;
@@ -40,7 +42,7 @@
 
 	{#if open}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-		<div {id} class="absolute left-0 z-10 mt-2 min-w-[150px] overflow-hidden whitespace-nowrap rounded bg-white shadow-sm dark:bg-gray-800" onclick={() => (open = false)}>
+		<div {id} class={['mx-auto mt-2 w-fit min-w-[150px] overflow-hidden whitespace-nowrap rounded bg-white shadow-sm md:absolute md:z-10 md:mx-0 md:w-auto dark:bg-gray-800', end ? 'md:right-0' : 'md:left-0']} onclick={() => (open = false)}>
 			{@render children()}
 		</div>
 	{/if}

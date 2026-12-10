@@ -15,7 +15,7 @@
 	<ContentCard icon="camera-icon" title={t()('Room Gallery')} subtitle={t()('Rooms built by players, busiest first. Pick one and pay it a visit!')}>
 		<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
 			{#each data.rooms as room (room.id)}
-				<li class="rounded bg-gray-50 p-3 shadow-sm dark:bg-gray-900 dark:text-gray-300">
+				<li class="min-w-0 rounded bg-gray-50 p-3 [overflow-wrap:anywhere] shadow-sm dark:bg-gray-900 dark:text-gray-300">
 					<a href={`/game/nitro?room=${room.id}`} class="font-semibold hover:underline">{room.name}</a>
 					{#if room.description}<p class="text-sm text-gray-600 dark:text-gray-400">{room.description}</p>{/if}
 					<p class="mt-1 text-sm">{t()('By :name', { name: room.owner?.username ?? '?' })} · {t()(':count in the room', { count: room.users })}</p>

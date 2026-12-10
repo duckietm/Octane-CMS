@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { goto } from '$app/navigation';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { draggable } from './draggable';
@@ -78,7 +79,7 @@
 				</div>
 				<div class="card-body octane-card-content-shell news-body">
 					{#if current.image && !hideImage}
-						<div class="news-image"><img src={current.image} alt={current.title || 'news'} onerror={() => (hideImage = true)} /></div>
+						<div class="news-image"><img src={current.image} alt={current.title || 'news'} {@attach imageError(() => (hideImage = true))} /></div>
 					{/if}
 					<div class="news-headline">{current.title}</div>
 					{#if current.body}<div class="news-text">{current.body}</div>{/if}
@@ -88,6 +89,7 @@
 						{:else}
 							<span></span>
 						{/if}
+						<a href="/community/articles" class="news-more-link"><T text={t('More news')} /></a>
 						{#if items.length > 1}
 							<div class="news-pager">
 								<button type="button" class="arrow-btn" aria-label={t('Previous news')} onclick={previous}>&lsaquo;</button>

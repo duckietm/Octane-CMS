@@ -140,7 +140,8 @@ export const actions: Actions = {
 	resetTwoFactor: async (event) => {
 		const target = await userForEdit(id(event));
 
-		if (!target || (target.id !== event.locals.user!.id && target.rank >= event.locals.user!.rank)) return fail(403, { action: 'resetTwoFactor', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
+		// Never one's own: that goes through the account settings, which ask for the password first.
+		if (!target || target.rank >= event.locals.user!.rank) return fail(403, { action: 'resetTwoFactor', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
 
 		await resetTwoFactor(target.id);
 		await audit(event, 'user.two_factor_reset', target.id);

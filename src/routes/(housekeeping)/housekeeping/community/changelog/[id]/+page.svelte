@@ -88,7 +88,7 @@
 		{#if errors.entries}<p class="hk-error mb-3">{errors.entries}</p>{/if}
 		<div class="hk-changes">
 			{#each entries as entry, index (entry.key)}
-				<div class="hk-change">
+				<div class="hk-change" data-kind={CHANGE_TYPES[entry.type]?.class ?? ''}>
 					<span class="hk-change__number">{index + 1}</span>
 					<div class="hk-change__fields">
 						<div class="hk-change__line">
@@ -149,6 +149,11 @@
 	.hk-change__fields {
 		display: grid;
 		gap: 8px;
+	}
+
+	/* An optional description: two lines to start with (the housekeeping's textareas are taller by default). */
+	.hk-change__fields textarea.hk-input {
+		min-height: 64px;
 	}
 
 	.hk-change__line {

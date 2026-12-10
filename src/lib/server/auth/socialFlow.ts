@@ -40,14 +40,14 @@ const stateCookieOptions = (event: RequestEvent) => {
 export const startSocialSignIn = (event: RequestEvent, provider: Provider, mode: 'login' | 'link'): string => {
 	const signIn = newSignIn(provider, mode, mode === 'link' ? (event.locals.user?.id ?? null) : null);
 
-	event.cookies.set(STATE_COOKIE, sign(signIn), stateCookieOptions(event));
+	event.cookies.set(STATE_COOKIE, sign(signIn, 'social-state'), stateCookieOptions(event));
 
 	return authorizeUrl(signIn);
 };
 
 /** The sign-in this browser started for this provider, when `state` matches it and it has not expired. */
 export const readSignIn = (cookies: Cookies, provider: Provider, state: string | null): StoredState | null => {
-	const stored = unsign<StoredState>(cookies.get(STATE_COOKIE));
+	const stored = unsign<StoredState>(cookies.get(STATE_COOKIE), 'social-state');
 
 	if (!stored || stored.provider !== provider || stored.exp < now() || !state || stored.state !== state) return null;
 
@@ -56,13 +56,13 @@ export const readSignIn = (cookies: Cookies, provider: Provider, state: string |
 
 /** Apple's post: keeps who signed in (in the signed state cookie) for the GET that follows. */
 export const rememberProfile = (event: RequestEvent, signIn: StoredState, profile: SocialProfile) => {
-	event.cookies.set(STATE_COOKIE, sign({ ...signIn, profile } satisfies StoredState), stateCookieOptions(event));
+	event.cookies.set(STATE_COOKIE, sign({ ...signIn, profile } satisfies StoredState, 'social-state'), stateCookieOptions(event));
 };
 
 export const clearSignIn = (cookies: Cookies) => cookies.delete(STATE_COOKIE, { path: '/auth' });
 
 export const pendingSignup = (cookies: Cookies): PendingSignup | null => {
-	const pending = unsign<PendingSignup>(cookies.get(SIGNUP_COOKIE));
+	const pending = unsign<PendingSignup>(cookies.get(SIGNUP_COOKIE), 'social-signup');
 	return pending && pending.exp > now() ? pending : null;
 };
 
@@ -111,7 +111,7 @@ export const afterSignIn = async (event: RequestEvent, signIn: StoredState, prof
 
 	event.cookies.set(
 		SIGNUP_COOKIE,
-		sign({ provider: profile.provider, subject: profile.subject, email: profile.email, name: profile.name, exp: now() + SIGNUP_SECONDS } satisfies PendingSignup),
+		sign({ provider: profile.provider, subject: profile.subject, email: profile.email, name: profile.name, exp: now() + SIGNUP_SECONDS } satisfies PendingSignup, 'social-signup'),
 		{ path: '/', httpOnly: true, secure: isSecure(event), sameSite: 'lax', maxAge: SIGNUP_SECONDS }
 	);
 

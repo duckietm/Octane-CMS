@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { enhance } from '$app/forms';
 	import Flash from '#lib/housekeeping/Flash.svelte';
 	import Icon from '#lib/housekeeping/Icon.svelte';
@@ -43,21 +44,21 @@
 			</label>
 		{/snippet}
 		<div class="hk-table-wrap">
-			<table class="hk-table">
+			<table class="hk-table hk-table-tight">
 				<thead><tr><th>{t()('Level')}</th><th>{t()('Progress needed')}</th><th>{t()('Reward')}</th><th>{t()('Currency')}</th><th>{t()('Points')}</th><th class="hk-actions"></th></tr></thead>
 				<tbody>
 					{#each rows as row, index (row.level)}
 						<tr>
 							<td class="whitespace-nowrap">
 								<div class="flex items-center gap-2">
-									<img src={`${data.badgesPath}ACH_${data.name}${row.level}.gif`} alt="" class="hk-badge-image" loading="lazy" onerror={(event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden")} />
+									<span class="hk-badge-image"><img src={`${data.badgesPath}ACH_${data.name}${row.level}.gif`} alt="" loading="lazy" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden"))} /></span>
 									<div><strong>{row.level}</strong>{#if row.title}<div class="hk-muted text-xs">{row.title}</div>{/if}</div>
 								</div>
 							</td>
-							<td><input name={`progress_needed:${row.level}`} type="number" min="1" bind:value={row.progress_needed} class="hk-input w-32" aria-label={t()('Progress needed')} required /></td>
-							<td><input name={`reward_amount:${row.level}`} type="number" min="0" max="1000000" bind:value={row.reward_amount} class="hk-input w-28" aria-label={t()('Reward')} required /></td>
+							<td><input name={`progress_needed:${row.level}`} type="number" min="1" bind:value={row.progress_needed} class="hk-input w-28" aria-label={t()('Progress needed')} required /></td>
+							<td><input name={`reward_amount:${row.level}`} type="number" min="0" max="1000000" bind:value={row.reward_amount} class="hk-input w-[6.5rem]" aria-label={t()('Reward')} required /></td>
 							<td>
-								<select name={`reward_type:${row.level}`} bind:value={row.reward_type} class="hk-input" aria-label={t()('Currency')}>
+								<select name={`reward_type:${row.level}`} bind:value={row.reward_type} class="hk-input min-w-32" aria-label={t()('Currency')}>
 									{#each data.rewardTypes as type (type.value)}<option value={type.value}>{t()(type.label)}</option>{/each}
 									{#if !known.has(row.reward_type)}<option value={row.reward_type}>{t()('Currency')} {row.reward_type}</option>{/if}
 								</select>

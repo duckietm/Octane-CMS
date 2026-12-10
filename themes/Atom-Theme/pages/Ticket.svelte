@@ -17,13 +17,13 @@
 <div class="col-span-12 space-y-4">
 	<Notice success={(form && 'success' in form ? form.success : null) ?? (data.notice ? t()(data.notice) : null)} error={form && 'error' in form ? form.error : null} />
 
-	<article class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800 dark:text-gray-200">
+	<article class="min-w-0 rounded-lg bg-white p-5 shadow-sm [overflow-wrap:anywhere] dark:bg-gray-800 dark:text-gray-200">
 		<div class="mb-3 flex flex-wrap items-center gap-2">
 			<span class={['rounded px-2 text-sm text-white', ticket.open ? 'bg-green-600' : 'bg-gray-500']}>{ticket.open ? t()('Open') : t()('Closed')}</span>
-			<h1 class="text-xl font-semibold">{ticket.title}</h1>
+			<h1 class="min-w-0 text-xl font-semibold">{ticket.title}</h1>
 			<span class="ml-auto text-sm text-gray-500">{ticket.category ?? ''} · {ticket.author.username ?? '?'} · {when(ticket.createdAt)}</span>
 		</div>
-		<p class="whitespace-pre-line break-words">{ticket.content}</p>
+		<p class="min-w-0 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.content}</p>
 		<div class="mt-4 flex flex-wrap gap-2 text-sm">
 			{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`} class="rounded border px-3 py-1 dark:border-gray-600">{t()('Edit')}</a>{/if}
 			{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button class="rounded border px-3 py-1 dark:border-gray-600">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
@@ -36,7 +36,7 @@
 			<img src={`${data.site.avatarImager}${reply.author.look ?? ''}&headonly=1&direction=2&head_direction=3`} alt="" class="h-12 w-12" />
 			<div class="min-w-0 flex-1">
 				<p class="text-sm"><span class="font-semibold">{reply.author.username ?? '?'}</span>{#if reply.staff} <span class="rounded bg-[var(--atom-accent,#eeb425)] px-1 text-xs text-white">{t()('Staff')}</span>{/if} <span class="text-gray-500">{when(reply.createdAt)}</span></p>
-				<p class="whitespace-pre-line break-words">{reply.content}</p>
+				<p class="min-w-0 whitespace-pre-line [overflow-wrap:anywhere]">{reply.content}</p>
 			</div>
 			{#if reply.canDelete}
 				<form method="POST" action="?/deleteReply" use:enhance><input type="hidden" name="reply_id" value={reply.id} /><button class="text-sm text-red-600 hover:underline">{t()('Delete')}</button></form>

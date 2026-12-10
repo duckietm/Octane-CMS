@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobbalar",
+			"articles": [
+				{
+					"title": "Hobbalar ne yapar?",
+					"body": "<p>Hobbalar, :hotel'i dostça ve eğlenceli tutmaya yardım eden deneyimli oyunculardır. Yeni Habbolardan gelen soruları yanıtlar, herkese açık odalara göz kulak olur ve biri <a href=\"/help-center/rules\">Habbo Way</a> kurallarını çiğnediğinde araya girerler.</p><p>Bir Hobba bir oyuncuyu uyarabilir, ona bir bildirim gönderebilir ya da kısa bir süre susturabilir. Daha büyük sorunlar otel ekibine iletilir.</p>"
+				},
+				{
+					"title": "Birinin Hobba olduğunu nasıl anlarım?",
+					"body": "<p>Hobbalar Hobba rozeti takar ve <a href=\"/community/staff\">Ekip</a> ile <a href=\"/community/teams\">Takımlar</a> sayfalarında yer alır. Biri Hobba olduğunu söylüyor ama onu orada bulamıyorsan, o kişi Hobba değildir.</p><p>Gerçek bir Hobba asla şifreni, e-posta adresini ya da mobilyalarını istemez.</p>"
+				},
+				{
+					"title": "Bir Hobba uygunsuz davranırsa ya da verdiği uyarıya veya susturmaya katılmıyorsam ne olur? Onu şikayet edebilir miyim?",
+					"body": "<p>Evet. Hobbalar da Habbo Way kurallarına uymak zorundadır. Bir Hobba'nın sana haksızlık yaptığını düşünüyorsan, adını, odayı, saati ve ne olduğunu yazarak <a href=\"/help-center/tickets/create\">bize bir destek talebi gönder</a>.</p><p>Ekip, bir Hobba hakkındaki her şikayeti okur. Şikayeti kimin gönderdiğini kimseye söylemeyiz.</p>"
+				},
+				{
+					"title": "Hesap çalma ve benzeri olayları Hobbalara bildirebilir miyim?",
+					"body": "<p>Hobbalar hesaplara bakamaz, bu yüzden çalınan bir hesap, dolandırıcılık ya da kaybolan mobilyalar konusunda yardım edemezler. Bunun yerine lütfen ekibe <a href=\"/help-center/tickets/create\">bir destek talebi gönder</a> ve bize olabildiğince çok bilgi ver: Habbo adın, ne olduğu ve ne zaman olduğu.</p><p>Hesabına başka biri girdiyse, şifreni hemen <a href=\"/user/settings/password\">Şifre</a> sayfasından değiştir.</p>"
+				},
+				{
+					"title": "Hobbaları nasıl seçiyorsunuz? Hiçbir yerde başvuru göremiyorum.",
+					"body": "<p>Ekip, oteli iyi tanıyan ve Habbo Way kurallarına uyan dost canlısı, yardımsever oyuncular arar. Otel yeni yardımcılar aradığında bu haberlerde ve <a href=\"/community/staff-applications\">ekip başvuruları</a> sayfasında duyurulur.</p><p>Açık bir başvuru yoksa henüz başvurulacak bir şey de yoktur. Bir Hobba'dan ya da ekipten birinden bu görevi istemek işe yaramaz.</p>"
+				},
+				{
+					"title": "Hobbalar ile ekip arasındaki fark nedir?",
+					"body": "<p>Hobbalar, otelin içinde oyunculara yardım eden gönüllülerdir. Ekip ise oteli yönetir: destek taleplerini, uzaklaştırmaları ve itirazları, hesap sorunlarını ve etkinlikleri ekip halleder.</p><p>Bir Hobba sana yardım edemezse seni ekibe yönlendirir.</p>"
+				},
+				{
+					"title": "Hobbalar beni uzaklaştırabilir mi?",
+					"body": "<p>Hobbalar bildirim gönderebilir, seni uyarabilir ve kısa bir süre susturabilir. Daha uzun cezalara ve uzaklaştırmalara, ne olduğuna baktıktan sonra ekip karar verir.</p><p>Daha fazlasını <a href=\"/help-center/search?query=itiraz\">Uzaklaştırmalar ve itirazlar hakkında bilgi</a> sayfasında okuyabilirsin.</p>"
+				},
+				{
+					"title": "Hobbalar para ya da bedava eşya alıyor mu?",
+					"body": "<p>Hayır. Hobbalar, oteli ve oyuncularını sevdikleri için yardım eden gönüllülerdir. Yardım karşılığında senden kredi ya da mobilya isteyen bir Hobba kuralları çiğniyordur: lütfen <a href=\"/help-center/tickets/create\">bunu bildir</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "Hizmet Şartları ve İletişim",
+			"articles": [
+				{
+					"title": "Yardım için nasıl destek talebi oluştururum?",
+					"body": "<p>Giriş yap ve <a href=\"/help-center/tickets/create\">Talep gönder</a> sayfasına git. En uygun konuyu seç, talebine kısa bir başlık ver ve sorununu anlat. İşe yarayacaksa Habbo adını, oda adlarını ve saatleri de ekle.</p><p>Talebini ve ekibin yanıtlarını <a href=\"/help-center/requests\">Taleplerim</a> bölümünden takip edebilirsin. Lütfen her sorun için bir talep gönder.</p>"
+				},
+				{
+					"title": "Otel ekibiyle nasıl iletişime geçerim?",
+					"body": "<p>En iyi yol bir <a href=\"/help-center/tickets/create\">destek talebi</a> göndermektir: her talep okunur ve yanıtı web sitesinde görebilirsin. Ekibi <a href=\"/community/staff\">Ekip</a> sayfasında bulabilirsin.</p><p>Lütfen aynı soruyu otelde birden fazla ekip üyesine gönderme: bu, yanıtın daha hızlı gelmesini sağlamaz.</p>"
+				},
+				{
+					"title": "İhlal Politikası",
+					"body": "<p>:hotel'deki bir şey (bir oda, bir resim, bir grup ya da bir hayran sitesi bağlantısı) senin eserini, adını ya da markanı iznin olmadan kullanıyorsa, <a href=\"/help-center/tickets/create\">bize bir destek talebi gönder</a>. Bunun ne olduğunu, nerede bulabileceğimizi ve neden sana ait olduğunu anlat.</p><p>Her bildirime bakar ve kurallara aykırı olanı kaldırırız.</p>"
+				},
+				{
+					"title": "Çerez Politikası",
+					"body": "<p>Web sitesi, çalışmak için ihtiyaç duyduğu birkaç çerez kullanır: biri oturumunu açık tutar, biri dilini hatırlar, biri de çerez tercihini hatırlar.</p><p>Diğer çerezler, örneğin bir captcha'dan ya da istatistiklerden gelenler, yalnızca sen izin verirsen kullanılır. Tercihini istediğin zaman her sayfanın altındaki <strong>Çerez ayarları</strong> ile değiştirebilirsin.</p>"
+				},
+				{
+					"title": "Otel kuralları",
+					"body": "<p>:hotel'deki herkes aynı kurallara, yani <a href=\"/help-center/rules\">Habbo Way</a> kurallarına uyar. Başlamadan önce onları oku: kuralları çiğnemek susturma, uyarı ya da uzaklaştırma ile sonuçlanabilir.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO SATIN ALIMLARI VE PARA BİRİMLERİ",
+			"articles": [
+				{
+					"title": "Habbo oynamak ücretli mi?",
+					"body": "<p>Hayır. Habbo oluşturmak, sohbet etmek, odaları ziyaret etmek ve kendi odanı kurmak ücretsizdir. <a href=\"/shop\">Mağazada</a> para birimi ve üyelik gibi ekstralar satın alabilirsin ama buna hiç mecbur değilsin.</p>"
+				},
+				{
+					"title": "Kredi ve Habbo Club nasıl satın alırım?",
+					"body": "<p>Giriş yap ve <a href=\"/shop\">mağazayı</a> aç. Bir paket seç ve mağazanın gösterdiği ödeme yöntemlerinden biriyle öde. Ayrıca <a href=\"/shop/prepaid\">Ön Ödemeli</a> bölümünden bir kupon koduyla web sitesi bakiyeni yükleyebilirsin.</p><p>Her zaman web sitesinin kendi mağazasından satın al: kredi için asla başka bir oyuncuya ödeme yapma.</p>"
+				},
+				{
+					"title": "Kupon kodunu nasıl kullanırım?",
+					"body": "<p>Mağazada <a href=\"/shop/prepaid\">Ön Ödemeli</a> bölümüne git, kodu sana verildiği gibi aynen yaz ve Kullan'a bas. Değeri hemen bakiyene eklenir.</p><p>Her kod yalnızca bir kez kullanılabilir. Bir kod çalışmıyorsa yazım hatası olup olmadığını kontrol et, sonra <a href=\"/help-center/tickets/create\">bir destek talebi gönder</a>.</p>"
+				},
+				{
+					"title": "Satın aldığım eşyalar ne zaman gelir?",
+					"body": "<p>Hemen. O sırada oteldeysen, eşyaların eklenebilmesi için kısa bir süreliğine otelden çıkarılabilirsin: otele yeniden girmen yeterli.</p><p>Satın aldığın her şey <a href=\"/shop/history\">satın alma geçmişinde</a> listelenir.</p>"
+				},
+				{
+					"title": "Satın alımımda bir sorun oldu. Ne yapmalıyım?",
+					"body": "<p>Önce <a href=\"/shop/history\">satın alma geçmişine</a> bak ve otele yeniden gir. Satın alım orada yoksa ya da ödeme yaptığın halde hiçbir şey almadıysan, tarihi, paketi ve varsa ödeme referansını yazarak <a href=\"/help-center/tickets/create\">bir destek talebi gönder</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "TOPLULUK VE MODERASYON",
+			"articles": [
+				{
+					"title": "Başka bir oyuncuyu nasıl şikayet ederim?",
+					"body": "<p>Otelde Habbo'ya tıkla ve <strong>Şikayet Et</strong>'i seç ya da yardım çağırmak için yardım düğmesini kullan. Bir Hobba ya da ekip üyesi buna bakacaktır.</p><p>Daha önce ya da bir odanın dışında olan bir şey için Habbo'nun adını, odayı ve saati yazarak <a href=\"/help-center/tickets/create\">bir destek talebi gönder</a>.</p>"
+				},
+				{
+					"title": "Oda adım neden Otel Yönetimi tarafından uygunsuz bulundu diye değiştirildi?",
+					"body": "<p><a href=\"/help-center/rules\">Habbo Way</a> kurallarını çiğneyen bir oda adı ya da açıklaması (kötü sözler, kişisel bilgiler, başka sitelere bağlantılar ya da reklamlar) ekip tarafından değiştirilir.</p><p>Kurallara uyduğu sürece odana ayarlarından yeni bir ad verebilirsin. Bunu tekrar yapmak bir cezayla sonuçlanabilir.</p>"
+				},
+				{
+					"title": "Habbo'da uzaklaştırmalar ve itirazlar hakkında bilgi",
+					"body": "<p>Uzaklaştırıldığında web sitesi uzaklaştırmanın türünü, nedenini ve ne zaman biteceğini gösterir. Kısa bir uzaklaştırma kendiliğinden biter.</p><p>Uzaklaştırmanın bir hata olduğunu düşünüyorsan, bir <a href=\"/help-center/tickets/create\">destek talebi</a> ile bir kez itiraz edebilirsin: bize Habbo adını ve uzaklaştırmanın neden yanlış olduğunu düşündüğünü anlat. Uzaklaştırmayı atlatmak için yeni bir hesap açmak uzaklaştırmanı uzatır.</p>"
+				},
+				{
+					"title": "Moderasyon sistemimiz",
+					"body": "<p>Hobbalar ve ekip otele göz kulak olur. Çoğu sorun dostça bir sözle çözülür. Biri kuralları çiğnemeye devam ederse adımlar şöyledir: uyarı, susturma, kısa bir uzaklaştırma ve ciddi ya da tekrarlanan durumlarda uzun veya kalıcı bir uzaklaştırma.</p><p>Ekibin yaptığı her şey hesaba not edilir, böylece daha önce ne olduğu açıkça görülür.</p>"
+				},
+				{
+					"title": "Güvenlik İpuçları",
+					"body": "<ul><li>Şifreni asla kimseye verme, ekibe bile.</li><li>Gerçek adını, adresini, telefon numaranı ya da okulunu paylaşma.</li><li>Oteldeki kişilerle gerçek hayatta buluşma.</li><li>Tanımadığın kişilerden gelen bağlantılara tıklama.</li><li>Seni rahatsız hissettiren herkesi şikayet et.</li></ul><p>Daha fazla ipucunu <a href=\"/safety\">Güvenlik</a> sayfasında bulabilirsin.</p>"
+				},
+				{
+					"title": "Habbo Way",
+					"body": "<p>Habbo Way, :hotel'deki herkes için geçerli olan kurallardır: dost canlısı ol, temiz konuş, kişisel bilgilerini kendine sakla ve adil oyna. Tüm kuralları <a href=\"/help-center/rules\">kurallar</a> sayfasında okuyabilirsin.</p>"
+				}
+			]
+		},
+		{
+			"name": "HESAP SORUNLARI VE CEZALAR",
+			"articles": [
+				{
+					"title": "Habbo adımı nasıl değiştiririm?",
+					"body": "<p>Otel izin verdiğinde adını <a href=\"/user/settings/account\">Hesap ayarları</a> bölümünden bir kez değiştirebilirsin. Yeni ad boşta olmalı ve Habbo Way kurallarına uymalıdır.</p><p>Orada ad alanını göremiyorsan, hesabın için ad değişikliği açık değildir.</p>"
+				},
+				{
+					"title": "Şifremi nasıl değiştiririm?",
+					"body": "<p>Giriş yap ve <a href=\"/user/settings/password\">Ayarlar → Şifre</a> bölümüne git. Mevcut şifreni, sonra yeni şifreni iki kez yaz.</p><p>İyi bir şifre en az 12 karakterden oluşur; büyük ve küçük harf, bir rakam ve bir sembol içerir. Onu başka hiçbir yerde kullanma.</p>"
+				},
+				{
+					"title": "Şifremi unuttum. Nasıl tekrar girebilirim?",
+					"body": "<p><a href=\"/forgot-password\">Şifreni mi unuttun?</a> bağlantısını kullan ve hesabının e-posta adresini yaz. Yeni bir şifre seçmen için bağlantı içeren bir e-posta alacaksın.</p><p>E-posta gelmedi mi? Spam klasörüne bak ve birkaç dakika bekle. Bağlantı yalnızca kısa bir süre çalışır.</p>"
+				},
+				{
+					"title": "Birden fazla Habbo'm olabilir mi?",
+					"body": "<p>Otel, bağlantı başına az sayıda hesaba izin verir. Ekstra hesapları bir uzaklaştırmayı atlatmak, oyunlarda ya da yarışmalarda hile yapmak veya kendine saygı puanı vermek için kullanmak kurallara aykırıdır.</p>"
+				}
+			]
+		},
+		{
+			"name": "HESAP GÜVENLİĞİ VE KİŞİSEL GÜVENLİK",
+			"articles": [
+				{
+					"title": "Hesabımdaki e-posta adresini nasıl değiştiririm?",
+					"body": "<p><a href=\"/user/settings/account\">Hesap ayarları</a> bölümüne git, yeni adresi ve mevcut şifreni yaz, sonra kaydet. Bundan sonra şifre sıfırlama e-postaları yeni adrese gider.</p>"
+				},
+				{
+					"title": "Şifremi değiştirmek için neden mevcut şifremi girmem gerekiyor?",
+					"body": "<p>Başka kimse değiştiremesin diye. Başka birinin bilgisayarında çıkış yapmayı unutsan bile, o kişi şifreni bilmeden seni hesabının dışında bırakamaz.</p>"
+				},
+				{
+					"title": "İki adımlı doğrulamayı nasıl açarım?",
+					"body": "<p><a href=\"/user/settings/two-factor\">Ayarlar → İki adımlı doğrulama</a> bölümüne git ve kodu telefonundaki bir doğrulama uygulamasıyla tara. Bundan sonra giriş yaparken şifrenin yanında o uygulamadan bir kod da istenir.</p><p>Kurtarma kodlarını güvenli bir yerde sakla: telefonunu kaybedersen onlara ihtiyacın olacak.</p>"
+				},
+				{
+					"title": "Hesabımın nerede kullanıldığını nereden görebilirim?",
+					"body": "<p><a href=\"/user/settings/session-logs\">Ayarlar → Oturum kayıtları</a> bölümünde hesabına ne zaman ve nereden giriş yapıldığını görebilirsin. Tanımadığın bir şey görürsen hemen <a href=\"/user/settings/password\">şifreni değiştir</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "TEKNİK SORUNLAR VE SORULAR",
+			"articles": [
+				{
+					"title": "Otel yüklenmiyor. Ne yapabilirim?",
+					"body": "<ul><li>Sayfayı yenile ve tekrar dene.</li><li>Chrome, Firefox, Edge ya da Safari gibi güncel bir tarayıcı kullan.</li><li>Bu site için reklam engelleyicileri ve tarayıcı eklentilerini kapat.</li><li>Tarayıcının önbelleğini temizle.</li></ul><p>Hâlâ çalışmıyor mu? <a href=\"/help-center/tickets/create\">Bir destek talebi gönder</a> ve bize tarayıcını ve ne gördüğünü anlat.</p>"
+				},
+				{
+					"title": "Neden tüm mobilyalarımı göremiyorum?",
+					"body": "<p>Envanterin mobilyalarını sayfalar halinde gösterir: her şeyi görmek için aşağı kaydır ya da sekmeleri kullan. Bir odaya yerleştirdiğin mobilyalar envanterinde değil, o odadadır.</p><p>Mobilyalar gerçekten kaybolduysa, adını ve en son ne zaman gördüğünü yazarak <a href=\"/help-center/tickets/create\">bir destek talebi gönder</a>.</p>"
+				},
+				{
+					"title": "Işınlayıcılarım neden çalışmıyor?",
+					"body": "<p>Işınlayıcılar birbirine bağlı çiftler halinde çalışır. İkisinin de odalara yerleştirildiğinden, onları birlikte çift olarak satın aldığından ve kapılarının önünde hiçbir şey olmadığından emin ol. İçeri gir, kapının kapanmasını bekle ve diğerinden çık.</p>"
+				},
+				{
+					"title": "Mobilya satın aldım ama elimde değil. Nerede?",
+					"body": "<p>Satın aldığın mobilyalar envanterine gider. Envanteri kapatıp aç ya da otelden çıkıp yeniden gir. Web sitesinden satın alınan eşyalar otele bir sonraki girişinde gelir.</p>"
+				},
+				{
+					"title": "Neden Otel Görünümü sayfasına geri gönderildim?",
+					"body": "<p>Bu, içinde bulunduğun oda kapatıldığında ya da silindiğinde, odadan atıldığında, bağlantın kısa bir süre koptuğunda ya da otel yeniden başlatıldığında olur. Bir odaya yeniden girmen yeterli.</p>"
+				}
+			]
+		},
+		{
+			"name": "HABBO ÖZELLİKLERİ VE ARAÇLARI",
+			"articles": [
+				{
+					"title": "Battle pass nedir?",
+					"body": "<p><a href=\"/battle-pass\">Battle pass</a> sezonlar halinde ilerler. Puan kazanmak için oteldeki görevleri tamamla, kademelerde yüksel ve her kademenin ödüllerini topla. Bir sezonun en iyi oyuncuları ekstra ödüller kazanabilir.</p>"
+				},
+				{
+					"title": "Başarılar nasıl çalışır?",
+					"body": "<p>Başarıları oynayarak kazanırsın: sohbet ederek, dekorasyon yaparak, oyun oynayarak, saygı puanı alarak ve çok daha fazlasıyla. Her biri sana bir rozet ve başarı puanın için puan kazandırır. Hepsini <a href=\"/community/achievements\">başarılar</a> sayfasında görebilirsin.</p>"
+				},
+				{
+					"title": "Rozetleri nasıl alırım?",
+					"body": "<p>Rozetler başarılardan, etkinliklerden ve yarışmalardan, mağazadan ve oteldeki özel anlardan gelir. Hangi rozetleri takacağını envanterinden seçebilirsin.</p>"
+				},
+				{
+					"title": "Etkinlikleri nerede bulabilirim?",
+					"body": "<p><a href=\"/community/events\">Etkinlikler</a> sayfası, otelde yakında neler olacağını ve diğer oyuncuların tanıttığı odaları listeler. Hatırlatma isteyebilirsin; etkinlik başladığında otel sana haber verir.</p>"
+				},
+				{
+					"title": "Bir hediyeyi nasıl açarım?",
+					"body": "<p>Hediyeyi odana yerleştir, üzerine tıkla ve <strong>Aç</strong>'ı seç. İçinden çıkan şey odana ya da envanterine gider.</p>"
+				},
+				{
+					"title": "Neden bazı odalarda takas yapamıyorum?",
+					"body": "<p>Bir odada takasa izin verilip verilmeyeceğine oda sahibi, oda ayarlarından karar verir. Bazı herkese açık odalarda takasa hiç izin verilmez. Takasın açık olduğu bir odaya ya da kendi odana git.</p>"
+				},
+				{
+					"title": "İnsanların ne dediğini neden duyamıyorum?",
+					"body": "<p>Yalnızca bulunduğun odadaki sohbeti görürsün. Başka birine fısıldayan bir Habbo'nun mesajı sana gösterilmez ve engellediğin Habboları görmezsin. Kimsenin sohbeti görünmüyorsa oteli yenile.</p>"
+				}
+			]
+		},
+		{
+			"name": "Misafir Odaları",
+			"articles": [
+				{
+					"title": "Haklar nedir?",
+					"body": "<p>Odanda hakları olan bir Habbo, tıpkı senin gibi orada mobilyaları taşıyabilir, yerleştirebilir ve kaldırabilir. Hakları yalnızca güvendiğin kişilere ver: bütün odanın düzenini değiştirebilirler.</p>"
+				},
+				{
+					"title": "Başka bir Habbo'ya nasıl hak veririm?",
+					"body": "<p>Odanda Habbo'ya tıkla ve <strong>Hak Ver</strong>'i seç. Hakları aynı şekilde geri alabilir ya da oda ayarlarından herkesin haklarını kaldırabilirsin.</p>"
+				},
+				{
+					"title": "Odama nasıl şifre ya da kapı zili koyarım?",
+					"body": "<p>Odanın ayarlarını aç ve kimlerin girebileceğini seç: herkes, yalnızca kapı ziliyle (ziyaretçileri sen içeri alırsın) ya da yalnızca şifreyle. Ayarları kaydet.</p>"
+				},
+				{
+					"title": "Duvar kağıdımı ya da zeminimi neden kaldıramıyorum?",
+					"body": "<p>Duvar kağıtları, zeminler ve manzaralar odaya uygulanır ve tekrar kaldırılamaz. Yenisini yerleştirdiğinde eskisinin yerini alır.</p>"
+				},
+				{
+					"title": "Odamı nasıl silerim?",
+					"body": "<p>Oda ayarlarını aç ve <strong>Odayı Sil</strong>'i seç. Önce saklamak istediğin mobilyaları kaldır: oda silindiğinde içinde kalan mobilyalar kaybolabilir.</p>"
+				},
+				{
+					"title": "Misafir odalarında hangi kurallar var?",
+					"body": "<p><a href=\"/help-center/rules\">Habbo Way</a> her yerde, kendi odanda da geçerlidir. Oda sahibi takas yasağı ya da bir tema gibi kendi oda kurallarını ekleyebilir ve bunlara uymayan ziyaretçileri odadan atabilir ya da susturabilir.</p>"
+				}
+			]
+		},
+		{
+			"name": "Mobilyalar",
+			"articles": [
+				{
+					"title": "Katalogdan nasıl mobilya satın alırım?",
+					"body": "<p>Oteldeki Kataloğu aç, bir sayfa seç ve istediğin eşyaya tıkla. <strong>Satın Al</strong>'a bas: fiyatı kredilerinden ya da diğer para biriminden düşülür ve mobilya envanterine gider.</p>"
+				},
+				{
+					"title": "Katalogdan satın aldığım eşyalar nerede?",
+					"body": "<p>Envanterinde, Mobilyalar sekmesinde. Oradan onları hakkın olan bir odaya sürükleyebilirsin.</p>"
+				},
+				{
+					"title": "Mobilyaları nasıl kullanırım?",
+					"body": "<p>Bir mobilyayı kullanmak için üzerine çift tıkla: bir lambayı yak, bir zar at ya da bir kapıyı aç. Bir mobilyanın adını görmek ve hakkın olan bir odada onu taşımak, döndürmek ya da kaldırmak için üzerine bir kez tıkla.</p>"
+				},
+				{
+					"title": "Mobilyaları nasıl takas ederim?",
+					"body": "<p>Diğer Habbo'ya tıkla ve <strong>Takas</strong>'ı seç. İkiniz de mobilyaları takas penceresine sürükleyin, karşı tarafın ne teklif ettiğine bakın ve kabul edin. Takas ancak ikiniz de iki kez kabul ettiğinizde gerçekleşir.</p><p>Bir söz karşılığında mobilyanı asla önce verme: bu tür takaslar geri alınamaz.</p>"
+				},
+				{
+					"title": "Bir nadir eşyanın ne kadar değerli olduğunu nasıl bilebilirim?",
+					"body": "<p><a href=\"/values\">Nadir değerleri</a> sayfası, oteldeki nadir eşyaları değerleri ve sahipleriyle birlikte listeler. Değerler değişir, bu yüzden onları bir rehber olarak kullan.</p>"
+				}
+			]
+		},
+		{
+			"name": "Habbo'nu Kontrol Etmek",
+			"articles": [
+				{
+					"title": "Nasıl yürür, oturur ve uzanırım?",
+					"body": "<p>Oraya yürümek için bir kareye tıkla. Bir sandalyeye oturmak için ona tıkla ya da yere oturmak için Habbo'na tıklayıp <strong>Otur</strong>'u seç. Bir yatağa uzanmak için ona tıkla.</p>"
+				},
+				{
+					"title": "Nasıl dans ederim?",
+					"body": "<p>Habbo'na tıkla ve <strong>Dans Et</strong>'i seç. Habbo Club üyeleri daha fazla dans arasından seçim yapabilir. Durmak için yürü ya da Dansı Durdur'a tıkla.</p>"
+				},
+				{
+					"title": "Nasıl el sallarım?",
+					"body": "<p>Habbo'na tıkla ve <strong>El Salla</strong>'yı seç ya da sohbete o/ yaz.</p>"
+				},
+				{
+					"title": "Taktığım rozeti nasıl değiştiririm?",
+					"body": "<p>Envanterini aç ve Rozetler sekmesine git. Bir rozete tıkla ve takmayı seç; çıkarmak için taktığın bir rozete tıkla. Diğer Habbolar sana tıkladığında rozetlerini görür.</p>"
+				},
+				{
+					"title": "Görünüşümü nasıl değiştiririm?",
+					"body": "<p>Habbo'na tıkla ve <strong>Görünüşü Değiştir</strong>'i seç. Kıyafetleri, saçı ve renkleri seç, sonra kaydet. Bazı kıyafetler yalnızca Habbo Club üyeleri içindir.</p>"
+				},
+				{
+					"title": "Mottomu nasıl değiştiririm?",
+					"body": "<p>Habbo'na tıkla ve adının altına yeni bir motto yaz ya da <a href=\"/user/settings/account\">Hesap ayarları</a> bölümünden değiştir. Mottonun Habbo Way kurallarına uyması gerekir.</p>"
+				},
+				{
+					"title": "Nasıl fısıldar ve bağırırım?",
+					"body": "<p>Fısıldamak için bir Habbo'ya tıkla ve <strong>Fısılda</strong>'yı seç: mesajını yalnızca o Habbo görür. Bağırmak için Enter'a basarken Shift'i basılı tut.</p>"
+				},
+				{
+					"title": "Kalp ve diğer sembolleri nasıl yazarım?",
+					"body": "<p>♥ ★ ☺ ♪ gibi sembolleri ve emojileri doğrudan sohbete yazabilir ya da yapıştırabilirsin. Otelin kelime filtresinin engellediği semboller gösterilmez.</p>"
+				},
+				{
+					"title": "Nasıl arkadaş eklerim?",
+					"body": "<p>Bir Habbo'ya tıkla ve <strong>Arkadaşlık isteği gönder</strong>'i seç. İsteğini kabul ettiğinde onu arkadaş listende görürsün ve bulunduğu odaya onu takip edebilirsin.</p>"
+				}
+			]
+		}
+	]
+}

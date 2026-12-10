@@ -6,14 +6,14 @@
 	let { data }: { data: LeaderboardData } = $props();
 	const t = useTranslator();
 	const boards = [
-		['credits', 'Most credits', 'credits-icon'],
-		['duckets', 'Most duckets', 'duckets-icon'],
-		['diamonds', 'Most diamonds', 'diamonds-icon'],
+		['credits', 'Most credits', 'nav-credit-icon'],
+		['duckets', 'Most duckets', 'nav-ducket-icon'],
+		['diamonds', 'Most diamonds', 'nav-diamond-icon'],
 		['mostOnline', 'Most online time', 'hotel-icon'],
 		['respectsReceived', 'Most respects', 'friends-icon'],
-		['achievementScores', 'Highest achievement score', 'achievements-icon']
+		['achievementScores', 'Highest achievement score', 'lighthouse-icon']
 	] as const;
-	const trophy = ['trophy-gold', 'trophy-silver', 'trophy-bronze'];
+	const trophy = ['bg-yellow-400 text-yellow-900', 'bg-gray-300 text-gray-700', 'bg-amber-600 text-white'];
 	const value = (key: string, amount: number) => (key === 'mostOnline' ? `${Math.floor(amount / 3600).toLocaleString(data.locale)} ${t()('hours')}` : amount.toLocaleString(data.locale));
 </script>
 
@@ -25,7 +25,7 @@
 			<ol class="flex flex-col gap-2">
 				{#each data.boards[key] ?? [] as entry, index (entry.user.username)}
 					<li class="flex items-center gap-3 rounded bg-gray-50 p-2 dark:bg-gray-900 dark:text-gray-200">
-						<span class={['flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold', index < 3 ? trophy[index] : 'bg-gray-200 dark:bg-gray-700']}>{index < 3 ? '' : index + 1}</span>
+						<span class={['flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold', index < 3 ? trophy[index] : 'bg-gray-200 dark:bg-gray-700']}>{index + 1}</span>
 						<img src={`${data.site.avatarImager}${entry.user.look}&headonly=1&size=s`} alt="" class="h-8 w-8" />
 						<a href={`/home/${encodeURIComponent(entry.user.username)}`} class="min-w-0 flex-1 truncate font-semibold hover:underline">{entry.user.username}</a>
 						<span class="text-sm text-gray-500">{value(key, entry.value)}</span>

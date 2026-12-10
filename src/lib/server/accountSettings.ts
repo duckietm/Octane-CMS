@@ -65,6 +65,9 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 
 	if (!input.mail || input.mail.length > LIMITS.mail || !MAIL.test(input.mail)) errors.mail = 'The mail field must be a valid email address.';
 	else if (await containsFilteredWord(input.mail)) errors.mail = filtered;
+	// Changing the mail address (what a password reset goes to) needs the current password, asked before the
+	// address is looked up: without it this form would tell anyone logged in which addresses have an account.
+	else if (input.mail !== current.mail && !(await checkPassword(input.currentPassword, current.password)).valid) errors.current_password = 'The password is incorrect.';
 	else if (input.mail !== current.mail && (await db().selectFrom('users').select('id').where('mail', '=', input.mail).where('id', '!=', userId).executeTakeFirst())) {
 		errors.mail = 'The mail has already been taken.';
 	}
@@ -80,11 +83,6 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 		if (input.username.length < 3 || input.username.length > LIMITS.username || !pattern.test(input.username)) errors.username = 'The username field format is invalid.';
 		else if (await containsFilteredWord(input.username)) errors.username = filtered;
 		else if (await db().selectFrom('users').select('id').where('username', '=', input.username).where('id', '!=', userId).executeTakeFirst()) errors.username = 'The username has already been taken.';
-	}
-
-	// Changing the mail address (what a password reset goes to) needs the current password.
-	if (input.mail !== current.mail && !errors.mail && !(await checkPassword(input.currentPassword, current.password)).valid) {
-		errors.current_password = 'The password is incorrect.';
 	}
 
 	if (Object.keys(errors).length > 0) return errors;

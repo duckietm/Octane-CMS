@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { applyAction, enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -7,6 +8,7 @@
 	import type { LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import { draggable } from './draggable';
+	import PasswordInput from './PasswordInput.svelte';
 	import ArticleWindow from './ArticleWindow.svelte';
 	import NewsWindow, { type NewsItem } from './NewsWindow.svelte';
 	import T from './T.svelte';
@@ -83,11 +85,11 @@
 	<!-- A picture the hotel does not have is left out (no broken image over the reception). -->
 	{#each [['login-background', images.background], ['login-drape', images.drape], ['login-left', images.left], ['login-right', images.right]] as [layer, src] (layer)}
 		{#if !missing.includes(src)}
-			<img class={`${layer} login-layer login-layer-img`} {src} alt="" draggable="false" onerror={() => (missing = [...missing, src])} />
+			<img class={`${layer} login-layer login-layer-img`} {src} alt="" draggable="false" {@attach imageError(() => (missing = [...missing, src]))} />
 		{/if}
 	{/each}
 
-	<NewsWindow items={news} {dragHint} onread={(slug) => (reading = slug)} />
+	<NewsWindow items={news} {dragHint} />
 
 	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
 		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>
@@ -146,7 +148,7 @@
 				</div>
 				<div class="field">
 					<label for="login-password"><T text={t('Password')} /></label>
-					<input id="login-password" name="password" autocomplete="current-password" type="password" maxlength="128" />
+					<PasswordInput id="login-password" name="password" autocomplete="current-password" />
 				</div>
 				{#if toHousekeeping}<input type="hidden" name="next" value="/housekeeping" />{/if}
 				{#if data.captcha.turnstile || data.captcha.recaptcha}

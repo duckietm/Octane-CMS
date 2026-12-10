@@ -20,7 +20,7 @@
 	<meta property="og:image" content={`/storage/${article.image}`} />
 </svelte:head>
 
-<div class="col-span-12 space-y-3 md:col-span-3">
+<div class="order-last col-span-12 min-w-0 space-y-3 md:order-none md:col-span-4 lg:col-span-3">
 	<div class="relative mt-6 h-24 w-full overflow-hidden rounded border bg-white shadow-sm md:mt-0 dark:border-gray-900 dark:bg-gray-800">
 		<div class="absolute top-1 right-1 z-10 rounded bg-white px-2 text-sm font-semibold dark:bg-gray-700 dark:text-gray-100">{article.authorRank}</div>
 		<div class="staff-bg h-[65%] w-full" style:background={`rgba(0, 0, 0, 0.5) url(${JSON.stringify(`/assets/images/${article.authorBackground}`)})`}></div>
@@ -39,7 +39,7 @@
 	<ContentCard icon="article-icon" title={t()('Other articles')} subtitle={t()('Our most recent articles')} classes="border dark:border-gray-900">
 		<div class="flex flex-col gap-y-2">
 			{#each data.others as other (other.slug)}
-				<a href={`/community/article/${encodeURIComponent(other.slug)}`} class="recent-articles flex h-12 w-full items-center justify-center rounded bg-blue-200 font-bold text-white transition duration-200 ease-in-out hover:scale-[103%]" style:background={`rgba(0, 0, 0, 0.5) url(${JSON.stringify(`/storage/${other.image}`)}) center`}>
+				<a href={`/community/article/${encodeURIComponent(other.slug)}`} class="recent-articles flex h-12 w-full overflow-hidden px-1 text-center leading-tight [overflow-wrap:anywhere] items-center justify-center rounded bg-blue-200 font-bold text-white transition duration-200 ease-in-out hover:scale-[103%]" style:background={`rgba(0, 0, 0, 0.5) url(${JSON.stringify(`/storage/${other.image}`)}) center`}>
 					{other.title.length > 20 ? `${other.title.slice(0, 20)}...` : other.title}
 				</a>
 			{:else}
@@ -49,7 +49,7 @@
 	</ContentCard>
 </div>
 
-<div class="col-span-12 space-y-4 md:col-span-9">
+<div class="col-span-12 min-w-0 space-y-4 md:col-span-8 lg:col-span-9">
 	<article class="relative flex flex-col gap-y-8 overflow-hidden rounded bg-white p-3 shadow-sm dark:bg-gray-800 dark:text-gray-300">
 		<div class="relative flex h-24 flex-col items-center justify-center gap-y-1 overflow-hidden rounded bg-cover bg-center px-2 text-white" style:background-image={`url(${JSON.stringify(`/storage/${article.image}`)})`}>
 			<div class="absolute h-full w-full bg-black/50"></div>
@@ -62,7 +62,7 @@
 			</div>
 		{/if}
 		<!-- Cleaned on the server (src/lib/server/html.ts) before it gets here. -->
-		<div class="prose max-w-none px-2 dark:prose-invert" id="article-content">{@html article.body}</div>
+		<div class="prose max-w-none px-2 [overflow-wrap:anywhere] dark:prose-invert [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:[overflow-wrap:normal]" id="article-content">{@html article.body}</div>
 	</article>
 
 	<section class="rounded bg-white p-3 shadow-sm dark:bg-gray-800 dark:text-gray-300" aria-label={t()('Reactions')}>

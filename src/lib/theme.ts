@@ -7,6 +7,7 @@ import type { load as layoutLoad } from '../routes/+layout.server';
 import type { load as homeLoad } from '../routes/(site)/+page.server';
 import type { actions as registerActions, load as registerLoad } from '../routes/(site)/register/[[code]]/+page.server';
 import type { actions as twoFactorActions } from '../routes/(site)/two-factor-challenge/+page.server';
+import type { actions as loginActions, load as loginLoad } from '../routes/(site)/login/+page.server';
 
 type Loaded<T extends (...args: never[]) => unknown> = Exclude<Awaited<ReturnType<T>>, void>;
 type ActionResult<T> = T extends (...args: never[]) => infer R ? Exclude<Awaited<R>, void> extends infer V ? (V extends { data: infer D } ? D : V) : never : never;
@@ -21,6 +22,9 @@ export type RegisterForm = ActionResult<typeof registerActions.default> | null;
 
 export type TwoFactorForm = ActionResult<typeof twoFactorActions.default> | null;
 
+export type LoginData = LayoutData & Loaded<typeof loginLoad>;
+export type LoginForm = ActionResult<typeof loginActions.default> | null;
+
 /** The theme the site was built with (THEME at build time). */
 declare const __OCTANE_CMS_THEME__: string;
 export const themeName: string = typeof __OCTANE_CMS_THEME__ === 'string' ? __OCTANE_CMS_THEME__ : 'habbo-template';
@@ -33,6 +37,9 @@ export const eventsOn = (themeSettings: Record<string, Record<string, string>> |
 
 /** Whether the theme in use has the battle pass switched on (housekeeping: Theme settings → Battle pass). */
 export const battlePassOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.battlepass === '1';
+
+/** Whether the theme in use shows the help articles as the help center (housekeeping: Theme settings → Help articles). */
+export const helpArticlesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.help_articles === '1';
 
 /** Whether the theme in use has the achievements page switched on (housekeeping: Theme settings → Achievements). */
 export const achievementsOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.achievements === '1';
@@ -53,6 +60,7 @@ export type TwoFactorSettingsData = LayoutData & Loaded<typeof twoFactorSettings
 export type TwoFactorSettingsForm =
 	| ActionResult<typeof twoFactorSettingsActions.enable>
 	| ActionResult<typeof twoFactorSettingsActions.confirm>
+	| ActionResult<typeof twoFactorSettingsActions.codes>
 	| ActionResult<typeof twoFactorSettingsActions.disable>
 	| null;
 
@@ -114,13 +122,23 @@ export type ApplyForm = ActionResult<typeof applyActions.default> | null;
 export type RareValuesData = LayoutData & Omit<Loaded<typeof valuesLoad>, 'title'> & { title: string | null };
 export type RareValueData = LayoutData & Loaded<typeof valueLoad>;
 
-import type { load as helpLoad } from '../routes/(site)/help-center/+page.server';
+import type { knowledgeBaseHome, ticketHome } from './server/help/center';
+import type { load as helpSectionLoad } from '../routes/(site)/help-center/sections/[slug]/+page.server';
+import type { load as helpArticleLoad } from '../routes/(site)/help-center/articles/[slug]/+page.server';
+import type { load as helpSearchLoad } from '../routes/(site)/help-center/search/+page.server';
+import type { load as helpRequestsLoad } from '../routes/(site)/help-center/requests/+page.server';
 import type { load as ticketCreateLoad } from '../routes/(site)/help-center/tickets/create/+page.server';
 import type { actions as ticketCreateActions } from '../routes/(site)/help-center/tickets/create/+page.server';
 import type { actions as ticketActions, load as ticketLoad } from '../routes/(site)/help-center/tickets/[id]/+page.server';
 import type { load as ticketsLoad } from '../routes/(site)/help-center/tickets/all/+page.server';
 
-export type HelpCenterData = LayoutData & Loaded<typeof helpLoad>;
+export type HelpCenterData = LayoutData & Awaited<ReturnType<typeof ticketHome>>;
+/** The help articles (Theme settings → Help articles): front page, a section, an article, search, My requests. */
+export type HelpHomeData = LayoutData & Awaited<ReturnType<typeof knowledgeBaseHome>>;
+export type HelpSectionData = LayoutData & Loaded<typeof helpSectionLoad>;
+export type HelpArticleData = LayoutData & Loaded<typeof helpArticleLoad>;
+export type HelpSearchData = LayoutData & Loaded<typeof helpSearchLoad>;
+export type HelpRequestsData = LayoutData & Loaded<typeof helpRequestsLoad>;
 /** New ticket and edit ticket share it: data.ticket is null for a new one. */
 export type TicketFormData = LayoutData & Omit<Loaded<typeof ticketCreateLoad>, 'ticket'> & { ticket: { id: number; category_id: number | null; title: string; content: string } | null };
 export type TicketFormForm = ActionResult<typeof ticketCreateActions.default> | null;

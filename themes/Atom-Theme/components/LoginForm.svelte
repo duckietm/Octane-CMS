@@ -8,7 +8,7 @@
 	import PrimaryButton from '#theme/components/form/PrimaryButton.svelte';
 	import SocialButtons from '#theme/components/SocialButtons.svelte';
 
-	let { error = null, username = '' }: { error?: string | null; username?: string } = $props();
+	let { error = null, username = '', next = '' }: { error?: string | null; username?: string; next?: string } = $props();
 	const t = useTranslator();
 	let busy = $state(false);
 	let captcha = $state<{ reset: () => void }>();
@@ -45,6 +45,7 @@
 		<Input name="password" type="password" placeholder={t()('Password')} autocomplete="current-password" />
 	</div>
 
+	{#if next}<input type="hidden" name="next" value={next} />{/if}
 	<Captcha bind:this={captcha} config={captchaConfig} locale={(page.data as { locale?: string }).locale ?? 'en'} />
 	<PrimaryButton disabled={busy}>{t()('Login')}</PrimaryButton>
 

@@ -1,0 +1,315 @@
+{
+	"sections": [
+		{
+			"name": "Hobbas",
+			"articles": [
+				{
+					"title": "Que font les Hobbas ?",
+					"body": "<p>Les Hobbas sont des joueurs expérimentés qui aident à garder :hotel sympa et amusant. Ils répondent aux questions des nouveaux Habbos, surveillent les apparts publics et interviennent quand quelqu'un ne respecte pas la <a href=\"/help-center/rules\">Habbo Attitude</a>.</p><p>Un Hobba peut avertir un joueur, lui envoyer une alerte ou le rendre muet pendant un petit moment. Les problèmes plus graves sont transmis à l'équipe de l'hôtel.</p>"
+				},
+				{
+					"title": "Comment savoir si quelqu'un est un Hobba ?",
+					"body": "<p>Les Hobbas portent le badge Hobba et sont listés sur les pages <a href=\"/community/staff\">Staff</a> et <a href=\"/community/teams\">Équipes</a>. Si quelqu'un dit être Hobba mais que tu ne le trouves pas là-bas, ce n'en est pas un.</p><p>Un vrai Hobba ne te demandera jamais ton mot de passe, ton adresse e-mail ou tes mobis.</p>"
+				},
+				{
+					"title": "Et si je vois un Hobba se comporter mal ou que je ne suis pas d'accord avec son alerte ou son mute ? Je peux le signaler ?",
+					"body": "<p>Oui. Les Hobbas doivent eux aussi respecter la Habbo Attitude. Si tu penses qu'un Hobba t'a traité injustement, <a href=\"/help-center/tickets/create\">envoie-nous un ticket</a> avec son nom, l'appart, l'heure et ce qui s'est passé.</p><p>Le staff lit chaque signalement concernant un Hobba. Nous ne disons à personne qui l'a envoyé.</p>"
+				},
+				{
+					"title": "Je peux signaler un piratage ou ce genre de choses aux Hobbas ?",
+					"body": "<p>Les Hobbas ne peuvent pas consulter les comptes, donc ils ne peuvent pas t'aider pour un compte volé, une arnaque ou des mobis disparus. <a href=\"/help-center/tickets/create\">Envoie plutôt un ticket</a> au staff et donne-nous un maximum d'infos : ton nom Habbo, ce qui s'est passé et quand.</p><p>Si quelqu'un d'autre est entré dans ton compte, change tout de suite ton mot de passe sur la page <a href=\"/user/settings/password\">Mot de passe</a>.</p>"
+				},
+				{
+					"title": "Comment choisissez-vous les Hobbas ? Je ne vois de candidature nulle part.",
+					"body": "<p>Le staff cherche des joueurs sympas et serviables, qui connaissent bien l'hôtel et respectent la Habbo Attitude. Quand l'hôtel cherche de nouveaux helpers, c'est annoncé dans les news et sur la page <a href=\"/community/staff-applications\">candidatures staff</a>.</p><p>S'il n'y a pas de candidature ouverte, il n'y a encore rien à quoi postuler. Demander le poste à un Hobba ou à un membre du staff ne servira à rien.</p>"
+				},
+				{
+					"title": "Quelle est la différence entre les Hobbas et le staff ?",
+					"body": "<p>Les Hobbas sont des bénévoles qui aident les joueurs dans l'hôtel. Le staff gère l'hôtel : il s'occupe des tickets, des bannissements et des contestations, des problèmes de compte et des événements.</p><p>Si un Hobba ne peut pas t'aider, il t'orientera vers le staff.</p>"
+				},
+				{
+					"title": "Les Hobbas peuvent-ils me bannir ?",
+					"body": "<p>Les Hobbas peuvent t'envoyer des alertes, t'avertir et te rendre muet pendant un petit moment. Les sanctions plus longues et les bannissements sont décidés par le staff, après avoir regardé ce qui s'est passé.</p><p>Plus d'infos dans <a href=\"/help-center/search?query=contestation\">Infos sur les bannissements et les contestations</a>.</p>"
+				},
+				{
+					"title": "Les Hobbas sont-ils payés ou reçoivent-ils des objets gratuits ?",
+					"body": "<p>Non. Les Hobbas sont des bénévoles qui aident parce qu'ils aiment l'hôtel et ses joueurs. Un Hobba qui te demande des crédits ou des mobis en échange de son aide enfreint les règles : <a href=\"/help-center/tickets/create\">signale-le</a>, s'il te plaît.</p>"
+				}
+			]
+		},
+		{
+			"name": "Conditions d'utilisation et contact",
+			"articles": [
+				{
+					"title": "Comment créer un ticket pour demander de l'aide ?",
+					"body": "<p>Connecte-toi et va sur <a href=\"/help-center/tickets/create\">Envoyer une demande</a>. Choisis le sujet qui correspond le mieux, donne un titre court à ton ticket et décris ton problème. Ajoute ton nom Habbo, le nom des apparts et les heures si ça peut aider.</p><p>Tu peux suivre ton ticket et les réponses du staff dans <a href=\"/help-center/requests\">Mes demandes</a>. Merci d'envoyer un ticket par problème.</p>"
+				},
+				{
+					"title": "Comment contacter le staff de l'hôtel ?",
+					"body": "<p>Le mieux, c'est un <a href=\"/help-center/tickets/create\">ticket</a> : chaque ticket est lu, et tu peux voir la réponse sur le site. Tu trouveras l'équipe sur la page <a href=\"/community/staff\">Staff</a>.</p><p>Merci de ne pas envoyer la même question à plusieurs membres du staff dans l'hôtel : ça n'accélère pas la réponse.</p>"
+				},
+				{
+					"title": "Politique en cas d'infraction",
+					"body": "<p>Si quelque chose sur :hotel utilise ton travail, ton nom ou ta marque sans ton accord (un appart, une image, un groupe ou un lien vers un fansite), <a href=\"/help-center/tickets/create\">envoie-nous un ticket</a>. Dis-nous de quoi il s'agit, où on peut le trouver et pourquoi c'est à toi.</p><p>Nous examinons chaque signalement et retirons ce qui enfreint les règles.</p>"
+				},
+				{
+					"title": "Politique relative aux cookies",
+					"body": "<p>Le site utilise quelques cookies dont il a besoin pour fonctionner : un qui te garde connecté, un qui retient ta langue et un qui retient ton choix sur les cookies.</p><p>Les autres cookies, par exemple ceux d'un captcha ou de statistiques, ne sont utilisés que si tu les acceptes. Tu peux changer ton choix à tout moment avec <strong>Paramètres des cookies</strong>, en bas de chaque page.</p>"
+				},
+				{
+					"title": "Règles de l'hôtel",
+					"body": "<p>Tout le monde sur :hotel suit les mêmes règles : la <a href=\"/help-center/rules\">Habbo Attitude</a>. Lis-les avant de commencer : si tu ne les respectes pas, tu peux être rendu muet, recevoir un avertissement ou être banni.</p>"
+				}
+			]
+		},
+		{
+			"name": "ACHATS ET MONNAIES HABBO",
+			"articles": [
+				{
+					"title": "Est-ce que jouer à Habbo est payant ?",
+					"body": "<p>Non. Créer un Habbo, tchatter, visiter des apparts et construire ton propre appart, c'est gratuit. Dans la <a href=\"/shop\">boutique</a>, tu peux acheter des extras, comme de la monnaie et des abonnements, mais tu n'es jamais obligé.</p>"
+				},
+				{
+					"title": "Comment acheter des crédits et le Habbo Club ?",
+					"body": "<p>Connecte-toi et ouvre la <a href=\"/shop\">boutique</a>. Choisis un pack et paie avec l'un des moyens de paiement proposés. Tu peux aussi recharger ton solde sur le site avec un code dans <a href=\"/shop/prepaid\">Prépayé</a>.</p><p>Achète toujours dans la boutique du site lui-même : ne paie jamais un autre joueur pour des crédits.</p>"
+				},
+				{
+					"title": "Comment utiliser un code ?",
+					"body": "<p>Va dans <a href=\"/shop/prepaid\">Prépayé</a> dans la boutique, tape le code exactement comme tu l'as reçu et clique sur Valider. Le montant est ajouté à ton solde tout de suite.</p><p>Chaque code ne peut être utilisé qu'une fois. Si un code ne marche pas, vérifie qu'il n'y a pas de faute de frappe, puis <a href=\"/help-center/tickets/create\">envoie un ticket</a>.</p>"
+				},
+				{
+					"title": "Quand vais-je recevoir mes achats ?",
+					"body": "<p>Tout de suite. Si tu es dans l'hôtel à ce moment-là, tu peux en être sorti un instant pour que les objets soient ajoutés : il suffit de revenir dans l'hôtel.</p><p>Tout ce que tu as acheté apparaît dans ton <a href=\"/shop/history\">historique d'achats</a>.</p>"
+				},
+				{
+					"title": "Il y a eu un problème avec mon achat. Que faire ?",
+					"body": "<p>Regarde d'abord ton <a href=\"/shop/history\">historique d'achats</a> et reviens dans l'hôtel. Si l'achat n'y est pas, ou si tu as payé sans rien recevoir, <a href=\"/help-center/tickets/create\">envoie un ticket</a> avec la date, le pack et, si tu l'as, la référence du paiement.</p>"
+				}
+			]
+		},
+		{
+			"name": "COMMUNAUTÉ ET MODÉRATION",
+			"articles": [
+				{
+					"title": "Comment signaler un autre joueur ?",
+					"body": "<p>Dans l'hôtel, clique sur le Habbo et choisis <strong>Signaler</strong>, ou utilise le bouton d'aide pour appeler à l'aide. Un Hobba ou un membre du staff s'en occupera.</p><p>Pour quelque chose qui s'est passé plus tôt, ou en dehors d'un appart, <a href=\"/help-center/tickets/create\">envoie un ticket</a> avec le nom du Habbo, l'appart et l'heure.</p>"
+				},
+				{
+					"title": "Pourquoi le nom de mon appart a-t-il été remplacé par « inacceptable pour la direction de l'hôtel » ?",
+					"body": "<p>Un nom ou une description d'appart qui ne respecte pas la <a href=\"/help-center/rules\">Habbo Attitude</a> (gros mots, infos personnelles, liens vers d'autres sites ou pubs) est remplacé par le staff.</p><p>Tu peux donner un nouveau nom à ton appart dans ses paramètres, tant qu'il respecte les règles. Si tu recommences, tu peux être sanctionné.</p>"
+				},
+				{
+					"title": "Infos sur les bannissements et les contestations sur Habbo",
+					"body": "<p>Quand tu es banni, le site t'indique le type de bannissement, la raison et quand il se termine. Un bannissement court se termine tout seul.</p><p>Si tu penses que c'est une erreur, tu peux le contester une fois avec un <a href=\"/help-center/tickets/create\">ticket</a> : donne-nous ton nom Habbo et explique pourquoi tu penses que le bannissement n'est pas juste. Créer un nouveau compte pour contourner un bannissement le rend plus long.</p>"
+				},
+				{
+					"title": "Notre système de modération",
+					"body": "<p>Les Hobbas et le staff surveillent l'hôtel. La plupart des problèmes se règlent avec un mot gentil. Quand quelqu'un continue d'enfreindre les règles, les étapes sont : un avertissement, un mute, un bannissement court et, pour les cas graves ou répétés, un bannissement long ou définitif.</p><p>Tout ce que fait le staff est noté sur le compte, pour qu'on sache clairement ce qui s'est passé avant.</p>"
+				},
+				{
+					"title": "Conseils de sécurité",
+					"body": "<ul><li>Ne donne jamais ton mot de passe à personne, même pas au staff.</li><li>Ne partage pas ton vrai nom, ton adresse, ton numéro de téléphone ou ton école.</li><li>Ne rencontre pas dans la vraie vie des gens de l'hôtel.</li><li>Ne clique pas sur les liens envoyés par des inconnus.</li><li>Signale toute personne qui te met mal à l'aise.</li></ul><p>Tu trouveras plus de conseils sur la page <a href=\"/safety\">Sécurité</a>.</p>"
+				},
+				{
+					"title": "Habbo Attitude",
+					"body": "<p>La Habbo Attitude, ce sont les règles pour tout le monde sur :hotel : sois sympa, reste correct, garde tes infos personnelles pour toi et joue fair-play. Tu peux lire toutes les règles sur la page <a href=\"/help-center/rules\">règles</a>.</p>"
+				}
+			]
+		},
+		{
+			"name": "PROBLÈMES DE COMPTE ET SANCTIONS",
+			"articles": [
+				{
+					"title": "Comment changer mon nom Habbo ?",
+					"body": "<p>Quand l'hôtel le permet, tu peux changer ton nom une fois dans <a href=\"/user/settings/account\">Paramètres du compte</a>. Le nouveau nom doit être libre et respecter la Habbo Attitude.</p><p>Si tu ne vois pas le champ du nom, c'est que le changement de nom n'est pas ouvert pour ton compte.</p>"
+				},
+				{
+					"title": "Comment changer mon mot de passe ?",
+					"body": "<p>Connecte-toi et va dans <a href=\"/user/settings/password\">Paramètres → Mot de passe</a>. Tape ton mot de passe actuel, puis le nouveau deux fois.</p><p>Un bon mot de passe fait au moins 12 caractères, avec des majuscules et des minuscules, un chiffre et un symbole. Ne l'utilise nulle part ailleurs.</p>"
+				},
+				{
+					"title": "J'ai oublié mon mot de passe. Comment revenir ?",
+					"body": "<p>Utilise <a href=\"/forgot-password\">Mot de passe oublié ?</a> et tape l'adresse e-mail de ton compte. Tu recevras un e-mail avec un lien pour choisir un nouveau mot de passe.</p><p>Pas d'e-mail ? Regarde dans tes spams et attends quelques minutes. Le lien ne marche que pendant un court moment.</p>"
+				},
+				{
+					"title": "Est-ce que je peux avoir plusieurs Habbos ?",
+					"body": "<p>L'hôtel autorise un petit nombre de comptes par connexion. Utiliser des comptes en plus pour contourner un bannissement, tricher dans les jeux ou les concours, ou te donner des respects à toi-même est interdit.</p>"
+				}
+			]
+		},
+		{
+			"name": "SÉCURITÉ DU COMPTE ET SÉCURITÉ PERSONNELLE",
+			"articles": [
+				{
+					"title": "Comment changer l'adresse e-mail de mon compte ?",
+					"body": "<p>Va dans <a href=\"/user/settings/account\">Paramètres du compte</a>, tape la nouvelle adresse et ton mot de passe actuel, puis enregistre. Ensuite, les e-mails de réinitialisation du mot de passe seront envoyés à la nouvelle adresse.</p>"
+				},
+				{
+					"title": "Pourquoi dois-je taper mon mot de passe actuel pour le changer ?",
+					"body": "<p>Pour que personne d'autre ne puisse le changer. Si tu oublies de te déconnecter sur l'ordinateur de quelqu'un, cette personne ne pourra quand même pas te bloquer l'accès à ton compte sans connaître ton mot de passe.</p>"
+				},
+				{
+					"title": "Comment activer la double authentification ?",
+					"body": "<p>Va dans <a href=\"/user/settings/two-factor\">Paramètres → Double authentification</a> et scanne le code avec une appli d'authentification sur ton téléphone. Ensuite, pour te connecter, il te faudra un code de cette appli en plus de ton mot de passe.</p><p>Garde les codes de récupération dans un endroit sûr : tu en auras besoin si tu perds ton téléphone.</p>"
+				},
+				{
+					"title": "Où puis-je voir d'où mon compte a été utilisé ?",
+					"body": "<p>Dans <a href=\"/user/settings/session-logs\">Paramètres → Historique des connexions</a>, tu peux voir quand et d'où ton compte s'est connecté. Si tu vois quelque chose que tu ne reconnais pas, <a href=\"/user/settings/password\">change ton mot de passe</a> tout de suite.</p>"
+				}
+			]
+		},
+		{
+			"name": "PROBLÈMES TECHNIQUES ET QUESTIONS",
+			"articles": [
+				{
+					"title": "L'hôtel ne charge pas. Que faire ?",
+					"body": "<ul><li>Recharge la page et réessaie.</li><li>Utilise un navigateur à jour, comme Chrome, Firefox, Edge ou Safari.</li><li>Désactive les bloqueurs de pub et les extensions du navigateur pour ce site.</li><li>Vide le cache de ton navigateur.</li></ul><p>Ça ne marche toujours pas ? <a href=\"/help-center/tickets/create\">Envoie un ticket</a> et dis-nous quel navigateur tu utilises et ce que tu vois.</p>"
+				},
+				{
+					"title": "Pourquoi je ne vois pas tous mes mobis ?",
+					"body": "<p>Ton inventaire affiche tes mobis par pages : fais défiler vers le bas ou utilise les onglets pour tout voir. Les mobis que tu as posés dans un appart sont dans cet appart, pas dans ton inventaire.</p><p>Si un mobi a vraiment disparu, <a href=\"/help-center/tickets/create\">envoie un ticket</a> avec son nom et la dernière fois que tu l'as vu.</p>"
+				},
+				{
+					"title": "Pourquoi mes téléporteurs ne marchent pas ?",
+					"body": "<p>Les téléporteurs fonctionnent par paires reliées. Vérifie qu'ils sont tous les deux posés dans des apparts, que tu les as achetés ensemble en paire et que rien ne bloque leurs portes. Entre, attends que la porte se ferme et tu arriveras dans l'autre.</p>"
+				},
+				{
+					"title": "J'ai acheté un mobi, mais je ne l'ai pas en main. Où est-il ?",
+					"body": "<p>Les mobis que tu achètes vont dans ton inventaire. Ferme et rouvre l'inventaire, ou quitte l'hôtel et reviens. Les objets achetés sur le site arrivent la prochaine fois que tu entres dans l'hôtel.</p>"
+				},
+				{
+					"title": "Pourquoi suis-je revenu à la Vue de l'hôtel ?",
+					"body": "<p>Ça arrive quand l'appart où tu étais a été fermé ou supprimé, quand tu en as été expulsé, quand ta connexion a coupé un instant ou quand l'hôtel a redémarré. Il suffit d'entrer à nouveau dans un appart.</p>"
+				}
+			]
+		},
+		{
+			"name": "FONCTIONNALITÉS ET OUTILS HABBO",
+			"articles": [
+				{
+					"title": "C'est quoi le passe de combat ?",
+					"body": "<p>Le <a href=\"/battle-pass\">passe de combat</a> fonctionne par saisons. Réalise des missions dans l'hôtel pour gagner des points, monter de palier et récupérer les récompenses de chaque palier. Les meilleurs joueurs de la saison peuvent gagner des prix en plus.</p>"
+				},
+				{
+					"title": "Comment marchent les succès ?",
+					"body": "<p>Tu gagnes des succès en jouant : en tchattant, en décorant, en jouant à des jeux, en recevant des respects et bien plus. Chacun te donne un badge et des points pour ton score de succès. Retrouve-les tous sur la page <a href=\"/community/achievements\">succès</a>.</p>"
+				},
+				{
+					"title": "Comment obtenir des badges ?",
+					"body": "<p>Les badges s'obtiennent grâce aux succès, aux événements et aux concours, dans la boutique et lors de moments spéciaux dans l'hôtel. Tu peux choisir les badges que tu portes dans ton inventaire.</p>"
+				},
+				{
+					"title": "Où trouver les événements ?",
+					"body": "<p>La page <a href=\"/community/events\">événements</a> montre ce qui arrive bientôt dans l'hôtel et les apparts que les autres joueurs mettent en avant. Tu peux demander un rappel, et l'hôtel te préviendra quand l'événement commence.</p>"
+				},
+				{
+					"title": "Comment ouvrir un cadeau ?",
+					"body": "<p>Pose le cadeau dans ton appart, clique dessus et choisis <strong>Ouvrir</strong>. Ce qu'il y avait dedans va dans ton appart ou dans ton inventaire.</p>"
+				},
+				{
+					"title": "Pourquoi je ne peux pas échanger dans certains apparts ?",
+					"body": "<p>Le propriétaire d'un appart décide dans les paramètres si les échanges y sont autorisés. Certains apparts publics n'autorisent pas du tout les échanges. Va dans un appart où les échanges sont activés, ou dans ton propre appart.</p>"
+				},
+				{
+					"title": "Pourquoi je n'entends pas ce que disent les gens ?",
+					"body": "<p>Tu ne vois que le tchat de l'appart où tu es. Tu ne vois pas quand un Habbo chuchote à quelqu'un d'autre, ni les Habbos que tu as ignorés. Si tu ne vois le tchat de personne, recharge l'hôtel.</p>"
+				}
+			]
+		},
+		{
+			"name": "Apparts",
+			"articles": [
+				{
+					"title": "C'est quoi les droits ?",
+					"body": "<p>Un Habbo qui a des droits dans ton appart peut y déplacer, poser et ramasser des mobis, comme toi. Ne donne des droits qu'aux gens en qui tu as confiance : ils peuvent réorganiser tout ton appart.</p>"
+				},
+				{
+					"title": "Comment donner des droits à un autre Habbo ?",
+					"body": "<p>Dans ton appart, clique sur le Habbo et choisis <strong>Donner les droits</strong>. Tu peux les lui retirer de la même façon, ou retirer les droits de tout le monde dans les paramètres de l'appart.</p>"
+				},
+				{
+					"title": "Comment mettre un mot de passe ou une sonnette sur mon appart ?",
+					"body": "<p>Ouvre les paramètres de ton appart et choisis qui peut entrer : tout le monde, seulement avec la sonnette (c'est toi qui fais entrer les visiteurs) ou seulement avec un mot de passe. Enregistre les paramètres.</p>"
+				},
+				{
+					"title": "Pourquoi je ne peux pas ramasser mon papier peint ou mon sol ?",
+					"body": "<p>Les papiers peints, les sols et les paysages sont appliqués à l'appart et ne peuvent pas être ramassés. En poser un nouveau remplace l'ancien.</p>"
+				},
+				{
+					"title": "Comment supprimer mon appart ?",
+					"body": "<p>Ouvre les paramètres de l'appart et choisis <strong>Supprimer l'appart</strong>. Ramasse d'abord les mobis que tu veux garder : ceux qui restent dans l'appart peuvent être perdus quand il est supprimé.</p>"
+				},
+				{
+					"title": "Quelles sont les règles dans les apparts ?",
+					"body": "<p>La <a href=\"/help-center/rules\">Habbo Attitude</a> s'applique partout, même dans ton propre appart. Le propriétaire peut ajouter ses propres règles, comme pas d'échanges ou un thème, et peut expulser ou rendre muets les visiteurs qui ne les respectent pas.</p>"
+				}
+			]
+		},
+		{
+			"name": "Mobis",
+			"articles": [
+				{
+					"title": "Comment acheter des mobis dans le Catalogue ?",
+					"body": "<p>Ouvre le Catalogue dans l'hôtel, choisis une page et clique sur l'objet que tu veux. Clique sur <strong>Acheter</strong> : le prix est retiré de tes crédits ou d'une autre monnaie, et le mobi va dans ton inventaire.</p>"
+				},
+				{
+					"title": "Où sont les objets que j'ai achetés dans le Catalogue ?",
+					"body": "<p>Dans ton inventaire, dans l'onglet Mobis. De là, tu peux les faire glisser dans un appart où tu as des droits.</p>"
+				},
+				{
+					"title": "Comment utiliser les mobis ?",
+					"body": "<p>Double-clique sur un mobi pour l'utiliser : allumer une lampe, lancer un dé ou ouvrir un portail. Clique une fois sur un mobi pour voir son nom et, dans un appart où tu as des droits, pour le déplacer, le tourner ou le ramasser.</p>"
+				},
+				{
+					"title": "Comment échanger des mobis ?",
+					"body": "<p>Clique sur l'autre Habbo et choisis <strong>Échanger</strong>. Vous faites tous les deux glisser des mobis dans la fenêtre d'échange, vous vérifiez ce que l'autre propose et vous acceptez. L'échange ne se fait que quand vous avez accepté tous les deux deux fois.</p><p>Ne donne jamais tes mobis en premier contre une promesse : ces échanges ne peuvent pas être annulés.</p>"
+				},
+				{
+					"title": "Comment savoir combien vaut un rare ?",
+					"body": "<p>La page <a href=\"/values\">valeur des rares</a> liste les rares de l'hôtel avec leur valeur et qui les possède. Les valeurs changent, alors utilise-les comme repère.</p>"
+				}
+			]
+		},
+		{
+			"name": "Contrôler ton Habbo",
+			"articles": [
+				{
+					"title": "Comment marcher, s'asseoir et s'allonger ?",
+					"body": "<p>Clique sur une case pour y aller. Clique sur une chaise pour t'y asseoir, ou clique sur ton Habbo et choisis <strong>S'asseoir</strong> pour t'asseoir par terre. Clique sur un lit pour t'y allonger.</p>"
+				},
+				{
+					"title": "Comment danser ?",
+					"body": "<p>Clique sur ton Habbo et choisis <strong>Danser</strong>. Les membres du Habbo Club peuvent choisir parmi plus de danses. Marche ou clique sur Arrêter de danser pour t'arrêter.</p>"
+				},
+				{
+					"title": "Comment faire coucou ?",
+					"body": "<p>Clique sur ton Habbo et choisis <strong>Coucou</strong>, ou tape o/ dans le tchat.</p>"
+				},
+				{
+					"title": "Comment changer le badge que je porte ?",
+					"body": "<p>Ouvre ton inventaire et va dans l'onglet Badges. Clique sur un badge et choisis de le porter ; clique sur un badge que tu portes pour l'enlever. Les autres Habbos voient tes badges quand ils cliquent sur toi.</p>"
+				},
+				{
+					"title": "Comment changer mon look ?",
+					"body": "<p>Clique sur ton Habbo et choisis <strong>Changer de look</strong>. Choisis tes vêtements, ta coiffure et tes couleurs, puis enregistre. Certains vêtements sont réservés aux membres du Habbo Club.</p>"
+				},
+				{
+					"title": "Comment changer ma devise ?",
+					"body": "<p>Clique sur ton Habbo et tape une nouvelle devise sous ton nom, ou change-la dans <a href=\"/user/settings/account\">Paramètres du compte</a>. Ta devise doit respecter la Habbo Attitude.</p>"
+				},
+				{
+					"title": "Comment chuchoter et crier ?",
+					"body": "<p>Pour chuchoter, clique sur un Habbo et choisis <strong>Chuchoter</strong> : seul ce Habbo verra ton message. Pour crier, maintiens Maj enfoncée en appuyant sur Entrée.</p>"
+				},
+				{
+					"title": "Comment taper des cœurs et d'autres symboles ?",
+					"body": "<p>Tu peux taper ou coller des symboles et des emojis directement dans le tchat, comme ♥ ★ ☺ ♪. Les symboles bloqués par le filtre de mots de l'hôtel ne s'affichent pas.</p>"
+				},
+				{
+					"title": "Comment ajouter des amis ?",
+					"body": "<p>Clique sur un Habbo et choisis <strong>Demander en ami</strong>. Quand il accepte, tu le vois dans ta liste d'amis et tu peux le rejoindre dans l'appart où il se trouve.</p>"
+				}
+			]
+		}
+	]
+}

@@ -61,18 +61,18 @@
 	<ContentCard icon="chat-icon" title={t('Event calendar')} subtitle={monthTitle}>
 		<EventCalendar year={data.month.year} month={data.month.month} events={all} locale={data.locale} previous={data.month.previous} next={data.month.next} {t} bind:selected />
 		{#if selected}
-			<p class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+			<p class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold dark:text-gray-200">
 				<span>{date(`${selected}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
 				<button type="button" class="underline" onclick={() => (selected = null)}>{t('Show the whole month')}</button>
 			</p>
 		{/if}
 		{#if remindError}<p class="rounded border border-red-400 bg-red-100 p-2 text-sm font-semibold text-red-800" role="alert">{remindError}</p>{/if}
-		<ul class="flex flex-col gap-2">
+		<ul class="flex flex-col gap-2 dark:text-gray-200">
 			{#each shown as event (event.id)}
 				{@const kind = eventCategory(event.category, t)}
 				<li id={`event-${event.id}`} class="flex flex-wrap items-center gap-3 rounded border border-current/20 p-3" style:border-left={`4px solid ${kind.color}`}>
 					{#if event.image}<img src={event.image} alt="" class="h-16 w-24 rounded object-cover" />{/if}
-					<span class="min-w-0 flex-1">
+					<span class="min-w-0 flex-1 basis-48">
 						<span class="text-xs font-semibold uppercase opacity-70">{kind.icon} {event.gameCategory ?? kind.label}{#if event.category === ROOM_EVENT}{' · '}{t('Player event')}{/if}</span>
 						<strong class="block">{event.title}</strong>
 						<span class="block text-sm opacity-85">
@@ -91,7 +91,7 @@
 					{#if event.roomId}<a href={`/game/nitro?room=${event.roomId}`} target="hotel-client" class="rounded bg-[var(--atom-accent,#eeb425)] px-3 py-2 text-sm font-semibold !text-gray-900">{t('Enter room')}</a>{/if}
 				</li>
 			{:else}
-				<li class="opacity-85">{t('No events planned this month')}</li>
+				<li class="opacity-85 dark:text-gray-300">{t('No events planned this month')}</li>
 			{/each}
 		</ul>
 	</ContentCard>
@@ -99,7 +99,7 @@
 
 <div class="col-span-12 flex flex-col gap-4 lg:col-span-4">
 	<ContentCard icon="chat-icon" title={t('Coming up')}>
-		<ul class="flex flex-col gap-2">
+		<ul class="flex flex-col gap-2 dark:text-gray-200">
 			{#each data.upcoming as event (event.id)}
 				<li>
 					<a href={`/community/events?month=${event.startsAt.slice(0, 7)}#event-${event.id}`} class="block !text-inherit">
@@ -108,14 +108,14 @@
 					</a>
 				</li>
 			{:else}
-				<li class="opacity-85">{t('No events planned yet.')}</li>
+				<li class="opacity-85 dark:text-gray-300">{t('No events planned yet.')}</li>
 			{/each}
 		</ul>
 	</ContentCard>
 
 	{#if data.rooms.length}
 		<ContentCard icon="chat-icon" title={t('Live in rooms')} subtitle={t('Events players run now')}>
-			<ul class="flex flex-col gap-2">
+			<ul class="flex flex-col gap-2 dark:text-gray-200">
 				{#each data.rooms.slice(0, 6) as room (room.roomId)}
 					<li>
 						<a href={`/game/nitro?room=${room.roomId}`} target="hotel-client" class="flex items-center justify-between gap-2 !text-inherit">

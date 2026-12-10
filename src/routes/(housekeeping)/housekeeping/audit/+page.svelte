@@ -25,8 +25,8 @@
 							<td class="hk-top whitespace-nowrap">{formatDateTime(new Date(entry.created_at), data.locale)}</td>
 							<td class="hk-top font-semibold">{entry.username}</td>
 							<td class="hk-top"><span class="hk-badge hk-badge-blue hk-mono">{entry.action}</span></td>
-							<td class="hk-top">{entry.target ?? ''}</td>
-							<td class="hk-top hk-mono hk-muted max-w-md text-xs break-all">{entry.details ?? ''}</td>
+							<td class="hk-top min-w-40 max-w-56 break-all">{entry.target ?? ''}</td>
+							<td class="hk-top hk-mono hk-muted min-w-64 max-w-md text-xs break-all">{entry.details ?? ''}</td>
 							<td class="hk-top hk-mono">{entry.ip_address ?? ''}</td>
 						</tr>
 					{/each}

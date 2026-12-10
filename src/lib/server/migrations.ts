@@ -1,3 +1,4 @@
+import { seedHelpArticles } from './help/seed';
 import { sql, type Kysely } from 'kysely';
 import type { Database } from './db/schema';
 import defaultHomeItems from './homes/defaultItems.json';
@@ -860,8 +861,88 @@ export const MIGRATIONS: Migration[] = [
 			await sql`UPDATE website_settings SET \`comment\` = ${TURNSTILE_SWITCH} WHERE \`key\` = 'cloudflare_turnstile_enabled'`.execute(db);
 			await sql`UPDATE website_settings SET \`comment\` = ${RECAPTCHA_SWITCH} WHERE \`key\` = 'google_recaptcha_enabled'`.execute(db);
 		}
+	},
+	{
+		id: 48,
+		name: 'indexes for leaderboards, staff and room lists',
+		// Measured on a hotel with 100,000 players: the leaderboards, the staff page, the ranks and the online count
+		// read every player row without these (100-300 ms a time). An index the emulator already has (any index that
+		// starts with these columns) is not added twice; a table or column this emulator does not have is skipped.
+		up: async (db) => {
+			for (const [table, name, columns] of PAGE_INDEXES) await addIndex(db, table, name, columns);
+		}
+	},
+	{
+		id: 49,
+		name: 'help articles',
+		// The help center's articles in sections, every name, title and text per language (English is shown where a
+		// language has none). A new hotel starts with a set of starter articles in every language of the site.
+		up: async (db) => {
+			const stamps = 'created_at TIMESTAMP NULL DEFAULT NULL, updated_at TIMESTAMP NULL DEFAULT NULL';
+			await create(db, 'octane_cms_help_sections', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, position INT NOT NULL DEFAULT 0, ${stamps}`);
+			await create(db, 'octane_cms_help_section_texts', `section_id INT UNSIGNED NOT NULL, locale VARCHAR(5) NOT NULL, name VARCHAR(120) NOT NULL,
+				PRIMARY KEY (section_id, locale)`);
+			await create(db, 'octane_cms_help_articles', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, section_id INT UNSIGNED NOT NULL, position INT NOT NULL DEFAULT 0,
+				published TINYINT(1) NOT NULL DEFAULT 1, ${stamps}, INDEX octane_cms_help_articles_section (section_id, published, position)`);
+			await create(db, 'octane_cms_help_article_texts', `article_id INT UNSIGNED NOT NULL, locale VARCHAR(5) NOT NULL, title VARCHAR(255) NOT NULL, body MEDIUMTEXT NOT NULL,
+				PRIMARY KEY (article_id, locale), INDEX octane_cms_help_article_texts_locale (locale)`);
+			await seedHelpArticles(db);
+		}
+	},
+	{
+		id: 50,
+		name: 'ticket categories',
+		// The categories a player picks when submitting a request (housekeeping: Community → Help center boxes, where
+		// staff can rename, reorder or remove them). Only added to a hotel that has none yet.
+		up: async (db) => {
+			const has = await sql<{ id: number }>`SELECT id FROM website_help_center_categories LIMIT 1`.execute(db);
+			if (has.rows.length) return;
+			for (const [position, [name, content]] of TICKET_CATEGORIES.entries()) {
+				await sql`INSERT INTO website_help_center_categories (name, content, position, created_at, updated_at)
+					VALUES (${name}, ${content}, ${position + 1}, NOW(), NOW())`.execute(db);
+			}
+		}
 	}
 ];
+
+/** Common reasons to contact the staff: a name and the short text of its help center box. */
+const TICKET_CATEGORIES: [string, string][] = [
+	['Account and login', '<p>Trouble logging in, your email address, password or two-factor authentication.</p>'],
+	['Payments and shop', '<p>Purchases, vouchers, credits, diamonds or Habbo Club that did not arrive.</p>'],
+	['Report a player', '<p>Scamming, bullying, harassment or other rule breaking by another player.</p>'],
+	['Bans and appeals', '<p>Questions about a ban, a mute or another sanction on your account.</p>'],
+	['Furni, rooms and trading', '<p>Missing furni, problems with a room or a trade that went wrong.</p>'],
+	['Bugs and technical problems', '<p>The hotel will not load, something does not work or looks wrong.</p>'],
+	['Other questions', '<p>Anything else you would like to ask the staff.</p>']
+];
+
+/** Indexes on the emulator's tables that the website's lists and counts need (migration 48). */
+const PAGE_INDEXES: [table: string, name: string, columns: string[]][] = [
+	['users', 'octane_users_rank', ['rank']],
+	['users', 'octane_users_online', ['online']],
+	['users', 'octane_users_credits', ['credits']],
+	['users_currency', 'octane_users_currency_type_amount', ['type', 'amount']],
+	['users_settings', 'octane_users_settings_respects', ['respects_received']],
+	['users_settings', 'octane_users_settings_online_time', ['online_time']],
+	['users_settings', 'octane_users_settings_achievement_score', ['achievement_score']],
+	['rooms', 'octane_rooms_users_score', ['users', 'score']],
+	['camera_web', 'octane_camera_web_visible', ['visible', 'id']]
+];
+
+/** Adds an index unless the table or a column is missing, or an index already starts with the same columns. */
+async function addIndex(db: Db, table: string, name: string, columns: string[]): Promise<void> {
+	const found = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table} AND column_name IN (${sql.join(columns)})`.execute(db);
+	if (Number(found.rows[0]?.n) !== columns.length) return;
+
+	const indexes = await sql<{ index_name: string; cols: string }>`
+		SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols FROM information_schema.statistics
+		WHERE table_schema = DATABASE() AND table_name = ${table} GROUP BY index_name`.execute(db);
+	const wanted = columns.join(',');
+	if (indexes.rows.some((index) => index.index_name === name || `${index.cols},`.startsWith(`${wanted},`))) return;
+
+	// InnoDB builds it while the hotel keeps running (no lock on the table).
+	await run(db, `CREATE INDEX \`${name}\` ON \`${table}\` (${columns.map((column) => `\`${column}\``).join(', ')})`);
+}
 
 /** The stickers, backgrounds, notes and widgets a new hotel starts with (AtomCMS' home seeders); only into an empty home shop. */
 async function seedHomeItems(db: Db): Promise<void> {

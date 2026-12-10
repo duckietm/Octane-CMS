@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
@@ -215,11 +216,11 @@
 						<small>{t('Unlock :count extra rewards and Gold missions', { count: goldCount })}</small>
 						{#if confirmGold}
 							<form method="POST" action="?/gold" use:enhance={submit} class="bp-gold-confirm">
-								<button class="bp-btn bp-btn-gold" disabled={busy}>{t('Yes, buy it')} · <img src={CURRENCY_ICONS[season.goldCurrency]} alt="" />{goldPriceLabel}</button>
+								<button class="bp-btn bp-btn-gold" disabled={busy}><span>{t('Yes, buy it')}</span><span class="bp-price"><img src={CURRENCY_ICONS[season.goldCurrency]} alt="" />{goldPriceLabel}</span></button>
 								<button type="button" class="bp-btn bp-btn-plain" onclick={() => (confirmGold = false)}>{t('Cancel')}</button>
 							</form>
 						{:else}
-							<button type="button" class="bp-btn bp-btn-gold" onclick={() => (confirmGold = true)}>{t('Get Gold pass')} · <img src={CURRENCY_ICONS[season.goldCurrency]} alt="" />{goldPriceLabel}</button>
+							<button type="button" class="bp-btn bp-btn-gold" onclick={() => (confirmGold = true)}><span>{t('Get Gold pass')}</span><span class="bp-price"><img src={CURRENCY_ICONS[season.goldCurrency]} alt="" />{goldPriceLabel}</span></button>
 						{/if}
 						<small class="bp-wallet">{t('You have :amount', { amount: number(wallet[season.goldCurrency] ?? 0) })} <img src={CURRENCY_ICONS[season.goldCurrency]} alt={season.goldCurrency} /></small>
 					</div>
@@ -271,7 +272,7 @@
 											{#each lane.rewards.slice(0, 2) as reward (reward.id)}
 												<div class="bp-item">
 													<span class="bp-icon">
-														{#if reward.image && !broken.has(reward.id)}<img src={reward.image} alt="" loading="lazy" onerror={() => (broken = new Set(broken).add(reward.id))} />{:else}<span>{fallbackIcon[reward.type] ?? '🎁'}</span>{/if}
+														{#if reward.image && !broken.has(reward.id)}<img src={reward.image} alt="" loading="lazy" {@attach imageError(() => (broken = new Set(broken).add(reward.id)))} />{:else}<span>{fallbackIcon[reward.type] ?? '🎁'}</span>{/if}
 													</span>
 													{#if amountText(reward)}<b>{amountText(reward)}</b>{/if}
 												</div>
@@ -372,7 +373,7 @@
 									<span class="bp-prize-items">
 										{#each group.items as prize (prize.id)}
 											<span class="bp-prize" title={nameOf(prize)}>
-												{#if prize.image && !brokenPrizes.has(prize.id)}<img src={prize.image} alt="" loading="lazy" onerror={() => (brokenPrizes = new Set(brokenPrizes).add(prize.id))} />{:else}<i>{fallbackIcon[prize.type] ?? '🎁'}</i>{/if}
+												{#if prize.image && !brokenPrizes.has(prize.id)}<img src={prize.image} alt="" loading="lazy" {@attach imageError(() => (brokenPrizes = new Set(brokenPrizes).add(prize.id)))} />{:else}<i>{fallbackIcon[prize.type] ?? '🎁'}</i>{/if}
 												<small>{amountText(prize) ? `${amountText(prize)} ` : ''}{nameOf(prize)}</small>
 											</span>
 										{/each}
@@ -536,6 +537,22 @@
 	.bp-btn:disabled {
 		opacity: 0.6;
 		cursor: wait;
+	}
+	/* A label and a price: they may go on two lines, but neither breaks inside. */
+	.bp-btn-gold {
+		flex-wrap: wrap;
+		column-gap: 8px;
+		row-gap: 0;
+		padding-block: 4px;
+		text-align: center;
+	}
+	.bp-btn-gold > span {
+		white-space: nowrap;
+	}
+	.bp-price {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 	}
 	.bp-btn img {
 		width: 18px;

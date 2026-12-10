@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { checkPassword } from '#lib/server/auth/password.ts';
-import { confirmTwoFactor, disableTwoFactor, enableTwoFactor, twoFactorState } from '#lib/server/auth/twoFactorSetup.ts';
+import { confirmTwoFactor, disableTwoFactor, enableTwoFactor, recoveryCodesOf, twoFactorState } from '#lib/server/auth/twoFactorSetup.ts';
 import { endOtherSessions } from '#lib/server/auth/session.ts';
 import { db } from '#lib/server/database.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
@@ -11,10 +11,12 @@ import type { Actions, PageServerLoad, RequestEvent } from './$types';
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (!locals.user) redirect(303, '/');
 
-	// The QR code and recovery codes must never be cached.
+	// The QR code must never be cached.
 	setHeaders({ 'cache-control': 'no-store' });
 
-	return { twoFactor: await twoFactorState(locals.user.id, locals.user.username, await setting('hotel_name', 'Hotel')) };
+	// The recovery codes are not part of the page: they open the account without the phone, so they are only given
+	// right after two-factor is confirmed, or after the password (the codes action below).
+	return { twoFactor: { ...(await twoFactorState(locals.user.id, locals.user.username, await setting('hotel_name', 'Hotel'))), recoveryCodes: [] as string[] } };
 };
 
 const user = (event: RequestEvent) => {
@@ -56,7 +58,19 @@ export const actions: Actions = {
 		// Sessions from before two-factor (another computer, a stolen cookie) end now: only this one stays.
 		await endOtherSessions(me.id, event.locals.sessionId ?? undefined);
 
-		return { action: 'confirm', success: t('Two-factor authentication has been confirmed.') };
+		return { action: 'confirm', success: t('Two-factor authentication has been confirmed.'), recoveryCodes: await recoveryCodesOf(me.id) };
+	},
+	/** Shows the recovery codes again: only with the current password. */
+	codes: async (event) => {
+		const t = (text: string) => translate(event.locals.locale, text);
+
+		if (!(await passwordConfirmed(event, String((await event.request.formData()).get('current_password') ?? '')))) {
+			return fail(422, { action: 'codes', error: t('The password is incorrect.') });
+		}
+
+		event.setHeaders({ 'cache-control': 'no-store' });
+
+		return { action: 'codes', recoveryCodes: await recoveryCodesOf(user(event).id) };
 	},
 	disable: async (event) => {
 		const t = (text: string) => translate(event.locals.locale, text);

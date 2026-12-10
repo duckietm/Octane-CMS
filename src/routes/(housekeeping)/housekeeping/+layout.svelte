@@ -9,11 +9,41 @@
 	import Icon, { type IconName } from '#lib/housekeeping/Icon.svelte';
 	import Logo from '#lib/housekeeping/Logo.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { themeName } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	const t = useTranslator();
+
+	/**
+	 * The website theme's own settings (housekeeping: Theme settings), for a theme's housekeeping skin (the wrapper
+	 * carries data-theme, so a skin in a theme other themes build on can keep to its own): its logo, and as CSS
+	 * variables each colour (--hk-theme-<key>; the accent also as --hk-theme-accent with -rgb and -text) and each
+	 * picture (--hk-theme-<key> as url(), and the site's header picture as --hk-theme-site-header). Only checked values
+	 * get through.
+	 */
+	const themeLook = $derived<Record<string, string>>(data.themeSettings?.[themeName] ?? {});
+	const brandLogo = $derived(themeLook.logo || data.site.logo);
+	const themeStyle = $derived.by(() => {
+		const variables: string[] = [];
+		const picture = (value: string | undefined) => !!value && /^(\/|https:\/\/)[\w\/.\-%]+$/.test(value);
+		const accent = themeLook.accent_colour;
+		if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+			const rgb = [1, 3, 5].map((index) => Number.parseInt(accent.slice(index, index + 2), 16));
+			const text = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 150 ? '#071005' : '#ffffff';
+			variables.push(`--hk-theme-accent:${accent}`, `--hk-theme-accent-rgb:${rgb.join(' ')}`, `--hk-theme-accent-text:${text}`);
+		}
+		// Every colour and picture setting as --hk-theme-<key> (top_bar: --hk-theme-top-bar).
+		for (const [key, value] of Object.entries(themeLook)) {
+			if (!/^[a-z0-9_]{1,64}$/.test(key)) continue;
+			const name = `--hk-theme-${key.replaceAll('_', '-')}`;
+			if (/^#[0-9a-fA-F]{6}$/.test(value)) variables.push(`${name}:${value}`);
+			else if (picture(value)) variables.push(`${name}:url("${value}")`);
+		}
+		if (picture(data.site.header)) variables.push(`--hk-theme-site-header:url("${data.site.header}")`);
+		return variables.join(';') || undefined;
+	});
 
 	/** The menu: every section in a group, shown only when the staff member may use it. */
 	const GROUPS: { label: string; items: { section: string; label: string; icon: IconName }[] }[] = [
@@ -73,19 +103,22 @@
 			]
 		}
 	];
-	const LABELS: Record<string, string> = { ...Object.fromEntries(GROUPS.flatMap((group) => group.items.map((item) => [item.section, item.label]))), paypal: 'PayPal top-ups' };
+	const LABELS: Record<string, string> = { ...Object.fromEntries(GROUPS.flatMap((group) => group.items.map((item) => [item.section, item.label]))), paypal: 'PayPal top-ups', 'help-categories': 'Help center boxes' };
 
 	const href = (section: string) => (section === 'dashboard' ? '/housekeeping' : `/housekeeping/${section}`);
 	const active = (section: string) => (section === 'dashboard' ? page.url.pathname === '/housekeeping' : page.url.pathname === href(section) || page.url.pathname.startsWith(`${href(section)}/`));
 	const groups = $derived(GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => data.sections.includes(item.section as never)) })).filter((group) => group.items.length > 0));
 
+	/** Folders of the address with no page of their own: their crumb is text, not a link that leads nowhere. */
+	const NO_PAGE = new Set(['/housekeeping/community/help-articles/sections']);
 	/** Breadcrumbs from the address: Housekeeping / Section / the rest (ids and "new" shown as they are). */
 	const crumbs = $derived.by(() => {
 		const parts = page.url.pathname.replace(/^\/housekeeping\/?/, '').split('/').filter(Boolean);
-		const list = [{ label: t()('Housekeeping'), href: '/housekeeping' }];
+		const list = [{ label: t()('Housekeeping'), href: '/housekeeping', link: true }];
 		parts.forEach((part, index) => {
 			const label = index === 0 || LABELS[part] ? t()(LABELS[part] ?? part) : part === 'new' ? t()('New') : /^\d+$/.test(part) ? `#${part}` : t()(part.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
-			list.push({ label, href: `/housekeeping/${parts.slice(0, index + 1).join('/')}` });
+			const href = `/housekeeping/${parts.slice(0, index + 1).join('/')}`;
+			list.push({ label, href, link: !NO_PAGE.has(href) });
 		});
 		return list;
 	});
@@ -113,7 +146,13 @@
 	// Light or dark, shared with the website (the "dark" class on <html>, remembered in localStorage).
 	let dark = $state(false);
 	$effect(() => {
-		dark = document.documentElement.classList.contains('dark');
+		// From the remembered choice: a light-only website theme drops the class on the way out.
+		try {
+			dark = localStorage.getItem('theme') === 'dark';
+		} catch {
+			dark = document.documentElement.classList.contains('dark');
+		}
+		document.documentElement.classList.toggle('dark', dark);
 	});
 	const toggleTheme = () => {
 		dark = !dark;
@@ -132,16 +171,18 @@
 	<title>{crumbs.at(-1)?.label} · {t()('Housekeeping')} · {data.site.hotelName}</title>
 	<meta name="robots" content="noindex" />
 	<!-- Before the first paint, so a dark housekeeping never flashes light. -->
-	{@html `<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>`}
+	<script src="/octane/dark.js"></script>
 </svelte:head>
 
-<div class="hk">
+<div class="hk" data-theme={themeName} style={themeStyle}>
 	<div class="hk-shell">
 		{#if menuOpen}<button type="button" class="hk-backdrop" aria-label={t()('Close')} onclick={() => (menuOpen = false)}></button>{/if}
 
 		<aside class="hk-sidebar" data-open={menuOpen} aria-label={t()('Housekeeping')}>
 			<a href="/housekeeping" class="hk-brand" aria-label={`Octane CMS · ${data.site.hotelName}`}>
 				<Logo inverse />
+				<!-- The hotel's own logo: hidden here, a theme's housekeeping skin can show it in place of the Octane mark. -->
+				{#if brandLogo}<img src={brandLogo} alt="" class="hk-brand-hotel" />{/if}
 				<span class="hk-brand-sub">{data.site.hotelName} · {t()('Housekeeping')}</span>
 			</a>
 			<nav class="hk-nav" bind:this={nav}>
@@ -165,7 +206,7 @@
 				<nav class="hk-crumbs" aria-label={t()('Breadcrumbs')}>
 					{#each crumbs as crumb, index (crumb.href)}
 						{#if index > 0}<span class="hk-crumb-sep max-sm:hidden" aria-hidden="true">/</span>{/if}
-						{#if index === crumbs.length - 1}<span aria-current="page">{crumb.label}</span>{:else}<a href={crumb.href} class="max-sm:hidden">{crumb.label}</a>{/if}
+						{#if index === crumbs.length - 1}<span aria-current="page">{crumb.label}</span>{:else if !crumb.link}<span class="max-sm:hidden">{crumb.label}</span>{:else}<a href={crumb.href} class="max-sm:hidden">{crumb.label}</a>{/if}
 					{/each}
 				</nav>
 				<div class="hk-topbar-end">

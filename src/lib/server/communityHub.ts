@@ -1,3 +1,4 @@
+import { notStaff } from './rankings';
 import { sql } from 'kysely';
 import { memo } from './memo';
 import { db } from './database';
@@ -50,7 +51,7 @@ export const topAchievers = async () => {
 		.selectFrom('users_settings as s')
 		.innerJoin('users as u', 'u.id', 's.user_id')
 		.select(['u.username', 'u.look', 'u.online', 's.achievement_score'])
-		.where('u.rank', '<', minStaff)
+		.where(notStaff('s.user_id', minStaff))
 		.orderBy('s.achievement_score', 'desc')
 		.limit(5)
 		.execute();

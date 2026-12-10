@@ -60,6 +60,7 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 	if (needed < 1 || reward < 1) return 'not-enough';
 
 	const { giveCurrency, CurrencyGrantError } = await import('./currency');
+	const { RconOutcomeUnknownError } = await import('./rcon');
 
 	return db()
 		.transaction()
@@ -72,7 +73,10 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 				await giveCurrency(userId, 5, reward);
 			} catch (error) {
 				if (error instanceof CurrencyGrantError) return 'must-be-offline';
-				throw error;
+				// The emulator got the command but its answer was lost: the reward may have arrived, so the referrals
+				// are used up all the same (never given twice) and the case is noted for staff.
+				if (!(error instanceof RconOutcomeUnknownError)) throw error;
+				console.error(`[referrals] reward of ${reward} for user ${userId}: the emulator did not confirm the delivery`);
 			}
 
 			const stamp = new Date();
@@ -114,7 +118,7 @@ export const meOverview = async (userId: number): Promise<MeOverview> => {
 		memo('me-featured-rooms', 30_000, () =>
 			sql<{ id: number; name: string; users: number; owner_name: string; look: string | null }>`
 				SELECT r.id, r.name, r.users, r.owner_name, u.look FROM rooms r LEFT JOIN users u ON u.id = r.owner_id
-				WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id LIMIT 2`
+				WHERE r.state <> 'invisible' ORDER BY r.users DESC, r.score DESC, r.id DESC LIMIT 2`
 				.execute(db())
 				.then((result) => result.rows)
 		).catch(() => []),

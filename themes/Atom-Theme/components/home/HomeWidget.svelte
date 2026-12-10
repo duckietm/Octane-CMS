@@ -40,7 +40,7 @@
 			<div class="flex flex-col">
 				<a class="font-bold text-blue-500 hover:underline" href={home(owner.username)}>{owner.username}</a>
 				{#if owner.online}<span class="text-xs font-semibold text-green-500">{t()('Online')}</span>{:else}<span class="text-xs text-gray-400">{t()('Offline')}</span>{/if}
-				<span class="mt-1 text-xs text-gray-500">{t()('Member since')} {since(owner.memberSince)}</span>
+				{#if owner.memberSince > 0}<span class="mt-1 text-xs text-gray-500">{t()('Member since')} {since(owner.memberSince)}</span>{/if}
 			</div>
 			<img class="ml-auto h-auto w-16 [image-rendering:pixelated]" src={avatar(owner.look, '&direction=4&head_direction=4&size=m&gesture=sml')} alt={owner.username} />
 		</div>

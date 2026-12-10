@@ -1,3 +1,4 @@
+import { notStaff } from './rankings';
 import { sql } from 'kysely';
 import { db } from './database';
 import { readExternalTexts } from './drawnBadges';
@@ -128,7 +129,7 @@ const findPlayer = async (username: string): Promise<AchievementPlayer | null> =
 			.innerJoin('users as u', 'u.id', 's.user_id')
 			.select(sql<number>`COUNT(*)`.as('n'))
 			.where('s.achievement_score', '>', score)
-			.where('u.rank', '<', minStaff)
+			.where(notStaff('s.user_id', minStaff))
 			.executeTakeFirst();
 		rank = Number(above?.n ?? 0) + 1;
 	}
@@ -165,18 +166,19 @@ export interface ScoreEntry {
 /** The best achievement scores (kept a minute). */
 export const scoreLeaderboard = async (limit = 10): Promise<ScoreEntry[]> => {
 	const minStaff = await staffRank();
-	return memo(`achievements:top:${limit}:${minStaff}`, 60_000, async () =>
-		(
-			await db()
-				.selectFrom('users_settings as s')
-				.innerJoin('users as u', 'u.id', 's.user_id')
-				.select(['u.username', 'u.look', 's.achievement_score'])
-				.where('u.rank', '<', minStaff)
-				.where('s.achievement_score', '>', 0)
-				.orderBy('s.achievement_score', 'desc')
-				.orderBy('u.id')
-				.limit(limit)
-				.execute()
-		).map((row) => ({ username: row.username, look: row.look ?? '', score: Number(row.achievement_score) }))
-	);
+	return memo(`achievements:top:${limit}:${minStaff}`, 60_000, async () => {
+		const ranked = () =>
+			db().selectFrom('users_settings as s').innerJoin('users as u', 'u.id', 's.user_id').where(notStaff('s.user_id', minStaff)).where('s.achievement_score', '>', 0);
+		// The score of the last place, read along the score index; then only the players with at least that score are
+		// sorted (with the earlier player first on a tie), instead of every player in the hotel.
+		const last = await ranked().select('s.achievement_score').orderBy('s.achievement_score', 'desc').limit(1).offset(limit - 1).executeTakeFirst();
+		const rows = await ranked()
+			.select(['u.username', 'u.look', 's.achievement_score'])
+			.$if(!!last, (query) => query.where('s.achievement_score', '>=', last!.achievement_score))
+			.orderBy('s.achievement_score', 'desc')
+			.orderBy('u.id')
+			.limit(limit)
+			.execute();
+		return rows.map((row) => ({ username: row.username, look: row.look ?? '', score: Number(row.achievement_score) }));
+	});
 };

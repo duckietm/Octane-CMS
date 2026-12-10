@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import Pager from '#theme/components/Pager.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { RoomsData } from '#lib/theme.ts';
@@ -23,7 +24,7 @@
 		<li class="hb-room">
 			<a href={`/game/nitro?room=${room.id}`} class="hb-room-thumb" aria-label={t()('Go to :room', { room: room.name })}>
 				{#if room.thumbnail && !broken[room.id]}
-					<img src={room.thumbnail} alt="" loading="lazy" onerror={() => (broken[room.id] = true)} />
+					<img src={room.thumbnail} alt="" loading="lazy" {@attach imageError(() => (broken[room.id] = true))} />
 				{/if}
 				{#if room.users > 0}<span class="hb-room-users">{t()(':count in the room', { count: room.users })}</span>{/if}
 			</a>

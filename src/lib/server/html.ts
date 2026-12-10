@@ -18,7 +18,8 @@ export const cleanHtml = (html: string): string =>
 			iframe: ['src', 'width', 'height', 'allowfullscreen', 'title'],
 			td: ['colspan', 'rowspan'],
 			th: ['colspan', 'rowspan'],
-			'*': ['style', 'class']
+			// No class: with it, staff text could borrow any look of the site (a fake login box, a full-page cover).
+			'*': ['style']
 		},
 		allowedStyles: {
 			'*': {

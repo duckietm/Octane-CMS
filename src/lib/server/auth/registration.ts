@@ -54,13 +54,20 @@ import { passwordProblems } from '../../passwordStrength';
 
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** What is wrong with the form of a Habbo name (empty, too long, characters the hotel does not allow), or null. */
+export const usernameFormatError = (username: string, usernamePattern: RegExp): string | null => {
+	if (!username) return 'The username field is required.';
+	if (username.length > LIMITS.username) return `The username field must not be greater than ${LIMITS.username} characters.`;
+	if (!usernamePattern.test(username)) return 'The username field format is invalid.';
+	return null;
+};
+
 /** The checks that need no database: format, lengths, password strength, terms, look. */
 export const validateRegistration = (input: RegistrationInput, usernamePattern: RegExp): FieldErrors => {
 	const errors: FieldErrors = {};
 
-	if (!input.username) errors.username = 'The username field is required.';
-	else if (input.username.length > LIMITS.username) errors.username = `The username field must not be greater than ${LIMITS.username} characters.`;
-	else if (!usernamePattern.test(input.username)) errors.username = 'The username field format is invalid.';
+	const usernameError = usernameFormatError(input.username, usernamePattern);
+	if (usernameError) errors.username = usernameError;
 
 	if (!input.mail) errors.mail = 'The mail field is required.';
 	else if (input.mail.length > LIMITS.mail || !MAIL.test(input.mail)) errors.mail = 'The mail field must be a valid email address.';
@@ -101,6 +108,19 @@ const filteredWords = (): Promise<string[]> => {
 		words.catch(() => (wordCache = null));
 	}
 	return wordCache.words;
+};
+
+/**
+ * Whether a new player could take this Habbo name, for the check while it is typed: the same format and word filter
+ * checks as registering, then whether a player has it. Null when the name is free; else the text to show (a
+ * translation key, `:hotel` for the hotel's name). Registering checks all of it again.
+ */
+export const usernameProblem = async (username: string): Promise<string | null> => {
+	const format = usernameFormatError(username, phpRegex(await setting('username_regex')));
+	if (format) return format;
+	if (await containsFilteredWord(username)) return 'You entered something that is not allowed on :hotel';
+	const taken = await db().selectFrom('users').select('id').where('username', '=', username).executeTakeFirst();
+	return taken ? 'The username has already been taken.' : null;
 };
 
 const randomCode = (length: number): string => {

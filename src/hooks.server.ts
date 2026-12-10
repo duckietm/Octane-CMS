@@ -7,7 +7,8 @@ import { accessFor } from '#lib/server/access.ts';
 import { canUse, sectionOf } from '#lib/server/housekeeping/access.ts';
 import { isLocale, LOCALE_COOKIE } from '#lib/server/i18n/messages.ts';
 import { serveAsset } from '#lib/server/assets.ts';
-import { clearSessionCookie, resolveSession, SESSION_COOKIE } from '#lib/server/auth/session.ts';
+import { clearSessionCookie, endSession, resolveSession, SESSION_COOKIE } from '#lib/server/auth/session.ts';
+import { playerHome } from '#lib/server/themeSettings.ts';
 import { env } from '#lib/server/env.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
@@ -65,6 +66,9 @@ const publicFile = (file: Response): Response => {
 	if (file.headers.get('content-type')?.startsWith('text/html')) file.headers.set('referrer-policy', 'no-referrer');
 	return file;
 };
+
+/** Opens the front page in the whole window (from inside the game's frame), with a link when scripts are off. */
+const LEAVE_GAME_FRAME = '<!doctype html><meta charset="utf-8"><title>Hotel</title><script>window.top.location.replace("/")</script><a href="/" target="_top">Back to the hotel</a>';
 
 let proxyWarned = false;
 let originWarned = false;
@@ -181,6 +185,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 		} else {
 			clearSessionCookie(event.cookies);
 		}
+	}
+
+	// The game client's "Back to the hotel" (shown when the hotel went away or the login ticket was refused) opens the
+	// front page inside the game's frame. The whole window goes to the front page instead; with a theme that sends
+	// players straight to the game (simple-theme), the player is logged out first, as the client says ("log in again"),
+	// so they get the login screen rather than a new client that fails the same way.
+	const dest = event.request.headers.get('sec-fetch-dest');
+	if (pathname === '/' && event.request.method === 'GET' && (dest === 'iframe' || dest === 'frame')) {
+		if (event.locals.sessionId && playerHome().startsWith('/game/')) {
+			await endSession(event.locals.sessionId);
+			clearSessionCookie(event.cookies);
+		}
+		return new Response(LEAVE_GAME_FRAME, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 	}
 
 	// Maintenance, bans and the staff two-factor rule (AtomCMS' middleware), before any page runs.

@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
-import { memo } from './memo';
+import { memoPage } from './memo';
 import { settings } from './settings';
 
 /** The Room Gallery and the fansites list of the community section. */
@@ -23,7 +23,10 @@ export const thumbnailUrl = (pattern: string, roomId: number): string | null =>
 	/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(pattern) && pattern.includes('%thumbnail%') ? pattern.replaceAll('%thumbnail%', String(roomId)) : null;
 
 /** Rooms anyone may see (open, doorbell or password, not invisible), busiest and best rated first. */
-export const roomGallery = (page: number, perPage = 12) => memo(`rooms:${page}:${perPage}`, 30_000, () => loadRoomGallery(Math.min(Math.max(1, page), 500), perPage));
+export const roomGallery = (page: number, perPage = 12) => {
+	const safe = Math.min(Math.max(1, Math.trunc(page) || 1), 500);
+	return memoPage(`rooms:${perPage}`, safe, 30_000, () => loadRoomGallery(safe, perPage));
+};
 
 const loadRoomGallery = async (page: number, perPage: number) => {
 	const [rows, total, values] = await Promise.all([
