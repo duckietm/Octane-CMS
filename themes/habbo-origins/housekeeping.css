@@ -293,6 +293,12 @@
 	background-color: #0f2d3b;
 }
 
+/* A switched-off field (the hour and minutes without a date) stays readable on the dark fill. */
+:root.dark .hk .hk-input:disabled {
+	color: #8fb3bf;
+	opacity: 1;
+}
+
 .hk .hk-input:focus {
 	border-color: #8a5a14;
 }
@@ -1170,4 +1176,44 @@
 
 :root.dark .hk .hk-content > .hk-page-head:first-child .hk-page-sub {
 	color: #3d2800;
+}
+
+/* The core sets the colour of buttons and the open menu item firmly (!important in its layer, which beats this
+   file's !important), so the text fill paints the Origins colours over it: dark brown on the orange. */
+.hk .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #5c3c00;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] {
+	-webkit-text-fill-color: #2f1d00;
+}
+
+.hk .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger) {
+	-webkit-text-fill-color: #402d0a;
+}
+
+:root.dark .hk .hk-card-head .hk-btn:not(.hk-btn-ghost, .hk-btn-primary, .hk-btn-success, .hk-btn-danger) {
+	-webkit-text-fill-color: #fff3d0;
+}
+
+/* Links in an orange card head (View all): the head's own brown. */
+.hk .hk-card-head .hk-link {
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-card-head .hk-link {
+	color: #2f1d00;
+}
+
+.hk .hk-nav-link[aria-current="page"] svg {
+	color: #5c3c00;
+}
+
+:root.dark .hk .hk-nav-link[aria-current="page"] svg {
+	color: #2f1d00;
+}
+
+/* Dark mode: a back link in the orange page head, painted the head's brown over the core's firm colour. */
+:root.dark .hk .hk-page-head .hk-btn-ghost {
+	-webkit-text-fill-color: #2f1d00;
 }

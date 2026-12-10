@@ -88,6 +88,7 @@ body:has(#app.bg-gray-100) .occ-always {
 .dark body:has(#app.bg-gray-100) .occ-btn-plain {
 	border-color: transparent;
 	background: none;
+	color: #d1d5db;
 }
 .dark body:has(#app.bg-gray-100) :is(.occ-close, .occ-cookies small, .occ-none) {
 	color: #9ca3af;

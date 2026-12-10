@@ -164,6 +164,10 @@ html.dark .camera-icon {
     background: #b17f85 url("/assets/images/icons/friends.png") no-repeat center;
 }
 
+.rules-icon {
+    background: #a8443f url("/assets/images/icons/navigation/rules.gif") no-repeat center;
+}
+
 .nav-credit-icon {
     background: #e9b124 url("/assets/images/icons/currency/credits.png") no-repeat center;
     outline: 1px solid #b26d18;

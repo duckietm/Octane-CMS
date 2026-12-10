@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
@@ -271,7 +272,7 @@
 											{#each lane.rewards.slice(0, 2) as reward (reward.id)}
 												<div class="bp-item">
 													<span class="bp-icon">
-														{#if reward.image && !broken.has(reward.id)}<img src={reward.image} alt="" loading="lazy" onerror={() => (broken = new Set(broken).add(reward.id))} />{:else}<span>{fallbackIcon[reward.type] ?? '🎁'}</span>{/if}
+														{#if reward.image && !broken.has(reward.id)}<img src={reward.image} alt="" loading="lazy" {@attach imageError(() => (broken = new Set(broken).add(reward.id)))} />{:else}<span>{fallbackIcon[reward.type] ?? '🎁'}</span>{/if}
 													</span>
 													{#if amountText(reward)}<b>{amountText(reward)}</b>{/if}
 												</div>
@@ -372,7 +373,7 @@
 									<span class="bp-prize-items">
 										{#each group.items as prize (prize.id)}
 											<span class="bp-prize" title={nameOf(prize)}>
-												{#if prize.image && !brokenPrizes.has(prize.id)}<img src={prize.image} alt="" loading="lazy" onerror={() => (brokenPrizes = new Set(brokenPrizes).add(prize.id))} />{:else}<i>{fallbackIcon[prize.type] ?? '🎁'}</i>{/if}
+												{#if prize.image && !brokenPrizes.has(prize.id)}<img src={prize.image} alt="" loading="lazy" {@attach imageError(() => (brokenPrizes = new Set(brokenPrizes).add(prize.id)))} />{:else}<i>{fallbackIcon[prize.type] ?? '🎁'}</i>{/if}
 												<small>{amountText(prize) ? `${amountText(prize)} ` : ''}{nameOf(prize)}</small>
 											</span>
 										{/each}

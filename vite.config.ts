@@ -40,13 +40,43 @@ const imagerWorker = (root: string): Plugin => {
 	};
 };
 
+/**
+ * The Content Security Policy every page is sent with. Scripts run only from this site (SvelteKit signs its own
+ * start-up script with a nonce per page) and from the two bot checks; text a player or staff member wrote can
+ * therefore never run as a script, even if a cleaning step were ever missed. Pictures, videos and frames may come
+ * from any https address: the avatar imager, article pictures, YouTube and the game client live wherever the
+ * hotel put them. Forms may leave the site only over https (the social logins and PayPal redirect there).
+ */
+const contentSecurityPolicy = (dev: boolean): NonNullable<Parameters<typeof sveltekit>[0]>['csp'] => {
+	const web: ('https:' | 'http:')[] = dev ? ['https:', 'http:'] : ['https:'];
+	return {
+		mode: 'auto',
+		directives: {
+			'default-src': ['self'],
+			'script-src': ['self', 'https://challenges.cloudflare.com', 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'],
+			// Style attributes come from Svelte's style: bindings and from cleaned article text (colours, alignment).
+			'style-src': ['self', 'unsafe-inline'],
+			'img-src': ['self', 'data:', 'blob:', 'https:', 'http:'],
+			'media-src': ['self', ...web],
+			'font-src': ['self', 'data:'],
+			'connect-src': ['self', 'https://challenges.cloudflare.com', 'https://www.google.com', ...(dev ? (['ws:', 'wss:'] as const) : [])],
+			'frame-src': ['self', ...web],
+			'worker-src': ['self', 'blob:'],
+			'object-src': ['none'],
+			'base-uri': ['self'],
+			'form-action': ['self', ...web],
+			'frame-ancestors': ['self']
+		}
+	};
+};
+
 export default defineConfig(({ mode }) => {
 	const root = process.cwd();
 	// THEME may sit in .env too; the build picks the theme, so switching themes means building again.
 	const theme = activeTheme(root, process.env.THEME ?? loadEnv(mode, root, '').THEME);
 
 	return {
-		plugins: [imagerWorker(root), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] } })],
+		plugins: [imagerWorker(root), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] }, csp: contentSecurityPolicy(mode === 'development') })],
 		define: { __OCTANE_CMS_THEME__: JSON.stringify(theme) },
 		test: {
 			include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],

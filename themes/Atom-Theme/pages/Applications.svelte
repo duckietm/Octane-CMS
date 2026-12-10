@@ -16,7 +16,7 @@
 <svelte:head><title>{title} - {data.site.hotelName}</title></svelte:head>
 
 <div class="col-span-12 flex flex-col gap-4">
-	<ContentCard icon="staff-icon" {title} subtitle={t()('Become a part of the :hotel team', { hotel: data.site.hotelName })}>
+	<ContentCard icon="friends-icon" {title} subtitle={t()('Become a part of the :hotel team', { hotel: data.site.hotelName })}>
 		<Notice success={page.url.searchParams.has('applied') ? t()('Your application has been submitted!') : null} />
 		{#if data.positions.length === 0}<p class="text-gray-500">{t()('There is currently no open positions')}</p>{/if}
 	</ContentCard>

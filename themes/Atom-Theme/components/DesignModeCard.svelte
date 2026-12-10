@@ -76,6 +76,8 @@
 		margin-top: 3px;
 	}
 	.dsm-option span {
+		min-width: 0;
+		overflow-wrap: anywhere;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;

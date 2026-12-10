@@ -6,7 +6,7 @@ import { memo } from './memo';
 import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
 import { env } from './env';
 import { translate } from './i18n/translate';
-import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, rconReachable, sendCommand } from './rcon';
+import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, RconOutcomeUnknownError, rconReachable, sendCommand } from './rcon';
 import { settings } from './settings';
 import { themeValues } from './themeSettings';
 import { themeName } from '#lib/theme.ts';
@@ -376,13 +376,24 @@ export const claimMission = async (userId: number, missionId: number, now = new 
 
 // ---------------------------------------------------------------- rewards: claiming and delivery
 
+/**
+ * The hotel may have given the reward (or part of it) although no clear answer came back. Such a claim is kept for
+ * staff to look at ("review") instead of being opened again, so a slow hotel never hands a reward out twice.
+ */
+export class DeliveryUnknownError extends BattlePassError {
+	constructor() {
+		super('The hotel could not deliver this reward right now. Try again in a moment.');
+	}
+}
+
 /** Gives a reward in the game. Throws BattlePassError when the hotel could not take it (nothing was given then). */
 export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' | 'value' | 'amount' | 'label'>, message: string): Promise<void> => {
 	const currency = currencyTypeOf(reward.type);
 	if (currency !== null) {
 		try {
 			await giveCurrency(userId, currency, reward.amount);
-		} catch {
+		} catch (error) {
+			if (error instanceof RconOutcomeUnknownError) throw new DeliveryUnknownError();
 			throw new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 		}
 		return;
@@ -391,7 +402,10 @@ export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' 
 	const live = await rconReachable();
 	const offline = async () => (await db().selectFrom('users').select('online').where('id', '=', userId).executeTakeFirst())?.online === '0';
 	const command = async (name: string, data: Record<string, unknown>) => {
-		const response = await sendCommand(name, data).catch(() => null);
+		const response = await sendCommand(name, data).catch((error: unknown) => {
+			if (error instanceof RconOutcomeUnknownError) throw new DeliveryUnknownError();
+			return null;
+		});
 		if (!response || response.status !== 0) throw new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 	};
 
@@ -409,7 +423,14 @@ export const deliverReward = async (userId: number, reward: Pick<Reward, 'type' 
 			const itemId = Number(reward.value);
 			const count = Math.min(reward.amount, 25);
 			if (live) {
-				for (let n = 0; n < count; n++) await command('sendgift', { user_id: userId, itemid: itemId, message: message.slice(0, 120) });
+				for (let n = 0; n < count; n++) {
+					try {
+						await command('sendgift', { user_id: userId, itemid: itemId, message: message.slice(0, 120) });
+					} catch (error) {
+						// Some of the gifts already arrived: this is not a clean failure that may simply be tried again.
+						throw n > 0 ? new DeliveryUnknownError() : error;
+					}
+				}
 				return;
 			}
 			if (!(await offline())) break;
@@ -447,6 +468,11 @@ export const claimReward = async (userId: number, rewardId: number, message: str
 	try {
 		await deliverReward(userId, reward, message);
 	} catch (error) {
+		if (error instanceof DeliveryUnknownError) {
+			await db().updateTable('octane_cms_bp_claims').set({ status: 'review' }).where('reward_id', '=', rewardId).where('user_id', '=', userId).execute();
+			console.error(`[battle pass] reward ${rewardId} for user ${userId}: delivery outcome unknown, claim kept for review`);
+			throw error;
+		}
 		await db().deleteFrom('octane_cms_bp_claims').where('reward_id', '=', rewardId).where('user_id', '=', userId).execute();
 		throw error instanceof BattlePassError ? error : new BattlePassError('The hotel could not deliver this reward right now. Try again in a moment.');
 	}

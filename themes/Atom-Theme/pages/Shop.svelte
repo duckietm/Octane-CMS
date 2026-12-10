@@ -14,7 +14,7 @@
 
 <svelte:head><title>{t()(':hotel Shop', { hotel: data.site.hotelName })}</title></svelte:head>
 
-<div class="col-span-12 space-y-3 md:col-span-3">
+<div class="col-span-12 space-y-3 md:col-span-4 lg:col-span-3">
 	{#if data.balance !== null}
 	<ContentCard icon="currency-icon" title={t()('Your balance')} subtitle={data.balance}>
 		<form method="POST" action="?/voucher" use:enhance class="flex flex-col gap-2">
@@ -50,8 +50,8 @@
 	{/if}
 </div>
 
-<div class="col-span-12 space-y-4 md:col-span-9">
-	<ContentCard icon="shop-icon" title={t()(':hotel Shop', { hotel: data.site.hotelName })} subtitle={t()('Purchase :hotel items', { hotel: data.site.hotelName })}>
+<div class="col-span-12 space-y-4 md:col-span-8 lg:col-span-9">
+	<ContentCard icon="catalog-icon" title={t()(':hotel Shop', { hotel: data.site.hotelName })} subtitle={t()('Purchase :hotel items', { hotel: data.site.hotelName })}>
 		<Notice success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 		{#if !form && data.paypal.result}
 			<Notice

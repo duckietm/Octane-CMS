@@ -10,7 +10,8 @@
 	const t = $derived(translate());
 	const state = $derived(data.twoFactor);
 	const error = (action: string) => (form && 'error' in form && form.action === action ? form.error : null);
-	const passwordError = $derived(error(state.enabled ? 'disable' : 'enable'));
+	const codes = $derived(form && 'recoveryCodes' in form ? form.recoveryCodes : []);
+	const passwordError = $derived(state.enabled ? (error('disable') ?? error('codes')) : error('enable'));
 </script>
 
 <svelte:head><title>{t('Two factor authentication')} - {data.site.hotelName}</title></svelte:head>
@@ -45,9 +46,11 @@
 			<section class="ho-section">
 				<h2 class="ho-title">{t('Recovery codes:')}</h2>
 				<p>{t('Please save your recovery codes somewhere safe! If you lose access to your 2FA codes, those recovery codes will be needed to regain access your account.')}</p>
-				<ul class="ho-settings-codes">
-					{#each state.recoveryCodes as code (code)}<li>{code}</li>{/each}
-				</ul>
+				{#if codes.length > 0}
+					<ul class="ho-settings-codes">
+						{#each codes as code (code)}<li>{code}</li>{/each}
+					</ul>
+				{/if}
 			</section>
 		{/if}
 
@@ -56,6 +59,8 @@
 				<label for="current_password">{t('Current password')}</label>
 				<input id="current_password" name="current_password" type="password" class="ho-field" autocomplete="current-password" required aria-invalid={passwordError ? 'true' : undefined} />
 				{#if passwordError}<p class="ho-field-error" role="alert">{passwordError}</p>{/if}
+				<!-- First in the form, so Enter in the password field shows the codes and never switches two-factor off. -->
+				{#if state.enabled && codes.length === 0}<button formaction="?/codes" class="ho-button ho-button-green">{t('Show recovery codes')}</button>{/if}
 				<button class={['ho-button', state.enabled ? 'ho-button-red' : 'ho-button-green']}>{state.enabled ? t('Disable 2FA') : t('Activate 2FA')}</button>
 			</form>
 		{/if}

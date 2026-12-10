@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import Modal from './Modal.svelte';
 	import T from './T.svelte';
@@ -42,7 +43,7 @@
 			<div class="info-line"><T text={t('Loading...')} /></div>
 		{:else}
 			{#if article.image && !hideImage}
-				<div class="simple-article-image"><img src={article.image} alt="" onerror={() => (hideImage = true)} /></div>
+				<div class="simple-article-image"><img src={article.image} alt="" {@attach imageError(() => (hideImage = true))} /></div>
 			{/if}
 			<h2 id="news-article-title" class="simple-article-title">{article.title}</h2>
 			{#if article.author || date}

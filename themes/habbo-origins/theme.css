@@ -987,6 +987,11 @@
 		order: 1;
 	}
 
+	/* Stacked, the page needs no height to match the side columns: short pages end with their content. */
+	.ho-page {
+		min-height: 0;
+	}
+
 	.ho-topbar-inner {
 		flex-wrap: wrap;
 		justify-content: stretch;
@@ -3932,6 +3937,14 @@
 	border-color: #2f9c22;
 }
 
+.ho-cards > li {
+	min-width: 0;
+}
+
+.ho-fansite {
+	overflow-wrap: anywhere;
+}
+
 .ho-fansite small {
 	color: #2f7d22;
 	font-weight: 700;
@@ -3939,14 +3952,17 @@
 
 .ho-room {
 	position: relative;
+	min-width: 0;
 }
 
 .ho-room b {
 	padding-right: 56px;
+	overflow-wrap: anywhere;
 }
 
 .ho-room-text {
 	font-size: 14px;
+	overflow-wrap: anywhere;
 }
 
 .ho-room .ho-button {
@@ -4053,7 +4069,7 @@
 /* Leaderboards. */
 .ho-boards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
 	gap: 18px;
 	align-items: start;
 }
@@ -5223,6 +5239,19 @@
 	border-left-color: #c21400;
 }
 
+/* The page sits beside the Origins side column, so it has less room than the window: stack the side boxes earlier. */
+@media (min-width: 781px) and (max-width: 1180px) {
+	.ho-bp:not(.ho-bp-embedded) .bp .bp-hero {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+	.ho-bp:not(.ho-bp-embedded) .bp .bp-hero-season {
+		grid-column: 1 / -1;
+	}
+	.ho-bp:not(.ho-bp-embedded) .bp .bp-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 /* Help tickets: My requests and staff's list as an Origins table, a ticket as a conversation of paper notes. */
 .ho-tickets-head {
 	display: flex;
@@ -5909,57 +5938,39 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
-   Maintenance (without the site frame): the logo on the striped page colour, a paper box with the message and the
-   staff member at work, the tasks with the head of whoever does them, and the steel login box for staff and testers.
+   Maintenance: the route sits outside the themed layout, so the page draws the Origins frame itself (top bar, logo,
+   one open tab over the orange block, banner on the right). The left column holds the steel login box for staff
+   and beta testers; the orange block the hotel view, the message with the staff member at work and the tasks.
    ------------------------------------------------------------------------------------------------------------------ */
 .ho-maint {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	min-height: 100vh;
-	padding: 24px 16px 40px;
-	background:
-		repeating-linear-gradient(135deg, var(--ho-stripe) 0 3px, transparent 3px 7px),
-		var(--ho-page);
-	font-family: "Ubuntu", sans-serif;
 }
 
-.ho-maint-inner {
-	width: 100%;
-	max-width: 940px;
-	margin: 0 auto;
+.ho-maint .ho-logo {
+	margin-top: 10px;
+}
+
+.ho-maint .ho-tab[aria-current='page'] {
+	color: #6b4300;
+}
+
+.ho-maint .ho-page {
+	min-height: 0;
 }
 
 .ho .ho-maint-form .ho-signin-error {
+	margin: 0 0 4px;
+	padding: 6px 8px;
+	border-radius: 6px;
+	background: #ffe1dc;
 	color: #a30e00;
+	font-weight: 700;
 }
 
-.ho-maint-logo {
-	margin: 0 0 14px;
-}
-
-.ho-maint-logo img {
-	display: block;
-	max-width: 214px;
-	max-height: 160px;
-	image-rendering: pixelated;
-}
-
-.ho-maint-logo .ho-logo-text {
-	margin: 0;
-	color: #fff;
-	text-shadow: 2px 2px 0 var(--ho-line);
-}
-
-.ho-maint-grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-	gap: 20px;
-	align-items: start;
-}
-
-.ho-maint-main,
-.ho-maint-side {
+.ho-maint-body {
+	grid-column: span 12 / span 12;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
@@ -5967,21 +5978,27 @@
 
 .ho-maint-message {
 	display: flex;
-	gap: 16px;
-	align-items: flex-end;
+	gap: 18px;
+	align-items: center;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--ho-rule);
 }
 
 .ho-maint-guide {
 	flex: none;
 	width: auto;
-	height: 120px;
+	height: 130px;
 	image-rendering: pixelated;
+}
+
+.ho .ho-maint-message .ho-title {
+	margin-bottom: 8px;
 }
 
 .ho .ho-maint-message p {
 	margin: 0;
-	align-self: center;
-	font-size: 15px;
+	color: var(--ho-ink);
+	font-size: 16px;
 	line-height: 1.5;
 	white-space: pre-line;
 }
@@ -6076,38 +6093,146 @@
 	margin-top: 10px;
 }
 
-.ho .ho-maint-logout button {
-	padding: 6px 12px;
-	border: 2px solid var(--ho-line);
-	border-radius: 6px;
-	background: rgb(0 0 0 / 0.35);
-	color: #fff;
-	font-size: 14px;
-	cursor: pointer;
-}
-
-.ho .ho-maint-logout button:hover {
-	color: #fff12b;
-}
-
-@media (max-width: 760px) {
-	.ho-maint-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.ho-maint-logo img {
-		margin: 0 auto;
+@media (max-width: 780px) {
+	.ho-maint .ho-logo {
+		margin-top: 0;
 	}
 }
 
 @media (max-width: 480px) {
 	.ho-maint-message {
 		flex-direction: column;
-		align-items: center;
 		text-align: center;
 	}
 
 	.ho-maint-guide {
-		height: 96px;
+		height: 100px;
 	}
 }
+
+/* ---------------------------------------------------------------- the Playing and Collectibles pages */
+.ho-playing-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+	margin-bottom: 12px;
+	font-size: 14px;
+}
+
+.ho .ho-playing-tabs a {
+	color: #6b4300;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.ho .ho-playing-tabs a:hover {
+	text-decoration: underline;
+}
+
+.ho .ho-playing-tabs a[aria-current='page'] {
+	color: #fff;
+}
+
+.ho-playing {
+	display: flow-root;
+}
+
+.ho .ho-playing :is(h2, h3, h4) {
+	clear: both;
+}
+
+.ho-playing hr {
+	clear: both;
+	margin: 16px 0;
+	border: 0;
+	border-top: 2px dashed #e0b860;
+}
+
+.ho .ho-playing img {
+	border: 0;
+	border-radius: 0;
+	image-rendering: pixelated;
+}
+
+.ho .ho-playing img.is-right {
+	float: right;
+	max-width: 170px;
+	max-height: 150px;
+	margin: 0 0 10px 14px;
+	object-fit: contain;
+}
+
+.ho .ho-playing img.is-full {
+	display: block;
+	clear: both;
+	max-height: 280px;
+	margin: 12px auto;
+	object-fit: contain;
+}
+
+.ho-split-side .ho-panel-body > .ho-button {
+	display: inline-block;
+	margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+	.ho .ho-playing img.is-right {
+		max-width: 110px;
+	}
+}
+
+.ho-playing-start {
+	color: #2e2000;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+/* The ban page: the facts of the ban as a short list on the paper of the error box. */
+.ho-ban-facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 12px;
+	margin: 0 0 12px;
+}
+
+.ho-ban-facts dt {
+	font-weight: 700;
+}
+
+.ho-ban-facts dd {
+	margin: 0;
+}
+
+/* News titles and teasers written without spaces wrap inside their box instead of widening the page. */
+.ho-news-item,
+.ho-news-text,
+.ho-article-main,
+.ho-article-aside,
+.ho-article {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Wide tables and code lines in an article scroll inside the article instead of widening the page. */
+.ho-article-body table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-wrap: normal;
+}
+
+.ho-article-body :where(th, td) {
+	padding: 4px 10px;
+	text-align: left;
+	vertical-align: top;
+}
+
+.ho-article-body pre {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+/* Long unbroken words (a ticket title, a release name, a rule, a tag) wrap inside their box. */
+.ho-community { overflow-wrap: anywhere; }
+.ho-community :where(.ho-split-main, .ho-split-side, .ho-ticket-bubble, .ho-ticket-body, .ho-rules-list span, .ho-changes li > span, .ho-title) { min-width: 0; }
+.ho .ho-tag { max-width: 100%; min-width: 0; }

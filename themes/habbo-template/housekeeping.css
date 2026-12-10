@@ -45,6 +45,7 @@
 	--hk-nav-text: var(--ht-nav-text);
 	--hk-nav-muted: #5d7f99;
 	--hk-nav-hover: #dde7ef;
+	--hk-nav-hover-text: #0b4f80;
 	--hk-nav-active: #ffffff;
 
 	background: linear-gradient(180deg, var(--ht-page-from), var(--ht-page-to) 900px) var(--ht-page-to);
@@ -81,6 +82,7 @@
 	--hk-nav-text: var(--ht-nav-text);
 	--hk-nav-muted: #6f9cbd;
 	--hk-nav-hover: #143b58;
+	--hk-nav-hover-text: #fff;
 	--hk-nav-active: #0b2a40;
 
 	background: linear-gradient(180deg, var(--ht-page-from), var(--ht-page-to) 900px) var(--ht-page-to);
@@ -403,4 +405,15 @@
 	color: #ffd54a;
 	font-family: "Ubuntu Condensed", "Ubuntu", sans-serif;
 	font-weight: 400;
+}
+
+/* Red text on the blue cards: the red of the danger buttons is too dark for small text there (asterisks, Remove,
+   field errors), so these use a lighter red. */
+.hk :is(.hk-label .hk-required, .hk-btn-ghost.hk-danger-text, .hk-error) {
+	color: #ffc9c2 !important;
+}
+
+/* The core sets this button's red firmly (!important in its layer), so the text fill paints the lighter red. */
+.hk .hk-btn-ghost.hk-danger-text {
+	-webkit-text-fill-color: #ffc9c2;
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { applyAction, enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -84,7 +85,7 @@
 	<!-- A picture the hotel does not have is left out (no broken image over the reception). -->
 	{#each [['login-background', images.background], ['login-drape', images.drape], ['login-left', images.left], ['login-right', images.right]] as [layer, src] (layer)}
 		{#if !missing.includes(src)}
-			<img class={`${layer} login-layer login-layer-img`} {src} alt="" draggable="false" onerror={() => (missing = [...missing, src])} />
+			<img class={`${layer} login-layer login-layer-img`} {src} alt="" draggable="false" {@attach imageError(() => (missing = [...missing, src]))} />
 		{/if}
 	{/each}
 

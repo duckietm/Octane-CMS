@@ -11,6 +11,7 @@
 	let { data, form }: { data: TwoFactorSettingsData; form: TwoFactorSettingsForm } = $props();
 	const t = useTranslator();
 	const state = $derived(data.twoFactor);
+	const codes = $derived(form && 'recoveryCodes' in form ? form.recoveryCodes : []);
 	const error = (action: string) => (form && 'error' in form && form.action === action ? form.error : null);
 </script>
 
@@ -44,17 +45,21 @@
 					<div>
 						<p><b>{t()('Recovery codes:')}</b></p>
 						<p class="classic-settings-lead">{t()('Please save your recovery codes somewhere safe! If you lose access to your 2FA codes, those recovery codes will be needed to regain access your account.')}</p>
-						<ul class="classic-settings-codes">
-							{#each state.recoveryCodes as code (code)}<li>{code}</li>{/each}
-						</ul>
+						{#if codes.length > 0}
+							<ul class="classic-settings-codes">
+								{#each codes as code (code)}<li>{code}</li>{/each}
+							</ul>
+						{/if}
 					</div>
 				{/if}
 				<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} use:enhance class="classic-settings-form classic-settings-narrow">
 					<div>
 						<Label for="current_password">{t()('Current password')}</Label>
-						<Input name="current_password" type="password" autocomplete="current-password" error={error(state.enabled ? 'disable' : 'enable')} />
+						<Input name="current_password" type="password" autocomplete="current-password" error={(state.enabled ? (error('disable') ?? error('codes')) : error('enable'))} />
 					</div>
 					{#if state.enabled}
+						<!-- First in the form, so Enter in the password field shows the codes and never switches two-factor off. -->
+						{#if codes.length === 0}<button formaction="?/codes" class="classic-button">{t()('Show recovery codes')}</button>{/if}
 						<button class="classic-settings-danger">{t()('Disable 2FA')}</button>
 					{:else}
 						<PrimaryButton>{t()('Activate 2FA')}</PrimaryButton>

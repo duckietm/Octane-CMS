@@ -19,7 +19,8 @@ export class ShopError extends Error {
 	}
 }
 
-const available = sql<boolean>`(p.available_from IS NULL OR p.available_from <= NOW()) AND (p.available_to IS NULL OR p.available_to > NOW())`;
+const available = sql<boolean>`(p.available_from IS NULL OR p.available_from <= NOW()) AND (p.available_to IS NULL OR p.available_to > NOW())
+	AND NOT EXISTS (SELECT 1 FROM website_shop_categories off WHERE off.id = p.website_shop_category_id AND off.is_active <> 1)`;
 
 export const shopCatalog = async (categorySlug: string | null) => {
 	const categories = await db()

@@ -76,7 +76,9 @@ export const allPermissions = () => db().selectFrom('website_permissions').selec
 export const OWNER_SETTINGS = new Set([
 	'min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook',
 	// Switching the bot check off, or pointing it at keys of one's own, opens the sign-up and login forms to scripts.
-	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key'
+	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key',
+	// What new accounts get and what names are allowed: free currency or look-alike staff names for whoever sets them.
+	'username_regex', 'start_credits', 'referrals_needed', 'referral_reward_amount', 'max_accounts_per_ip'
 ]);
 
 /**
@@ -146,7 +148,7 @@ export const saveSettings = async (values: Map<string, string>, owner = false) =
  * Saves permission ranks. Staff only change permissions they hold themselves, and only to ranks up to their own:
  * nobody gives their own rank rights they do not have, or takes rights away from the ranks above them.
  */
-export const savePermissions = async (values: Map<string, string>, actorRank: number) => {
+export const savePermissions = async (values: Map<string, string>, actorRank: number, owner = false) => {
 	const current = new Map((await allPermissions()).map((row) => [row.permission, row.min_rank ?? '']));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
@@ -157,7 +159,8 @@ export const savePermissions = async (values: Map<string, string>, actorRank: nu
 			errors[key] = 'A rank number.';
 			continue;
 		}
-		if (Number(current.get(key)) > actorRank || Number(raw.trim()) > actorRank) {
+		// A permission without a rank number is held by nobody, so only the highest rank can hand it out.
+		if ((!owner && !/^\d+$/.test(String(current.get(key)))) || Number(current.get(key)) > actorRank || Number(raw.trim()) > actorRank) {
 			errors[key] = 'You can only change permissions you have yourself, to a rank up to your own.';
 			continue;
 		}

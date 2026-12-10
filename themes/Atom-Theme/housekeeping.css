@@ -11,6 +11,9 @@
 .hk[data-theme="Atom-Theme"] {
 	--at-yellow: #eeb425;
 	--at-yellow-dark: #c99412;
+	/* Text on the yellow (white does not read on it), and the yellow as text on white. */
+	--at-on-yellow: #3b2a00;
+	--at-yellow-text: #9a6f00;
 	--at-green: #16a34a;
 	--at-green-hover: #15803d;
 
@@ -38,8 +41,9 @@
 	--hk-radius: 6px;
 	--hk-nav-bg: #ffffff;
 	--hk-nav-text: #374151;
-	--hk-nav-muted: #9ca3af;
+	--hk-nav-muted: #6b7280;
 	--hk-nav-hover: #f9fafb;
+	--hk-nav-hover-text: #111827;
 	--hk-nav-active: #fdf6e3;
 
 	background:
@@ -70,6 +74,7 @@
 	--hk-nav-text: #e5e7eb;
 	--hk-nav-muted: #6b7280;
 	--hk-nav-hover: #263244;
+	--hk-nav-hover-text: #fff;
 	--hk-nav-active: #2a2f2a;
 
 	background:
@@ -125,7 +130,7 @@
 }
 
 .hk[data-theme="Atom-Theme"] .hk-nav-label {
-	color: var(--hk-faint);
+	color: var(--hk-nav-muted);
 	font-weight: 600;
 }
 
@@ -176,7 +181,7 @@
 
 .hk[data-theme="Atom-Theme"] .hk-user-rank {
 	background: var(--at-yellow);
-	color: #fff;
+	color: var(--at-on-yellow);
 }
 
 /* The page head as the website's page header: a white card with the bold title and the line under it. */
@@ -272,11 +277,27 @@
 .hk[data-theme="Atom-Theme"] .hk-tab[aria-current="page"],
 .hk[data-theme="Atom-Theme"] .hk-tab[aria-selected="true"] {
 	background: var(--at-yellow);
-	color: #fff;
+	color: var(--at-on-yellow);
 	box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 }
 
 .hk[data-theme="Atom-Theme"] .hk-error-code {
-	color: var(--at-yellow);
+	color: var(--at-yellow-text);
 	font-weight: 700;
+}
+
+/* Dark mode: yellow reads as text on the dark page; the red buttons keep the deeper red so their white text reads. */
+:root.dark .hk[data-theme="Atom-Theme"] {
+	--at-yellow-text: var(--at-yellow);
+}
+
+:root.dark .hk[data-theme="Atom-Theme"] .hk-btn-danger,
+:root.dark .hk[data-theme="Atom-Theme"] .hk-btn-danger:hover {
+	border-color: #dc2626;
+	background: #dc2626;
+}
+
+/* The time in the dashboard's change feed: the muted grey, the faint one does not read on white. */
+.hk[data-theme="Atom-Theme"] .hk-feed-time {
+	color: var(--hk-muted);
 }

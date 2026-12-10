@@ -1,3 +1,4 @@
+import { cleanHtml } from '#lib/server/html.ts';
 import { CATEGORY_SLUG } from '../articleCategories';
 import { EVENT_CATEGORIES } from '#lib/events.ts';
 import { randomBytes } from 'node:crypto';
@@ -35,6 +36,8 @@ export interface Field {
 	help?: string;
 	/** The value a new row's form starts with (a random voucher code). */
 	initial?: () => string;
+	/** Holds HTML: cleaned when it is saved and again when the form shows it, so it never runs in a staff browser. */
+	html?: boolean;
 }
 
 export interface Resource {
@@ -201,7 +204,7 @@ export const RESOURCES: Resource[] = [
 		list: ['name', 'position', 'small_box'],
 		fields: [
 			{ name: 'name', label: 'Title', type: 'text', required: true, max: 255, help: 'Also the category players choose when they submit a request.' },
-			{ name: 'content', label: 'Text (HTML)', type: 'textarea', required: true, max: 20000, help: 'Cleaned before it is shown' },
+			{ name: 'content', label: 'Text (HTML)', type: 'textarea', required: true, max: 20000, help: 'Cleaned before it is shown', html: true },
 			{ name: 'position', label: 'Order (low first)', type: 'number', required: true, min: 0, max: 100000 },
 			{ name: 'image_url', label: 'Image', type: 'text', max: 255, ...PATH_OR_URL },
 			{ name: 'button_text', label: 'Button text', type: 'text', max: 255 },
@@ -621,7 +624,7 @@ export const readForm = async (item: Resource, form: FormData): Promise<{ values
 			continue;
 		} else if (field.type === 'select' && field.options && !(await field.options()).some((option) => option.value === raw)) errors[field.name] = 'Choose one of the options.';
 
-		values[field.name] = field.type === 'select' && /^\d+$/.test(raw) && field.name.endsWith('_id') ? Number(raw) : raw;
+		values[field.name] = field.type === 'select' && /^\d+$/.test(raw) && field.name.endsWith('_id') ? Number(raw) : field.html ? cleanHtml(raw) : raw;
 	}
 
 	if (item.check && Object.keys(errors).length === 0) Object.assign(errors, item.check(values));

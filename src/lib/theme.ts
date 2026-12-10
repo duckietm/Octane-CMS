@@ -60,6 +60,7 @@ export type TwoFactorSettingsData = LayoutData & Loaded<typeof twoFactorSettings
 export type TwoFactorSettingsForm =
 	| ActionResult<typeof twoFactorSettingsActions.enable>
 	| ActionResult<typeof twoFactorSettingsActions.confirm>
+	| ActionResult<typeof twoFactorSettingsActions.codes>
 	| ActionResult<typeof twoFactorSettingsActions.disable>
 	| null;
 

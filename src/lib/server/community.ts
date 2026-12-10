@@ -1,6 +1,6 @@
 import { notStaff } from './rankings';
 import { sql } from 'kysely';
-import { memo } from './memo';
+import { memo, memoPage } from './memo';
 import { db, now } from './database';
 import { cleanHtml } from './html';
 import { hasPermission } from './permissions';
@@ -415,7 +415,7 @@ export const photoPage = async (page: number, perPage = 8, viewerId: number | nu
 		.where('c.visible', '=', 1)
 		.where((eb) => eb.or([eb('c.url', 'like', 'https://%'), eb('c.url', 'like', 'http://%'), eb('c.url', 'like', '/%')]));
 	// The same for every viewer: kept 30 seconds (the likes below are the viewer's own).
-	const [rows, total] = await memo(`photos:${page}:${perPage}`, 30_000, () =>
+	const [rows, total] = await memoPage(`photos:${perPage}`, page, 30_000, () =>
 		Promise.all([
 			base.select(['c.id', 'c.url', 'c.timestamp', 'u.username', 'u.look', 'u.motto', 'u.online']).orderBy('c.id', 'desc').limit(perPage).offset((page - 1) * perPage).execute(),
 			base.select((eb) => eb.fn.countAll<number>().as('count')).executeTakeFirst()

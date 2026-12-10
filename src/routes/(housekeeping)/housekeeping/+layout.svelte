@@ -109,13 +109,16 @@
 	const active = (section: string) => (section === 'dashboard' ? page.url.pathname === '/housekeeping' : page.url.pathname === href(section) || page.url.pathname.startsWith(`${href(section)}/`));
 	const groups = $derived(GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => data.sections.includes(item.section as never)) })).filter((group) => group.items.length > 0));
 
+	/** Folders of the address with no page of their own: their crumb is text, not a link that leads nowhere. */
+	const NO_PAGE = new Set(['/housekeeping/community/help-articles/sections']);
 	/** Breadcrumbs from the address: Housekeeping / Section / the rest (ids and "new" shown as they are). */
 	const crumbs = $derived.by(() => {
 		const parts = page.url.pathname.replace(/^\/housekeeping\/?/, '').split('/').filter(Boolean);
-		const list = [{ label: t()('Housekeeping'), href: '/housekeeping' }];
+		const list = [{ label: t()('Housekeeping'), href: '/housekeeping', link: true }];
 		parts.forEach((part, index) => {
 			const label = index === 0 || LABELS[part] ? t()(LABELS[part] ?? part) : part === 'new' ? t()('New') : /^\d+$/.test(part) ? `#${part}` : t()(part.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
-			list.push({ label, href: `/housekeeping/${parts.slice(0, index + 1).join('/')}` });
+			const href = `/housekeeping/${parts.slice(0, index + 1).join('/')}`;
+			list.push({ label, href, link: !NO_PAGE.has(href) });
 		});
 		return list;
 	});
@@ -143,7 +146,13 @@
 	// Light or dark, shared with the website (the "dark" class on <html>, remembered in localStorage).
 	let dark = $state(false);
 	$effect(() => {
-		dark = document.documentElement.classList.contains('dark');
+		// From the remembered choice: a light-only website theme drops the class on the way out.
+		try {
+			dark = localStorage.getItem('theme') === 'dark';
+		} catch {
+			dark = document.documentElement.classList.contains('dark');
+		}
+		document.documentElement.classList.toggle('dark', dark);
 	});
 	const toggleTheme = () => {
 		dark = !dark;
@@ -162,7 +171,7 @@
 	<title>{crumbs.at(-1)?.label} · {t()('Housekeeping')} · {data.site.hotelName}</title>
 	<meta name="robots" content="noindex" />
 	<!-- Before the first paint, so a dark housekeeping never flashes light. -->
-	{@html `<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>`}
+	<script src="/octane/dark.js"></script>
 </svelte:head>
 
 <div class="hk" data-theme={themeName} style={themeStyle}>
@@ -197,7 +206,7 @@
 				<nav class="hk-crumbs" aria-label={t()('Breadcrumbs')}>
 					{#each crumbs as crumb, index (crumb.href)}
 						{#if index > 0}<span class="hk-crumb-sep max-sm:hidden" aria-hidden="true">/</span>{/if}
-						{#if index === crumbs.length - 1}<span aria-current="page">{crumb.label}</span>{:else}<a href={crumb.href} class="max-sm:hidden">{crumb.label}</a>{/if}
+						{#if index === crumbs.length - 1}<span aria-current="page">{crumb.label}</span>{:else if !crumb.link}<span class="max-sm:hidden">{crumb.label}</span>{:else}<a href={crumb.href} class="max-sm:hidden">{crumb.label}</a>{/if}
 					{/each}
 				</nav>
 				<div class="hk-topbar-end">

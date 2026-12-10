@@ -135,6 +135,9 @@ export const endOtherSessions = async (userId: number, keepId?: string): Promise
 	}
 
 	await query.execute();
+	// The ticket the game client signs in with is thrown away too: one copied from an address bar or a log is useless
+	// after a password change or reset (the next visit to the client makes a new one).
+	await db().updateTable('users').set({ auth_ticket: '' }).where('id', '=', userId).execute();
 };
 
 export const clearSessionCookie = (cookies: Cookies): void => {

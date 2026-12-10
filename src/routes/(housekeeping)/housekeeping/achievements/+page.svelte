@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { enhance } from '$app/forms';
 	import Empty from '#lib/housekeeping/Empty.svelte';
 	import Flash from '#lib/housekeeping/Flash.svelte';
@@ -63,7 +64,7 @@
 				<tbody>
 					{#each data.rows as row (row.name)}
 						<tr>
-							<td class="w-12"><span class="hk-badge-image"><img src={`${data.badgesPath}ACH_${row.name}1.gif`} alt="" loading="lazy" onerror={(event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden")} /></span></td>
+							<td class="w-12"><span class="hk-badge-image"><img src={`${data.badgesPath}ACH_${row.name}1.gif`} alt="" loading="lazy" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).style.visibility = "hidden"))} /></span></td>
 							<td><a href={`/housekeeping/achievements/${encodeURIComponent(row.name)}`} class="hk-row-link hk-mono">{row.name}</a></td>
 							<td><span class="hk-badge">{t()(label(row.category))}</span></td>
 							<td class="hk-num">{row.levels}</td>

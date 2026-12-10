@@ -50,6 +50,7 @@
 	.dso-body {
 		flex: 1;
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.dso-kicker {
 		display: block;

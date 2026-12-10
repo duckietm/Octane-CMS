@@ -87,11 +87,11 @@
 
 			<div class="flex gap-x-3 py-2 md:py-0">
 				{#if data.housekeeping}
-					<a href="/housekeeping" data-sveltekit-reload class="text-sm font-semibold text-red-700 hover:underline">{t('Housekeeping')}</a>
+					<a href="/housekeeping" data-sveltekit-reload class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Housekeeping')}</a>
 				{/if}
 				<a href="/user/settings/account" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300">{t('Settings')}</a>
 				<form method="POST" action="/logout">
-					<button class="text-sm font-semibold text-red-700 hover:underline">{t('Logout')}</button>
+					<button class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Logout')}</button>
 				</form>
 			</div>
 		</div>
@@ -146,7 +146,7 @@
 				<span aria-hidden="true">☰</span>
 			</button>
 
-			<div id="mobile-menu" class={['relative h-full w-full flex-col items-center gap-y-2 py-3! md:flex! md:flex-row! md:gap-x-8 md:gap-y-0 md:py-0!', mobileOpen ? 'flex' : 'hidden']}>
+			<div id="mobile-menu" class={['relative h-full w-full flex-col items-center gap-y-2 py-3! md:flex! md:flex-row! md:gap-x-4 xl:gap-x-8 md:gap-y-0 md:py-0!', mobileOpen ? 'flex' : 'hidden']}>
 				{#if data.user}
 					<Dropdown icon="home" active={path.startsWith('/user')}>
 						{#snippet label()}{data.user?.username}{/snippet}
@@ -193,7 +193,7 @@
 					</a>
 				{/if}
 
-				<Dropdown icon="rules" active={path.startsWith('/help-center')} uppercase>
+				<Dropdown icon="rules" active={path.startsWith('/help-center')} uppercase end>
 					{#snippet label()}{t('Assistance')}{/snippet}
 					{#if data.user}
 						<NavLink href="/help-center">{t('Help center')}</NavLink>
@@ -212,7 +212,7 @@
 				<button type="button" class="rounded p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" aria-label={t('Toggle dark mode')} aria-pressed={dark} onclick={toggleTheme}>
 					{dark ? '☀' : '☾'}
 				</button>
-				<Dropdown classes="md:border-none!">
+				<Dropdown classes="md:border-none!" end>
 					{#snippet label()}<img src={`/assets/images/icons/flags/${data.locale}.png`} alt={data.locale} class="h-4" />{/snippet}
 					{#each data.locales as code (code)}
 						<a href={languageHref(code)} data-sveltekit-reload class="dropdown-item flex items-center gap-2 dark:text-gray-200 dark:hover:bg-gray-700">
@@ -238,7 +238,7 @@
 	</main>
 </div>
 
-<footer class="mt-auto flex h-14 w-full flex-col items-center justify-center bg-gray-100 text-sm text-gray-400 md:flex-row md:justify-center md:px-8 dark:bg-gray-900">
+<footer class="mt-auto flex min-h-14 w-full px-4 text-center flex-col items-center justify-center bg-gray-100 text-sm text-gray-400 md:flex-row md:justify-center md:px-8 dark:bg-gray-900">
 	<div class="text-[12px] md:text-[14px] md:font-semibold">
 		&copy; {new Date().getFullYear()} - {t(':hotel is a not for profit educational project', { hotel: data.site.hotelName })}
 		· <button type="button" class="hover:underline" onclick={() => window.dispatchEvent(new Event('octane:cookie-settings'))}>{t('Cookie settings')}</button>

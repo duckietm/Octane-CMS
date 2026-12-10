@@ -2,7 +2,7 @@ import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { hasPermission } from '#lib/server/permissions.ts';
-import { addReply, deleteReply, deleteTicket, MAX_REPLIES, replyCount, replyOwner, setTicketOpen, ticketFor } from '#lib/server/tickets.ts';
+import { addReply, deleteReply, deleteTicket, MAX_OPEN_TICKETS, MAX_REPLIES, openTicketCount, replyCount, replyOwner, setTicketOpen, ticketFor } from '#lib/server/tickets.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
@@ -45,6 +45,12 @@ export const actions: Actions = {
 		const { ticket } = await current(event);
 
 		if (!ticket.can.toggle) error(403);
+
+		// Reopening counts towards the player's open tickets, like a new one (staff reopen freely).
+		const { user } = event.locals;
+		if (!ticket.open && user && !(await hasPermission(user.rank, 'manage_website_tickets')) && (await openTicketCount(user.id)) >= MAX_OPEN_TICKETS) {
+			return fail(422, { error: translate(event.locals.locale, 'You already have :count open tickets. Please wait until staff have answered them.', { count: MAX_OPEN_TICKETS }) });
+		}
 
 		await setTicketOpen(ticket.id, !ticket.open);
 

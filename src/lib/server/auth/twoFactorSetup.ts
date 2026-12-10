@@ -49,6 +49,13 @@ export const twoFactorState = async (userId: number, username: string, hotel: st
 };
 
 /** Starts the setup (Fortify's EnableTwoFactorAuthentication): a new secret and eight recovery codes, unconfirmed. */
+/** The recovery codes of a player with two-factor on; shown only right after it is confirmed or after the password. */
+export const recoveryCodesOf = async (userId: number): Promise<string[]> => {
+	const user = await db().selectFrom('users').select(['two_factor_recovery_codes', 'two_factor_confirmed_at']).where('id', '=', userId).executeTakeFirst();
+
+	return user?.two_factor_confirmed_at && user.two_factor_recovery_codes ? (JSON.parse(laravelDecrypt(user.two_factor_recovery_codes, env.appKey)) as string[]) : [];
+};
+
 export const enableTwoFactor = async (userId: number): Promise<void> => {
 	const codes = Array.from({ length: 8 }, newRecoveryCode);
 

@@ -1,3 +1,4 @@
+import { forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../sharedSettings';
 import { sql } from 'kysely';
 import { db } from '../database';
 import { rconReachable, sendCommand } from '../rcon';
@@ -84,12 +85,29 @@ export const updateRankLook = async (actorRank: number, id: number, values: Rank
 
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
 
-export const emulatorSettings = async (search: string) => {
+/**
+ * Emulator settings that hold a secret or guard the login (the Turnstile keys the website shares with the emulator,
+ * and anything named like a secret, password or token): only the highest rank sees or changes them, and their
+ * values never reach the log.
+ */
+const GUARDED_EMULATOR_KEYS = new Set(Object.values(SHARED_WITH_EMULATOR));
+export const isGuardedEmulatorKey = (key: string): boolean => GUARDED_EMULATOR_KEYS.has(key) || /secret|passw|token|api[._-]?key|private/i.test(key);
+
+export const emulatorSettings = async (search: string, owner = false) => {
 	let query = db().selectFrom('emulator_settings').select(['key', 'value', 'comment']);
 
 	if (search) query = query.where((eb) => eb.or([eb('key', 'like', `%${escapeLike(search)}%`), eb('value', 'like', `%${escapeLike(search)}%`), eb('comment', 'like', `%${escapeLike(search)}%`)]));
 
-	return query.orderBy('key').limit(2000).execute();
+	const rows = await query.orderBy('key').limit(2000).execute();
+
+	// A secret's value is never sent to the page, not even to the highest rank: an empty field keeps it, a typed
+	// value replaces it. A search must not find one by its value either.
+	const needle = search.toLowerCase();
+	return rows.flatMap((row) => {
+		if (!isGuardedEmulatorKey(row.key)) return [row];
+		if (!owner || (needle && !row.key.toLowerCase().includes(needle))) return [];
+		return [{ key: row.key, value: '', comment: 'Secret: not shown. Leave empty to keep it, or type a new value to replace it.' }];
+	});
 };
 
 export const emulatorTexts = async (search: string, page: number, perPage = 50) => {
@@ -103,7 +121,10 @@ export const emulatorTexts = async (search: string, page: number, perPage = 50) 
 };
 
 /** Changes existing keys only (a typo can never add a setting the emulator does not know); returns the keys changed. */
-export const saveEmulatorValues = async (table: 'emulator_settings' | 'emulator_texts', changes: Map<string, string>, maxLength: number): Promise<{ key: string; from: string; to: string }[]> => {
+export const saveEmulatorValues = async (table: 'emulator_settings' | 'emulator_texts', changes: Map<string, string>, maxLength: number, owner = false): Promise<{ key: string; from: string; to: string }[]> => {
+	// A guarded setting is left alone unless the highest rank saves it.
+	if (table === 'emulator_settings' && !owner) for (const key of [...changes.keys()]) if (isGuardedEmulatorKey(key)) changes.delete(key);
+
 	const keys = [...changes.keys()].slice(0, 500);
 
 	if (keys.length === 0) return [];
@@ -116,9 +137,13 @@ export const saveEmulatorValues = async (table: 'emulator_settings' | 'emulator_
 		const after = value.slice(0, maxLength);
 
 		if (before === undefined || before === after) continue;
+		// A secret's field arrives empty when it was not touched (its value is never shown).
+		if (table === 'emulator_settings' && isGuardedEmulatorKey(key) && after === '') continue;
 
 		await db().updateTable(table).set({ value: after }).where('key', '=', key).execute();
-		changed.push({ key, from: before, to: after });
+		const guarded = table === 'emulator_settings' && isGuardedEmulatorKey(key);
+		if (guarded) forgetEmulatorShared();
+		changed.push(guarded ? { key, from: before ? '(secret)' : '', to: after ? '(secret)' : '' } : { key, from: before, to: after });
 	}
 
 	return changed;

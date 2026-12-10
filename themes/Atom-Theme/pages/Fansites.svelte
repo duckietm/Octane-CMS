@@ -12,7 +12,7 @@
 
 <div class="col-span-12">
 	<ContentCard icon="article-icon" title={t()('Official fansites')} subtitle={t()('Sites made by players, for players. Find news, guides, events and more about :hotel.', { hotel: data.site.hotelName })}>
-		<ul class="flex flex-col gap-3 dark:text-gray-300">
+		<ul class="flex flex-col gap-3 [overflow-wrap:anywhere] dark:text-gray-300">
 			{#each data.fansites as site (site.url)}
 				<li><a href={site.url} target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">{site.name}</a>{#if site.description}<span class="text-gray-600 dark:text-gray-400"> · {site.description}</span>{/if}</li>
 			{:else}

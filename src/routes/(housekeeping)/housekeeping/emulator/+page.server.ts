@@ -1,16 +1,17 @@
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { emulatorSettings, emulatorTexts, reloadEmulator, saveEmulatorValues } from '#lib/server/housekeeping/hotel.ts';
+import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import { pageOf } from '#lib/server/housekeeping/moderation.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const tab = url.searchParams.get('tab') === 'texts' ? 'texts' : 'settings';
 	const search = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
 	const page = pageOf(url.searchParams.get('page'));
 
 	return tab === 'settings'
-		? { tab, search, page, settings: await emulatorSettings(search), texts: null }
+		? { tab, search, page, settings: await emulatorSettings(search, await isTopRank(locals.user?.rank ?? 0)), texts: null }
 		: { tab, search, page, settings: null, texts: await emulatorTexts(search, page) };
 };
 
@@ -24,7 +25,7 @@ const values = async (event: RequestEvent) => {
 
 const save = (table: 'emulator_settings' | 'emulator_texts', max: number, target: 'config' | 'texts') => async (event: RequestEvent) => {
 	const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);
-	const changed = await saveEmulatorValues(table, await values(event), max);
+	const changed = await saveEmulatorValues(table, await values(event), max, await isTopRank(event.locals.user?.rank ?? 0));
 
 	if (changed.length === 0) return { success: t('Nothing was changed.') };
 

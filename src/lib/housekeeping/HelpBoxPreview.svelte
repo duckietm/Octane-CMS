@@ -4,7 +4,7 @@
 	const small = $derived(values.small_box === '1');
 </script>
 
-<!-- The preview is the staff's own text in their own browser; the site cleans it when it is shown. -->
+<!-- Saved text arrives cleaned (on save and again when the form loads); only what is typed right now, by this staff member in their own browser, is shown as typed. -->
 <div class={['hk-article-preview hk-box-preview', small && 'hk-box-preview-small']}>
 	<p class="hk-article-preview-title">{values.name || '…'}</p>
 	<div class="hk-box-preview-main">

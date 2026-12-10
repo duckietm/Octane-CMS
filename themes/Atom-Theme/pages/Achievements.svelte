@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { AchievementsData } from '#lib/theme.ts';
 
@@ -120,7 +121,7 @@
 						<article class={['ach-card', entry.level === 0 && 'is-locked', entry.level === entry.maxLevel && 'is-done']}>
 							<div class="ach-badge">
 								<span aria-hidden="true">🏆</span>
-								<img src={entry.badge} alt="" loading="lazy" onerror={broken} />
+								<img src={entry.badge} alt="" loading="lazy" {@attach imageError(broken)} />
 							</div>
 							<div class="ach-card-body">
 								<h3 title={entry.title}>{entry.title}</h3>
@@ -295,6 +296,7 @@
 	.ach-search {
 		display: flex;
 		flex: 1 1 100%;
+		min-width: 0;
 		gap: 6px;
 	}
 	.ach-search input {

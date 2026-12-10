@@ -44,6 +44,7 @@
 	--hk-nav-text: #151515;
 	--hk-nav-muted: #575757;
 	--hk-nav-hover: #ececec;
+	--hk-nav-hover-text: #000000;
 	--hk-nav-active: #418db0;
 
 	background: var(--hs-sky);
@@ -74,6 +75,7 @@
 	--hk-nav-text: #eef3f6;
 	--hk-nav-muted: #b4c2ca;
 	--hk-nav-hover: #2d3940;
+	--hk-nav-hover-text: #fff;
 
 	--hs-grey: linear-gradient(180deg, #5b6b75 0%, #4a5963 55%, #3c4952 100%);
 	background: color-mix(in srgb, var(--hs-sky) 38%, #050a10);
@@ -150,6 +152,17 @@
 .hk .hk-page-sub {
 	color: #f0f7fb;
 	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* Text and plain links straight on the sky (outside the windows): light, as the page title. */
+.hk .hk-content > .hk-help,
+.hk .hk-page-head .hk-btn-ghost {
+	color: #f0f7fb !important;
+	text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+}
+
+.hk .hk-page-head .hk-btn-ghost:hover {
+	background: rgb(255 255 255 / 0.15);
 }
 
 /* The menu: a client window standing on the sky, its title strip the brand. */
@@ -420,4 +433,14 @@
 .hk .hk-topbar .hk-icon-btn svg {
 	color: #fff;
 	filter: drop-shadow(1px 1px 0 rgb(0 0 0 / 0.5));
+}
+
+/* The core sets the ghost button's colour firmly (!important in its layer); the text fill paints it light on the sky. */
+.hk .hk-page-head .hk-btn-ghost {
+	-webkit-text-fill-color: #f0f7fb;
+}
+
+/* The time in the dashboard's change feed: the muted grey, the faint one does not read on the light grey. */
+.hk .hk-feed-time {
+	color: var(--hk-muted);
 }

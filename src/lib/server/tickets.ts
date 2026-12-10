@@ -21,7 +21,8 @@ export const categories = async () =>
 		content: cleanHtml(row.content),
 		imageUrl: row.image_url,
 		buttonText: row.button_text,
-		buttonUrl: row.button_url,
+		// Only a path on this site or a web address: nothing that would run as a script when clicked.
+		buttonUrl: row.button_url && /^(https?:\/\/|\/(?!\/))[^\s"'<>()]*$/.test(row.button_url) ? row.button_url : null,
 		buttonColor: row.button_color,
 		buttonBorderColor: row.button_border_color,
 		small: row.small_box === 1

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import { formatDate, formatDateTime } from '#lib/datetime.ts';
 	import { enhance } from '$app/forms';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -36,7 +37,7 @@
 				{#each article.tags as tag (tag.id)}<a href={`/community/articles?tag=${tag.id}`} class="ho-news-category">{tag.name}</a>{/each}
 			</p>
 		</header>
-		{#if article.image}<img class="ho-article-banner" src={picture(article.image)} alt="" onerror={(event) => ((event.currentTarget as HTMLImageElement).hidden = true)} />{/if}
+		{#if article.image}<img class="ho-article-banner" src={picture(article.image)} alt="" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).hidden = true))} />{/if}
 		<!-- Cleaned on the server (src/lib/server/html.ts) before it gets here. -->
 		<div class="ho-article-body" id="article-content">{@html article.body}</div>
 		<p class="ho-article-author">

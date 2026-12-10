@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import Panel from '../components/Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { AchievementsData } from '#lib/theme.ts';
@@ -121,7 +122,7 @@
 							<li class={['ho-ach-card', entry.level === 0 && 'ho-ach-locked', entry.level === entry.maxLevel && 'ho-ach-done']}>
 								<span class="ho-ach-badge">
 									<span aria-hidden="true">🏆</span>
-									<img src={entry.badge} alt="" loading="lazy" onerror={broken} />
+									<img src={entry.badge} alt="" loading="lazy" {@attach imageError(broken)} />
 								</span>
 								<span class="ho-ach-body">
 									<b title={entry.title}>{entry.title}</b>

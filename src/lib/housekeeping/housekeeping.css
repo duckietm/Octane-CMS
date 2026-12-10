@@ -32,6 +32,8 @@
 	--hk-nav-text: #c5cbe0;
 	--hk-nav-muted: #6b7394;
 	--hk-nav-hover: #1a2138;
+	/* The text of a menu item under the pointer: white on the dark menu; a theme with a light menu sets a dark one. */
+	--hk-nav-hover-text: #fff;
 	--hk-nav-active: #232b47;
 
 	min-height: 100vh;
@@ -114,7 +116,7 @@
 	position: relative; display: flex; align-items: center; gap: 10px;
 	padding: 8px 10px; border-radius: 8px; color: var(--hk-nav-text) !important; text-decoration: none; font-weight: 500;
 }
-.hk-nav-link:hover { background: var(--hk-nav-hover); color: #fff !important; }
+.hk-nav-link:hover { background: var(--hk-nav-hover); color: var(--hk-nav-hover-text) !important; }
 .hk-nav-link[aria-current="page"] { background: var(--hk-nav-active); color: #fff !important; }
 .hk-nav-link[aria-current="page"]::before {
 	content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #818cf8;
@@ -157,7 +159,7 @@
 
 /* ---------------------------------------------------------------- page header and cards */
 .hk-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.hk-page-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.hk-page-title { margin: 0; min-width: 0; max-width: 100%; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .hk-page-sub { margin: 2px 0 0; color: var(--hk-muted); }
 
 .hk-card { margin-bottom: 20px; background: var(--hk-surface); border: 1px solid var(--hk-border); border-radius: var(--hk-radius); box-shadow: var(--hk-shadow); }
@@ -281,6 +283,8 @@
 }
 .hk-table td { padding: 11px 16px; border-bottom: 1px solid var(--hk-border); vertical-align: middle; }
 .hk-table tbody tr:last-child td { border-bottom: none; }
+/* A table of inputs: closer columns, so every field (and the row's buttons) fits a tablet-wide page. */
+.hk-table-tight :is(th, td) { padding-left: 10px; padding-right: 10px; }
 .hk-table tbody tr:hover td { background: color-mix(in srgb, var(--hk-accent-soft) 45%, transparent); }
 .hk-table .hk-num { text-align: right; font-variant-numeric: tabular-nums; }
 .hk-table .hk-actions { text-align: right; white-space: nowrap; width: 1%; }

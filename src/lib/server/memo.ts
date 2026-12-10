@@ -28,3 +28,9 @@ export const memo = <T>(key: string, ms: number, load: () => Promise<T>): Promis
 	}
 	return value;
 };
+
+/**
+ * For lists with a page number in the key: only the first pages are kept, so asking for thousands of different
+ * pages cannot push everything else out of the store. Later pages are simply read each time.
+ */
+export const memoPage = <T>(key: string, page: number, ms: number, load: () => Promise<T>): Promise<T> => (page <= 25 ? memo(`${key}:${page}`, ms, load) : load());

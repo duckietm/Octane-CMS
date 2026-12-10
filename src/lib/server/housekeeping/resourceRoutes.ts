@@ -1,3 +1,4 @@
+import { cleanHtml } from '#lib/server/html.ts';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { audit } from './audit';
 import { storeImage, UploadError } from '../uploads';
@@ -91,7 +92,8 @@ export const formPage = (section: Resource['section']) => async (event: RequestE
 	return {
 		resource: { key: item.key, title: item.title, singular: item.singular, section },
 		fields: await formFields(item),
-		row: row ? plain(row) : null,
+		// Rows saved before HTML fields were cleaned on save: cleaned here, because the form's preview shows them.
+		row: row ? plain({ ...row, ...Object.fromEntries(item.fields.filter((field) => field.html && typeof row[field.name] === 'string').map((field) => [field.name, cleanHtml(String(row[field.name]))])) }) : null,
 		initial: row ? null : Object.fromEntries(item.fields.filter((field) => field.initial).map((field) => [field.name, field.initial!()])),
 		saved: event.url.searchParams.has('saved'),
 		copied: event.url.searchParams.has('copied')

@@ -132,6 +132,18 @@ A rule stays when every class it needs is written somewhere in the theme, Atom-T
 in code (`"login-" + name`) only counts when the whole name is written somewhere, so check the pages that use the
 file before you ship it. Run it again after copying in a new version.
 
+## Scripts and the Content Security Policy
+
+Every page is sent with a Content Security Policy (set in `vite.config.ts`). For a theme this means:
+
+- Scripts run only from files on this site. An inline `<script>…</script>` in a page, or an `onclick="…"`
+  written as text, is blocked by the browser. Svelte's own code and event handlers (`onclick={…}`) work as usual;
+  a script of your own goes in a file under `static/octane/` and is loaded with `<script src="/octane/…">`.
+- Pictures, videos and frames may come from any `https` address.
+- Fonts and style sheets come from this site: put font files in the theme folder instead of linking a font service.
+- A script from another site (a chat widget, statistics) needs its address added to `script-src` in
+  `vite.config.ts`, followed by a new build.
+
 ## A theme in one folder
 
 Everything a theme brings lives in `themes/<name>/`, so a theme can be kept private or left out: without its folder

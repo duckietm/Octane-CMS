@@ -37,7 +37,7 @@
 
 <svelte:head><title>{user.username} - {data.site.hotelName}</title></svelte:head>
 
-<div class="col-span-12 space-y-3 md:col-span-9">
+<div class="col-span-12 space-y-3 md:col-span-8 lg:col-span-9">
 	<div class="me-backdrop relative flex items-center justify-between overflow-hidden rounded px-10" style:background={data.backdrop ? `rgba(0, 0, 0, 0.3) url(${JSON.stringify(data.backdrop)})` : undefined}>
 		<a href={`/home/${encodeURIComponent(user.username)}`} class="drop-shadow absolute -bottom-12 left-0 transition duration-300 ease-in-out hover:scale-105">
 			<img style="image-rendering: pixelated" src={`${data.site.avatarImager}${user.look}&direction=2&head_direction=3&gesture=sml&action=wav&size=l`} alt="" />
@@ -107,7 +107,7 @@
 	</div>
 </div>
 
-<div class="col-span-12 space-y-4 md:col-span-3">
+<div class="col-span-12 space-y-4 md:col-span-4 lg:col-span-3">
 	{#if data.designOffer}<DesignOffer offer={data.designOffer} />{/if}
 	{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
 	{#if data.nextEvent !== undefined}

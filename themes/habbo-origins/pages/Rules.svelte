@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { imageError } from '#lib/imageError.ts';
 	import Crumbs from '../components/help/Crumbs.svelte';
 	import HelpSide from '../components/help/HelpSide.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -22,7 +23,7 @@
 		{#each data.categories as category (category.id)}
 			<section class="ho-panel">
 				<h2 class="ho-panel-title ho-rules-head">
-					{#if category.badge}<img src={`${data.site.badgesPath}${category.badge}.gif`} alt="" onerror={broken} />{/if}{category.name}
+					{#if category.badge}<img src={`${data.site.badgesPath}${category.badge}.gif`} alt="" {@attach imageError(broken)} />{/if}{category.name}
 				</h2>
 				{#if category.description}<p class="ho-panel-sub">{category.description}</p>{/if}
 				<div class="ho-panel-body">

@@ -34,7 +34,7 @@ export const site = async (): Promise<Site> => {
 		hotelName: values.get('hotel_name') ?? 'Hotel',
 		header: values.get('cms_header') ?? '',
 		logo: values.get('cms_logo') ?? '',
-		discord: values.get('discord_invitation_link') ?? '',
+		discord: /^https?:\/\/[^\s"'<>]+$/.test(values.get('discord_invitation_link') ?? '') ? values.get('discord_invitation_link')! : '',
 		avatarImager: avatarImager(values.get('avatar_imager')),
 		badgesPath: (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/'),
 		receptionPath: (values.get('reception_images_path') ?? '/c_images/reception/').replace(/\/?$/, '/'),

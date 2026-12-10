@@ -509,9 +509,14 @@ export const widgetData = async (owner: HomeOwner, viewerId: number | null, kind
 	}
 
 	if (kinds.has('groups')) {
-		data.groups = (
-			await sql<{ id: number; name: string; badge: string }>`SELECT g.id, g.name, g.badge FROM guilds_members m JOIN guilds g ON g.id = m.guild_id WHERE m.user_id = ${owner.id} ORDER BY g.name LIMIT 50`.execute(db())
-		).rows;
+		// An emulator database without groups (no guilds or guilds_members table) shows no groups instead of an error page.
+		data.groups = await sql<{ id: number; name: string; badge: string }>`SELECT g.id, g.name, g.badge FROM guilds_members m JOIN guilds g ON g.id = m.guild_id WHERE m.user_id = ${owner.id} ORDER BY g.name LIMIT 50`
+			.execute(db())
+			.then((result) => result.rows)
+			.catch((cause: unknown) => {
+				if ((cause as { code?: string } | null)?.code === 'ER_NO_SUCH_TABLE') return [];
+				throw cause;
+			});
 	}
 
 	if (kinds.has('rating')) {

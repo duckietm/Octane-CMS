@@ -1,0 +1,12 @@
+/* The maintenance break on the client's login screen (pages/Maintenance.svelte): the message window is wider than the
+   login window, the fireman stands beside the message, and the staff's tasks are a short list. */
+.octane-login-view .login-stack.simple-maintenance { width: 380px; }
+.simple-maintenance-body { display: flow-root; }
+.simple-maintenance-fireman { float: right; max-height: 110px; margin: 0 0 6px 10px; image-rendering: pixelated; }
+.simple-maintenance-message { margin: 0 0 8px; white-space: pre-line; line-height: 1.4; }
+.simple-maintenance-tasks { clear: both; margin: 0; padding: 6px 0 0; border-top: 1px solid rgb(0 0 0 / 0.15); list-style: none; }
+.simple-maintenance-tasks li { display: flex; gap: 6px; padding: 2px 0; }
+.simple-maintenance-tasks li > span:first-child { flex: none; width: 12px; color: #b07a00; font-weight: bold; }
+.simple-maintenance-tasks li.is-done > span:first-child { color: #3c8d17; }
+.simple-maintenance-tasks small { opacity: 0.7; }
+.simple-maintenance-note { margin: 0 0 8px; }

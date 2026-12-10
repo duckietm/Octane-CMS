@@ -22,7 +22,7 @@
 		{:else if 'p' in block}
 			<p><InlineText text={tr(block.p)} /></p>
 		{:else if 'img' in block}
-			<img src={block.img} alt="" loading="lazy" class="my-2 max-w-full" />
+			<img src={block.img} alt="" loading="lazy" class={['my-2 max-w-full', block.side === 'full' ? 'mx-auto block clear-both' : 'float-right ml-4 max-w-[45%]']} />
 		{:else if 'hr' in block}
 			<hr class="my-3" />
 		{:else if 'ul' in block}
@@ -38,7 +38,7 @@
 <div class="col-span-12 flex flex-wrap gap-2">
 	{#each COLLECTIBLES_TABS as tab (tab.href)}<a href={tab.href} class="rounded bg-white px-3 py-1 text-sm font-semibold shadow-sm dark:bg-gray-900 dark:text-gray-200">{tr(tab.label)}</a>{/each}
 </div>
-<article class="col-span-12 flex flex-col gap-2 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200 [&_a]:underline">
+<article class="col-span-12 flow-root space-y-2 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200 [&_a]:underline">
 	<h1 class="text-2xl font-semibold">{tr(page.title)}</h1>
 	{@render blocks(page.blocks)}
 </article>
