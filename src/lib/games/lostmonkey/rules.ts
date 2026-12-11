@@ -69,8 +69,9 @@ export const jungleJamBeats = (): JungleJamBeat[] => {
 			if (!quiet && time < startMs + gameMs - 1000) {
 				for (const lane of step) {
 					if (lane === '0') continue;
-					const count = beats.length;
-					beats.push({ lane: (Number(lane) - 1 + index) % lanes, lanes, at: Math.round(time), fruit: (count * 5 + index) % 3 === 0 ? 'mango' : 'melon' });
+					// Each bongo has its fruit: mangos on the first (and third), melons on the second (and fourth).
+					const on = (Number(lane) - 1 + index) % lanes;
+					beats.push({ lane: on, lanes, at: Math.round(time), fruit: on % 2 === 0 ? 'mango' : 'melon' });
 				}
 			}
 			time += beat;

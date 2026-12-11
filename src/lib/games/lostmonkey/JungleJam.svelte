@@ -28,6 +28,8 @@
 	/** "Get ready..." before the count down. */
 	const READY_MS = START_MS - 3000;
 	const EFFECT_MS = 800;
+	/** The green burst on a bongo hit in time. */
+	const SPLASH_MS = 300;
 
 	const game = new JungleJamGame();
 	const start = performance.now();
@@ -144,6 +146,7 @@
 		<!-- What happened. -->
 		{#each shown as effect (effect.id)}
 			{#if effect.action !== 'miss' && effect.lanes === lanes}
+				{#if effect.age < SPLASH_MS}<span class="lm-sprite lm-jam__splash" style="{sheet.piece('jj_splash', xs[effect.lane], LAND_Y, 1.3 + effect.age / SPLASH_MS / 2, 'centre')}; opacity: {1 - effect.age / SPLASH_MS}"></span>{/if}
 				<span class={['lm-play__say', 'lm-jam__say', effect.action === 'perfect' && 'is-perfect']} style="left: {xs[effect.lane]}px; top: {350 - effect.age / 25}px; opacity: {1 - effect.k}">{effect.action === 'perfect' ? t('Perfect!') : t('Good!')}</span>
 				<span class="lm-play__say lm-jam__points" style="left: {xs[effect.lane]}px; top: {392 - effect.age / 25}px; opacity: {1 - effect.k}">+{effect.points}</span>
 			{/if}

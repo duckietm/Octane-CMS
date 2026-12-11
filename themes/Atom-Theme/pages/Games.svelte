@@ -6,6 +6,7 @@
 	/**
 	 * The games (Theme settings → Games): one card for every game. embedded: shown in the window over the game
 	 * client (no website around it). Styled by /src/lib/games/games.css, so every theme can use this page as it is.
+	 * The games are in test: a BETA stamp on the page and on every card asks the players for their feedback.
 	 */
 	let { data, embedded = false }: { data: GamesData; embedded?: boolean } = $props();
 	const translate = useTranslator();
@@ -24,13 +25,15 @@
 
 <div class={['gm', embedded && 'is-embedded']}>
 	<header class="gm-box gm-head">
-		<h1>🎮 {t('Games')}</h1>
+		<h1>🎮 {t('Games')} <span class="gm-beta">BETA</span></h1>
 		<p>{t('Play a quick game against other players, or against robots.')}</p>
+		<p class="gm-beta-note">{t('These games are new and still being tested. Found a bug, or have an idea? Let the staff know: your feedback makes them better!')}</p>
 	</header>
 
 	<div class="gm-grid">
 		{#each data.games as game (game.key)}
 			<article class="gm-card">
+				<span class="gm-beta gm-beta--card">BETA</span>
 				{#if game.key === 'fastfood'}
 					<div class="gm-card__art" style="background: url('/assets/games/fastfood/ff-logo.png') center 40% / 70% no-repeat, url('/assets/games/fastfood/ff-bg-lobby.jpg') center / cover #0d344d" aria-hidden="true"></div>
 				{:else if game.key === 'lostmonkey'}

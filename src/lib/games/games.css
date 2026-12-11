@@ -51,6 +51,43 @@
 	opacity: 0.8;
 }
 
+/* The games are in test: a red rubber stamp, BETA. */
+.gm-beta {
+	display: inline-block;
+	margin-left: 0.4rem;
+	padding: 0.05rem 0.45rem;
+	border: 3px double #d22b2b;
+	border-radius: 6px;
+	color: #d22b2b;
+	font-size: 0.85rem;
+	font-weight: 900;
+	letter-spacing: 0.12em;
+	line-height: 1.3;
+	vertical-align: middle;
+	transform: rotate(-8deg);
+	background: rgb(255 255 255 / 0.85);
+}
+
+.gm-beta--card {
+	position: absolute;
+	top: 0.7rem;
+	right: 0.7rem;
+	z-index: 1;
+	margin: 0;
+	font-size: 1rem;
+	transform: rotate(10deg);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.gm-head p.gm-beta-note {
+	padding: 0.45rem 0.7rem;
+	border-left: 4px solid #d22b2b;
+	border-radius: 6px;
+	background: #fdecec;
+	color: #7a1616;
+	opacity: 1;
+}
+
 .gm-box h2 {
 	margin: 0 0 0.6rem;
 	font-size: 1.1rem;
@@ -97,6 +134,7 @@
 }
 
 .gm-card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;

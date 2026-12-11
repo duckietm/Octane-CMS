@@ -667,6 +667,11 @@
 	filter: brightness(1.15);
 }
 
+/* The green burst on a bongo's head when its fruit is hit in time. */
+.lm-jam__splash {
+	pointer-events: none;
+}
+
 @keyframes lm-jam-drum {
 	from {
 		opacity: 0;
