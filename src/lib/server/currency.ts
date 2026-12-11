@@ -106,16 +106,38 @@ export class SpendError extends Error {
 	}
 }
 
+/** How long after a game login ticket was made a purchase still waits (the emulator may still be logging in). */
+export const LOGIN_GRACE_SECONDS = 60;
+
+/**
+ * Whether the player may be logging in to the hotel right now. The emulator reads the balance when the client logs
+ * in and only marks the player online a moment later; a purchase in between would be written back over by the
+ * emulator (the player keeps both the item and the money). A login needs a ticket, and a new ticket waits for the
+ * purchase's lock on the player row: so while a ticket is out, or was made in the last minute, nothing is spent.
+ */
+const mayBeLoggingIn = async (trx: Transaction<Database>, authTicket: string, userId: number): Promise<boolean> => {
+	const row = await trx
+		.selectFrom('octane_cms_sso_tickets')
+		.select(['ticket', 'issued_at'])
+		.where('user_id', '=', userId)
+		.executeTakeFirst()
+		.catch(() => undefined);
+	if (!row) return false;
+	// The ticket this site made is still on the player, or one was made a moment ago (the emulator may have cleared
+	// it on reading it, before it marks the player online). An old ticket of another site is cleared by the timer.
+	return (authTicket !== '' && authTicket === row.ticket) || Number(row.issued_at) > Math.floor(Date.now() / 1000) - LOGIN_GRACE_SECONDS;
+};
+
 /**
  * Takes a price from an offline player inside the caller's transaction (home shop, badge drawer). The player row
  * and the currency row are locked; a player in the hotel is refused, since the emulator keeps their balance in memory
- * and would write it back over this change. Run it in spendingTransaction, so a player payment cannot spend the
+ * and would write it back over this change, and so is one who may be logging in (see mayBeLoggingIn). Run it in spendingTransaction, so a player payment cannot spend the
  * same balance at the same time.
  */
 export const spendOffline = async (trx: Transaction<Database>, userId: number, type: -1 | 0 | 5 | 101, amount: number): Promise<void> => {
-	const user = await trx.selectFrom('users').select(['online', 'credits']).where('id', '=', userId).forUpdate().executeTakeFirst();
+	const user = await trx.selectFrom('users').select(['online', 'credits', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirst();
 
-	if (!user || user.online !== '0') throw new SpendError('online');
+	if (!user || user.online !== '0' || (await mayBeLoggingIn(trx, user.auth_ticket ?? '', userId))) throw new SpendError('online');
 	if (amount <= 0) return;
 
 	if (type === -1) {

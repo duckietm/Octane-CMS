@@ -63,18 +63,33 @@ export const expireTickets = async (nowSeconds = Math.floor(Date.now() / 1000)):
 		WHERE s.issued_at <= ${oldest} OR (s.was_online = 0 AND u.online <> '0')`.execute(db());
 	// BINARY: an exact match, and the emulator's users table may use another collation than this site's tables.
 	// Rows whose ticket is gone or replaced (cleared here, a logout, the emulator, a newer ticket) are done.
-	await sql`DELETE s FROM octane_cms_sso_tickets s LEFT JOIN users u ON u.id = s.user_id AND BINARY u.auth_ticket = BINARY s.ticket WHERE u.id IS NULL`.execute(db());
+	// Kept an hour after: a purchase looks at when the last ticket was made (currency.ts, mayBeLoggingIn).
+	await sql`DELETE s FROM octane_cms_sso_tickets s LEFT JOIN users u ON u.id = s.user_id AND BINARY u.auth_ticket = BINARY s.ticket
+		WHERE u.id IS NULL AND s.issued_at <= ${nowSeconds - 3600}`.execute(db());
+	return Number(cleared.numAffectedRows ?? 0);
+};
+
+/**
+ * Clears tickets this site did not make (left from before, or from AtomCMS) on players who are not in the hotel:
+ * expireTickets does not know when they were made, so they would never expire.
+ */
+export const clearOldTickets = async (): Promise<number> => {
+	const cleared = await sql`UPDATE users u LEFT JOIN octane_cms_sso_tickets s ON s.user_id = u.id AND BINARY u.auth_ticket = BINARY s.ticket
+		SET u.auth_ticket = '' WHERE u.auth_ticket <> '' AND u.online = '0' AND s.user_id IS NULL`.execute(db());
 	return Number(cleared.numAffectedRows ?? 0);
 };
 
 let ticketTimer: ReturnType<typeof setInterval> | null = null;
 
-/** Runs expireTickets every 30 seconds. */
+/** Runs expireTickets every 30 seconds, and clearOldTickets at the start and every hour. */
 export const startTicketTimer = (): void => {
 	if (ticketTimer) return;
-	ticketTimer = setInterval(() => {
+	let ticks = 0;
+	const run = () => {
 		expireTickets().catch((error) => console.error('[octane-cms] SSO ticket expiry failed:', (error as Error).message));
-	}, 30_000);
+		if (ticks++ % 120 === 0) clearOldTickets().catch((error) => console.error('[octane-cms] clearing old SSO tickets failed:', (error as Error).message));
+	};
+	ticketTimer = setInterval(run, 30_000);
 	ticketTimer.unref?.();
 };
 
