@@ -393,6 +393,12 @@ export class LostMonkeyIslands {
 		return island;
 	}
 
+	/** The colour of the player's monkey, -1 before they chose one (for Copy Writer). */
+	async colourOf(userId: number, now: number): Promise<number> {
+		const island = await this.island(userId, now);
+		return island.created ? island.colour : -1;
+	}
+
 	async view(userId: number, now: number): Promise<LostMonkeyIslandView> {
 		return (await this.island(userId, now)).view(now);
 	}

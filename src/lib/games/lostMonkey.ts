@@ -72,7 +72,8 @@ export const COPYWRITER_SEATS = { min: 1, max: 8, default: 4 };
 export interface CopyWriterSeatView {
 	userId: number;
 	name: string;
-	look: string;
+	/** The monkey's colour (0 to 8). */
+	colour: number;
 	bot: boolean;
 	wins: number;
 	you: boolean;

@@ -206,7 +206,7 @@
 			{#each players as player, seat (player.userId)}
 				<div class={['lm-cw__player', player.you && 'is-you']} style="left: {first + seat * spacing}px">
 					{#if playing && phase === 'answer' && player.answered && player.awake}<span class="lm-cw__done">✓</span>{/if}
-					<span class="lm-cw__monkey" style={sheet.monkey(seat, table?.state !== 'waiting' && !player.awake)}></span>
+					<span class="lm-cw__monkey" style={sheet.monkey(player.colour, table?.state !== 'waiting' && !player.awake)}></span>
 					<span class="lm-cw__name">{player.bot ? '🤖 ' : ''}{player.name}</span>
 				</div>
 			{/each}

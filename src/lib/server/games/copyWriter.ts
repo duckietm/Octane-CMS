@@ -203,7 +203,8 @@ export class CopyWriter {
 interface Seat {
 	userId: number;
 	name: string;
-	look: string;
+	/** The monkey's colour (0 to 8): a player's own from their island, else one nobody at the table has. */
+	colour: number;
 	bot: boolean;
 	joined: number;
 	lastSeen: number;
@@ -215,7 +216,8 @@ interface Seat {
 export interface CopyWriterPlayer {
 	id: number;
 	name: string;
-	look: string;
+	/** Their island monkey's colour, -1 without one. */
+	colour: number;
 }
 
 /** A game played to its end, for the scores: its people (not the robots), whether they won, the longest row they typed back. */
@@ -225,14 +227,8 @@ export interface CopyWriterResult {
 
 const MAX_TIMEOUTS = 3;
 const BOT_NAMES = ['Bongo', 'Coco', 'Mango', 'Kiki', 'Zazu', 'Pip', 'Lulu'];
-const BOT_LOOKS = [
-	'hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62',
-	'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68',
-	'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91',
-	'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62',
-	'hr-170-42.hd-190-8.ch-215-66.lg-280-110.sh-300-64',
-	'hr-545-33.hd-600-10.ch-635-66.lg-696-82.sh-725-64'
-];
+/** The monkeys' colours that tell apart best, in the order robots (and players whose colour is taken) get them. */
+const COLOURS = [0, 3, 7, 5, 8, 4, 6, 2, 1];
 
 /** A table: its players in their seats (people and robots), the game they play, the robots' moves. The first player still here hosts. */
 export class CopyWriterTable {
@@ -258,12 +254,12 @@ export class CopyWriterTable {
 		this.size = clampSize(size);
 	}
 
-	join(userId: number, name: string, look: string, now: number): void {
+	join(userId: number, name: string, colour: number, now: number): void {
 		if (this.seat(userId)) return;
 		if (this.state === 'playing') throw new CopyWriterRefusal('already_started');
 		this.backToWaiting();
 		if (this.seats.length >= this.size) throw new CopyWriterRefusal('table_full');
-		this.seats.push({ userId, name, look, bot: false, joined: ++this.joins, lastSeen: now, timeouts: 0, wins: 0, gone: false });
+		this.seats.push({ userId, name, colour: this.freeColour(colour), bot: false, joined: ++this.joins, lastSeen: now, timeouts: 0, wins: 0, gone: false });
 	}
 
 	addBot(hostId: number, now: number): void {
@@ -275,7 +271,14 @@ export class CopyWriterTable {
 		const name = BOT_NAMES.find((each) => !this.seats.some((seat) => seat.name === each));
 		if (!name) throw new CopyWriterRefusal('table_full');
 
-		this.seats.push({ userId: this.nextBotId--, name, look: BOT_LOOKS[Math.floor(this.random() * BOT_LOOKS.length)], bot: true, joined: ++this.joins, lastSeen: now, timeouts: 0, wins: 0, gone: false });
+		this.seats.push({ userId: this.nextBotId--, name, colour: this.freeColour(-1), bot: true, joined: ++this.joins, lastSeen: now, timeouts: 0, wins: 0, gone: false });
+	}
+
+	/** This colour if nobody at the table has it, else the first one nobody has. */
+	private freeColour(wanted: number): number {
+		const taken = new Set(this.seats.filter((seat) => !seat.gone).map((seat) => seat.colour));
+		if (wanted >= 0 && wanted <= 8 && !taken.has(wanted)) return wanted;
+		return COLOURS.find((colour) => !taken.has(colour)) ?? COLOURS[this.seats.length % COLOURS.length];
 	}
 
 	removeBot(hostId: number): void {
@@ -494,7 +497,7 @@ export class CopyWriterTable {
 			players: this.seats.map((seat, index) => ({
 				userId: seat.userId,
 				name: seat.name,
-				look: seat.look,
+				colour: seat.colour,
 				bot: seat.bot,
 				wins: seat.wins,
 				you: seat.userId === userId,
@@ -544,7 +547,7 @@ export class CopyWriterTables {
 			this.leave(user.id, now);
 			if (this.tables.size >= MAX_TABLES) throw new CopyWriterRefusal('too_many_tables');
 			const table = new CopyWriterTable(this.nextId++, typeof body.size === 'number' ? body.size : COPYWRITER_SEATS.default, this.random);
-			table.join(user.id, user.name, user.look, now);
+			table.join(user.id, user.name, user.colour, now);
 			this.tables.set(table.id, table);
 			this.tableOf.set(user.id, table.id);
 		} else if (action === 'join') {
@@ -554,7 +557,7 @@ export class CopyWriterTables {
 				if (table.state === 'playing') throw new CopyWriterRefusal('already_started');
 				if (table.summary().players >= table.size) throw new CopyWriterRefusal('table_full');
 				this.leave(user.id, now);
-				table.join(user.id, user.name, user.look, now);
+				table.join(user.id, user.name, user.colour, now);
 				this.tableOf.set(user.id, table.id);
 			}
 		} else if (action === 'leave') {

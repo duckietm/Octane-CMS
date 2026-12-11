@@ -1,9 +1,8 @@
 import { error, json } from '@sveltejs/kit';
 import { COPYWRITER_ACTIONS } from '#lib/games/lostMonkey.ts';
 import { env } from '#lib/server/env.ts';
-import { db } from '#lib/server/database.ts';
 import { CopyWriterRefusal } from '#lib/server/games/copyWriter.ts';
-import { copyWriterTables, gamesOn } from '#lib/server/games/index.ts';
+import { copyWriterTables, gamesOn, lostMonkeyIslands } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
@@ -22,20 +21,9 @@ const player = async (event: RequestEvent) => {
 	return user;
 };
 
-/** The look is read when a player sits down, not on every question. */
-const looks = new Map<number, { look: string; at: number }>();
-const lookOf = async (userId: number): Promise<string> => {
-	const known = looks.get(userId);
-	if (known && Date.now() - known.at < 60_000) return known.look;
-	const look = (await db().selectFrom('users').select('look').where('id', '=', userId).executeTakeFirst())?.look ?? '';
-	if (looks.size > 5000) looks.clear();
-	looks.set(userId, { look, at: Date.now() });
-	return look;
-};
-
 export const GET: RequestHandler = async (event) => {
 	const user = await player(event);
-	return json(copyWriterTables.view({ id: user.id, name: user.username, look: '' }, Date.now()), { headers: NO_STORE });
+	return json(copyWriterTables.view({ id: user.id, name: user.username, colour: -1 }, Date.now()), { headers: NO_STORE });
 };
 
 export const POST: RequestHandler = async (event) => {
@@ -48,7 +36,8 @@ export const POST: RequestHandler = async (event) => {
 	if (!action) error(400);
 
 	try {
-		const seat = { id: user.id, name: user.username, look: action === 'create' || action === 'join' ? await lookOf(user.id) : '' };
+		// The player's own monkey sits at the table: its colour is read when they sit down.
+		const seat = { id: user.id, name: user.username, colour: action === 'create' || action === 'join' ? await lostMonkeyIslands.colourOf(user.id, Date.now()) : -1 };
 		return json(copyWriterTables.act(seat, action, { tableId: body?.tableId, size: body?.size, keys: body?.keys }, Date.now()), { headers: NO_STORE });
 	} catch (refused) {
 		if (!(refused instanceof CopyWriterRefusal)) throw refused;

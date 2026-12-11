@@ -224,7 +224,7 @@ describe('Copy Writer tables', () => {
 	it('a host plays against robots to the end, and the game is counted once', () => {
 		const results: CopyWriterResult[] = [];
 		const tables = new CopyWriterTables(seeded(11), (result) => results.push(result));
-		const me = { id: 9, name: 'Me', look: '' };
+		const me = { id: 9, name: 'Me', colour: -1 };
 
 		let view = tables.act(me, 'create', { size: 3 }, NOW);
 		expect(view.table).toMatchObject({ host: true, size: 3, state: 'waiting' });
@@ -256,8 +256,8 @@ describe('Copy Writer tables', () => {
 
 	it('only the host starts; a player who goes away is taken out and the next one hosts', () => {
 		const tables = new CopyWriterTables(seeded());
-		const host = { id: 1, name: 'Host', look: '' };
-		const guest = { id: 2, name: 'Guest', look: '' };
+		const host = { id: 1, name: 'Host', colour: -1 };
+		const guest = { id: 2, name: 'Guest', colour: -1 };
 		const id = tables.act(host, 'create', {}, NOW).table!.id;
 
 		expect(tables.act(guest, 'join', { tableId: id }, NOW).table?.players).toHaveLength(2);
@@ -269,11 +269,24 @@ describe('Copy Writer tables', () => {
 		expect(view.table?.host).toBe(true);
 	});
 
+	it("every monkey at a table has its own colour: the player's own when it is free", () => {
+		const tables = new CopyWriterTables(seeded());
+		const first = { id: 1, name: 'First', colour: 7 };
+		const second = { id: 2, name: 'Second', colour: 7 };
+		const id = tables.act(first, 'create', { size: 5 }, NOW).table!.id;
+		tables.act(second, 'join', { tableId: id }, NOW);
+		tables.act(first, 'bot', {}, NOW);
+		const view = tables.act(first, 'bot', {}, NOW);
+		const colours = view.table!.players.map((player) => player.colour);
+		expect(colours[0]).toBe(7);
+		expect(new Set(colours).size).toBe(4);
+	});
+
 	it('somebody leaving in the middle of a game falls asleep, and the other wins', () => {
 		const results: CopyWriterResult[] = [];
 		const table = new CopyWriterTable(1, 2, seeded());
-		table.join(1, 'A', '', NOW);
-		table.join(2, 'B', '', NOW);
+		table.join(1, 'A', -1, NOW);
+		table.join(2, 'B', -1, NOW);
 		table.start(1, NOW);
 		table.leave(2, NOW + 10);
 		// The game is over: the other sees the results, and the one who left is gone when the next one starts.
