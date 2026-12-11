@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { sql } from 'kysely';
+import { sql, type Kysely, type Transaction } from 'kysely';
+import type { Database } from './db/schema';
 import { db } from './database';
 import { env } from './env';
 import { settings } from './settings';
@@ -38,6 +39,30 @@ export const clientPathAllowed = (path: string): boolean => {
 	} catch {
 		return false;
 	}
+};
+
+/** How long after a game login ticket was made a purchase still waits (the emulator may still be logging in). */
+export const LOGIN_GRACE_SECONDS = 60;
+
+/**
+ * Whether the player may be logging in to the hotel right now. The emulator reads the player's row (balance, rank)
+ * when the client logs in and only marks them online a moment later; a change written in between is written back
+ * over by the emulator: a purchase is undone (item and money kept), a gift lost. A login needs a ticket, and a new
+ * ticket waits for the caller's lock on the player row (take it with FOR UPDATE first): so while a ticket this site
+ * made is out, or one was made in the last minute, an offline player's row is not changed. `authTicket` is the
+ * player's users.auth_ticket, read under that lock.
+ */
+export const loginUnderway = async (trx: Transaction<Database> | Kysely<Database>, userId: number, authTicket: string): Promise<boolean> => {
+	const row = await trx
+		.selectFrom('octane_cms_sso_tickets')
+		.select(['ticket', 'issued_at'])
+		.where('user_id', '=', userId)
+		.executeTakeFirst()
+		.catch(() => undefined);
+	if (!row) return false;
+	// The ticket this site made is still on the player, or one was made a moment ago (the emulator may have cleared
+	// it on reading it, before it marks the player online). An old ticket of another site is cleared by the timer.
+	return (authTicket !== '' && authTicket === row.ticket) || Number(row.issued_at) > Math.floor(Date.now() / 1000) - LOGIN_GRACE_SECONDS;
 };
 
 /** Notes when a ticket was made (and whether the player was in the hotel then), for expireTickets. */
