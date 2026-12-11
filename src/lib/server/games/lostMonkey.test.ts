@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
-import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, JUNGLEJAM_BEST, jungleJamBeats } from '#lib/games/lostmonkey/rules.ts';
+import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, JUNGLEJAM_BEST, jungleJamBeats, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 import { CopyWriter, CopyWriterRefusal, CopyWriterTable, CopyWriterTables, type CopyWriterResult } from './copyWriter';
 
@@ -160,8 +161,9 @@ describe('Lost Monkey islands', () => {
 		expect(JUNGLEJAM_BEST).toBe(49_500);
 		expect(mostScore('junglejam', 64_000)).toBe(JUNGLEJAM_BEST);
 		expect(mostScore('junglejam', 31_250)).toBe(JUNGLEJAM_BEST / 2);
-		// Banana Drama is random: its bound, every thing a bunch as often as things ever show up for two minutes.
-		expect(BANANADRAMA_BEST).toBe(481 * 55);
+		// Banana Drama is random: its bound, every thing a bunch in a full crate (3 × 40) as often as things ever show up
+		// for two minutes.
+		expect(BANANADRAMA_BEST).toBe(401 * 120);
 	});
 
 
@@ -323,12 +325,15 @@ describe('Copy Writer tables', () => {
 	});
 });
 
-describe('the island sheet', () => {
-	it("island.json belongs to this lm-island.png: its version is the picture's sha1, and every frame lies inside it", () => {
-		const png = readFileSync('static/assets/games/lostmonkey/lm-island.png');
-		expect(createHash('sha1').update(png).digest('hex').startsWith(island.version)).toBe(true);
-		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([island.width, island.height]);
-		for (const [x, y, w, h] of Object.values(island.frames) as number[][]) expect(x >= 0 && y >= 0 && x + w <= island.width && y + h <= island.height).toBe(true);
+describe('the island sheets', () => {
+	it.each([
+		['island.json', 'lm-island.png', island],
+		['drama.json', 'lm-drama.png', drama]
+	])("%s belongs to this %s: its version is the picture's sha1, and every frame lies inside it", (_, picture, atlas) => {
+		const png = readFileSync(`static/assets/games/lostmonkey/${picture}`);
+		expect(createHash('sha1').update(png).digest('hex').startsWith(atlas.version)).toBe(true);
+		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([atlas.width, atlas.height]);
+		for (const [x, y, w, h] of Object.values(atlas.frames) as number[][]) expect(x >= 0 && y >= 0 && x + w <= atlas.width && y + h <= atlas.height).toBe(true);
 	});
 });
 
@@ -336,8 +341,9 @@ describe('Banana Drama', () => {
 	/** A game whose random numbers come from a list (then 0.5). */
 	const rigged = (...numbers: number[]) => new BananaDramaGame(() => numbers.shift() ?? 0.5);
 	const START = BANANADRAMA.startMs;
+	const put = (game: BananaDramaGame, cell: number, kind: BananaDramaKind, until = 999_999) => (game.cells[cell] = { id: cell, kind, from: 0, until });
 
-	it('things show up in the empty cells after the count down, and go again', () => {
+	it('things show up in the empty spots after the count down, and go again', () => {
 		const game = new BananaDramaGame(seeded(3));
 		game.advance(START - 100);
 		expect(game.cells.every((cell) => cell === null)).toBe(true);
@@ -349,41 +355,65 @@ describe('Banana Drama', () => {
 		for (const thing of shown) expect(thing!.until).toBeGreaterThan(game.played);
 	});
 
-	it('bananas fill the crate, twelve to a crate and a bonus; a bomb empties it; rotten ones cost points, never below nothing', () => {
-		const game = new BananaDramaGame(seeded(5));
-		const put = (kind: 'banana' | 'bunch' | 'rotten' | 'bomb' | 'snake' | 'hourglass') => {
-			game.advance(START + 1000);
-			game.cells[0] = { id: Math.random(), kind, from: 0, until: 999_999 };
-			return game.pick(0, START + 1000)!;
-		};
+	it('clicked things go in the crate, five at most; packing it counts them times the multiplier, a full crate gives time', () => {
+		const game = rigged();
+		game.advance(START + 1000);
+		expect(game.pack(START + 1000)).toBeNull();
 
-		expect(put('rotten')).toMatchObject({ points: 0 });
-		expect(put('banana')).toMatchObject({ points: 10, crate: false });
-		for (let n = 0; n < 3; n++) put('bunch');
-		expect(game.crate).toBe(10);
-		expect(put('bunch')).toMatchObject({ points: 130, crate: true });
-		expect([game.crate, game.crates, game.score]).toEqual([1, 1, 230]);
-		expect(put('rotten').points).toBe(-20);
-		put('banana');
-		expect(put('bomb')).toMatchObject({ kind: 'bomb', points: 0 });
-		expect([game.crate, game.crates]).toEqual([0, 1]);
+		for (const [cell, kind] of [[0, 'banana'], [1, 'bunch'], [2, 'green'], [3, 'rotten'], [4, 'hourglass']] as const) {
+			put(game, cell, kind);
+			expect(game.pick(cell, START + 1000)).toMatchObject({ action: 'pick', kind });
+		}
+		put(game, 5, 'banana');
+		expect(game.pick(5, START + 1000)).toMatchObject({ action: 'full' });
+		expect(game.cells[5]).not.toBeNull();
+
+		// (1 + 3 + 2 + 0 + 0) × 40, and three seconds for the full crate and three for the hourglass.
+		expect(game.pack(START + 1000)).toMatchObject({ action: 'pack', points: 240, timeMs: 6000, multiplier: 40 });
+		expect([game.score, game.packs, game.crate]).toEqual([240, 1, []]);
+		expect(game.left).toBe(BANANADRAMA.clockMs + 6000 - 1000);
+
+		// Two bananas: 2 × 12.
+		for (const cell of [5, 6]) put(game, cell, 'banana'), game.pick(cell, START + 1000);
+		expect(game.pack(START + 1000)).toMatchObject({ points: 24, timeMs: 0 });
+		expect(bananaDramaPack(['bunch', 'bunch', 'bunch', 'bunch', 'bunch'])).toBe(600);
 	});
 
-	it('hourglasses give time and snakes take it; the game ends when the clock runs out, or after two minutes', () => {
+	it('bombs and snakes are swiped away; clicked or left alone, a bomb takes time and a snake takes from the crate', () => {
 		const game = rigged();
-		const put = (kind: 'snake' | 'hourglass', at: number) => {
-			game.advance(at);
-			game.cells[4] = { id: at, kind, from: 0, until: 999_999 };
-			return game.pick(4, at)!;
-		};
+		game.advance(START + 1000);
+		put(game, 0, 'bomb');
+		put(game, 1, 'snake');
+		put(game, 2, 'banana');
+		expect(game.swipe(2, START + 1000)).toBeNull();
+		expect(game.swipe(0, START + 1000)).toMatchObject({ action: 'swipe', kind: 'bomb' });
+		expect(game.swipe(1, START + 1000)).toMatchObject({ action: 'swipe', kind: 'snake' });
+		expect(game.left).toBe(BANANADRAMA.clockMs - 1000);
 
-		expect(put('hourglass', START + 1000).timeMs).toBe(3000);
-		expect(game.left).toBe(BANANADRAMA.clockMs + 3000 - 1000);
-		expect(put('snake', START + 2000).timeMs).toBe(-5000);
-		game.advance(START + BANANADRAMA.clockMs - 2001);
+		game.pick(2, START + 1000);
+		put(game, 0, 'bomb');
+		put(game, 1, 'snake');
+		expect(game.pick(1, START + 1000)).toMatchObject({ action: 'bite', took: 'banana' });
+		expect(game.crate).toEqual([]);
+		expect(game.pick(0, START + 1000)).toMatchObject({ action: 'boom', timeMs: -2000 });
+		expect(game.left).toBe(BANANADRAMA.clockMs - 3000);
+
+		put(game, 3, 'bomb', 2000);
+		put(game, 4, 'snake', 2000);
+		const effects = game.advance(START + 2000);
+		expect(effects.map((effect) => effect.action)).toEqual(['boom', 'bite']);
+		expect(effects[1].took).toBeUndefined();
+		expect(game.left).toBe(BANANADRAMA.clockMs - 2000 - 4000);
+	});
+
+	it('the game ends when the clock runs out, or after two minutes', () => {
+		// (Only bananas show up: nothing takes time.)
+		const game = new BananaDramaGame(() => 0);
+		game.advance(START + BANANADRAMA.clockMs - 1);
 		expect(game.ended).toBe(false);
-		game.advance(START + BANANADRAMA.clockMs - 2000);
+		game.advance(START + BANANADRAMA.clockMs);
 		expect(game.ended).toBe(true);
+		put(game, 0, 'banana');
 		expect(game.pick(0, START + BANANADRAMA.clockMs)).toBeNull();
 
 		const long = rigged();
@@ -392,11 +422,12 @@ describe('Banana Drama', () => {
 		expect(long.ended).toBe(true);
 	});
 
-	it('an empty cell does nothing', () => {
+	it('an empty spot does nothing', () => {
 		const game = rigged();
 		game.advance(START + 100);
 		const empty = game.cells.findIndex((cell) => cell === null);
 		expect(game.pick(empty, START + 100)).toBeNull();
+		expect(game.swipe(empty, START + 100)).toBeNull();
 		expect(game.score).toBe(0);
 	});
 });

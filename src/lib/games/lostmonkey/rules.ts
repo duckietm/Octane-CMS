@@ -45,47 +45,58 @@ export const jungleJamPoints = (offMs: number, streak: number) => (Math.abs(offM
 /** Every ball hit perfectly. */
 export const JUNGLEJAM_BEST = jungleJamBeats().reduce((total, _, index) => total + jungleJamPoints(0, index + 1), 0);
 
-// ---- Banana Drama: things show up on a field of nine; click the good bananas to fill crates, before the time runs out
+// ---- Banana Drama: things show up on the nine spots of a tree stump. Click the bananas and the hourglasses into the
+// crate, then click the crate (or Space) to pack it: five things and the most points, a full crate gives time too.
+// Swipe the snakes and the bombs away (move over them) without clicking them: a bomb left alone blows up (time lost),
+// a snake left alone bites (it takes the last thing from the crate).
 
 export const BANANADRAMA = {
 	startMs: 2500,
-	/** The time on the clock at the start; hourglasses add to it, snakes take from it. */
-	clockMs: 40_000,
+	/** The time on the clock at the start; packing adds to it, bombs take from it. */
+	clockMs: 45_000,
 	/** A game never lasts longer than this, whatever the clock says. */
 	longestMs: 120_000,
-	/** What an hourglass gives and a snake takes. */
+	/** What a full crate gives, what each hourglass packed gives and what a bomb takes. */
+	fullMs: 3000,
 	hourglassMs: 3000,
-	snakeMs: 5000,
-	/** Bananas in a full crate, and what a full crate is worth. */
-	crate: 12,
-	crateBonus: 100,
+	bombMs: 2000,
+	/** Things in a full crate, and the multiplier of a crate packed with so many things (0 to 5). */
+	crate: 5,
+	multipliers: [0, 5, 12, 20, 28, 40],
 	cells: 9,
-	/** Things show up at most this often (the gap shrinks to it as the game goes on). */
-	shortestGapMs: 250
+	/** Things show up at most this often (the gap shrinks towards it as the game goes on). */
+	shortestGapMs: 300
 };
 
-export type BananaDramaKind = 'banana' | 'bunch' | 'rotten' | 'bomb' | 'snake' | 'hourglass';
+export type BananaDramaKind = 'banana' | 'bunch' | 'green' | 'rotten' | 'hourglass' | 'bomb' | 'snake';
 
-/** Each thing: its points, the bananas it puts in the crate, and how often it shows up at the start and after a minute. */
-export const BANANADRAMA_THINGS: Record<BananaDramaKind, { points: number; bananas: number; early: number; late: number }> = {
-	banana: { points: 10, bananas: 1, early: 38, late: 30 },
-	bunch: { points: 30, bananas: 3, early: 12, late: 10 },
-	rotten: { points: -20, bananas: 0, early: 15, late: 21 },
-	bomb: { points: 0, bananas: 0, early: 10, late: 16 },
-	snake: { points: 0, bananas: 0, early: 9, late: 15 },
-	hourglass: { points: 0, bananas: 0, early: 8, late: 5 }
+/**
+ * Each thing: what it is worth in a packed crate, how long it stays (ms) and how often it shows up at the start and
+ * after a minute. Bombs and snakes are not for the crate: their time is the fuse, or the snake's patience.
+ */
+export const BANANADRAMA_THINGS: Record<BananaDramaKind, { value: number; lifeMs: number; early: number; late: number }> = {
+	banana: { value: 1, lifeMs: 12_000, early: 34, late: 28 },
+	bunch: { value: 3, lifeMs: 8000, early: 8, late: 7 },
+	green: { value: 2, lifeMs: 10_000, early: 8, late: 7 },
+	rotten: { value: 0, lifeMs: 2500, early: 12, late: 14 },
+	hourglass: { value: 0, lifeMs: 4000, early: 6, late: 5 },
+	bomb: { value: 0, lifeMs: 2200, early: 16, late: 20 },
+	snake: { value: 0, lifeMs: 2200, early: 16, late: 20 }
 };
 
 const KINDS = Object.keys(BANANADRAMA_THINGS) as BananaDramaKind[];
+
+/** Bombs and snakes: swiped away, never clicked. */
+export const bananaDramaDanger = (kind: BananaDramaKind) => kind === 'bomb' || kind === 'snake';
 
 /** How far into the game (0 to 1, a minute in). */
 const progressAt = (playedMs: number) => Math.max(0, Math.min(1, playedMs / 60_000));
 
 /** The time before the next thing shows up; random from 0 to 1. */
-export const bananaDramaGap = (playedMs: number, random: number) => Math.max(BANANADRAMA.shortestGapMs, 450 - 200 * progressAt(playedMs)) * (1 + 0.5 * random);
+export const bananaDramaGap = (playedMs: number, random: number) => Math.max(BANANADRAMA.shortestGapMs, (950 - 450 * progressAt(playedMs)) * (0.7 + 0.6 * random));
 
-/** How long a thing stays. */
-export const bananaDramaLife = (playedMs: number) => Math.max(2000, 4200 - 2200 * progressAt(playedMs));
+/** How long a thing stays (bombs and snakes wait less as the game goes on). */
+export const bananaDramaLife = (kind: BananaDramaKind, playedMs: number) => BANANADRAMA_THINGS[kind].lifeMs * (bananaDramaDanger(kind) ? 1 - 0.3 * progressAt(playedMs) : 1);
 
 /** The kind of the next thing; random from 0 to 1. */
 export const bananaDramaKind = (playedMs: number, random: number): BananaDramaKind => {
@@ -99,6 +110,9 @@ export const bananaDramaKind = (playedMs: number, random: number): BananaDramaKi
 	return 'banana';
 };
 
+/** The points of a crate packed with these things. */
+export const bananaDramaPack = (crate: BananaDramaKind[]) => crate.reduce((sum, kind) => sum + BANANADRAMA_THINGS[kind].value, 0) * BANANADRAMA.multipliers[Math.min(crate.length, BANANADRAMA.crate)];
+
 export interface BananaDramaThing {
 	id: number;
 	kind: BananaDramaKind;
@@ -107,31 +121,39 @@ export interface BananaDramaThing {
 	until: number;
 }
 
-/** What a click did, for the page to show. */
+/**
+ * What happened, for the page to show: a thing put in the crate (pick), not put in a full crate (full), swiped away,
+ * a bomb blown up (boom), a snake's bite (bite, with the thing it took), the crate packed (pack, cell -1).
+ */
+export type BananaDramaAction = 'pick' | 'full' | 'swipe' | 'boom' | 'bite' | 'pack';
+
 export interface BananaDramaEffect {
 	id: number;
 	cell: number;
 	kind: BananaDramaKind;
+	action: BananaDramaAction;
 	at: number;
 	points: number;
 	timeMs: number;
-	/** A crate filled up with this click. */
-	crate: boolean;
+	/** The crate's multiplier (pack), or the thing a snake took from the crate (bite). */
+	multiplier?: number;
+	took?: BananaDramaKind;
 }
 
 /** A game of Banana Drama, played on the page (the times are ms since the game was opened, the count down included). */
 export class BananaDramaGame {
 	cells: (BananaDramaThing | null)[] = Array.from({ length: BANANADRAMA.cells }, () => null);
+	/** The things in the crate, in the order they went in. */
+	crate: BananaDramaKind[] = [];
 	score = 0;
-	/** Bananas in the crate being filled, and the crates filled. */
-	crate = 0;
-	crates = 0;
-	/** Time added (hourglasses) and taken (snakes). */
+	packs = 0;
+	/** Time added (packing) and taken (bombs). */
 	bonusMs = 0;
 	played = 0;
 	ended = false;
 	private next = 0;
 	private ids = 0;
+	private effects = 0;
 
 	constructor(private readonly random: () => number = Math.random) {}
 
@@ -140,66 +162,99 @@ export class BananaDramaGame {
 		return Math.max(0, BANANADRAMA.clockMs + this.bonusMs - this.played);
 	}
 
-	/** The game moves on to this time: things show up and go, the clock runs. */
-	advance(at: number): void {
-		if (this.ended) return;
+	private effect(cell: number, kind: BananaDramaKind, action: BananaDramaAction, at: number, more: Partial<BananaDramaEffect> = {}): BananaDramaEffect {
+		return { id: ++this.effects, cell, kind, action, at, points: 0, timeMs: 0, ...more };
+	}
+
+	private boom(cell: number, at: number): BananaDramaEffect {
+		this.cells[cell] = null;
+		this.bonusMs -= BANANADRAMA.bombMs;
+		return this.effect(cell, 'bomb', 'boom', at, { timeMs: -BANANADRAMA.bombMs });
+	}
+
+	private bite(cell: number, at: number): BananaDramaEffect {
+		this.cells[cell] = null;
+		return this.effect(cell, 'snake', 'bite', at, { took: this.crate.pop() });
+	}
+
+	private check(): void {
+		if (this.left <= 0 || this.played >= BANANADRAMA.longestMs) this.ended = true;
+	}
+
+	/** The game moves on to this time: things show up and go (bombs blow up, snakes bite), the clock runs. */
+	advance(at: number): BananaDramaEffect[] {
+		if (this.ended) return [];
 		this.played = Math.max(0, at - BANANADRAMA.startMs);
+		const effects: BananaDramaEffect[] = [];
 
 		for (let cell = 0; cell < this.cells.length; cell++) {
 			const thing = this.cells[cell];
-			if (thing && thing.until <= this.played) this.cells[cell] = null;
+			if (!thing || thing.until > this.played) continue;
+			if (thing.kind === 'bomb') effects.push(this.boom(cell, at));
+			else if (thing.kind === 'snake') effects.push(this.bite(cell, at));
+			else this.cells[cell] = null;
 		}
 
 		while (this.played >= this.next && at >= BANANADRAMA.startMs) {
 			const empty = this.cells.flatMap((thing, cell) => (thing ? [] : [cell]));
+			const kind = bananaDramaKind(this.next, this.random());
+			const until = this.next + bananaDramaLife(kind, this.next);
 			// (After a pause of the page, the things that would have come and gone meanwhile are skipped.)
-			if (empty.length && this.next + bananaDramaLife(this.next) > this.played) {
-				const cell = empty[Math.floor(this.random() * empty.length)];
-				this.cells[cell] = { id: ++this.ids, kind: bananaDramaKind(this.next, this.random()), from: this.next, until: this.next + bananaDramaLife(this.next) };
-			}
+			if (empty.length && until > this.played) this.cells[empty[Math.floor(this.random() * empty.length)]] = { id: ++this.ids, kind, from: this.next, until };
 			this.next += bananaDramaGap(this.next, this.random());
 		}
 
-		if (this.left <= 0 || this.played >= BANANADRAMA.longestMs) this.ended = true;
+		this.check();
+		return effects;
 	}
 
-	/** A click on a cell: what it did, or null for an empty cell. */
+	/** A click on a spot: what it did, or null for an empty spot. */
 	pick(cell: number, at: number): BananaDramaEffect | null {
-		this.advance(at);
+		if (this.ended) return null;
 		const thing = this.cells[cell];
-		if (this.ended || !thing || thing.from > this.played) return null;
-		this.cells[cell] = null;
+		if (!thing || thing.from > this.played) return null;
 
-		const rule = BANANADRAMA_THINGS[thing.kind];
-		const before = this.score;
-		let timeMs = 0;
-		let crate = false;
-
-		this.score = Math.max(0, this.score + rule.points);
-		this.crate += rule.bananas;
-		if (this.crate >= BANANADRAMA.crate) {
-			this.crate -= BANANADRAMA.crate;
-			this.crates++;
-			this.score += BANANADRAMA.crateBonus;
-			crate = true;
+		let effect: BananaDramaEffect;
+		if (thing.kind === 'bomb') effect = this.boom(cell, at);
+		else if (thing.kind === 'snake') effect = this.bite(cell, at);
+		else if (this.crate.length >= BANANADRAMA.crate) return this.effect(cell, thing.kind, 'full', at);
+		else {
+			this.cells[cell] = null;
+			this.crate.push(thing.kind);
+			effect = this.effect(cell, thing.kind, 'pick', at);
 		}
-		if (thing.kind === 'bomb') this.crate = 0;
-		if (thing.kind === 'hourglass') timeMs = BANANADRAMA.hourglassMs;
-		if (thing.kind === 'snake') timeMs = -BANANADRAMA.snakeMs;
-		this.bonusMs += timeMs;
-		if (this.left <= 0) this.ended = true;
+		this.check();
+		return effect;
+	}
 
-		return { id: thing.id, cell, kind: thing.kind, at, points: this.score - before, timeMs, crate };
+	/** The pointer went over a spot: a bomb or a snake there is swiped away. */
+	swipe(cell: number, at: number): BananaDramaEffect | null {
+		const thing = this.cells[cell];
+		if (this.ended || !thing || thing.from > this.played || !bananaDramaDanger(thing.kind)) return null;
+		this.cells[cell] = null;
+		return this.effect(cell, thing.kind, 'swipe', at);
+	}
+
+	/** The crate is packed: its points, and time for a full crate and for each hourglass in it. */
+	pack(at: number): BananaDramaEffect | null {
+		if (this.ended || !this.crate.length) return null;
+		const points = bananaDramaPack(this.crate);
+		const timeMs = (this.crate.length >= BANANADRAMA.crate ? BANANADRAMA.fullMs : 0) + this.crate.filter((kind) => kind === 'hourglass').length * BANANADRAMA.hourglassMs;
+		const effect = this.effect(-1, this.crate[0], 'pack', at, { points, timeMs, multiplier: BANANADRAMA.multipliers[Math.min(this.crate.length, BANANADRAMA.crate)] });
+		this.crate = [];
+		this.packs++;
+		this.score += points;
+		this.bonusMs += timeMs;
+		return effect;
 	}
 }
 
 /**
  * More than a game can give: something shows up as often as the game ever lets it, for the longest game, and every one
- * is a bunch (30 points and a quarter of a full crate's bonus).
+ * goes in a full crate as a bunch (the most a thing is worth, times the most a crate is multiplied).
  */
-export const BANANADRAMA_BEST = Math.ceil(
-	(Math.floor(BANANADRAMA.longestMs / BANANADRAMA.shortestGapMs) + 1) * (BANANADRAMA_THINGS.bunch.points + (BANANADRAMA_THINGS.bunch.bananas / BANANADRAMA.crate) * BANANADRAMA.crateBonus)
-);
+export const BANANADRAMA_BEST =
+	(Math.floor(BANANADRAMA.longestMs / BANANADRAMA.shortestGapMs) + 1) * Math.max(...KINDS.map((kind) => BANANADRAMA_THINGS[kind].value)) * BANANADRAMA.multipliers[BANANADRAMA.crate];
 
 /** The best score of each game, and how long a whole game lasts. */
 export const ISLAND_GAMES = {

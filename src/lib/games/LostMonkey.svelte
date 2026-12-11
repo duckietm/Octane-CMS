@@ -350,7 +350,7 @@
 	{:else if screen === 'junglejam'}
 		<div class="lm-stage"><JungleJam bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
 	{:else if screen === 'bananadrama'}
-		<div class="lm-stage"><BananaDrama bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} colour={island?.colour ?? 0} onend={endGame} /></div>
+		<div class="lm-stage"><BananaDrama bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
 	{:else}
 		<div class="lm-stage"><CopyWriter {sheet} {assets} zoom={gameZoom} {t} {shown} onleave={() => (screen = 'island')} /></div>
 	{/if}
