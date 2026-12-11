@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '../db/schema';
 import { ipBucket } from '../ratelimit';
+import { matchesFilter, plainWord } from '../wordFilter';
 import { db, now } from '../database';
 import { setting, settings } from '../settings';
 
@@ -89,9 +90,7 @@ export const validateRegistration = (input: RegistrationInput, usernamePattern: 
 export const containsFilteredWord = async (value: string): Promise<boolean> => {
 	if ((await setting('website_wordfilter_enabled')) !== '1') return false;
 
-	const lower = value.toLowerCase();
-
-	return (await filteredWords()).some((word) => lower.includes(word));
+	return matchesFilter(value, await filteredWords());
 };
 
 /** The word filter, read at most once a minute (every message, tag and note is checked against it; a change in
@@ -103,7 +102,7 @@ const filteredWords = (): Promise<string[]> => {
 			.selectFrom('website_wordfilter')
 			.select('word')
 			.execute()
-			.then((rows) => rows.map(({ word }) => word.toLowerCase()).filter((word) => word !== ''));
+			.then((rows) => rows.map(({ word }) => plainWord(word)).filter((word) => word !== ''));
 		wordCache = { at: Date.now(), words };
 		words.catch(() => (wordCache = null));
 	}
