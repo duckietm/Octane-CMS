@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import PATTERNS from './junglejam.json';
+	import { JUNGLEJAM, jungleJamBeats, jungleJamMultiplier, jungleJamPoints } from './rules';
 	import type { Translate } from '#lib/i18n.ts';
 	import type { LostMonkeySheet } from './sheet';
 
@@ -16,10 +16,7 @@
 	const H = 640;
 	const LANES = [210, 390, 570, 750];
 	const HEAD_Y = 470;
-	const GAME_MS = 60_000;
-	const START_MS = 2500;
-	const PERFECT_MS = 90;
-	const GOOD_MS = 190;
+	const { gameMs: GAME_MS, startMs: START_MS, goodMs: GOOD_MS } = JUNGLEJAM;
 	const KEYS: Record<string, number> = { d: 0, f: 1, j: 2, k: 3, '1': 0, '2': 1, '3': 2, '4': 3, arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3 };
 
 	interface Ball {
@@ -29,33 +26,11 @@
 		missed: boolean;
 	}
 
-	/** The beats of a game: the patterns one after the other, the tempo rising from 95 to 160 beats a minute. */
-	const schedule = (): Ball[] => {
-		const patterns = PATTERNS as string[][];
-		const balls: Ball[] = [];
-		let time = START_MS;
-		let index = 0;
-
-		while (time < GAME_MS + START_MS - 1500) {
-			const progress = (time - START_MS) / GAME_MS;
-			const pattern = patterns[Math.min(patterns.length - 1, Math.floor(progress * patterns.length * 0.6) + (index % 4))] ?? ['1', '2', '3', '4'];
-			const beat = 60_000 / (95 + 65 * progress);
-
-			for (const step of pattern) {
-				for (const lane of step) if (lane !== '0') balls.push({ lane: Number(lane) - 1, at: time, hit: false, missed: false });
-				time += beat;
-			}
-			index++;
-		}
-
-		return balls;
-	};
-
 	// The game itself, out of Svelte's reach; what is drawn is worked out from it every frame (now).
-	const game = { start: performance.now(), balls: schedule(), score: 0, streak: 0, splashes: [] as { lane: number; at: number; good: boolean }[], ended: false };
+	const game = { start: performance.now(), balls: jungleJamBeats().map((beat): Ball => ({ ...beat, hit: false, missed: false })), score: 0, streak: 0, splashes: [] as { lane: number; at: number; good: boolean }[], ended: false };
 	let now = $state(0);
 
-	const multiplier = () => Math.min(4, 1 + Math.floor(game.streak / 10));
+	const multiplier = () => jungleJamMultiplier(game.streak);
 
 	const hit = (lane: number) => {
 		const at = performance.now() - game.start;
@@ -69,7 +44,7 @@
 		if (best) {
 			best.hit = true;
 			game.streak++;
-			game.score += (Math.abs(best.at - at) <= PERFECT_MS ? 100 : 50) * multiplier();
+			game.score += jungleJamPoints(best.at - at, game.streak);
 			game.splashes.push({ lane, at, good: true });
 		} else {
 			game.streak = 0;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_COINS, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
+import { BANANADRAMA_BEST, JUNGLEJAM_BEST, jungleJamBeats } from '#lib/games/lostmonkey/rules.ts';
+import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 import { CopyWriter, CopyWriterRefusal, CopyWriterTable, CopyWriterTables, type CopyWriterResult } from './copyWriter';
 
 const NOW = 1_000_000_000;
@@ -125,11 +126,22 @@ describe('Lost Monkey islands', () => {
 		expect((await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).coinsWon).toBe(0);
 		expect(islands.playing()).toBe(0);
 
-		// Twenty seconds: at most 2400 points.
+		// Twenty seconds of Banana Drama's 77.5: at most that part of its best score.
 		await islands.act(1, 'play', { game: 'bananadrama' }, NOW + 10_000);
 		const view = await islands.act(1, 'score', { score: 99_999 }, NOW + 30_000);
-		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: 2400, won: true }]);
+		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / 77_500), won: true }]);
 		expect(view.coinsWon).toBe(80);
+	});
+
+	it("each game's best score: a whole Jungle Jam played perfectly counts in full, never more", () => {
+		// 138 balls, each 100 points times the streak's multiplier (up to four times).
+		expect(jungleJamBeats()).toHaveLength(138);
+		expect(JUNGLEJAM_BEST).toBe(49_500);
+		expect(mostScore('junglejam', 64_000)).toBe(JUNGLEJAM_BEST);
+		expect(mostScore('junglejam', 31_250)).toBe(JUNGLEJAM_BEST / 2);
+		// Banana Drama is random: its bound is above any game played (about 10 650 at best).
+		expect(BANANADRAMA_BEST).toBeGreaterThan(11_000);
+		expect(BANANADRAMA_BEST).toBeLessThan(20_000);
 	});
 
 	it('a tired monkey does not play', async () => {

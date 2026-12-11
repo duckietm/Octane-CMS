@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Translate } from '#lib/i18n.ts';
+	import { BANANADRAMA, bananaDramaGap, bananaDramaPoints } from './rules';
 	import type { LostMonkeySheet } from './sheet';
 
 	/**
@@ -15,9 +16,7 @@
 	const H = 640;
 	const CRATE_Y = 600;
 	const CRATE_HALF = 46;
-	const GAME_MS = 75_000;
-	const START_MS = 2500;
-	const LIVES = 3;
+	const { gameMs: GAME_MS, startMs: START_MS, lives: LIVES } = BANANADRAMA;
 
 	interface Item {
 		id: number;
@@ -55,7 +54,7 @@
 
 			if (at >= game.next && at < GAME_MS + START_MS && !game.ended) {
 				game.items.push({ id: ++game.ids, x: 70 + Math.random() * (W - 140), y: -40, speed: 210 + 330 * progress + Math.random() * 60, bomb: Math.random() < 0.18 + 0.17 * progress, done: false });
-				game.next = at + Math.max(330, 900 - 560 * progress) * (0.7 + Math.random() * 0.6);
+				game.next = at + bananaDramaGap(progress, Math.random());
 			}
 
 			for (const item of game.items) {
@@ -70,7 +69,7 @@
 						game.booms.push({ x: game.crate, at });
 					} else {
 						game.streak++;
-						game.score += 10 * Math.min(10, game.streak);
+						game.score += bananaDramaPoints(game.streak);
 					}
 				} else if (item.y > H + 40) {
 					item.done = true;

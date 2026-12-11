@@ -1,3 +1,4 @@
+import { ISLAND_GAMES } from '#lib/games/lostmonkey/rules.ts';
 import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView } from '#lib/games/lostMonkey.ts';
 
 /**
@@ -323,11 +324,19 @@ export interface LostMonkeyScore {
 	won: boolean;
 }
 
-/** The shortest and longest game that counts, the score that counts as a win, and the fastest a score may grow. */
+/** The shortest and longest game that counts, and the score that counts as a win. */
 const SHORTEST_MS = 15_000;
 const LONGEST_MS = 10 * 60_000;
 export const WIN_SCORE = 1500;
-const MOST_A_SECOND = 120;
+
+/**
+ * The most a game played this long can give: the game's best score, in proportion for a game stopped early (the time
+ * on the server is a little longer than on the page, which only gives some room).
+ */
+export const mostScore = (game: LostMonkeyGame, playedMs: number): number => {
+	const rules = ISLAND_GAMES[game];
+	return Math.ceil(rules.best * Math.min(1, playedMs / rules.ms));
+};
 /** The islands kept in memory at most (the oldest go first: they are in the database). */
 const KEPT = 2000;
 
@@ -430,7 +439,7 @@ export class LostMonkeyIslands {
 		const played = now - play.at;
 		if (played < SHORTEST_MS || played > LONGEST_MS) return 0;
 
-		const score = Math.min(Math.max(0, intOf(body, 'score')), Math.floor(played / 1000) * MOST_A_SECOND);
+		const score = Math.min(Math.max(0, intOf(body, 'score')), mostScore(play.game, played));
 		this.onScore({ userId, game: play.game, score, won: score >= WIN_SCORE });
 		return island.reward(score, day);
 	}
