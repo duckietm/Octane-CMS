@@ -636,7 +636,7 @@
 	position: absolute;
 	top: 0;
 	width: 116px;
-	height: 500px;
+	height: 530px;
 	background: linear-gradient(transparent, rgb(255 255 160 / 0.18));
 }
 
@@ -653,13 +653,19 @@
 	translate: 0 4px;
 }
 
+/* Each drum's key, on the front of the drum (clear of the balls landing on its head). */
 .lm-jam__keys span {
 	position: absolute;
-	bottom: 160px;
+	bottom: 34px;
+	min-width: 28px;
+	padding: 1px 6px;
+	border-radius: 6px;
+	background: rgb(0 0 0 / 0.55);
 	color: #ffffff;
 	font-size: 18px;
 	font-weight: 700;
-	text-shadow: 0 2px 0 #000000;
+	text-align: center;
+	pointer-events: none;
 	transform: translateX(-50%);
 }
 

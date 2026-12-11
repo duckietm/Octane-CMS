@@ -15,8 +15,11 @@
 	const W = 960;
 	const H = 640;
 	const LANES = [210, 390, 570, 750];
-	const HEAD_Y = 470;
+	/** Where a ball lands: the middle of a drum's head (the drums stand on the bottom edge, 153 high). */
+	const HEAD_Y = 502;
 	const { gameMs: GAME_MS, startMs: START_MS, goodMs: GOOD_MS } = JUNGLEJAM;
+	/** The help stays up for the count down and the first seconds. */
+	const HELP_MS = START_MS + 4000;
 	const KEYS: Record<string, number> = { d: 0, f: 1, j: 2, k: 3, '1': 0, '2': 1, '3': 2, '4': 3, arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3 };
 
 	interface Ball {
@@ -134,6 +137,6 @@
 			{#each ['D', 'F', 'J', 'K'] as key, lane (key)}<span style="left: {LANES[lane]}px">{key}</span>{/each}
 		</div>
 		{#if now < START_MS}<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>{/if}
-		<span class="lm-game__help">{t('Hit the drums (D F J K, or click them) when the balls land on them!')}</span>
+		{#if now < HELP_MS}<span class="lm-game__help">{t('Hit the drums (D F J K, or click them) when the balls land on them!')}</span>{/if}
 	</div>
 </div>
