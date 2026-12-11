@@ -7,7 +7,8 @@
 	/**
 	 * Copy Writer, one of Lost Monkey's games: a row of letters on the paper, typed in order on the typewriter's keys
 	 * (the keyboard, or a click on the keys). A row typed gives its points (more for a series of good rows) and time
-	 * back; a mistake costs time, ends the series and brings a new row. The game ends when the clock runs out.
+	 * back; a mistake costs time, ends the series and brings a new row. There is no count down: the clock runs as the
+	 * game opens, the hint under the paper shows for its first seconds. The game ends when the clock runs out.
 	 */
 	let { sheet, assets, zoom, t, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; onend: (score: number) => void } = $props();
 
@@ -23,7 +24,7 @@
 	const KEYS_Y = 518;
 	/** Each letter's colour on the paper, the colour of its key. */
 	const INK: Record<string, string> = { X: '#1f7590', Y: '#d0481a', Z: '#d49b12', A: '#3c9a1c', B: '#c0306a' };
-	const { startMs: START_MS, clockMs: CLOCK_MS, letters: LETTERS } = COPYWRITER;
+	const { startMs: START_MS, hintMs: HINT_MS, clockMs: CLOCK_MS, letters: LETTERS } = COPYWRITER;
 	const EFFECT_MS = 900;
 
 	const game = new CopyWriterGame();
@@ -85,7 +86,6 @@
 	const score = $derived(now >= 0 ? game.score : 0);
 	const left = $derived(now >= 0 ? game.left : CLOCK_MS);
 	const series = $derived(now >= 0 ? game.series : 0);
-	const rows = $derived(now >= 0 ? game.rows : 0);
 	/** The key last pressed goes down a moment. */
 	const down = $derived(shown.find((effect) => effect.age < 140)?.letter ?? '');
 	/** A mistake shakes the paper. */
@@ -108,7 +108,7 @@
 				<span class={['lm-cw__letter', each.done && 'is-done', each.next && 'is-next']} style="left: {letterX(each.index, row.length) - PAPER.x}px; top: {ROW.y - PAPER.y}px; --ink: {INK[each.letter]}">{each.letter}</span>
 			{/each}
 		</div>
-		{#if now >= START_MS && now < START_MS + 6000 && !rows}<span class="lm-cw__hint">{t('Type the letters in order (keyboard or mouse)')}</span>{/if}
+		{#if now < START_MS + HINT_MS}<span class="lm-cw__hint">{t('Type the letters in order (keyboard or mouse)')}</span>{/if}
 		{#if series >= 2}<span class="lm-cw__series">{t('Series x:n', { n: series })}</span>{/if}
 
 		<!-- The typewriter's keys. -->
@@ -131,6 +131,5 @@
 			{/if}
 		{/each}
 
-		{#if now < START_MS}<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>{/if}
 	</div>
 </div>

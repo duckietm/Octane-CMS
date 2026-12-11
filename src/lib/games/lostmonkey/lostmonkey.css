@@ -769,6 +769,8 @@
 	position: absolute;
 	color: #1a1a1a;
 	font: 900 40px/1 'Courier New', Courier, monospace;
+	/* As heavy as the client's letters (Courier New's bold alone is thin). */
+	-webkit-text-stroke: 1.5px currentColor;
 	transform: translate(-50%, -50%);
 }
 
@@ -785,7 +787,7 @@
 	right: 0;
 	bottom: -8px;
 	left: 0;
-	height: 3px;
+	height: 4px;
 	background: var(--ink);
 	content: '';
 }

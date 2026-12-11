@@ -370,7 +370,10 @@ export const BANANADRAMA_BEST =
 // ---- Copy Writer: type the row of letters on the paper, in order, on the typewriter's keys, before the time runs out
 
 export const COPYWRITER = {
-	startMs: 2500,
+	/** No count down: the row is on the paper and the clock runs as the game opens (as in the hotel client). */
+	startMs: 0,
+	/** How long the hint under the paper shows at the start. */
+	hintMs: 2500,
 	/** The time on the clock at the start, and the most it ever shows. */
 	clockMs: 40_000,
 	/** A game never lasts longer than this, whatever the clock says. */
