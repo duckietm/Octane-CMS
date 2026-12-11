@@ -68,10 +68,9 @@ Behind Cloudflare most of this is already done: without a cache time Cloudflare 
 - **Files**: images, icons and the game page scripts are bundled (`static/assets`). Uploads live in `STORAGE_DIR`
   (`storage/`, served as `/storage/...`).
 - **Games** (Theme settings → Games): *Fast Food*, ported from the hotel's own game (Polaris `FastFoodMatch`, Octane
-  `FastFoodView`), and *Plate Drop*. Both run on this server (`src/lib/server/games/`); their pictures and sounds are in
+  `FastFoodView`). It runs on this server (`src/lib/server/games/`); its pictures and sounds are in
   `static/assets/games/fastfood/` (`sprites.png` with its atlas `sprites.json`: `{ "image"?, "width", "height",
-  "frames": { "name": [x, y, w, h, regX, regY] } }`). Plate Drop uses the same sheet and falls back to its own drawing
-  for any frame the sheet lacks. Scores: `octane_cms_game_scores`.
+  "frames": { "name": [x, y, w, h, regX, regY] } }`). Scores: `octane_cms_game_scores`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

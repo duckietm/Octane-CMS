@@ -906,7 +906,7 @@ export const MIGRATIONS: Migration[] = [
 	{
 		id: 51,
 		name: 'game scores',
-		// The games of the Games page (Plate Drop, ...): per player and game how often they played and won.
+		// The games of the Games page (Fast Food, ...): per player and game how often they played and won.
 		up: async (db) => {
 			await run(db, `CREATE TABLE IF NOT EXISTS octane_cms_game_scores (
 				game VARCHAR(32) NOT NULL,

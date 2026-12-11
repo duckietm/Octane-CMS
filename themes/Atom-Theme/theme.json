@@ -58,7 +58,7 @@
 			"label": "Games",
 			"type": "toggle",
 			"default": "1",
-			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Plate Drop). Off: the pages are not there and the links are hidden."
+			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Fast Food). Off: the pages are not there and the links are hidden."
 		},
 		{
 			"key": "achievements",

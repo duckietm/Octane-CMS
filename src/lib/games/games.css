@@ -1,4 +1,4 @@
-/* The games pages (Games.svelte, GamePlateDrop.svelte): their own look, the same in every theme and in the game client's window. */
+/* The games pages (Games.svelte, GameFastFood.svelte): their own look, the same in every theme and in the game client's window. */
 .gm {
 	grid-column: 1 / -1;
 	width: 100%;

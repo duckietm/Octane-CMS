@@ -3,16 +3,9 @@ import { db } from '../database';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
-import { plateDropTables } from './plateDrop';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
-	{
-		key: 'plate-drop',
-		name: 'Plate Drop',
-		players: '2-4',
-		text: 'Drop your dishes from the sky and open the parachute at the very last moment. The first to serve them all wins.'
-	},
 	{
 		key: 'fastfood',
 		name: 'Fast Food',
@@ -49,15 +42,8 @@ export const ownScore = async (game: GameKey, userId: number) => {
 	return { played: Number(row?.played ?? 0), wins: Number(row?.wins ?? 0), points: Number(row?.points ?? 0) };
 };
 
-// A game played to the end is counted; a failure to write it never disturbs the table.
-plateDropTables.onFinish = (result) => {
-	void recordResult('plate-drop', result.winner, result.players.map((player) => ({ id: player.id, points: player.served }))).catch((cause) => console.error('[games] could not save a Plate Drop result:', (cause as Error).message));
-};
-
 /** The Fast Food games of this server; a game played to the end is counted (its stars are the points). */
 export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
 });
-
-export { plateDropTables };
