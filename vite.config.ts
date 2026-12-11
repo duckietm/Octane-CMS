@@ -81,7 +81,7 @@ export default defineConfig(({ command, mode }) => {
 	const build = buildId(process.env.BUILD_ID ?? loadEnv(mode, root, '').BUILD_ID);
 
 	return {
-		plugins: [imagerWorker(root), cacheBust(root, build), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] }, csp: contentSecurityPolicy(mode === 'development'), version: { name: build } })],
+		plugins: [imagerWorker(root), cacheBust(root, build), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['*'] }, csp: contentSecurityPolicy(mode === 'development'), version: { name: build } })],
 		define: { __OCTANE_CMS_THEME__: JSON.stringify(theme), ...(building ? { __OCTANE_BUILD__: JSON.stringify(build) } : {}) },
 		test: {
 			include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],

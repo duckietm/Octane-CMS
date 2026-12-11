@@ -16,6 +16,7 @@ import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
 import { startReminderTimer } from '#lib/server/eventReminders.ts';
 import { startTicketTimer } from '#lib/server/client.ts';
+import { crossSiteForbidden } from '#lib/server/csrf.ts';
 import { loadHiddenOnline } from '#lib/server/hiddenOnline.ts';
 
 
@@ -96,6 +97,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
 	const routePath = decodedPath(pathname);
 	if (routePath === null) return new Response('Bad request', { status: 400 });
+
+	// Forms from other sites are refused here, not by SvelteKit (it can only trust Apple for the whole site): see csrf.ts.
+	if (crossSiteForbidden(event.request, event.url, routePath)) {
+		const message = `Cross-site ${event.request.method} form submissions are forbidden`;
+		return event.request.headers.get('accept') === 'application/json' ? Response.json({ message }, { status: 403 }) : new Response(message, { status: 403 });
+	}
 
 	// Behind a proxy (traefik, nginx) every request seems to come from the proxy unless the site reads the visitor's
 	// address from the proxy's header: then limits would count everyone as one visitor.
