@@ -253,6 +253,11 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 
 					if (referrer && referrer.id !== userId && fresh) {
 						const stamp = new Date();
+						// With a play time set, the referral waits (countReferrals) until the new player has played.
+						const waits = (Number(await setting('referral_min_online_minutes')) || 0) > 0;
+						await trx.insertInto('referrals').values({ user_id: referrer.id, referred_user_id: userId, referred_user_ip: ip, counted: waits ? 0 : 1, created_at: stamp, updated_at: stamp }).execute();
+						if (waits) return userId;
+
 						const updated = await trx
 							.updateTable('user_referrals')
 							.set((eb) => ({ referrals_total: eb('referrals_total', '+', 1), updated_at: stamp }))
@@ -262,8 +267,6 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 						if (Number(updated.numUpdatedRows) === 0) {
 							await trx.insertInto('user_referrals').values({ user_id: referrer.id, referrals_total: 1, created_at: stamp, updated_at: stamp }).execute();
 						}
-
-						await trx.insertInto('referrals').values({ user_id: referrer.id, referred_user_id: userId, referred_user_ip: ip, created_at: stamp, updated_at: stamp }).execute();
 					}
 				}
 

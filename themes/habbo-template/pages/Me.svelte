@@ -123,6 +123,7 @@
 						<span style:width={`${Math.min(100, (data.referrals.total / data.referrals.needed) * 100)}%`}></span>
 						<b>{Math.min(data.referrals.total, data.referrals.needed)} / {data.referrals.needed}</b>
 					</div>
+					{#if data.referrals.pending > 0}<p><small>{t()(':count invited players still have to play :minutes minutes in the hotel before they count.', { count: data.referrals.pending, minutes: data.referrals.minutes })}</small></p>{/if}
 					{#if data.referrals.link}
 						<div class="hb-me-link">
 							<input readonly value={data.referrals.link} aria-label={t()('Referral link')} onfocus={(event) => event.currentTarget.select()} />

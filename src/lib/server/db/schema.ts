@@ -394,6 +394,8 @@ export interface ReferralsTable {
 	user_id: number;
 	referred_user_id: number;
 	referred_user_ip: string;
+	/** 0 while the referred player has not played long enough yet (migration 56). */
+	counted: Generated<number>;
 	created_at: Date | null;
 	updated_at: Date | null;
 }

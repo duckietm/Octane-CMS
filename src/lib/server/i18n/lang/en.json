@@ -1704,5 +1704,6 @@
     "Another purchase is still being made. Please try again in a moment.": "Another purchase is still being made. Please try again in a moment.",
     "Change your own mail address in your account settings.": "Change your own mail address in your account settings.",
     "Only the owner can change this setting.": "Only the owner can change this setting.",
-    "You cannot read the private messages of a player of your rank or higher.": "You cannot read the private messages of a player of your rank or higher."
+    "You cannot read the private messages of a player of your rank or higher.": "You cannot read the private messages of a player of your rank or higher.",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count invited players still have to play :minutes minutes in the hotel before they count."
 }

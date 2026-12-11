@@ -959,6 +959,17 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'octane_cms_sso_tickets', `user_id INT NOT NULL PRIMARY KEY, ticket VARCHAR(255) NOT NULL,
 				issued_at INT UNSIGNED NOT NULL, was_online TINYINT(1) NOT NULL DEFAULT 0`);
 		}
+	},
+	{
+		id: 56,
+		name: 'referrals count after playing',
+		// A referral counts once the new player has spent referral_min_online_minutes in the hotel (alts made only for
+		// the reward never do). Referrals made before stay counted.
+		up: async (db) => {
+			if (await tableExists(db, 'referrals')) await addColumn(db, 'referrals', 'counted', 'TINYINT(1) NOT NULL DEFAULT 1');
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('referral_min_online_minutes', '30', 'Minutes a referred player must spend in the hotel before the referral counts (0 = at sign-up)')`.execute(db);
+		}
 	}
 ];
 

@@ -133,6 +133,7 @@
 				{:else}
 					<p class="classic-me-small">{t('You need to refer :needed more users, before being able to claim your reward', { needed: Math.max(0, data.referrals.needed - data.referrals.total) })}</p>
 				{/if}
+				{#if data.referrals.pending > 0}<p class="classic-me-small">{t(':count invited players still have to play :minutes minutes in the hotel before they count.', { count: data.referrals.pending, minutes: data.referrals.minutes })}</p>{/if}
 			</div>
 		</section>
 	</div>
