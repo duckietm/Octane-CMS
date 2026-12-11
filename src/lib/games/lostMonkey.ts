@@ -39,10 +39,15 @@ export interface LostMonkeyIslandView {
 	coinsWon?: number;
 	scoreCounted?: number;
 	scoreNote?: LostMonkeyScoreNote;
+	/** After play: the chance of the game, for the page to play it with (the server plays it again from the moves). */
+	gameSeed?: number;
 }
 
-/** short: the game was too short (or too long) to count; game: a game gives no more than gameCoins; daily: the day's coins are all won. */
-export type LostMonkeyScoreNote = 'short' | 'game' | 'daily';
+/**
+ * short: the game was too short (or too long) to count; game: a game gives no more than gameCoins; daily: the day's
+ * coins are all won; moves: the moves sent are not a game that could be played (a page out of date, or a cheat).
+ */
+export type LostMonkeyScoreNote = 'short' | 'game' | 'daily' | 'moves';
 
 export const LOSTMONKEY_ACTIONS = ['create', 'colour', 'harvest', 'feed', 'wash', 'tv', 'sleep', 'wake', 'bananas', 'build', 'launch', 'play', 'score'] as const;
 export type LostMonkeyAction = (typeof LOSTMONKEY_ACTIONS)[number];

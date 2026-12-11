@@ -5,6 +5,7 @@
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
+	import type { IslandPlay } from './lostmonkey/replay';
 	import MonkeyPet from './lostmonkey/MonkeyPet.svelte';
 	import { petDirection, petPostureMs, type PetDirection } from './lostmonkey/pet';
 	import { lostMonkeySheet } from './lostmonkey/sheet';
@@ -169,18 +170,22 @@
 		walkTo((event.clientX - box.left) / zoom, (event.clientY - box.top) / zoom);
 	};
 
+	/** The chance of the game being played, from the server (it plays the game again from the moves to score it). */
+	let seed = $state(0);
+
 	const startGame = async (game: LostMonkeyGame) => {
 		const next = await run('play', { game });
 		if (next) {
+			seed = next.gameSeed ?? 0;
 			result = null;
 			screen = game;
 		}
 	};
 
-	const endGame = async (score: number) => {
+	const endGame = async (score: number, played?: IslandPlay) => {
 		const game = screen as LostMonkeyGame;
 		screen = 'island';
-		const next = await run('score', { score });
+		const next = await run('score', { score, moves: played?.moves ?? [], endAt: played?.endAt ?? 0 });
 		// The score the server counted (it may cut one too big for the time played); without an answer, the one played.
 		if (next) result = { game, score: next.scoreCounted ?? score, coins: next.coinsWon ?? 0, note: next.scoreNote };
 	};
@@ -393,11 +398,11 @@
 			</div>
 		</div>
 	{:else if screen === 'junglejam'}
-		<div class="lm-stage"><JungleJam bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
+		<div class="lm-stage"><JungleJam bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} {seed} onend={endGame} /></div>
 	{:else if screen === 'bananadrama'}
-		<div class="lm-stage"><BananaDrama bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
+		<div class="lm-stage"><BananaDrama bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} {seed} onend={endGame} /></div>
 	{:else}
-		<div class="lm-stage"><CopyWriter bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
+		<div class="lm-stage"><CopyWriter bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} {seed} onend={endGame} /></div>
 	{/if}
 
 	{#if island && !island.created}
@@ -486,6 +491,8 @@
 						<strong class="lm-result__score">{t('Score: :score', { score: result.score })}</strong>
 						{#if result.note === 'short'}
 							{t('That game was too short to win coins: play it to the end.')}
+						{:else if result.note === 'moves'}
+							{t('That game could not be checked, so it does not count. Reload the page and play again.')}
 						{:else if result.coins > 0}
 							{t('Your monkey wins :coins coins!', { coins: result.coins })}
 						{:else}

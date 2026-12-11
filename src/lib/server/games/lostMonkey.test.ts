@@ -5,9 +5,16 @@ import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
 import { PET, petDirection, petFrame, petPostureMs } from '#lib/games/lostmonkey/pet.ts';
 import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
+import { DRAMA_PACK, DRAMA_PICK, DRAMA_SWIPE, MoveLog, replayScore, seededRandom } from '#lib/games/lostmonkey/replay.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 
 const NOW = 1_000_000_000;
+
+/** A Jungle Jam played perfectly for its first `hits` fruits, as the page sends it. */
+const jamPlay = (hits: number) => {
+	const balls = jungleJamBeats().slice(0, hits);
+	return { moves: balls.map((ball) => [ball.at, ball.lane]), endAt: (balls.at(-1)?.at ?? 0) + 1000 };
+};
 
 /** The same numbers every run. */
 const seeded = (seed = 7) => {
@@ -127,32 +134,113 @@ describe('Lost Monkey islands', () => {
 		// Too short: nothing.
 		await islands.act(1, 'play', { game: 'junglejam' }, NOW);
 		expect(islands.playing()).toBe(1);
-		expect(await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
+		expect(await islands.act(1, 'score', { score: 5000, ...jamPlay(3) }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
 		expect(islands.playing()).toBe(0);
 
-		// Twenty seconds of Banana Drama's longest game: at most that part of its best score.
-		await islands.act(1, 'play', { game: 'bananadrama' }, NOW + 10_000);
-		const view = await islands.act(1, 'score', { score: 99_999 }, NOW + 30_000);
-		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / (BANANADRAMA.startMs + BANANADRAMA.longestMs)), won: true }]);
-		expect(view).toMatchObject({ coinsWon: 80, scoreNote: 'game' });
-		expect(view.scoreCounted).toBe(scores[0].score);
+		// Twenty seconds of Jungle Jam: the score of the fruits hit in that time, whatever the page claims.
+		await islands.act(1, 'play', { game: 'junglejam' }, NOW + 10_000);
+		const played = jamPlay(jungleJamBeats().filter((ball) => ball.at < 19_000).length);
+		const view = await islands.act(1, 'score', { score: 99_999, ...played }, NOW + 30_000);
+		const real = replayScore('junglejam', 0, played.moves, played.endAt)!;
+		expect(real).toBeGreaterThan(0);
+		expect(scores).toEqual([{ userId: 1, game: 'junglejam', score: real, won: real >= 1500 }]);
+		expect(view.scoreCounted).toBe(real);
+	});
+
+	it('counts only a game the page played: a claimed score, or moves that are no game, count for nothing', async () => {
+		const scores: LostMonkeyScore[] = [];
+		const islands = new LostMonkeyIslands(store(), (score) => scores.push(score));
+		await islands.act(1, 'create', { colour: 0, name: 'Coco' }, NOW);
+		const send = async (body: Record<string, unknown>, at: number, after = 60_000) => {
+			await islands.act(1, 'play', { game: 'junglejam' }, at);
+			return islands.act(1, 'score', body, at + after);
+		};
+		const game = jamPlay(30);
+
+		// A score alone, without moves: nothing.
+		expect(await send({ score: 7360 }, NOW)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'moves' });
+		// Moves out of order, after the end, unknown, too many, not numbers: nothing.
+		for (const moves of [
+			[...game.moves].reverse(),
+			[[game.endAt + 5, 0]],
+			[[1000, 7]],
+			Array.from({ length: 5000 }, (_, n) => [n, 0]),
+			[['5000', 0]],
+			[[5000.5, 0]],
+			'everything'
+		]) {
+			expect(await send({ score: 7360, moves, endAt: game.endAt }, NOW + 100_000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'moves' });
+		}
+		// A game that would have lasted longer than the time that passed on the server: nothing.
+		expect(await send({ ...jamPlay(113) }, NOW + 200_000, 60_000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'moves' });
+		// The same moves twice the fruit (a hit sent twice) count once: the game itself says what a move did.
+		const twice = { moves: game.moves.flatMap((move) => [move, move]), endAt: game.endAt };
+		expect((await send(twice, NOW + 300_000)).scoreCounted).toBe(replayScore('junglejam', 0, game.moves, game.endAt));
+		expect(scores).toHaveLength(1);
+	});
+
+	it("the server plays the page's game again to the same score, however often the page moved it", () => {
+		for (let run = 0; run < 12; run++) {
+			const frames = seededRandom(1000 + run);
+			const seed = 77 + run;
+			for (const name of ['junglejam', 'bananadrama', 'copywriter'] as const) {
+				const log = new MoveLog();
+				const jam = new JungleJamGame();
+				const drama = new BananaDramaGame(seededRandom(seed));
+				const writer = new CopyWriterGame(seededRandom(seed));
+				let frame = 0;
+				let ended = false;
+				// A page: a frame every 10 to 40 ms (at fractions of a ms), a move now and then, at the next whole ms.
+				while (!ended && frame < 130_000) {
+					frame += 10 + frames() * 30;
+					const at = Math.ceil(frame + frames());
+					if (name === 'junglejam') {
+						jam.advance(frame);
+						const ball = jam.balls.find((each) => !each.done && Math.abs(each.at - at) < 120);
+						if (ball && frames() < 0.6) log.add(at, ball.lane, jam.hit(ball.lane, at));
+						else if (frames() < 0.02) log.add(at, 1, jam.hit(1, at));
+						ended = jam.ended;
+					} else if (name === 'bananadrama') {
+						drama.advance(frame);
+						const cell = Math.floor(frames() * 9);
+						const thing = drama.cells[cell];
+						if (drama.crate.length >= 3 && frames() < 0.3) log.add(at, DRAMA_PACK, drama.pack(at));
+						else if (thing && (thing.kind === 'bomb' || thing.kind === 'snake') && frames() < 0.5) log.add(at, DRAMA_SWIPE + cell, drama.swipe(cell, at));
+						else if (thing && frames() < 0.3) log.add(at, DRAMA_PICK + cell, drama.pick(cell, at));
+						ended = drama.ended;
+					} else {
+						writer.advance(frame);
+						if (frames() < 0.5) {
+							const right = writer.row[writer.typed];
+							const key = frames() < 0.08 ? COPYWRITER.letters[(COPYWRITER.letters.indexOf(right) + 1) % 3] : right;
+							log.add(at, COPYWRITER.letters.indexOf(key), writer.press(key, at));
+						}
+						ended = writer.ended;
+					}
+				}
+				const score = name === 'junglejam' ? jam.score : name === 'bananadrama' ? drama.score : writer.score;
+				expect(score, name).toBeGreaterThan(0);
+				expect(replayScore(name, seed, log.moves, Math.ceil(frame) + 1), `${name} run ${run}`).toBe(score);
+			}
+		}
 	});
 
 	it('says why a game gave fewer coins than a tenth of its score', async () => {
 		const islands = new LostMonkeyIslands(store(), () => {});
 		await islands.act(1, 'create', { colour: 0, name: 'Coco' }, NOW);
-		const game = async (score: number, at: number) => {
+		// 22 fruits hit perfectly: 6 × 10 + 6 × 20 + 6 × 30 + 4 × 40 = 520 points; the whole game: its best, 7360.
+		const game = async (hits: number, at: number) => {
 			await islands.act(1, 'play', { game: 'junglejam' }, at);
-			return islands.act(1, 'score', { score }, at + 60_000);
+			return islands.act(1, 'score', { score: 0, ...jamPlay(hits) }, at + 100_000);
 		};
 
-		const plain = await game(500, NOW);
-		expect(plain).toMatchObject({ coinsWon: 50, scoreCounted: 500 });
+		const plain = await game(22, NOW);
+		expect(plain).toMatchObject({ coinsWon: 52, scoreCounted: 520 });
 		expect(plain.scoreNote).toBeUndefined();
-		// 50 + 4 × 80 = 370 of the day's 400: the next game gives the 30 left.
-		for (let n = 1; n <= 4; n++) await game(5000, NOW + n * 100_000);
-		expect(await game(500, NOW + 500_000)).toMatchObject({ coinsWon: 30, scoreNote: 'daily' });
-		expect(await game(500, NOW + 600_000)).toMatchObject({ coinsWon: 0, scoreNote: 'daily', coinsToday: 400 });
+		// 52 + 4 × 80 = 372 of the day's 400: the next game gives the 28 left.
+		for (let n = 1; n <= 4; n++) expect(await game(113, NOW + n * 200_000)).toMatchObject({ coinsWon: 80, scoreCounted: 7360, scoreNote: 'game' });
+		expect(await game(22, NOW + 1_000_000)).toMatchObject({ coinsWon: 28, scoreNote: 'daily' });
+		expect(await game(22, NOW + 1_200_000)).toMatchObject({ coinsWon: 0, scoreNote: 'daily', coinsToday: 400 });
 	});
 
 	it("each game's best score: a whole Jungle Jam played perfectly counts in full, never more", () => {

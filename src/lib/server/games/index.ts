@@ -26,10 +26,33 @@ export type GameKey = (typeof GAMES)[number]['key'];
 /** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
 export const gamesOn = async (): Promise<boolean> => (await themeValues())[themeName]?.games === '1';
 
+/**
+ * The games a day that count in a player's scores, per game: far more than anyone plays for fun, so a script that
+ * plays all day (or two accounts that let each other win) can not climb the scores without end. The games beyond
+ * still play, and the island's coins have their own daily limit.
+ */
+export const DAILY_SCORED = 30;
+const scoredToday = new Map<string, number>();
+let scoredDay = 0;
+
+/** Whether this game of this player still counts today (and counts it). */
+export const countsToday = (game: GameKey, userId: number, now = Date.now()): boolean => {
+	const day = Math.floor(now / 86_400_000);
+	if (day !== scoredDay) {
+		scoredDay = day;
+		scoredToday.clear();
+	}
+	const key = `${game}:${userId}`;
+	const count = scoredToday.get(key) ?? 0;
+	if (count >= DAILY_SCORED) return false;
+	scoredToday.set(key, count + 1);
+	return true;
+};
+
 /** Counts a finished game for its human players: one more played, a win for the winner, their points. */
 export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<void> => {
 	const winners = Array.isArray(winner) ? winner : [winner];
-	for (const player of players.filter((each) => each.id > 0)) {
+	for (const player of players.filter((each) => each.id > 0 && countsToday(game, each.id))) {
 		const won = winners.includes(player.id) ? 1 : 0;
 		await sql`INSERT INTO octane_cms_game_scores (game, user_id, played, wins, points) VALUES (${game}, ${player.id}, 1, ${won}, ${player.points})
 			ON DUPLICATE KEY UPDATE played = played + 1, wins = wins + ${won}, points = points + ${player.points}`.execute(db());

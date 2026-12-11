@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Translate } from '#lib/i18n.ts';
 	import { JUNGLEJAM, JungleJamGame, jungleJamFallMs, jungleJamLanes, type JungleJamEffect } from './rules';
+	import { MoveLog, type IslandPlay } from './replay';
 	import type { LostMonkeySheet } from './sheet';
 
 	/**
@@ -9,7 +10,7 @@
 	 * bongo (its key, 1 2 3 4, the arrows, or a click) when its fruit lands on it: "Perfect!" or "Good!", times the
 	 * multiplier that perfect hits in a row raise. Sixteen missed fruits and the game is over.
 	 */
-	let { sheet, assets, zoom, t, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; onend: (score: number) => void } = $props();
+	let { sheet, assets, zoom, t, seed, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; seed: number; onend: (score: number, played: IslandPlay) => void } = $props();
 
 	const W = 960;
 	const H = 640;
@@ -33,6 +34,9 @@
 
 	const game = new JungleJamGame();
 	const start = performance.now();
+	/** Every move that did something, for the server to play the game again (its time in whole ms, never before the last frame's). */
+	const log = new MoveLog();
+	const moment = () => Math.ceil(performance.now() - start);
 	let effects: JungleJamEffect[] = [];
 	let now = $state(0);
 	let finished = false;
@@ -40,7 +44,7 @@
 	const end = () => {
 		if (finished) return;
 		finished = true;
-		onend(game.score);
+		onend(game.score, { moves: log.moves, endAt: moment() });
 	};
 
 	/** The game stops now (the page's Stop button): the score so far counts. */
@@ -53,9 +57,10 @@
 	let pressed: number[] = [];
 
 	const hit = (lane: number) => {
-		const at = performance.now() - start;
+		const at = moment();
 		pressed[lane] = at;
 		const effect = game.hit(lane, at);
+		log.add(at, lane, effect);
 		if (effect) effects = [...effects, effect];
 	};
 

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Translate } from '#lib/i18n.ts';
 	import { BANANADRAMA, BananaDramaGame, bananaDramaDanger, type BananaDramaEffect, type BananaDramaKind } from './rules';
+	import { DRAMA_PACK, DRAMA_PICK, DRAMA_SWIPE, MoveLog, seededRandom, type IslandPlay } from './replay';
 	import type { LostMonkeySheet } from './sheet';
 
 	/**
@@ -10,7 +11,7 @@
 	 * gives time. Swipe the snakes and the bombs away (move over them) without clicking them: a bomb blows up (time
 	 * lost), a snake bites (it takes the last thing from the crate). The game ends when the clock runs out.
 	 */
-	let { sheet, assets, zoom, t, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; onend: (score: number) => void } = $props();
+	let { sheet, assets, zoom, t, seed, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; seed: number; onend: (score: number, played: IslandPlay) => void } = $props();
 
 	const W = 960;
 	const H = 640;
@@ -41,8 +42,13 @@
 	const DOTS: Record<BananaDramaKind, string> = { banana: '#f5d21c', bunch: '#f0b81a', green: '#8fd12c', rotten: '#7a5a1c', hourglass: '#bfeff0', bomb: '#333', snake: '#c8501c' };
 	const EFFECT_MS = 1100;
 
-	const game = new BananaDramaGame();
+	// The seed is the game's for all of it (a new game is a new page).
+	// svelte-ignore state_referenced_locally
+	const game = new BananaDramaGame(seededRandom(seed));
 	const start = performance.now();
+	/** Every move that did something, for the server to play the game again (its time in whole ms, never before the last frame's). */
+	const log = new MoveLog();
+	const moment = () => Math.ceil(performance.now() - start);
 	let inner: HTMLDivElement;
 	let effects: BananaDramaEffect[] = [];
 	let now = $state(0);
@@ -51,7 +57,7 @@
 	const end = () => {
 		if (finished) return;
 		finished = true;
-		onend(game.score);
+		onend(game.score, { moves: log.moves, endAt: moment() });
 	};
 
 	/** The game stops now (the page's Stop button): the score so far counts. */
@@ -63,10 +69,15 @@
 	const show = (effect: BananaDramaEffect | null) => {
 		if (effect) effects = [...effects, effect];
 	};
-	const time = () => performance.now() - start;
-	const pick = (cell: number) => show(game.pick(cell, time()));
-	const swipe = (cell: number) => show(game.swipe(cell, time()));
-	const pack = () => show(game.pack(time()));
+	const moveTo = (code: number, play: (at: number) => BananaDramaEffect | null) => {
+		const at = moment();
+		const effect = play(at);
+		log.add(at, code, effect);
+		show(effect);
+	};
+	const pick = (cell: number) => moveTo(DRAMA_PICK + cell, (at) => game.pick(cell, at));
+	const swipe = (cell: number) => moveTo(DRAMA_SWIPE + cell, (at) => game.swipe(cell, at));
+	const pack = () => moveTo(DRAMA_PACK, (at) => game.pack(at));
 
 	/** The spot under a point of the stage, or -1. */
 	const spotAt = (x: number, y: number) => {
@@ -100,7 +111,7 @@
 	onMount(() => {
 		let frame = 0;
 		const loop = () => {
-			const at = time();
+			const at = performance.now() - start;
 			const happened = game.advance(at);
 			if (happened.length) effects = [...effects, ...happened];
 			effects = effects.filter((effect) => at - effect.at < EFFECT_MS);

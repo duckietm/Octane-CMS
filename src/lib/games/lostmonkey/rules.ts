@@ -113,6 +113,8 @@ export class JungleJamGame {
 	private effects = 0;
 	/** The first ball not yet hit or missed (the balls are in order). */
 	private first = 0;
+	/** What a hit's own move to its time did, for the next advance to hand to the page. */
+	private queued: JungleJamEffect[] = [];
 
 	get multiplier() {
 		return jungleJamMultiplier(this.perfects);
@@ -120,7 +122,7 @@ export class JungleJamGame {
 
 	/** The fruits missed so far, and the end of the game (its time over, or too many missed). */
 	advance(at: number): JungleJamEffect[] {
-		const effects: JungleJamEffect[] = [];
+		const effects: JungleJamEffect[] = this.queued.splice(0);
 		if (this.ended) return effects;
 
 		while (this.first < this.balls.length && (this.balls[this.first].done || this.balls[this.first].at + JUNGLEJAM.goodMs < at)) {
@@ -138,6 +140,8 @@ export class JungleJamGame {
 
 	/** A bongo hit: the fruit landing on it then, if there is one. */
 	hit(lane: number, at: number): JungleJamEffect | null {
+		// The fruits missed before this moment are missed first: the game is the same however often the page moved it.
+		this.queued = this.advance(at);
 		if (this.ended || at < JUNGLEJAM.startMs) return null;
 		let best: JungleJamBall | null = null;
 
@@ -269,6 +273,8 @@ export class BananaDramaGame {
 	private next = 0;
 	private ids = 0;
 	private effects = 0;
+	/** What a click's own move to its time did, for the next advance to hand to the page. */
+	private queued: BananaDramaEffect[] = [];
 
 	constructor(private readonly random: () => number = Math.random) {}
 
@@ -296,35 +302,52 @@ export class BananaDramaGame {
 		if (this.left <= 0 || this.played >= BANANADRAMA.longestMs) this.ended = true;
 	}
 
-	/** The game moves on to this time: things show up and go (bombs blow up, snakes bite), the clock runs. */
+	/**
+	 * The game moves on to this time: things show up and go (bombs blow up, snakes bite), the clock runs. Each comes
+	 * at its own moment, in order, so the game is the same whether the page moves it every frame or only now and then
+	 * (the server plays the game again from the player's clicks alone).
+	 */
 	advance(at: number): BananaDramaEffect[] {
-		if (this.ended) return [];
-		this.played = Math.max(0, at - BANANADRAMA.startMs);
-		const effects: BananaDramaEffect[] = [];
+		const effects = this.queued.splice(0);
+		if (this.ended) return effects;
+		const played = Math.max(0, at - BANANADRAMA.startMs);
+		const end = () => Math.min(BANANADRAMA.clockMs + this.bonusMs, BANANADRAMA.longestMs);
 
-		for (let cell = 0; cell < this.cells.length; cell++) {
-			const thing = this.cells[cell];
-			if (!thing || thing.until > this.played) continue;
-			if (thing.kind === 'bomb') effects.push(this.boom(cell, at));
-			else if (thing.kind === 'snake') effects.push(this.bite(cell, at));
-			else this.cells[cell] = null;
+		for (;;) {
+			// The next thing to happen: a thing's time is up (the first spot of the earliest), or a new thing comes.
+			let cell = -1;
+			for (let each = 0; each < this.cells.length; each++) {
+				const thing = this.cells[each];
+				if (thing && (cell < 0 || thing.until < this.cells[cell]!.until)) cell = each;
+			}
+			const leaves = cell < 0 ? Infinity : this.cells[cell]!.until;
+			const comes = at >= BANANADRAMA.startMs ? this.next : Infinity;
+			const time = Math.min(leaves, comes);
+			if (time > played || time >= end()) break;
+			this.played = time;
+
+			if (leaves <= comes) {
+				const thing = this.cells[cell]!;
+				if (thing.kind === 'bomb') effects.push(this.boom(cell, at));
+				else if (thing.kind === 'snake') effects.push(this.bite(cell, at));
+				else this.cells[cell] = null;
+			} else {
+				const empty = this.cells.flatMap((thing, spot) => (thing ? [] : [spot]));
+				const kind = bananaDramaKind(this.next, this.random());
+				const until = this.next + bananaDramaLife(kind, this.next);
+				if (empty.length) this.cells[empty[Math.floor(this.random() * empty.length)]] = { id: ++this.ids, kind, from: this.next, until };
+				this.next += bananaDramaGap(this.next, this.random());
+			}
 		}
 
-		while (this.played >= this.next && at >= BANANADRAMA.startMs) {
-			const empty = this.cells.flatMap((thing, cell) => (thing ? [] : [cell]));
-			const kind = bananaDramaKind(this.next, this.random());
-			const until = this.next + bananaDramaLife(kind, this.next);
-			// (After a pause of the page, the things that would have come and gone meanwhile are skipped.)
-			if (empty.length && until > this.played) this.cells[empty[Math.floor(this.random() * empty.length)]] = { id: ++this.ids, kind, from: this.next, until };
-			this.next += bananaDramaGap(this.next, this.random());
-		}
-
+		this.played = Math.max(this.played, played);
 		this.check();
 		return effects;
 	}
 
 	/** A click on a spot: what it did, or null for an empty spot. */
 	pick(cell: number, at: number): BananaDramaEffect | null {
+		this.queued = this.advance(at);
 		if (this.ended) return null;
 		const thing = this.cells[cell];
 		if (!thing || thing.from > this.played) return null;
@@ -344,6 +367,7 @@ export class BananaDramaGame {
 
 	/** The pointer went over a spot: a bomb or a snake there is swiped away. */
 	swipe(cell: number, at: number): BananaDramaEffect | null {
+		this.queued = this.advance(at);
 		const thing = this.cells[cell];
 		if (this.ended || !thing || thing.from > this.played || !bananaDramaDanger(thing.kind)) return null;
 		this.cells[cell] = null;
@@ -352,6 +376,7 @@ export class BananaDramaGame {
 
 	/** The crate is packed: its points, and time for a full crate and for each hourglass in it. */
 	pack(at: number): BananaDramaEffect | null {
+		this.queued = this.advance(at);
 		if (this.ended || !this.crate.length) return null;
 		const points = bananaDramaPack(this.crate);
 		const timeMs = (this.crate.length >= BANANADRAMA.crate ? BANANADRAMA.fullMs : 0) + this.crate.filter((kind) => kind === 'hourglass').length * BANANADRAMA.hourglassMs;
@@ -446,7 +471,8 @@ export class CopyWriterGame {
 	/** The game moves on to this time: the clock runs. */
 	advance(at: number): void {
 		if (this.ended) return;
-		this.played = Math.max(0, at - COPYWRITER.startMs);
+		// (Never back: a key's time is rounded up, the next frame may come a moment before it.)
+		this.played = Math.max(this.played, at - COPYWRITER.startMs);
 		if (this.left <= 0 || this.played >= COPYWRITER.longestMs) this.ended = true;
 	}
 

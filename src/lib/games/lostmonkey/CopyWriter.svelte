@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { Translate } from '#lib/i18n.ts';
 	import { COPYWRITER, CopyWriterGame, type CopyWriterEffect } from './rules';
+	import { MoveLog, seededRandom, type IslandPlay } from './replay';
 	import type { LostMonkeySheet } from './sheet';
 
 	/**
@@ -10,7 +11,7 @@
 	 * back; a mistake costs time, ends the series and brings a new row. There is no count down: the clock runs as the
 	 * game opens, the hint under the paper shows for its first seconds. The game ends when the clock runs out.
 	 */
-	let { sheet, assets, zoom, t, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; onend: (score: number) => void } = $props();
+	let { sheet, assets, zoom, t, seed, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; seed: number; onend: (score: number, played: IslandPlay) => void } = $props();
 
 	const W = 960;
 	const H = 640;
@@ -27,8 +28,13 @@
 	const { startMs: START_MS, hintMs: HINT_MS, clockMs: CLOCK_MS, letters: LETTERS } = COPYWRITER;
 	const EFFECT_MS = 900;
 
-	const game = new CopyWriterGame();
+	// The seed is the game's for all of it (a new game is a new page).
+	// svelte-ignore state_referenced_locally
+	const game = new CopyWriterGame(seededRandom(seed));
 	const start = performance.now();
+	/** Every key that did something, for the server to play the game again (its time in whole ms, never before the last frame's). */
+	const log = new MoveLog();
+	const moment = () => Math.ceil(performance.now() - start);
 	let effects: CopyWriterEffect[] = [];
 	let now = $state(0);
 	let finished = false;
@@ -36,7 +42,7 @@
 	const end = () => {
 		if (finished) return;
 		finished = true;
-		onend(game.score);
+		onend(game.score, { moves: log.moves, endAt: moment() });
 	};
 
 	/** The game stops now (the page's Stop button): the score so far counts. */
@@ -46,7 +52,9 @@
 	};
 
 	const press = (letter: string) => {
-		const effect = game.press(letter, performance.now() - start);
+		const at = moment();
+		const effect = game.press(letter, at);
+		log.add(at, LETTERS.indexOf(letter), effect);
 		if (effect) effects = [...effects, effect];
 	};
 

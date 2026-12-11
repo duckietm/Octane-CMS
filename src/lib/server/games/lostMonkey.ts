@@ -1,11 +1,13 @@
+import { newSeed, replayScore } from '#lib/games/lostmonkey/replay.ts';
 import { ISLAND_GAMES } from '#lib/games/lostmonkey/rules.ts';
 import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
 
 /**
  * Lost Monkey's islands, ported from the hotel (Polaris LostMonkeyIsland and LostMonkeyManager): each player's island,
  * kept in the database and in memory while it is played, the actions on it (pick bananas, feed, wash, the TV, sleep,
- * buy bananas, build and launch the rocket), and the island's games (Jungle Jam, Banana Drama): started here, played in
- * the browser, scored here (their coins, and their points in the Games page's scores).
+ * buy bananas, build and launch the rocket), and the island's games (Jungle Jam, Banana Drama, Copy Writer): started
+ * here with a seed, played in the browser, and played again here from the page's moves to score them (their coins, and
+ * their points in the Games page's scores). A score the page merely claims counts for nothing.
  */
 
 /** An action refused on an island; its code says why (LOSTMONKEY_REFUSALS). */
@@ -332,6 +334,8 @@ export interface LostMonkeyScore {
 type Scored = { coins: number; counted: number; note?: LostMonkeyScoreNote };
 
 const SHORTEST_MS = 15_000;
+/** How much faster than the server's a page's clock may run over a game. */
+const CLOCK_SLACK_MS = 1000;
 const LONGEST_MS = 10 * 60_000;
 export const WIN_SCORE = 1500;
 
@@ -349,12 +353,14 @@ const KEPT = 2000;
 export class LostMonkeyIslands {
 	private readonly islands = new Map<number, LostMonkeyIsland>();
 	private readonly loading = new Map<number, Promise<LostMonkeyIsland>>();
-	private readonly plays = new Map<number, { at: number; game: LostMonkeyGame }>();
+	private readonly plays = new Map<number, { at: number; game: LostMonkeyGame; seed: number }>();
 
 	constructor(
 		private readonly store: LostMonkeyStore,
 		/** Called for every island game that ends in time. */
-		public onScore: (score: LostMonkeyScore) => void = () => undefined
+		public onScore: (score: LostMonkeyScore) => void = () => undefined,
+		/** Each game's seed (random; the tests give their own). */
+		private readonly seeds: () => number = newSeed
 	) {}
 
 	/** The players in one of the island's games now, for the Games page. */
@@ -412,6 +418,7 @@ export class LostMonkeyIslands {
 	async act(userId: number, action: LostMonkeyAction, body: Record<string, unknown>, now: number, day = Math.floor(now / 86_400_000)): Promise<LostMonkeyIslandView> {
 		const island = await this.island(userId, now);
 		let scored: Scored | undefined;
+		let seed: number | undefined;
 
 		if (!island.created && action !== 'create') throw new LostMonkeyRefusal('not_created');
 
@@ -426,20 +433,24 @@ export class LostMonkeyIslands {
 		else if (action === 'bananas') island.buyBananas(intOf(body, 'count'));
 		else if (action === 'build') island.buildRocket();
 		else if (action === 'launch') island.launch();
-		else if (action === 'play') this.play(userId, island, body, now);
+		else if (action === 'play') seed = this.play(userId, island, body, now);
 		else if (action === 'score') scored = this.score(userId, island, body, now, day);
 
 		await this.store.save(userId, JSON.stringify(island.toJson()));
 		const view = island.view(now);
+		if (seed !== undefined) return { ...view, gameSeed: seed };
 		return scored ? { ...view, coinsWon: scored.coins, scoreCounted: scored.counted, ...(scored.note && { scoreNote: scored.note }) } : view;
 	}
 
-	private play(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number): void {
+	/** A game starts: answers its seed (its chance), with which the page plays it and the server plays it again. */
+	private play(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number): number {
 		const game = LOSTMONKEY_GAMES.find((each) => each === body.game);
 		if (!game) throw new LostMonkeyRefusal('no_game');
 
 		island.play();
-		this.plays.set(userId, { at: now, game });
+		const seed = this.seeds();
+		this.plays.set(userId, { at: now, game, seed });
+		return seed;
 	}
 
 	/** A game's end: its score, no more than it could have grown in the time played; only a game of a sensible length counts. */
@@ -451,7 +462,14 @@ export class LostMonkeyIslands {
 		const played = now - play.at;
 		if (played < SHORTEST_MS || played > LONGEST_MS) return { coins: 0, counted: 0, note: 'short' };
 
-		const score = Math.min(Math.max(0, intOf(body, 'score')), mostScore(play.game, played));
+		// The score is the server's own: the game played again from its seed and the page's moves, never longer than
+		// the time that passed here (a page's clock starts after the server's, so it is always a little shorter).
+		const endAt = body.endAt;
+		if (typeof endAt !== 'number' || endAt > played + CLOCK_SLACK_MS) return { coins: 0, counted: 0, note: 'moves' };
+		const replayed = replayScore(play.game, play.seed, body.moves, endAt);
+		if (replayed === null) return { coins: 0, counted: 0, note: 'moves' };
+
+		const score = Math.min(replayed, mostScore(play.game, played));
 		this.onScore({ userId, game: play.game, score, won: score >= WIN_SCORE });
 		const coins = island.reward(score, day);
 		const tenth = Math.trunc(score / 10);
