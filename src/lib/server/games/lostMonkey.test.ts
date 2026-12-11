@@ -126,14 +126,32 @@ describe('Lost Monkey islands', () => {
 		// Too short: nothing.
 		await islands.act(1, 'play', { game: 'junglejam' }, NOW);
 		expect(islands.playing()).toBe(1);
-		expect((await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).coinsWon).toBe(0);
+		expect(await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
 		expect(islands.playing()).toBe(0);
 
 		// Twenty seconds of Banana Drama's 77.5: at most that part of its best score.
 		await islands.act(1, 'play', { game: 'bananadrama' }, NOW + 10_000);
 		const view = await islands.act(1, 'score', { score: 99_999 }, NOW + 30_000);
 		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / 77_500), won: true }]);
-		expect(view.coinsWon).toBe(80);
+		expect(view).toMatchObject({ coinsWon: 80, scoreNote: 'game' });
+		expect(view.scoreCounted).toBe(scores[0].score);
+	});
+
+	it('says why a game gave fewer coins than a tenth of its score', async () => {
+		const islands = new LostMonkeyIslands(store(), () => {});
+		await islands.act(1, 'create', { colour: 0, name: 'Coco' }, NOW);
+		const game = async (score: number, at: number) => {
+			await islands.act(1, 'play', { game: 'junglejam' }, at);
+			return islands.act(1, 'score', { score }, at + 60_000);
+		};
+
+		const plain = await game(500, NOW);
+		expect(plain).toMatchObject({ coinsWon: 50, scoreCounted: 500 });
+		expect(plain.scoreNote).toBeUndefined();
+		// 50 + 4 × 80 = 370 of the day's 400: the next game gives the 30 left.
+		for (let n = 1; n <= 4; n++) await game(5000, NOW + n * 100_000);
+		expect(await game(500, NOW + 500_000)).toMatchObject({ coinsWon: 30, scoreNote: 'daily' });
+		expect(await game(500, NOW + 600_000)).toMatchObject({ coinsWon: 0, scoreNote: 'daily', coinsToday: 400 });
 	});
 
 	it("each game's best score: a whole Jungle Jam played perfectly counts in full, never more", () => {

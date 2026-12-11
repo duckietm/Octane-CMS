@@ -448,6 +448,17 @@
 	background: #f2d21c;
 }
 
+.lm-result__title {
+	align-self: center;
+	max-width: 100%;
+}
+
+.lm-result__score {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 18px;
+}
+
 .lm-create {
 	text-align: center;
 }

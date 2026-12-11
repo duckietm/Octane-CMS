@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView } from './lostMonkey';
+	import { LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
@@ -78,7 +78,7 @@
 	let bubble = $state('');
 	let panel = $state<'shop' | 'rocket' | null>(null);
 	let screen = $state<'island' | LostMonkeyGame | 'copywriter'>('island');
-	let result = $state<{ score: number; coins: number } | null>(null);
+	let result = $state<{ game: LostMonkeyGame; score: number; coins: number; note?: LostMonkeyScoreNote } | null>(null);
 	let story = $state(-1);
 	let shown = $state(true);
 	let width = $state(0);
@@ -155,9 +155,11 @@
 	};
 
 	const endGame = async (score: number) => {
+		const game = screen as LostMonkeyGame;
 		screen = 'island';
 		const next = await run('score', { score });
-		result = { score, coins: next?.coinsWon ?? 0 };
+		// The score the server counted (it may cut one too big for the time played); without an answer, the one played.
+		if (next) result = { game, score: next.scoreCounted ?? score, coins: next.coinsWon ?? 0, note: next.scoreNote };
 	};
 
 	const use = (place: Place) => {
@@ -424,15 +426,31 @@
 		</div>
 	{/if}
 
-	{#if result}
+	{#if result && island}
 		<div class="lm-layer">
-			<div class="lm-window" role="dialog" aria-label={t('End of the game')}>
-				<h3>{t('End of the game')}</h3>
+			<div class="lm-window lm-result" role="dialog" aria-label={t('End of the game')}>
+				<h3>{t('End of the game')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (result = null)}>×</button></h3>
+				<span class="lm-sprite lm-result__title" style={sheet.piece(`title_${result.game}`, 0, 0, 1, 'none')} role="img" aria-label={result.game === 'junglejam' ? 'Jungle Jam' : 'Banana Drama'}></span>
 				<div class="lm-window__row">
 					<span class="lm-sprite" style={sheet.piece('chest', 0, 0, 1, 'none')}></span>
-					<span>{t('Score: :score. Your monkey wins :coins coins!', { score: result.score, coins: result.coins })}</span>
+					<span>
+						<strong class="lm-result__score">{t('Score: :score', { score: result.score })}</strong>
+						{#if result.note === 'short'}
+							{t('That game was too short to win coins: play it to the end.')}
+						{:else if result.coins > 0}
+							{t('Your monkey wins :coins coins!', { coins: result.coins })}
+						{:else}
+							{t('No coins this time.')}
+						{/if}
+						{#if result.note === 'game'}<em class="lm-window__note">{t('A game wins at most :n coins (a tenth of its score).', { n: island.gameCoins })}</em>{/if}
+						{#if result.note === 'daily'}<em class="lm-window__note">{t('Those are all the coins for today: come back tomorrow for more.')}</em>{/if}
+						<em class="lm-window__note">{t('Coins won today: :n / :max', { n: island.coinsToday, max: island.dailyCoins })}</em>
+					</span>
 				</div>
-				<div class="lm-window__buttons"><button type="button" class="lm-button is-go" onclick={() => (result = null)}>{t('Back to the island')}</button></div>
+				<div class="lm-window__buttons">
+					<button type="button" class="lm-button is-go" disabled={busy} onclick={() => startGame(result!.game)}>{t('Play again')}</button>
+					<button type="button" class="lm-button" onclick={() => (result = null)}>{t('Back to the island')}</button>
+				</div>
 			</div>
 		</div>
 	{/if}

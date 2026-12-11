@@ -33,9 +33,16 @@ export interface LostMonkeyIslandView {
 	coinsToday: number;
 	dailyCoins: number;
 	launchReward: number;
-	/** After a game: the coins it gave. */
+	/** The most coins one game gives. */
+	gameCoins: number;
+	/** After a game: the coins it gave, the score that counted, and why it gave less than a tenth of it (if it did). */
 	coinsWon?: number;
+	scoreCounted?: number;
+	scoreNote?: LostMonkeyScoreNote;
 }
+
+/** short: the game was too short (or too long) to count; game: a game gives no more than gameCoins; daily: the day's coins are all won. */
+export type LostMonkeyScoreNote = 'short' | 'game' | 'daily';
 
 export const LOSTMONKEY_ACTIONS = ['create', 'colour', 'harvest', 'feed', 'wash', 'tv', 'sleep', 'wake', 'bananas', 'build', 'launch', 'play', 'score'] as const;
 export type LostMonkeyAction = (typeof LOSTMONKEY_ACTIONS)[number];

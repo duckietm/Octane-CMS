@@ -1,5 +1,5 @@
 import { ISLAND_GAMES } from '#lib/games/lostmonkey/rules.ts';
-import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView } from '#lib/games/lostMonkey.ts';
+import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
 
 /**
  * Lost Monkey's islands, ported from the hotel (Polaris LostMonkeyIsland and LostMonkeyManager): each player's island,
@@ -35,6 +35,8 @@ export const ROCKET_READY = PARTS.length;
 const LAUNCH_REWARD = 100;
 /** The coins the island's games can give a day. */
 export const DAILY_COINS = 400;
+/** The most coins one game gives (a tenth of its score). */
+export const GAME_COINS = 80;
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 const floorMod = (value: number, by: number) => ((Math.trunc(value) % by) + by) % by;
@@ -187,7 +189,7 @@ export class LostMonkeyIsland {
 			this.coinsToday = 0;
 		}
 
-		const coins = Math.max(0, Math.min(DAILY_COINS - this.coinsToday, Math.min(80, Math.trunc(score / 10))));
+		const coins = Math.max(0, Math.min(DAILY_COINS - this.coinsToday, Math.min(GAME_COINS, Math.trunc(score / 10))));
 		this.coins += coins;
 		this.coinsToday += coins;
 		return coins;
@@ -304,6 +306,7 @@ export class LostMonkeyIsland {
 			bananaPrice: BANANA_PRICE,
 			mood: this.mood(),
 			dailyCoins: DAILY_COINS,
+			gameCoins: GAME_COINS,
 			launchReward: LAUNCH_REWARD,
 			tvIn: Math.max(0, this.tvAt + TV_COOLDOWN_MS - now)
 		};
@@ -325,6 +328,9 @@ export interface LostMonkeyScore {
 }
 
 /** The shortest and longest game that counts, and the score that counts as a win. */
+/** A game's end as the player sees it. */
+type Scored = { coins: number; counted: number; note?: LostMonkeyScoreNote };
+
 const SHORTEST_MS = 15_000;
 const LONGEST_MS = 10 * 60_000;
 export const WIN_SCORE = 1500;
@@ -405,7 +411,7 @@ export class LostMonkeyIslands {
 
 	async act(userId: number, action: LostMonkeyAction, body: Record<string, unknown>, now: number, day = Math.floor(now / 86_400_000)): Promise<LostMonkeyIslandView> {
 		const island = await this.island(userId, now);
-		let coinsWon: number | undefined;
+		let scored: Scored | undefined;
 
 		if (!island.created && action !== 'create') throw new LostMonkeyRefusal('not_created');
 
@@ -421,11 +427,11 @@ export class LostMonkeyIslands {
 		else if (action === 'build') island.buildRocket();
 		else if (action === 'launch') island.launch();
 		else if (action === 'play') this.play(userId, island, body, now);
-		else if (action === 'score') coinsWon = this.score(userId, island, body, now, day);
+		else if (action === 'score') scored = this.score(userId, island, body, now, day);
 
 		await this.store.save(userId, JSON.stringify(island.toJson()));
 		const view = island.view(now);
-		return coinsWon === undefined ? view : { ...view, coinsWon };
+		return scored ? { ...view, coinsWon: scored.coins, scoreCounted: scored.counted, ...(scored.note && { scoreNote: scored.note }) } : view;
 	}
 
 	private play(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number): void {
@@ -437,17 +443,19 @@ export class LostMonkeyIslands {
 	}
 
 	/** A game's end: its score, no more than it could have grown in the time played; only a game of a sensible length counts. */
-	private score(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number, day: number): number {
+	private score(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number, day: number): Scored {
 		const play = this.plays.get(userId);
 		if (!play) throw new LostMonkeyRefusal('no_game');
 		this.plays.delete(userId);
 
 		const played = now - play.at;
-		if (played < SHORTEST_MS || played > LONGEST_MS) return 0;
+		if (played < SHORTEST_MS || played > LONGEST_MS) return { coins: 0, counted: 0, note: 'short' };
 
 		const score = Math.min(Math.max(0, intOf(body, 'score')), mostScore(play.game, played));
 		this.onScore({ userId, game: play.game, score, won: score >= WIN_SCORE });
-		return island.reward(score, day);
+		const coins = island.reward(score, day);
+		const tenth = Math.trunc(score / 10);
+		return { coins, counted: score, note: coins >= tenth ? undefined : coins < Math.min(tenth, GAME_COINS) ? 'daily' : 'game' };
 	}
 }
 
