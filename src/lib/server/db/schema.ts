@@ -308,13 +308,20 @@ export interface OctaneCmsEventRemindersTable {
 }
 
 export interface OctaneCmsGameScoresTable {
-	/** The game's key (fastfood). */
+	/** The game's key (fastfood, lostmonkey). */
 	game: string;
 	user_id: number;
 	played: Generated<number>;
 	wins: Generated<number>;
-	/** What the game counts: stars in Fast Food. */
+	/** What the game counts: stars in Fast Food, the scores of Lost Monkey's games. */
 	points: Generated<number>;
+	updated_at: Generated<Date>;
+}
+
+/** Lost Monkey: a player's island, as JSON (LostMonkeyIsland.toJson). */
+export interface OctaneCmsLostMonkeyIslandsTable {
+	user_id: number;
+	state: string;
 	updated_at: Generated<Date>;
 }
 
@@ -910,6 +917,7 @@ export interface Database {
 	octane_cms_bp_prizes: OctaneCmsBpPrizesTable;
 	octane_cms_bp_prize_awards: OctaneCmsBpPrizeAwardsTable;
 	octane_cms_game_scores: OctaneCmsGameScoresTable;
+	octane_cms_lostmonkey_islands: OctaneCmsLostMonkeyIslandsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

@@ -33,6 +33,8 @@
 			<article class="gm-card">
 				{#if game.key === 'fastfood'}
 					<div class="gm-card__art" style="background: url('/assets/games/fastfood/ff-logo.png') center 40% / 70% no-repeat, url('/assets/games/fastfood/ff-bg-lobby.jpg') center / cover #0d344d" aria-hidden="true"></div>
+				{:else if game.key === 'lostmonkey'}
+					<div class="gm-card__art" style="background: url('/assets/games/lostmonkey/lm-logo.png') center 45% / 55% no-repeat, url('/assets/games/lostmonkey/lm-story-a21.jpg') center / cover #0b3d1e" aria-hidden="true"></div>
 				{/if}
 				<div class="gm-card__body">
 					<h2>{game.name}</h2>

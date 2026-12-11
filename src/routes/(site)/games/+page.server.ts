@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { GAMES, fastFoodTables, gamesOn, topPlayers } from '#lib/server/games/index.ts';
+import { GAMES, copyWriterTables, fastFoodTables, gamesOn, topPlayers } from '#lib/server/games/index.ts';
 import type { PageServerLoad } from './$types';
 
 /** The games (Theme settings → Games): every game with how many play it right now and its best player. */
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async () => {
 		games: await Promise.all(
 			GAMES.map(async (game) => ({
 				...game,
-				open: fastFoodTables.open(),
+				open: game.key === 'fastfood' ? fastFoodTables.open() : copyWriterTables.open(),
 				best: (await topPlayers(game.key, 1))[0] ?? null
 			}))
 		)

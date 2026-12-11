@@ -1,0 +1,442 @@
+import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView } from '#lib/games/lostMonkey.ts';
+
+/**
+ * Lost Monkey's islands, ported from the hotel (Polaris LostMonkeyIsland and LostMonkeyManager): each player's island,
+ * kept in the database and in memory while it is played, the actions on it (pick bananas, feed, wash, the TV, sleep,
+ * buy bananas, build and launch the rocket), and the island's games (Jungle Jam, Banana Drama): started here, played in
+ * the browser, scored here (their coins, and their points in the Games page's scores).
+ */
+
+/** An action refused on an island; its code says why (LOSTMONKEY_REFUSALS). */
+export class LostMonkeyRefusal extends Error {
+	constructor(public readonly code: string) {
+		super(code);
+	}
+}
+
+const TREES = 3;
+const BUNCHES = 3;
+/** A tree grows a bunch back in this time. */
+const REGROW_MS = 15 * 60_000;
+/** The needs go from 100 to 0 in these times (hunger, energy awake, hygiene, fun). */
+const HUNGER_MS = 10 * 3_600_000;
+const ENERGY_MS = 14 * 3_600_000;
+const HYGIENE_MS = 18 * 3_600_000;
+const FUN_MS = 8 * 3_600_000;
+/** Asleep, the energy comes back from 0 to 100 in this time. */
+const SLEEP_MS = 20 * 60_000;
+const TV_COOLDOWN_MS = 30_000;
+const BANANA_HUNGER = 20;
+const BANANA_PRICE = 4;
+/** The coins each part of the rocket costs, from the bare workbench to the rocket ready to fly. */
+const PARTS = [25, 40, 60, 80, 110, 150, 200];
+export const ROCKET_READY = PARTS.length;
+const LAUNCH_REWARD = 100;
+/** The coins the island's games can give a day. */
+export const DAILY_COINS = 400;
+
+const clamp = (value: number) => Math.max(0, Math.min(100, value));
+const floorMod = (value: number, by: number) => ((Math.trunc(value) % by) + by) % by;
+
+/** A player's island: the monkey's needs (0 to 100, going down with time), its bananas and coins, the trees, the rocket. Pure rules: the time is given. */
+export class LostMonkeyIsland {
+	hunger = 80;
+	energy = 90;
+	hygiene = 90;
+	fun = 70;
+	bananas = 3;
+	coins = 20;
+	rocket = 0;
+	launches = 0;
+	colour = 0;
+	/** The monkey's name, chosen with its colour on the first visit. */
+	name = '';
+	created = false;
+	asleep = false;
+	tvAt = 0;
+	treeAt = [0, 0, 0];
+	treeBunches = [BUNCHES, BUNCHES, BUNCHES];
+	updated = 0;
+	coinDay = 0;
+	coinsToday = 0;
+
+	/** A new island, its trees full. */
+	static fresh(now: number, colour: number): LostMonkeyIsland {
+		const island = new LostMonkeyIsland();
+		island.updated = now;
+		island.colour = floorMod(colour, 9);
+		island.treeAt = [now, now, now];
+		return island;
+	}
+
+	/** The time passes: the needs go down (the energy comes back while asleep), the trees grow. */
+	advance(now: number): void {
+		const elapsed = Math.max(0, now - this.updated);
+		if (elapsed <= 0) return;
+
+		this.hunger = clamp(this.hunger - (100 * elapsed) / HUNGER_MS);
+		this.hygiene = clamp(this.hygiene - (100 * elapsed) / HYGIENE_MS);
+		this.fun = clamp(this.fun - (100 * elapsed) / FUN_MS);
+		this.energy = clamp(this.asleep ? this.energy + (100 * elapsed) / SLEEP_MS : this.energy - (100 * elapsed) / ENERGY_MS);
+
+		// Rested, the monkey wakes up on its own.
+		if (this.asleep && this.energy >= 100) this.asleep = false;
+
+		for (let tree = 0; tree < TREES; tree++) {
+			while (this.treeBunches[tree] < BUNCHES && now - this.treeAt[tree] >= REGROW_MS) {
+				this.treeBunches[tree]++;
+				this.treeAt[tree] += REGROW_MS;
+			}
+			if (this.treeBunches[tree] >= BUNCHES) this.treeAt[tree] = now;
+		}
+
+		this.updated = now;
+	}
+
+	private awake(): void {
+		if (this.asleep) throw new LostMonkeyRefusal('asleep');
+	}
+
+	/** Picks the bunches of a tree: three bananas a bunch. */
+	harvest(tree: number): void {
+		this.awake();
+		if (!Number.isInteger(tree) || tree < 0 || tree >= TREES) throw new LostMonkeyRefusal('no_tree');
+		if (this.treeBunches[tree] === 0) throw new LostMonkeyRefusal('no_bananas');
+		if (this.treeBunches[tree] === BUNCHES) this.treeAt[tree] = this.updated;
+
+		this.bananas += this.treeBunches[tree] * 3;
+		this.treeBunches[tree] = 0;
+	}
+
+	feed(): void {
+		this.awake();
+		if (this.bananas <= 0) throw new LostMonkeyRefusal('no_bananas');
+		if (this.hunger >= 100) throw new LostMonkeyRefusal('not_hungry');
+
+		this.bananas--;
+		this.hunger = clamp(this.hunger + BANANA_HUNGER);
+		this.fun = clamp(this.fun + 2);
+	}
+
+	wash(): void {
+		this.awake();
+		this.hygiene = 100;
+	}
+
+	watchTv(now: number): void {
+		this.awake();
+		if (now - this.tvAt < TV_COOLDOWN_MS) throw new LostMonkeyRefusal('too_soon');
+
+		this.tvAt = now;
+		this.fun = clamp(this.fun + 30);
+		this.energy = clamp(this.energy - 3);
+	}
+
+	sleep(): void {
+		this.asleep = true;
+	}
+
+	wake(): void {
+		this.asleep = false;
+	}
+
+	buyBananas(count: number): void {
+		this.awake();
+		if (!Number.isInteger(count) || count <= 0 || count > 20) throw new LostMonkeyRefusal('bad_count');
+		if (this.coins < count * BANANA_PRICE) throw new LostMonkeyRefusal('no_coins');
+
+		this.coins -= count * BANANA_PRICE;
+		this.bananas += count;
+	}
+
+	/** The next part of the rocket, bought with coins. */
+	buildRocket(): void {
+		this.awake();
+		if (this.rocket >= ROCKET_READY) throw new LostMonkeyRefusal('rocket_ready');
+		if (this.coins < PARTS[this.rocket]) throw new LostMonkeyRefusal('no_coins');
+
+		this.coins -= PARTS[this.rocket];
+		this.rocket++;
+	}
+
+	/** The rocket flies: the monkey sees the world and comes back for another one. */
+	launch(): void {
+		this.awake();
+		if (this.rocket < ROCKET_READY) throw new LostMonkeyRefusal('rocket_not_ready');
+
+		this.rocket = 0;
+		this.launches++;
+		this.coins += LAUNCH_REWARD;
+		this.fun = 100;
+	}
+
+	/** One of the island's games is played: it tires and amuses the monkey. */
+	play(): void {
+		this.awake();
+		if (this.energy < 10) throw new LostMonkeyRefusal('too_tired');
+
+		this.energy = clamp(this.energy - 8);
+		this.fun = clamp(this.fun + 15);
+	}
+
+	/** The coins of a game, a tenth of its score, within the day's limit; answers the coins given. */
+	reward(score: number, day: number): number {
+		if (day !== this.coinDay) {
+			this.coinDay = day;
+			this.coinsToday = 0;
+		}
+
+		const coins = Math.max(0, Math.min(DAILY_COINS - this.coinsToday, Math.min(80, Math.trunc(score / 10))));
+		this.coins += coins;
+		this.coinsToday += coins;
+		return coins;
+	}
+
+	setColour(colour: number): void {
+		this.colour = floorMod(Number.isFinite(colour) ? colour : 0, 9);
+	}
+
+	/** The first visit: the monkey gets its colour and its name. */
+	create(colour: number, name: string): void {
+		const clean = (name ?? '').trim().replace(/\s+/g, ' ');
+		if (!LOSTMONKEY_NAME.test(clean)) throw new LostMonkeyRefusal('bad_name');
+
+		this.setColour(colour);
+		this.name = clean;
+		this.created = true;
+	}
+
+	/** The monkey's mood, from 0 (happy) to 4 (miserable): the lowest of its needs. */
+	mood(): number {
+		const lowest = Math.min(this.hunger, this.energy, this.hygiene, this.fun);
+		return lowest >= 70 ? 0 : lowest >= 50 ? 1 : lowest >= 30 ? 2 : lowest >= 15 ? 3 : 4;
+	}
+
+	/** What is saved. */
+	toJson() {
+		return {
+			hunger: this.hunger,
+			energy: this.energy,
+			hygiene: this.hygiene,
+			fun: this.fun,
+			bananas: this.bananas,
+			coins: this.coins,
+			rocket: this.rocket,
+			launches: this.launches,
+			colour: this.colour,
+			name: this.name,
+			created: this.created,
+			asleep: this.asleep,
+			tvAt: this.tvAt,
+			trees: [...this.treeBunches],
+			treeAt: [...this.treeAt],
+			updated: this.updated,
+			coinDay: this.coinDay,
+			coinsToday: this.coinsToday
+		};
+	}
+
+	/** An island saved before; a damaged one starts again. */
+	static fromJson(raw: unknown, now: number): LostMonkeyIsland {
+		const island = LostMonkeyIsland.fresh(now, 0);
+		const json = (raw ?? {}) as Record<string, unknown>;
+		const number = (key: string): number => {
+			const value = json[key];
+			if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(key);
+			return value;
+		};
+
+		try {
+			island.hunger = clamp(number('hunger'));
+			island.energy = clamp(number('energy'));
+			island.hygiene = clamp(number('hygiene'));
+			island.fun = clamp(number('fun'));
+			island.bananas = Math.max(0, Math.trunc(number('bananas')));
+			island.coins = Math.max(0, Math.trunc(number('coins')));
+			island.rocket = Math.max(0, Math.min(ROCKET_READY, Math.trunc(number('rocket'))));
+			island.launches = Math.max(0, Math.trunc(number('launches')));
+			island.colour = floorMod(number('colour'), 9);
+			island.name = typeof json.name === 'string' ? json.name : '';
+			island.created = json.created === true;
+			island.asleep = json.asleep === true;
+			island.tvAt = number('tvAt');
+			island.updated = number('updated');
+			island.coinDay = typeof json.coinDay === 'number' ? json.coinDay : 0;
+			island.coinsToday = typeof json.coinsToday === 'number' ? json.coinsToday : 0;
+
+			const trees = json.trees;
+			const grown = json.treeAt;
+			if (!Array.isArray(trees) || !Array.isArray(grown)) throw new Error('trees');
+
+			for (let tree = 0; tree < TREES && tree < trees.length; tree++) {
+				island.treeBunches[tree] = Math.max(0, Math.min(BUNCHES, Math.trunc(Number(trees[tree]) || 0)));
+				island.treeAt[tree] = Number(grown[tree]) || now;
+			}
+		} catch {
+			return LostMonkeyIsland.fresh(now, 0);
+		}
+
+		return island;
+	}
+
+	/** What the player sees: the state, and when the trees grow their next bunch. */
+	view(now: number): LostMonkeyIslandView {
+		const saved = this.toJson();
+		return {
+			hunger: saved.hunger,
+			energy: saved.energy,
+			hygiene: saved.hygiene,
+			fun: saved.fun,
+			bananas: saved.bananas,
+			coins: saved.coins,
+			rocket: saved.rocket,
+			launches: saved.launches,
+			colour: saved.colour,
+			name: saved.name,
+			created: saved.created,
+			asleep: saved.asleep,
+			trees: saved.trees,
+			coinsToday: saved.coinsToday,
+			nextBunch: this.treeBunches.map((bunches, tree) => (bunches >= BUNCHES ? 0 : Math.max(0, this.treeAt[tree] + REGROW_MS - now))),
+			parts: [...PARTS],
+			rocketReady: ROCKET_READY,
+			bananaPrice: BANANA_PRICE,
+			mood: this.mood(),
+			dailyCoins: DAILY_COINS,
+			launchReward: LAUNCH_REWARD,
+			tvIn: Math.max(0, this.tvAt + TV_COOLDOWN_MS - now)
+		};
+	}
+}
+
+/** Where the islands are kept (the database; a map in the tests). */
+export interface LostMonkeyStore {
+	load(userId: number): Promise<string | null>;
+	save(userId: number, state: string): Promise<void>;
+}
+
+/** A game of the island played to its end, for the scores: a win from WIN_SCORE. */
+export interface LostMonkeyScore {
+	userId: number;
+	game: LostMonkeyGame;
+	score: number;
+	won: boolean;
+}
+
+/** The shortest and longest game that counts, the score that counts as a win, and the fastest a score may grow. */
+const SHORTEST_MS = 15_000;
+const LONGEST_MS = 10 * 60_000;
+export const WIN_SCORE = 1500;
+const MOST_A_SECOND = 120;
+/** The islands kept in memory at most (the oldest go first: they are in the database). */
+const KEPT = 2000;
+
+export class LostMonkeyIslands {
+	private readonly islands = new Map<number, LostMonkeyIsland>();
+	private readonly loading = new Map<number, Promise<LostMonkeyIsland>>();
+	private readonly plays = new Map<number, { at: number; game: LostMonkeyGame }>();
+
+	constructor(
+		private readonly store: LostMonkeyStore,
+		/** Called for every island game that ends in time. */
+		public onScore: (score: LostMonkeyScore) => void = () => undefined
+	) {}
+
+	/** The players in one of the island's games now, for the Games page. */
+	playing(): number {
+		return this.plays.size;
+	}
+
+	private async island(userId: number, now: number): Promise<LostMonkeyIsland> {
+		let island = this.islands.get(userId);
+
+		if (!island) {
+			let pending = this.loading.get(userId);
+			if (!pending) {
+				pending = this.store.load(userId).then(
+					(state) => {
+						if (state === null) return LostMonkeyIsland.fresh(now, userId);
+						try {
+							return LostMonkeyIsland.fromJson(JSON.parse(state), now);
+						} catch {
+							return LostMonkeyIsland.fresh(now, userId);
+						}
+					},
+					() => LostMonkeyIsland.fresh(now, userId)
+				);
+				this.loading.set(userId, pending);
+			}
+
+			try {
+				island = this.islands.get(userId) ?? (await pending);
+			} finally {
+				this.loading.delete(userId);
+			}
+
+			if (!this.islands.has(userId)) {
+				if (this.islands.size >= KEPT) this.islands.delete(this.islands.keys().next().value!);
+				this.islands.set(userId, island);
+			}
+			island = this.islands.get(userId)!;
+		}
+
+		island.advance(now);
+		return island;
+	}
+
+	async view(userId: number, now: number): Promise<LostMonkeyIslandView> {
+		return (await this.island(userId, now)).view(now);
+	}
+
+	async act(userId: number, action: LostMonkeyAction, body: Record<string, unknown>, now: number, day = Math.floor(now / 86_400_000)): Promise<LostMonkeyIslandView> {
+		const island = await this.island(userId, now);
+		let coinsWon: number | undefined;
+
+		if (!island.created && action !== 'create') throw new LostMonkeyRefusal('not_created');
+
+		if (action === 'create') island.create(intOf(body, 'colour'), typeof body.name === 'string' ? body.name : '');
+		else if (action === 'colour') island.setColour(intOf(body, 'colour'));
+		else if (action === 'harvest') island.harvest(intOf(body, 'tree'));
+		else if (action === 'feed') island.feed();
+		else if (action === 'wash') island.wash();
+		else if (action === 'tv') island.watchTv(now);
+		else if (action === 'sleep') island.sleep();
+		else if (action === 'wake') island.wake();
+		else if (action === 'bananas') island.buyBananas(intOf(body, 'count'));
+		else if (action === 'build') island.buildRocket();
+		else if (action === 'launch') island.launch();
+		else if (action === 'play') this.play(userId, island, body, now);
+		else if (action === 'score') coinsWon = this.score(userId, island, body, now, day);
+
+		await this.store.save(userId, JSON.stringify(island.toJson()));
+		const view = island.view(now);
+		return coinsWon === undefined ? view : { ...view, coinsWon };
+	}
+
+	private play(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number): void {
+		const game = LOSTMONKEY_GAMES.find((each) => each === body.game);
+		if (!game) throw new LostMonkeyRefusal('no_game');
+
+		island.play();
+		this.plays.set(userId, { at: now, game });
+	}
+
+	/** A game's end: its score, no more than it could have grown in the time played; only a game of a sensible length counts. */
+	private score(userId: number, island: LostMonkeyIsland, body: Record<string, unknown>, now: number, day: number): number {
+		const play = this.plays.get(userId);
+		if (!play) throw new LostMonkeyRefusal('no_game');
+		this.plays.delete(userId);
+
+		const played = now - play.at;
+		if (played < SHORTEST_MS || played > LONGEST_MS) return 0;
+
+		const score = Math.min(Math.max(0, intOf(body, 'score')), Math.floor(played / 1000) * MOST_A_SECOND);
+		this.onScore({ userId, game: play.game, score, won: score >= WIN_SCORE });
+		return island.reward(score, day);
+	}
+}
+
+const intOf = (body: Record<string, unknown>, key: string): number => {
+	const value = body[key];
+	return typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value) : -1;
+};

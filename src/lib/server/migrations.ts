@@ -919,6 +919,18 @@ export const MIGRATIONS: Migration[] = [
 				KEY octane_cms_game_scores_top (game, wins, points)
 			) ${TABLE}`);
 		}
+	},
+	{
+		id: 52,
+		name: 'lost monkey islands',
+		// Lost Monkey (Games page): every player's island (the monkey's needs, bananas, coins, rocket) as JSON.
+		up: async (db) => {
+			await run(db, `CREATE TABLE IF NOT EXISTS octane_cms_lostmonkey_islands (
+				user_id INT NOT NULL PRIMARY KEY,
+				state TEXT NOT NULL,
+				updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+			) ${TABLE}`);
+		}
 	}
 ];
 

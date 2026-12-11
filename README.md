@@ -70,7 +70,10 @@ Behind Cloudflare most of this is already done: without a cache time Cloudflare 
 - **Games** (Theme settings → Games): *Fast Food*, ported from the hotel's own game (Polaris `FastFoodMatch`, Octane
   `FastFoodView`). It runs on this server (`src/lib/server/games/`); its pictures and sounds are in
   `static/assets/games/fastfood/` (`sprites.png` with its atlas `sprites.json`: `{ "image"?, "width", "height",
-  "frames": { "name": [x, y, w, h, regX, regY] } }`). Scores: `octane_cms_game_scores`.
+  "frames": { "name": [x, y, w, h, regX, regY] } }`). *Lost Monkey*, ported the same way (Polaris `LostMonkeyIsland`,
+  `CopyWriter`; Octane `LostMonkeyView`, `JungleJamGame`, `BananaDramaGame`, `CopyWriterView`): each player's island is
+  kept in `octane_cms_lostmonkey_islands`, its pictures are in `static/assets/games/lostmonkey/`. Scores:
+  `octane_cms_game_scores`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

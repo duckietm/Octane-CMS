@@ -2,7 +2,9 @@ import { sql } from 'kysely';
 import { db } from '../database';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
+import { CopyWriterTables } from './copyWriter';
 import { FastFoodTables } from './fastFood';
+import { LostMonkeyIslands } from './lostMonkey';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
@@ -11,6 +13,12 @@ export const GAMES = [
 		name: 'Fast Food',
 		players: '2-3',
 		text: 'The diners are starving! Drop their plates from up high and open the parachute as late as you dare: too late and the food is lost. The first to serve all their plates wins.'
+	},
+	{
+		key: 'lostmonkey',
+		name: 'Lost Monkey',
+		players: '1-8',
+		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home. Play Copy Writer with others."
 	}
 ] as const;
 
@@ -46,4 +54,23 @@ export const ownScore = async (game: GameKey, userId: number) => {
 export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
+});
+
+/** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */
+export const lostMonkeyIslands = new LostMonkeyIslands(
+	{
+		load: async (userId) => (await db().selectFrom('octane_cms_lostmonkey_islands').select('state').where('user_id', '=', userId).executeTakeFirst())?.state ?? null,
+		save: async (userId, state) => {
+			await sql`INSERT INTO octane_cms_lostmonkey_islands (user_id, state) VALUES (${userId}, ${state}) ON DUPLICATE KEY UPDATE state = VALUES(state)`.execute(db());
+		}
+	},
+	(score) => {
+		void recordResult('lostmonkey', score.won ? score.userId : [], [{ id: score.userId, points: score.score }]).catch((cause) => console.error('[games] could not save a Lost Monkey score:', (cause as Error).message));
+	}
+);
+
+/** Lost Monkey's Copy Writer tables; a game played to the end is counted (no points: the island's games bring those). */
+export const copyWriterTables = new CopyWriterTables(Math.random, (result) => {
+	const winners = result.players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('lostmonkey', winners, result.players.map((player) => ({ id: player.id, points: 0 }))).catch((cause) => console.error('[games] could not save a Copy Writer result:', (cause as Error).message));
 });
