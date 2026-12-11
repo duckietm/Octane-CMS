@@ -163,7 +163,10 @@ export class JungleJamGame {
 // a snake left alone bites (it takes the last thing from the crate).
 
 export const BANANADRAMA = {
-	startMs: 2500,
+	/** No count down: the clock runs and things show up as the game opens (as in the hotel client). */
+	startMs: 0,
+	/** How long the hint at the bottom shows at the start. */
+	hintMs: 3000,
 	/** The time on the clock at the start; packing adds to it, bombs take from it. */
 	clockMs: 45_000,
 	/** A game never lasts longer than this, whatever the clock says. */

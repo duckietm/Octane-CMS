@@ -130,10 +130,10 @@ describe('Lost Monkey islands', () => {
 		expect(await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
 		expect(islands.playing()).toBe(0);
 
-		// Twenty seconds of Banana Drama's longest 122.5: at most that part of its best score.
+		// Twenty seconds of Banana Drama's longest game: at most that part of its best score.
 		await islands.act(1, 'play', { game: 'bananadrama' }, NOW + 10_000);
 		const view = await islands.act(1, 'score', { score: 99_999 }, NOW + 30_000);
-		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / 122_500), won: true }]);
+		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / (BANANADRAMA.startMs + BANANADRAMA.longestMs)), won: true }]);
 		expect(view).toMatchObject({ coinsWon: 80, scoreNote: 'game' });
 		expect(view.scoreCounted).toBe(scores[0].score);
 	});

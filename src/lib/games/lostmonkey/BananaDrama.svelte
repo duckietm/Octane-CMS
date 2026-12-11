@@ -23,8 +23,7 @@
 	/** The crate (its middle), its five dots and its label; the clock under the hourglass. */
 	const CRATE = { x: 835, y: 368, dots: 464, label: 502 };
 	const CLOCK = { x: 87, y: 456 };
-	const { startMs: START_MS, clockMs: CLOCK_MS, crate: CRATE_SIZE } = BANANADRAMA;
-	const HELP_MS = START_MS + 5000;
+	const { startMs: START_MS, hintMs: HINT_MS, clockMs: CLOCK_MS, crate: CRATE_SIZE } = BANANADRAMA;
 	/** Q W E, A S D, Z X C, or the number pad (7 8 9 on top), for the nine spots; with Shift, a swipe. */
 	const KEYS: Record<string, number> = { q: 0, w: 1, e: 2, a: 3, s: 4, d: 5, z: 6, x: 7, c: 8, '7': 0, '8': 1, '9': 2, '4': 3, '5': 4, '6': 5, '1': 6, '2': 7, '3': 8 };
 	const LABELS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
@@ -217,7 +216,6 @@
 			{/if}
 		{/each}
 
-		{#if now < START_MS}<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>{/if}
-		{#if now < HELP_MS}<span class="lm-game__help lm-drama__help">{t('Click the bananas and hourglasses into the crate, then click the crate (or Space) to pack it: 5 things give the most points and more time. Swipe over the snakes and bombs to get rid of them… without clicking them!')}</span>{/if}
+		{#if now < START_MS + HINT_MS}<span class="lm-drama__hint">{t('Click the bananas, swipe over the snakes!')}</span>{/if}
 	</div>
 </div>

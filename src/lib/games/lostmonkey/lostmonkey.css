@@ -990,11 +990,20 @@
 	font-size: 24px;
 }
 
-.lm-drama__help {
-	top: auto;
-	bottom: 14px;
-	max-width: 640px;
-	white-space: normal;
-	text-align: center;
+/* The hint at the start, at the bottom of the stump (as in the hotel client). */
+.lm-drama__hint {
+	position: absolute;
+	bottom: 18px;
+	left: 50%;
+	color: #ffe14a;
+	font-size: 22px;
+	font-weight: 900;
+	white-space: nowrap;
 	pointer-events: none;
+	text-shadow:
+		-2px -2px 0 #3b2a07,
+		2px -2px 0 #3b2a07,
+		-2px 2px 0 #3b2a07,
+		2px 2px 0 #3b2a07;
+	transform: translateX(-50%);
 }
