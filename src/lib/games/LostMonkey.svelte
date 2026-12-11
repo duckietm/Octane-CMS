@@ -393,11 +393,12 @@
 			<div class="lm-window" role="dialog" aria-label={t('The rocket')}>
 				<h3>{t('The rocket')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (panel = null)}>×</button></h3>
 				<div class="lm-window__row">
-					<span class="lm-sprite" style={sheet.piece(`rocket${Math.min(7, island.rocket)}`, 0, 0, 1, 'none')}></span>
+					<span class="lm-sprite" style={sheet.piece(`rocket${Math.min(7, island.rocket)}`, 0, 0, 1.3, 'none')}></span>
 					<span>
 						{island.rocket >= island.rocketReady
 							? t('The rocket is ready! Launch it to see the world (and win :n coins).', { n: island.launchReward })
 							: t('Build the rocket part by part to leave the island. Parts built: :built/:total.', { built: island.rocket, total: island.rocketReady })}
+						{#if island.rocket < island.rocketReady && island.coins < island.parts[island.rocket]}<em class="lm-window__note">{t("You need :n more coins: win them in the island's games.", { n: island.parts[island.rocket] - island.coins })}</em>{/if}
 						{#if island.launches > 0}<em class="lm-window__note">{t('Rockets launched: :n', { n: island.launches })}</em>{/if}
 					</span>
 				</div>
