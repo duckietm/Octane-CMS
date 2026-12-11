@@ -31,12 +31,13 @@ export const load: PageServerLoad = async (event) => {
 	event.setHeaders({ 'cache-control': 'no-store' });
 
 	// The battle pass button (when the theme's battle pass is on), with how much waits to be claimed.
+	const settings = (await themeValues())[themeName];
 	const battlePass =
-		(await themeValues())[themeName]?.battlepass === '1'
+		settings?.battlepass === '1'
 			? await passSummary(user.id)
 					.then((pass) => ({ ready: pass ? pass.rewardsReady + pass.missionsReady : 0 }))
 					.catch(() => ({ ready: 0 }))
 			: null;
 
-	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled(), battlePass };
+	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled(), battlePass, games: settings?.games === '1' };
 };

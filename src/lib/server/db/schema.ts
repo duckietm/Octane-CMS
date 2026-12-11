@@ -307,6 +307,17 @@ export interface OctaneCmsEventRemindersTable {
 	created_at: Generated<Date>;
 }
 
+export interface OctaneCmsGameScoresTable {
+	/** The game's key (plate-drop). */
+	game: string;
+	user_id: number;
+	played: Generated<number>;
+	wins: Generated<number>;
+	/** What the game counts: dishes served in Plate Drop. */
+	points: Generated<number>;
+	updated_at: Generated<Date>;
+}
+
 export interface WebsiteChangelogReleasesTable {
 	id: Generated<number>;
 	version: string;
@@ -898,6 +909,7 @@ export interface Database {
 	octane_cms_bp_xp_log: OctaneCmsBpXpLogTable;
 	octane_cms_bp_prizes: OctaneCmsBpPrizesTable;
 	octane_cms_bp_prize_awards: OctaneCmsBpPrizeAwardsTable;
+	octane_cms_game_scores: OctaneCmsGameScoresTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

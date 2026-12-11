@@ -902,6 +902,23 @@ export const MIGRATIONS: Migration[] = [
 					VALUES (${name}, ${content}, ${position + 1}, NOW(), NOW())`.execute(db);
 			}
 		}
+	},
+	{
+		id: 51,
+		name: 'game scores',
+		// The games of the Games page (Plate Drop, ...): per player and game how often they played and won.
+		up: async (db) => {
+			await run(db, `CREATE TABLE IF NOT EXISTS octane_cms_game_scores (
+				game VARCHAR(32) NOT NULL,
+				user_id INT NOT NULL,
+				played INT UNSIGNED NOT NULL DEFAULT 0,
+				wins INT UNSIGNED NOT NULL DEFAULT 0,
+				points INT UNSIGNED NOT NULL DEFAULT 0,
+				updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+				PRIMARY KEY (game, user_id),
+				KEY octane_cms_game_scores_top (game, wins, points)
+			) ${TABLE}`);
+		}
 	}
 ];
 

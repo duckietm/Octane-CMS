@@ -4,7 +4,7 @@ import { playerHome, themeManifests, validThemeValue } from './themeSettings';
 describe('theme settings', () => {
 	it('reads every theme and its settings from theme.json', () => {
 		const themes = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.map((setting) => setting.key)]));
-		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'help_articles', 'changelog', 'events', 'battlepass', 'achievements']);
+		expect(themes['simple-theme']).toEqual(['background', 'drape', 'left', 'right', 'background_colour', 'help_articles', 'changelog', 'events', 'battlepass', 'games', 'achievements']);
 		expect(themes['habbo-template']).toContain('hero_image');
 		expect(themes['habbo-origins']).toEqual(expect.arrayContaining(['help_articles', 'help_banner', 'community_news']));
 		expect(themes['Atom-Theme']).toContain('background_light');
