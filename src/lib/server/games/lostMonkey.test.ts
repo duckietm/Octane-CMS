@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import island from '#lib/games/lostmonkey/island.json';
 import { BANANADRAMA_BEST, JUNGLEJAM_BEST, jungleJamBeats } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 import { CopyWriter, CopyWriterRefusal, CopyWriterTable, CopyWriterTables, type CopyWriterResult } from './copyWriter';
@@ -299,5 +302,14 @@ describe('Copy Writer tables', () => {
 			{ id: 1, won: true, reached: 0 },
 			{ id: 2, won: false, reached: 0 }
 		]);
+	});
+});
+
+describe('the island sheet', () => {
+	it("island.json belongs to this lm-island.png: its version is the picture's sha1, and every frame lies inside it", () => {
+		const png = readFileSync('static/assets/games/lostmonkey/lm-island.png');
+		expect(createHash('sha1').update(png).digest('hex').startsWith(island.version)).toBe(true);
+		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([island.width, island.height]);
+		for (const [x, y, w, h] of Object.values(island.frames) as number[][]) expect(x >= 0 && y >= 0 && x + w <= island.width && y + h <= island.height).toBe(true);
 	});
 });

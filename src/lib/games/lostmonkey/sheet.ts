@@ -4,8 +4,11 @@ import island from './island.json';
  * Lost Monkey's pictures (from the hotel client): the island's atlas (lm-island.png, its pieces in island.json as
  * name → [x, y, w, h]), the monkeys (lm-monkeys.png: nine colours awake, cells 0 to 8, then asleep, 9 to 17, four a
  * row) and the coins of Copy Writer (lm-coins.png: rows X, Y, Z, A, B; dark, lit, glowing).
+ *
+ * island.json's version is the start of lm-island.png's sha1 and goes in the picture's address, so a browser never
+ * cuts a sheet it kept from before with the frames of a new one (a test checks that the two match).
  */
-const ATLAS = island as unknown as { width: number; height: number; frames: Record<string, [number, number, number, number]> };
+const ATLAS = island as unknown as { version: string; width: number; height: number; frames: Record<string, [number, number, number, number]> };
 
 export const MONKEY_W = 127;
 export const MONKEY_H = 173;
@@ -34,7 +37,7 @@ export const lostMonkeySheet = (assets: string) => ({
 		const top = anchor === 'bottom' ? y - h * scale : anchor === 'centre' ? y - (h * scale) / 2 : y;
 		const place = anchor === 'none' && x === 0 && y === 0 ? 'position: relative;' : `left: ${left}px; top: ${top}px;`;
 
-		return `${place} width: ${w * scale}px; height: ${h * scale}px; background-image: url('${assets}/lm-island.png'); background-size: ${ATLAS.width * scale}px ${ATLAS.height * scale}px; background-position: ${-fx * scale}px ${-fy * scale}px`;
+		return `${place} width: ${w * scale}px; height: ${h * scale}px; background-image: url('${assets}/lm-island.png?v=${ATLAS.version}'); background-size: ${ATLAS.width * scale}px ${ATLAS.height * scale}px; background-position: ${-fx * scale}px ${-fy * scale}px`;
 	},
 
 	/** The style of a monkey of this colour, awake or asleep. */
