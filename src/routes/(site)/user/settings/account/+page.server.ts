@@ -89,7 +89,9 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const preferences = Object.fromEntries(Object.keys(PREFERENCES).map((name) => [name, form.has(name)])) as Record<Preference, boolean> as Preferences;
 
-		await updatePreferences(me(event).id, preferences);
+		if ((await updatePreferences(me(event).id, preferences)) === 'entering') {
+			return fail(409, { action: 'preferences', errors: { preferences: translate(event.locals.locale, 'You are entering the hotel right now. Leave the hotel and try again in a minute.') } });
+		}
 
 		return { action: 'preferences', success: translate(event.locals.locale, 'Your preferences have been saved') };
 	},
@@ -102,6 +104,7 @@ export const actions: Actions = {
 		const removed = await removeAllFriends(user.id);
 
 		if (removed === 'online') return fail(409, { action: 'removeFriends', errors: { friends: t('You must be offline to remove your friends') } });
+		if (removed === 'entering') return fail(409, { action: 'removeFriends', errors: { friends: t('You are entering the hotel right now. Leave the hotel and try again in a minute.') } });
 
 		return { action: 'removeFriends', success: removed === 0 ? t('You had no friends to remove') : t(':count friends have been removed', { count: removed }) };
 	}

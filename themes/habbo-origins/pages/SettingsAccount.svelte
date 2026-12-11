@@ -75,7 +75,7 @@
 		<section class="ho-section">
 			<h2 class="ho-title">{t('Preferences')}</h2>
 			<form method="POST" action="?/preferences" use:enhance={keep} class="ho-settings-form">
-				{@render notice(success('preferences'))}
+				{@render notice(success('preferences'), errors.preferences)}
 				<div class="ho-settings-checks">
 					{#each Object.entries(account.preferences) as [name, on] (name)}
 						<label class="ho-settings-check"><input type="checkbox" {name} checked={on === true} /> {t(preferenceLabels[name] ?? name)}</label>

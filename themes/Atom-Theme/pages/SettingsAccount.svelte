@@ -76,7 +76,7 @@
 	<section class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h2 class="mb-4 text-lg font-semibold">{t()('Preferences')}</h2>
 		<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-2">
-			<Notice success={success('preferences')} />
+			<Notice success={success('preferences')} error={errors.preferences} />
 			{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
 				<label class="flex items-center gap-2"><input type="checkbox" {name} {checked} class="rounded" /> {t()(preferenceLabels[name] ?? name)}</label>
 			{/each}
