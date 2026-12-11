@@ -118,9 +118,8 @@
 
 <div class="lm-game is-junglejam" role="application" aria-label="Jungle Jam" style="width: {W * zoom}px; height: {H * zoom}px">
 	<div class="lm-game__inner lm-jam" style="width: {W}px; height: {H}px; transform: scale({zoom}); background-image: url('{assets}/lm-junglejam-bg.png')">
-		<!-- The parrot on its branch, top left; the branch comes from behind a leaf of the background. -->
+		<!-- The parrot on its branch, top right; the branch comes in from the right edge. -->
 		<img class="lm-jam__parrot" src="{assets}/lm-parrot.png" alt="" />
-		<img class="lm-jam__leaf" src="{assets}/lm-junglejam-leaf.png" alt="" />
 
 		<!-- A light band over each bongo's lane. -->
 		{#each xs as x, lane (`${lanes}-${lane}`)}

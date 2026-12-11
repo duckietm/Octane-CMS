@@ -609,21 +609,13 @@
 	transform: translateX(-50%);
 }
 
-/* Jungle Jam: the parrot on its branch, the lanes' light bands, the bongos, the fruits. */
+/* Jungle Jam: the parrot on its branch (top right), the lanes' light bands, the bongos, the fruits. */
 .lm-jam__parrot {
 	position: absolute;
 	top: 104px;
-	left: 4px;
+	right: -12px;
 	width: 274px;
 	image-rendering: pixelated;
-	pointer-events: none;
-}
-
-/* A leaf of the background, cut out, over the end of the parrot's branch. */
-.lm-jam__leaf {
-	position: absolute;
-	top: 220px;
-	left: 270px;
 	pointer-events: none;
 }
 
