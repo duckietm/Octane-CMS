@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
-import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, JUNGLEJAM_BEST, jungleJamBeats, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
+import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM_BEST, jungleJamBeats, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
-import { CopyWriter, CopyWriterRefusal, CopyWriterTable, CopyWriterTables, type CopyWriterResult } from './copyWriter';
 
 const NOW = 1_000_000_000;
 
@@ -176,152 +175,64 @@ describe('Lost Monkey islands', () => {
 });
 
 describe('Copy Writer', () => {
-	/** Moves the game on until the parrot has shown the row and waits for the answers. */
-	const toAnswer = (game: CopyWriter, from: number) => {
-		let now = from;
-		while (game.phase !== 'answer' && !game.finished && now < from + 120_000) game.tick((now += 100));
-		return now;
-	};
+	const START = COPYWRITER.startMs;
+	/** A game whose rows are all X (then, after a mistake, still X). */
+	const plain = () => new CopyWriterGame(() => 0);
 
-	it('the row grows a letter a round; a mistake sends the monkey to sleep and the last awake wins', () => {
-		const game = new CopyWriter(seeded());
-		game.start(2);
-		let now = toAnswer(game, NOW);
-		expect(game.view().row).toBe('');
-		expect(game.rowNow()).toHaveLength(3);
+	it('a row typed in order gives its letters and its series in points, and time back, never past the start', () => {
+		const game = plain();
+		expect(game.row).toBe('XXX');
+		expect(game.press('X', START - 1)).toBeNull();
+		expect(game.press('A', START)).toBeNull();
 
-		game.play(0, game.rowNow());
-		game.play(1, game.rowNow().toLowerCase());
-		expect(() => game.play(0, 'A')).toThrow(CopyWriterRefusal);
-		game.tick((now += 1));
-		expect(game.phase).toBe('result');
-		expect(game.reached).toEqual([3, 3]);
-
-		now = toAnswer(game, now);
-		expect(game.rowNow()).toHaveLength(4);
-		game.play(0, game.rowNow());
-		game.play(1, game.rowNow()[0] === 'A' ? 'B' : 'A');
-		game.tick((now += 1));
-		expect(game.finished).toBe(true);
-		expect(game.winners).toEqual([0]);
+		game.advance(START + 3000);
+		expect(game.press('X', START + 3000)).toMatchObject({ action: 'good' });
+		game.press('X', START + 3000);
+		// 3 × 10 + 5 for a series of one, as in the game: +35, then +40.
+		expect(game.press('X', START + 3000)).toMatchObject({ action: 'row', points: 35, timeMs: 1500, series: 1 });
+		expect(game.left).toBe(COPYWRITER.clockMs - 1500);
+		for (let n = 0; n < 3; n++) game.press('X', START + 3000);
+		expect(game.score).toBe(75);
+		// Two good rows: the next is one longer; the clock shows no more than at the start.
+		expect(game.row).toBe('XXXX');
+		expect(game.left).toBe(COPYWRITER.clockMs);
+		expect(game.series).toBe(2);
 	});
 
-	it('the time running out counts as a mistake; when the last ones fall asleep together they share the win', () => {
-		const game = new CopyWriter(seeded(3));
-		game.start(3);
-		const now = toAnswer(game, NOW);
-		game.tick(now + game.answerMs() + 1);
-		expect(game.finished).toBe(true);
-		expect(game.winners).toEqual([0, 1, 2]);
+	it('a mistake costs time, ends the series and brings a new row, one shorter', () => {
+		const game = new CopyWriterGame(seeded(4));
+		game.length = 5;
+		game.series = 3;
+		game.advance(START + 1000);
+		const wrong = 'XYZ'.split('').find((letter) => letter !== game.row[0])!;
+		expect(game.press(wrong, START + 1000)).toMatchObject({ action: 'miss', timeMs: -1500, series: 0 });
+		expect([game.series, game.length, game.row.length, game.typed]).toEqual([0, 4, 4, 0]);
+		expect(game.left).toBe(COPYWRITER.clockMs - 1000 - 1500);
+		for (const letter of game.row) game.press(letter, START + 1000);
+		expect(game.score).toBe(4 * 10 + 5);
 	});
 
-	it('refuses letters that are not on the coins', () => {
-		const game = new CopyWriter(seeded());
-		game.start(1);
-		toAnswer(game, NOW);
-		expect(() => game.play(0, 'ABC')).toThrow(CopyWriterRefusal);
-		expect(() => game.play(0, '')).toThrow(CopyWriterRefusal);
-		expect(() => game.play(0, 'AAAAAAAA')).toThrow(CopyWriterRefusal);
+	it('the game ends when the clock runs out, or after two minutes', () => {
+		const game = plain();
+		game.advance(START + COPYWRITER.clockMs - 1);
+		expect(game.ended).toBe(false);
+		game.advance(START + COPYWRITER.clockMs);
+		expect(game.ended).toBe(true);
+		expect(game.press('X', START + COPYWRITER.clockMs)).toBeNull();
+
+		const long = plain();
+		long.bonusMs = 999_999;
+		long.advance(START + COPYWRITER.longestMs);
+		expect(long.ended).toBe(true);
 	});
 
-	it('alone, one plays until they fall asleep', () => {
-		const game = new CopyWriter(seeded());
-		game.start(1);
-		let now = NOW;
-		for (let round = 0; round < 3; round++) {
-			now = toAnswer(game, now);
-			game.play(0, game.rowNow());
-			game.tick((now += 1));
-			expect(game.finished).toBe(false);
-		}
-		now = toAnswer(game, now);
-		game.play(0, 'Z');
-		game.tick((now += 1));
-		expect(game.finished).toBe(true);
-		expect(game.winners).toEqual([0]);
-		expect(game.reached).toEqual([5]);
-	});
-});
-
-describe('Copy Writer tables', () => {
-	it('a host plays against robots to the end, and the game is counted once', () => {
-		const results: CopyWriterResult[] = [];
-		const tables = new CopyWriterTables(seeded(11), (result) => results.push(result));
-		const me = { id: 9, name: 'Me', colour: -1 };
-
-		let view = tables.act(me, 'create', { size: 3 }, NOW);
-		expect(view.table).toMatchObject({ host: true, size: 3, state: 'waiting' });
-		tables.act(me, 'bot', {}, NOW);
-		tables.act(me, 'bot', {}, NOW);
-		expect(() => tables.act(me, 'bot', {}, NOW)).toThrow(CopyWriterRefusal);
-		view = tables.act(me, 'start', {}, NOW);
-		expect(view.table?.state).toBe('playing');
-
-		// The player types every row back as soon as it is theirs to type.
-		let now = NOW;
-		let shown = '';
-		while (view.table?.state === 'playing' && now < NOW + 600_000) {
-			now += 100;
-			view = tables.view(me, now);
-			const table = view.table!;
-			if (table.phase === 'show' && table.row) shown = table.row;
-			const mine = table.players.find((player) => player.you)!;
-			if (table.phase === 'answer' && mine.awake && !mine.answered) view = tables.act(me, 'type', { keys: shown }, now);
-		}
-
-		expect(view.table?.state).toBe('finished');
-		expect(results).toHaveLength(1);
-		expect(results[0].players[0].id).toBe(9);
-		expect(results[0].players[0].reached).toBeGreaterThanOrEqual(3);
-		tables.view(me, now + 100);
-		expect(results).toHaveLength(1);
-	});
-
-	it('only the host starts; a player who goes away is taken out and the next one hosts', () => {
-		const tables = new CopyWriterTables(seeded());
-		const host = { id: 1, name: 'Host', colour: -1 };
-		const guest = { id: 2, name: 'Guest', colour: -1 };
-		const id = tables.act(host, 'create', {}, NOW).table!.id;
-
-		expect(tables.act(guest, 'join', { tableId: id }, NOW).table?.players).toHaveLength(2);
-		expect(() => tables.act(guest, 'start', {}, NOW)).toThrow(CopyWriterRefusal);
-
-		// Only the guest keeps asking.
-		const view = tables.view(guest, NOW + 25_000);
-		expect(view.table?.players.map((player) => player.name)).toEqual(['Guest']);
-		expect(view.table?.host).toBe(true);
-	});
-
-	it("every monkey at a table has its own colour: the player's own when it is free", () => {
-		const tables = new CopyWriterTables(seeded());
-		const first = { id: 1, name: 'First', colour: 7 };
-		const second = { id: 2, name: 'Second', colour: 7 };
-		const id = tables.act(first, 'create', { size: 5 }, NOW).table!.id;
-		tables.act(second, 'join', { tableId: id }, NOW);
-		tables.act(first, 'bot', {}, NOW);
-		const view = tables.act(first, 'bot', {}, NOW);
-		const colours = view.table!.players.map((player) => player.colour);
-		expect(colours[0]).toBe(7);
-		expect(new Set(colours).size).toBe(4);
-	});
-
-	it('somebody leaving in the middle of a game falls asleep, and the other wins', () => {
-		const results: CopyWriterResult[] = [];
-		const table = new CopyWriterTable(1, 2, seeded());
-		table.join(1, 'A', -1, NOW);
-		table.join(2, 'B', -1, NOW);
-		table.start(1, NOW);
-		table.leave(2, NOW + 10);
-		// The game is over: the other sees the results, and the one who left is gone when the next one starts.
-		expect(table.state).toBe('finished');
-		expect(table.show(1).winners).toEqual([1]);
-		expect(table.summary().players).toBe(1);
-		const result = table.takeRecord();
-		if (result) results.push(result);
-		expect(results[0].players).toEqual([
-			{ id: 1, won: true, reached: 0 },
-			{ id: 2, won: false, reached: 0 }
-		]);
+	it('its best score is more than anyone types: a letter every tenth of a second for two minutes, in the best rows', () => {
+		expect(COPYWRITER_BEST).toBe(32_000);
+		const game = plain();
+		let at = START;
+		while (!game.ended) game.press('X', (at += COPYWRITER.fastestLetterMs));
+		expect(game.score).toBeLessThan(COPYWRITER_BEST);
+		expect(mostScore('copywriter', 64_000)).toBeLessThan(COPYWRITER_BEST);
 	});
 });
 

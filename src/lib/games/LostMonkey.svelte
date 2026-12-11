@@ -77,7 +77,7 @@
 	let monkey = $state({ x: 560, y: 680, facing: 1, walking: false });
 	let bubble = $state('');
 	let panel = $state<'shop' | 'rocket' | null>(null);
-	let screen = $state<'island' | LostMonkeyGame | 'copywriter'>('island');
+	let screen = $state<'island' | LostMonkeyGame>('island');
 	let result = $state<{ game: LostMonkeyGame; score: number; coins: number; note?: LostMonkeyScoreNote } | null>(null);
 	let story = $state(-1);
 	let shown = $state(true);
@@ -171,7 +171,6 @@
 			else if (place === 'hammock') void run('sleep', {}, t('Zzz...'));
 			else if (place === 'vending') panel = 'shop';
 			else if (place === 'rocket') panel = 'rocket';
-			else if (place === 'copywriter') screen = 'copywriter';
 			else void startGame(place);
 		});
 	};
@@ -281,7 +280,7 @@
 		{#if island?.created}
 			<span class="lm-top__info">{t('Coins won today: :n / :max', { n: island.coinsToday, max: island.dailyCoins })}</span>
 		{/if}
-		{#if screen !== 'island' && screen !== 'copywriter'}
+		{#if screen !== 'island'}
 			<button type="button" class="lm-button is-stop" onclick={() => (playing ? playing.finish() : endGame(0))}>{t('Stop the game')}</button>
 		{/if}
 	</div>
@@ -352,7 +351,7 @@
 	{:else if screen === 'bananadrama'}
 		<div class="lm-stage"><BananaDrama bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
 	{:else}
-		<div class="lm-stage"><CopyWriter {sheet} {assets} zoom={gameZoom} {t} {shown} onleave={() => (screen = 'island')} /></div>
+		<div class="lm-stage"><CopyWriter bind:this={playing} {sheet} {assets} zoom={gameZoom} {t} onend={endGame} /></div>
 	{/if}
 
 	{#if island && !island.created}
@@ -430,7 +429,11 @@
 		<div class="lm-layer">
 			<div class="lm-window lm-result" role="dialog" aria-label={t('End of the game')}>
 				<h3>{t('End of the game')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (result = null)}>×</button></h3>
-				<span class="lm-sprite lm-result__title" style={sheet.piece(`title_${result.game}`, 0, 0, 1, 'none')} role="img" aria-label={result.game === 'junglejam' ? 'Jungle Jam' : 'Banana Drama'}></span>
+				{#if result.game === 'copywriter'}
+					<img class="lm-result__title" src="{assets}/lm-title.png" alt="Copy Writer" draggable="false" />
+				{:else}
+					<span class="lm-sprite lm-result__title" style={sheet.piece(`title_${result.game}`, 0, 0, 1, 'none')} role="img" aria-label={result.game === 'junglejam' ? 'Jungle Jam' : 'Banana Drama'}></span>
+				{/if}
 				<div class="lm-window__row">
 					<span class="lm-sprite" style={sheet.piece('chest', 0, 0, 1, 'none')}></span>
 					<span>

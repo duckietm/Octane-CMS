@@ -1,7 +1,7 @@
 import PATTERNS from './junglejam.json';
 
 /**
- * The rules of the island's two games that the page and the server share: the page plays them, the server knows from
+ * The rules of the island's three games that the page and the server share: the page plays them, the server knows from
  * them the best score a game can give (a score above it is cut down to it).
  */
 
@@ -256,8 +256,126 @@ export class BananaDramaGame {
 export const BANANADRAMA_BEST =
 	(Math.floor(BANANADRAMA.longestMs / BANANADRAMA.shortestGapMs) + 1) * Math.max(...KINDS.map((kind) => BANANADRAMA_THINGS[kind].value)) * BANANADRAMA.multipliers[BANANADRAMA.crate];
 
+// ---- Copy Writer: type the row of letters on the paper, in order, on the typewriter's keys, before the time runs out
+
+export const COPYWRITER = {
+	startMs: 2500,
+	/** The time on the clock at the start, and the most it ever shows. */
+	clockMs: 40_000,
+	/** A game never lasts longer than this, whatever the clock says. */
+	longestMs: 120_000,
+	/** The typewriter's keys. */
+	letters: 'XYZ',
+	/** The first row's length and the longest row; a row is one longer after two good rows in a row, one shorter after a mistake. */
+	shortest: 3,
+	longest: 8,
+	/** A row typed: each letter's points, and its time back on the clock. */
+	letterPoints: 10,
+	letterMs: 500,
+	/** And the series (good rows in a row, this one too): its points, and the most it counts. */
+	seriesPoints: 5,
+	mostSeries: 10,
+	/** What a mistake costs. */
+	mistakeMs: 1500,
+	/** Nobody types faster than this (the bound of the score). */
+	fastestLetterMs: 100
+};
+
+/** What a key did, for the page to show: a good letter, a row typed (with its points and time), a mistake. */
+export interface CopyWriterEffect {
+	id: number;
+	action: 'good' | 'row' | 'miss';
+	letter: string;
+	at: number;
+	points: number;
+	timeMs: number;
+	/** The series after this key. */
+	series: number;
+}
+
+/** A game of Copy Writer, played on the page (the times are ms since the game was opened, the count down included). */
+export class CopyWriterGame {
+	/** The row on the paper, and how much of it is typed. */
+	row = '';
+	typed = 0;
+	length: number = COPYWRITER.shortest;
+	series = 0;
+	rows = 0;
+	score = 0;
+	/** Time added (rows) and taken (mistakes). */
+	bonusMs = 0;
+	played = 0;
+	ended = false;
+	/** Good rows since the length last changed. */
+	private good = 0;
+	private effects = 0;
+
+	constructor(private readonly random: () => number = Math.random) {
+		this.next();
+	}
+
+	/** The time left on the clock. */
+	get left(): number {
+		return Math.max(0, COPYWRITER.clockMs + this.bonusMs - this.played);
+	}
+
+	private next(): void {
+		const { letters } = COPYWRITER;
+		this.row = Array.from({ length: this.length }, () => letters[Math.min(letters.length - 1, Math.floor(this.random() * letters.length))]).join('');
+		this.typed = 0;
+	}
+
+	/** The game moves on to this time: the clock runs. */
+	advance(at: number): void {
+		if (this.ended) return;
+		this.played = Math.max(0, at - COPYWRITER.startMs);
+		if (this.left <= 0 || this.played >= COPYWRITER.longestMs) this.ended = true;
+	}
+
+	/** A key of the typewriter: what it did, or null before the start, after the end or for a key it has not. */
+	press(letter: string, at: number): CopyWriterEffect | null {
+		this.advance(at);
+		if (this.ended || at < COPYWRITER.startMs || !COPYWRITER.letters.includes(letter)) return null;
+		const effect = { id: ++this.effects, letter, at, points: 0, timeMs: 0 };
+
+		if (letter !== this.row[this.typed]) {
+			this.bonusMs -= COPYWRITER.mistakeMs;
+			this.series = 0;
+			this.good = 0;
+			this.length = Math.max(COPYWRITER.shortest, this.length - 1);
+			this.next();
+			this.advance(at);
+			return { ...effect, action: 'miss', timeMs: -COPYWRITER.mistakeMs, series: 0 };
+		}
+
+		this.typed++;
+		if (this.typed < this.row.length) return { ...effect, action: 'good', series: this.series };
+
+		// A row typed: its points, and time back (the clock never shows more than at the start).
+		this.series++;
+		this.rows++;
+		const points = COPYWRITER.letterPoints * this.row.length + COPYWRITER.seriesPoints * Math.min(this.series, COPYWRITER.mostSeries);
+		const before = this.left;
+		this.bonusMs = Math.min(this.bonusMs + COPYWRITER.letterMs * this.row.length, this.played);
+		this.score += points;
+		if (++this.good >= 2) {
+			this.good = 0;
+			this.length = Math.min(COPYWRITER.longest, this.length + 1);
+		}
+		this.next();
+		return { ...effect, action: 'row', points, timeMs: this.left - before, series: this.series };
+	}
+}
+
+/**
+ * More than a game can give: a letter as fast as anyone types, for the longest game, each in the shortest row with the
+ * most a series counts.
+ */
+export const COPYWRITER_BEST = Math.ceil(Math.floor(COPYWRITER.longestMs / COPYWRITER.fastestLetterMs) * (COPYWRITER.letterPoints + (COPYWRITER.seriesPoints * COPYWRITER.mostSeries) / COPYWRITER.shortest));
+
 /** The best score of each game, and how long a whole game lasts. */
 export const ISLAND_GAMES = {
 	junglejam: { best: JUNGLEJAM_BEST, ms: JUNGLEJAM.startMs + JUNGLEJAM.gameMs },
-	bananadrama: { best: BANANADRAMA_BEST, ms: BANANADRAMA.startMs + BANANADRAMA.longestMs }
+	bananadrama: { best: BANANADRAMA_BEST, ms: BANANADRAMA.startMs + BANANADRAMA.longestMs },
+	copywriter: { best: COPYWRITER_BEST, ms: COPYWRITER.startMs + COPYWRITER.longestMs }
 } as const;

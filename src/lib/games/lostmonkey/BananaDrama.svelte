@@ -166,9 +166,9 @@
 <div class="lm-game is-drama" role="application" aria-label="Banana Drama" style="width: {W * zoom}px; height: {H * zoom}px" onpointerdown={down} onpointermove={move}>
 	<div class="lm-game__inner lm-drama" bind:this={inner} style="width: {W}px; height: {H}px; transform: scale({zoom}); background-image: url('{assets}/lm-drama-bg.png')">
 		<!-- The time left, on the bar and under the hourglass, and the score. -->
-		<span class="lm-drama__bar"><span style="width: {Math.min(100, (left / CLOCK_MS) * 100)}%"></span></span>
-		<strong class={['lm-drama__time', left < 10_000 && 'is-short']} style="left: {CLOCK.x}px; top: {CLOCK.y}px">{Math.ceil(left / 1000)} s</strong>
-		<strong class="lm-drama__score">{t('Score')} : {score}</strong>
+		<span class="lm-play__bar"><span style="width: {Math.min(100, (left / CLOCK_MS) * 100)}%"></span></span>
+		<strong class={['lm-play__time', left < 10_000 && 'is-short']} style="left: {CLOCK.x}px; top: {CLOCK.y}px">{Math.ceil(left / 1000)} s</strong>
+		<strong class="lm-play__score">{t('Score')} : {score}</strong>
 
 		<!-- The spots' keys, and the things on them. -->
 		{#each LABELS as key, cell (key)}
@@ -206,14 +206,14 @@
 				></span>
 			{:else if effect.action === 'boom'}
 				<span class="lm-sprite" style={sheet.piece(`bd_boom${Math.min(7, Math.floor(effect.age / 70))}`, spotX(effect.cell), spotY(effect.cell) + 30, 1.6)}></span>
-				<span class="lm-drama__say is-bad" style="left: {spotX(effect.cell)}px; top: {spotY(effect.cell) - 150 - effect.age / 20}px; opacity: {1 - effect.k}">{seconds(effect.timeMs)}</span>
+				<span class="lm-play__say is-bad" style="left: {spotX(effect.cell)}px; top: {spotY(effect.cell) - 150 - effect.age / 20}px; opacity: {1 - effect.k}">{seconds(effect.timeMs)}</span>
 			{:else if effect.action === 'bite'}
 				<span class="lm-sprite lm-drama__thing" style="{sheet.drama('bd_snake', spotX(effect.cell), spotY(effect.cell) + PIECES.snake.foot * S, S)}; opacity: {0.9 * (1 - effect.k)}"></span>
-				<span class="lm-drama__say is-bite" style="left: {spotX(effect.cell)}px; top: {spotY(effect.cell) - 120 - effect.age / 25}px; opacity: {1 - effect.k}">{t('Snap!')}</span>
+				<span class="lm-play__say is-bite" style="left: {spotX(effect.cell)}px; top: {spotY(effect.cell) - 120 - effect.age / 25}px; opacity: {1 - effect.k}">{t('Snap!')}</span>
 			{:else if effect.action === 'pack'}
-				<span class="lm-drama__say is-times" style="left: {CRATE.x}px; top: {CRATE.y - 120 - effect.age / 30}px; opacity: {1 - effect.k}">x{effect.multiplier}</span>
-				<span class="lm-drama__say" style="left: {CRATE.x}px; top: {CRATE.y - 80 - effect.age / 15}px; opacity: {1 - effect.k}">+{effect.points}</span>
-				{#if effect.timeMs}<span class="lm-drama__say is-time" style="left: {CLOCK.x}px; top: {CLOCK.y - 40 - effect.age / 20}px; opacity: {1 - effect.k}">{seconds(effect.timeMs)}</span>{/if}
+				<span class="lm-play__say is-times" style="left: {CRATE.x}px; top: {CRATE.y - 120 - effect.age / 30}px; opacity: {1 - effect.k}">x{effect.multiplier}</span>
+				<span class="lm-play__say" style="left: {CRATE.x}px; top: {CRATE.y - 80 - effect.age / 15}px; opacity: {1 - effect.k}">+{effect.points}</span>
+				{#if effect.timeMs}<span class="lm-play__say is-time" style="left: {CLOCK.x}px; top: {CLOCK.y - 40 - effect.age / 20}px; opacity: {1 - effect.k}">{seconds(effect.timeMs)}</span>{/if}
 			{/if}
 		{/each}
 

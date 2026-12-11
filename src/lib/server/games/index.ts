@@ -2,7 +2,6 @@ import { sql } from 'kysely';
 import { db } from '../database';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
-import { CopyWriterTables } from './copyWriter';
 import { FastFoodTables } from './fastFood';
 import { LostMonkeyIslands } from './lostMonkey';
 
@@ -17,8 +16,8 @@ export const GAMES = [
 	{
 		key: 'lostmonkey',
 		name: 'Lost Monkey',
-		players: '1-8',
-		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home. Play Copy Writer with others."
+		players: '1',
+		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home."
 	}
 ] as const;
 
@@ -68,9 +67,3 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 		void recordResult('lostmonkey', score.won ? score.userId : [], [{ id: score.userId, points: score.score }]).catch((cause) => console.error('[games] could not save a Lost Monkey score:', (cause as Error).message));
 	}
 );
-
-/** Lost Monkey's Copy Writer tables; a game played to the end is counted (no points: the island's games bring those). */
-export const copyWriterTables = new CopyWriterTables(Math.random, (result) => {
-	const winners = result.players.filter((player) => player.won).map((player) => player.id);
-	void recordResult('lostmonkey', winners, result.players.map((player) => ({ id: player.id, points: 0 }))).catch((cause) => console.error('[games] could not save a Copy Writer result:', (cause as Error).message));
-});

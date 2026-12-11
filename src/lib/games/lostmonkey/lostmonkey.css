@@ -364,8 +364,7 @@
 	background: rgb(0 0 0 / 0.45);
 }
 
-.lm-window,
-.lm-panel {
+.lm-window {
 	display: flex;
 	width: min(430px, 100%);
 	flex-direction: column;
@@ -379,8 +378,7 @@
 	box-shadow: 0 6px 0 rgb(0 0 0 / 0.35);
 }
 
-.lm-window h3,
-.lm-panel h3 {
+.lm-window h3 {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -390,8 +388,7 @@
 	font-weight: 900;
 }
 
-.lm-window p,
-.lm-panel p {
+.lm-window p {
 	margin: 0;
 }
 
@@ -665,250 +662,104 @@
 	opacity: 0.35;
 }
 
-/* ---- Copy Writer: the jungle shown twice its size, the game's own pieces at their size */
+/* ---- Copy Writer: the paper over the typewriter, its keys the game's coins */
 .lm-cw {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
+	user-select: none;
 }
 
-.lm-cw__title {
+.lm-play__score.is-left {
+	right: auto;
+	left: 22px;
+}
+
+.lm-cw__time {
+	top: 42px;
+	right: 22px;
+	font-size: 25px;
+	transform: translateY(-50%);
+}
+
+.lm-cw__paper {
 	position: absolute;
-	top: 14px;
-	left: 18px;
-	width: 321px;
+	background-size: 100% 100%;
 }
 
-.lm-cw__logo {
+.lm-cw__letter {
 	position: absolute;
-	top: 8px;
-	right: 14px;
+	color: #1a1a1a;
+	font: 900 40px/1 'Courier New', Courier, monospace;
+	transform: translate(-50%, -50%);
 }
 
-.lm-cw__parrot {
+.lm-cw__letter.is-done {
+	color: #9b9b9b;
+}
+
+.lm-cw__letter.is-next {
+	color: var(--ink);
+}
+
+.lm-cw__letter.is-next::after {
 	position: absolute;
-	top: 70px;
-	left: 380px;
-	width: 231px;
-	transform-origin: 30% 80%;
-}
-
-.lm-cw__parrot.is-talking {
-	animation: lm-squawk 0.25s ease-in-out infinite alternate;
-}
-
-@keyframes lm-squawk {
-	to {
-		transform: rotate(-4deg) translateY(-3px);
-	}
-}
-
-.lm-cw__bubble {
-	position: absolute;
-	top: 96px;
-	left: 318px;
-	padding: 4px 14px;
-	border: 3px solid #000000;
-	border-radius: 14px;
-	background: #ffffff;
-	color: #000000;
-	font-size: 28px;
-	font-weight: 900;
-}
-
-.lm-cw__coins {
-	position: absolute;
-	top: 262px;
 	right: 0;
+	bottom: -8px;
 	left: 0;
-	display: flex;
-	justify-content: center;
-	gap: 14px;
+	height: 3px;
+	background: var(--ink);
+	content: '';
 }
 
-.lm-cw__coin {
-	display: block;
+.lm-cw__hint,
+.lm-cw__series {
+	position: absolute;
+	font-size: 22px;
+	font-weight: 900;
+	white-space: nowrap;
+	pointer-events: none;
+	text-shadow:
+		-2px -2px 0 #3b2a07,
+		2px -2px 0 #3b2a07,
+		-2px 2px 0 #3b2a07,
+		2px 2px 0 #3b2a07;
+}
+
+.lm-cw__hint {
+	top: 245px;
+	left: 50%;
+	color: #ffe14a;
+	transform: translate(-50%, -50%);
+}
+
+.lm-cw__series {
+	top: 254px;
+	left: 22px;
+	color: #b6ff5c;
+	font-size: 19px;
+	transform: translateY(-50%);
+}
+
+.lm-cw__key {
+	position: absolute;
 	padding: 0;
 	border: none;
 	background-color: transparent;
 	background-repeat: no-repeat;
-}
-
-.lm-cw__coin.is-clickable {
 	cursor: pointer;
-}
-
-.lm-cw__coin.is-clickable:active {
-	translate: 0 2px;
-}
-
-.lm-cw__row {
-	position: absolute;
-	top: 372px;
-	right: 0;
-	left: 0;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 3px;
-	padding: 0 60px;
-}
-
-.lm-cw__small {
-	display: block;
-	background-repeat: no-repeat;
-}
-
-.lm-cw__dot {
-	display: block;
-	width: 45px;
-	height: 41px;
-	border-radius: 50%;
-	background: rgb(0 0 0 / 0.35);
-	box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.25);
-}
-
-.lm-cw__timer {
-	position: absolute;
-	top: 248px;
-	left: 280px;
-	width: 400px;
-	height: 8px;
-	overflow: hidden;
-	border-radius: 4px;
-	background: rgb(0 0 0 / 0.4);
-}
-
-.lm-cw__timer span {
-	display: block;
-	height: 100%;
-	background: #f2d21c;
-}
-
-.lm-cw__player {
-	position: absolute;
-	bottom: 4px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	transform: translateX(-50%);
-}
-
-.lm-cw__monkey {
-	display: block;
-	background-repeat: no-repeat;
-}
-
-.lm-cw__name {
-	margin-top: -8px;
-	padding: 1px 8px;
-	border-radius: 8px;
-	background: rgb(0 0 0 / 0.6);
-	color: #ffffff;
-	font-size: 12px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-.lm-cw__player.is-you .lm-cw__name {
-	background: #b0280f;
-}
-
-.lm-cw__done {
-	position: absolute;
-	top: -10px;
-	padding: 0 8px;
-	border-radius: 10px;
-	background: #2e8b2e;
-	color: #ffffff;
-	font-size: 18px;
-	font-weight: 700;
-}
-
-.lm-cw__info {
-	position: absolute;
-	top: 24px;
-	left: 50%;
-	padding: 4px 14px;
-	border-radius: 10px;
-	background: rgb(0 0 0 / 0.6);
-	color: #ffffff;
-	font-size: 18px;
-	font-weight: 700;
-	white-space: nowrap;
-	transform: translateX(-50%);
-}
-
-.lm-cw__bar {
-	padding-top: 8px;
-}
-
-.lm-cw > .lm-panel {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	z-index: 10;
-	width: min(460px, 94%);
-	max-height: 94%;
-	overflow: auto;
 	transform: translate(-50%, -50%);
+	touch-action: none;
 }
 
-.lm-panel__row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
+.lm-play__say.is-points {
+	color: #b6ff5c;
+	text-shadow:
+		-2px -2px 0 #1f5a0a,
+		2px -2px 0 #1f5a0a,
+		-2px 2px 0 #1f5a0a,
+		2px 2px 0 #1f5a0a;
 }
 
-.lm-panel__row select {
-	margin-left: 4px;
-	padding: 2px 4px;
-	border: 2px solid #6b3f17;
-	border-radius: 6px;
-	background: #ffffff;
-	font: inherit;
-}
-
-.lm-panel__tables,
-.lm-panel__results {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.lm-panel__tables li,
-.lm-panel__results li {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 4px 8px;
-	border-radius: 8px;
-	background: rgb(255 255 255 / 0.6);
-}
-
-.lm-panel__results li {
-	justify-content: flex-start;
-}
-
-.lm-panel__results li span {
-	margin-left: auto;
-	opacity: 0.8;
-}
-
-.lm-panel__results li.is-winner {
-	background: #f2d21c;
-	font-weight: 700;
-}
-
-.lm-panel__results li.is-you {
-	outline: 2px solid #b0280f;
+.lm-cw__miss {
+	font-size: 24px;
 }
 
 /* ---- Banana Drama: a tree stump with nine spots, the hourglass on the left, the crate on the right */
@@ -918,7 +769,7 @@
 	user-select: none;
 }
 
-.lm-drama__bar {
+.lm-play__bar {
 	position: absolute;
 	top: 16px;
 	left: 302px;
@@ -930,16 +781,16 @@
 	background: rgb(0 0 0 / 0.3);
 }
 
-.lm-drama__bar span {
+.lm-play__bar span {
 	border-radius: 11px;
 	background: #6fdc32;
 	box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3);
 }
 
-.lm-drama__time,
-.lm-drama__score,
+.lm-play__time,
+.lm-play__score,
 .lm-drama__label,
-.lm-drama__say {
+.lm-play__say {
 	position: absolute;
 	color: #ffffff;
 	font-weight: 900;
@@ -953,16 +804,16 @@
 		0 3px 0 #2b1a07;
 }
 
-.lm-drama__time {
+.lm-play__time {
 	font-size: 24px;
 	transform: translate(-50%, -50%);
 }
 
-.lm-drama__time.is-short {
+.lm-play__time.is-short {
 	color: #ff6b5e;
 }
 
-.lm-drama__score {
+.lm-play__score {
 	top: 26px;
 	right: 22px;
 	font-size: 25px;
@@ -1031,22 +882,22 @@
 	animation: lm-blink 0.5s steps(2) infinite;
 }
 
-.lm-drama__say {
+.lm-play__say {
 	font-size: 30px;
 	transform: translateX(-50%);
 }
 
-.lm-drama__say.is-bad,
-.lm-drama__say.is-bite {
+.lm-play__say.is-bad,
+.lm-play__say.is-bite {
 	color: #ff7a8a;
 }
 
-.lm-drama__say.is-times {
+.lm-play__say.is-times {
 	color: #fff28a;
 	font-size: 34px;
 }
 
-.lm-drama__say.is-time {
+.lm-play__say.is-time {
 	color: #8dff6a;
 	font-size: 24px;
 }
