@@ -114,7 +114,8 @@
 	};
 
 	const left = $derived(Math.max(0, Math.ceil((GAME_MS + START_MS - now) / 1000)));
-	const falling = $derived(now >= 0 ? game.items.filter((item) => !item.done) : []);
+	// Fresh objects every frame: the same object again would not be drawn again where it is now.
+	const falling = $derived(now >= 0 ? game.items.filter((item) => !item.done).map(({ id, x, y, bomb }) => ({ id, x, y, bomb })) : []);
 	const booms = $derived(now >= 0 ? [...game.booms] : []);
 	const crate = $derived(now >= 0 ? game.crate : W / 2);
 	const score = $derived(now >= 0 ? game.score : 0);
