@@ -5,6 +5,8 @@
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
+	import MonkeyPet from './lostmonkey/MonkeyPet.svelte';
+	import { petDirection, petPostureMs, type PetDirection } from './lostmonkey/pet';
 	import { lostMonkeySheet } from './lostmonkey/sheet';
 	import './lostmonkey/lostmonkey.css';
 
@@ -14,6 +16,8 @@
 	 * trees, the TV, the shower and the toilet, the hammock to sleep, the machine to buy bananas, the workbench where
 	 * the rocket is built part by part, and the three START signs of the island's games (Jungle Jam, Banana Drama, Copy
 	 * Writer with others). Click your monkey to feed him. The island is kept by the server (/api/games/lostmonkey).
+	 * The monkey on the island is the hotel's pet "monkey" (its .hab bundle, as Octane's renderer draws it): it walks
+	 * in eight directions, eats, sleeps in the hammock, and shows a need that runs low over its head.
 	 */
 	let { assets = '/assets/games/lostmonkey' }: { assets?: string } = $props();
 
@@ -25,7 +29,11 @@
 	/** The island (lm-island-map.jpg): 1024 x 1024, the things on it at their foot. */
 	const MAP = 1024;
 	const WALK_SPEED = 170;
-	const MONKEY_SCALE = 0.5;
+	/** The monkey is the hotel's pet "monkey" (size 64), drawn this much bigger on the island. */
+	const PET_SCALE = 2;
+	/** Its gesture for a need under this (the lowest first), or for its mood: over its head now and then. */
+	const NEED_LOW = 30;
+	const NEED_GESTURES = { hunger: 'hng', energy: 'trd', hygiene: 'thr', fun: 'plf' } as const;
 
 	type Place = 'tree0' | 'tree1' | 'tree2' | 'tv' | 'toilet' | 'shower' | 'hammock' | 'vending' | 'rocket' | 'copywriter' | 'junglejam' | 'bananadrama';
 
@@ -74,7 +82,12 @@
 	let island = $state<LostMonkeyIslandView | null>(null);
 	let problem = $state('');
 	let busy = $state(false);
-	let monkey = $state({ x: 560, y: 680, facing: 1, walking: false });
+	let monkey = $state({ x: 560, y: 680, direction: 3 as PetDirection, walking: false });
+	/** What the monkey is doing for a moment (eat, jmp…), a posture of the pet, then back to standing. */
+	let act = $state('');
+	let actTimer: ReturnType<typeof setTimeout> | undefined;
+	/** A second count, for the gestures that come and go. */
+	let seconds = $state(0);
 	let bubble = $state('');
 	let panel = $state<'shop' | 'rocket' | null>(null);
 	let screen = $state<'island' | LostMonkeyGame>('island');
@@ -101,6 +114,15 @@
 		bubble = text;
 		clearTimeout(bubbleTimer);
 		bubbleTimer = setTimeout(() => (bubble = ''), 2600);
+	};
+
+	/** The monkey plays a posture of the pet (for so long, or once through), facing you rather than away. */
+	const perform = (posture: string, ms = petPostureMs(posture)) => {
+		act = posture;
+		const turned: Record<number, PetDirection> = { 0: 2, 6: 4, 7: 3 };
+		monkey = { ...monkey, direction: turned[monkey.direction] ?? monkey.direction };
+		clearTimeout(actTimer);
+		actTimer = setTimeout(() => (act = ''), ms);
 	};
 
 	const send = async (action: LostMonkeyAction | null, body: Record<string, unknown> = {}): Promise<LostMonkeyIslandView | null> => {
@@ -139,6 +161,7 @@
 			return;
 		}
 		walk = { x: Math.max(40, Math.min(MAP - 60, x)), y: Math.max(200, Math.min(MAP - 30, y)), then };
+		act = '';
 	};
 
 	const onMap = (event: MouseEvent) => {
@@ -165,10 +188,16 @@
 	const use = (place: Place) => {
 		const spot = PLACES[place];
 		walkTo(spot.x + 10, spot.y + 18, () => {
-			if (place === 'tree0' || place === 'tree1' || place === 'tree2') void run('harvest', { tree: Number(place.slice(4)) }, t('Bananas!'));
-			else if (place === 'tv') void run('tv', {}, t('Ha ha ha!'));
-			else if (place === 'toilet' || place === 'shower') void run('wash', {}, t('All clean!'));
-			else if (place === 'hammock') void run('sleep', {}, t('Zzz...'));
+			if (place === 'tree0' || place === 'tree1' || place === 'tree2') void run('harvest', { tree: Number(place.slice(4)) }, t('Bananas!')).then((next) => next && perform('jmp'));
+			else if (place === 'tv') void run('tv', {}, t('Ha ha ha!')).then((next) => next && perform('spk', 2600));
+			else if (place === 'toilet' || place === 'shower') void run('wash', {}, t('All clean!')).then((next) => next && perform('swm', 2600));
+			else if (place === 'hammock')
+				void run('sleep', {}, t('Zzz...')).then((next) => {
+					if (!next) return;
+					// It wakes up by the hammock.
+					monkey = { ...monkey, x: PLACES.hammock.x, y: PLACES.hammock.y + 20, direction: 3 };
+					perform('slp-in');
+				});
 			else if (place === 'vending') panel = 'shop';
 			else if (place === 'rocket') panel = 'rocket';
 			else void startGame(place);
@@ -177,8 +206,8 @@
 
 	const feed = () => {
 		if (!island) return;
-		if (island.asleep) void run('wake', {}, t('Good morning!'));
-		else void run('feed', {}, t('Yum!'));
+		if (island.asleep) void run('wake', {}, t('Good morning!')).then((next) => next && perform('slp-out'));
+		else void run('feed', {}, t('Yum!')).then((next) => next && perform('eat', 2600));
 	};
 
 	const launch = async () => {
@@ -190,7 +219,7 @@
 	};
 
 	const create = () => {
-		if (nameValid && !busy) void run('create', { colour: colourShown, name: draftName.trim() }, t('Hello! Thanks for taking care of me!'));
+		if (nameValid && !busy) void run('create', { colour: colourShown, name: draftName.trim() }, t('Hello! Thanks for taking care of me!')).then((next) => next && perform('dan', 3000));
 	};
 
 	onMount(() => {
@@ -220,9 +249,9 @@
 
 				if (distance <= step) {
 					walk = null;
-					monkey = { x: target.x, y: target.y, facing: monkey.facing, walking: false };
+					monkey = { x: target.x, y: target.y, direction: monkey.direction, walking: false };
 					target.then?.();
-				} else monkey = { x: monkey.x + (dx / distance) * step, y: monkey.y + (dy / distance) * step, facing: dx < 0 ? -1 : 1, walking: true };
+				} else monkey = { x: monkey.x + (dx / distance) * step, y: monkey.y + (dy / distance) * step, direction: petDirection(dx, dy), walking: true };
 			}
 
 			raf = requestAnimationFrame(frame);
@@ -238,6 +267,12 @@
 			}
 		};
 
+		// Now and then, standing, it blinks.
+		const second = setInterval(() => {
+			seconds++;
+			if (seconds % 6 === 0 && !act && !walk && !island?.asleep) perform('eyb');
+		}, 1000);
+
 		void load();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('message', message);
@@ -245,6 +280,8 @@
 			stopped = true;
 			clearTimeout(timer);
 			clearTimeout(bubbleTimer);
+			clearTimeout(actTimer);
+			clearInterval(second);
 			cancelAnimationFrame(raf);
 			window.removeEventListener('message', message);
 		};
@@ -256,7 +293,16 @@
 		return () => clearTimeout(timer);
 	});
 
-	const monkeyAt = $derived(asleep ? { x: PLACES.hammock.x, y: PLACES.hammock.y - 30 } : monkey);
+	/** Asleep, it lies in the hammock (over it). */
+	const monkeyAt = $derived(asleep ? { x: PLACES.hammock.x - 4, y: PLACES.hammock.y - 34 } : monkey);
+	const posture = $derived(asleep ? (act === 'slp-in' ? 'slp-in' : 'slp') : monkey.walking ? 'mv' : act || 'std');
+	/** Standing, a need that is low (the lowest), else its mood, shows over its head three seconds in eight. */
+	const gesture = $derived.by(() => {
+		if (!island || asleep || posture !== 'std' || seconds % 8 >= 3) return null;
+		const low = (Object.keys(NEED_GESTURES) as (keyof typeof NEED_GESTURES)[]).filter((need) => island![need] < NEED_LOW).sort((a, b) => island![a] - island![b])[0];
+		if (low) return NEED_GESTURES[low];
+		return island.mood === 0 ? 'sml' : island.mood >= 3 ? 'sad' : null;
+	});
 	const things = $derived([
 		...[0, 1, 2].map((tree) => ({ key: `tree${tree}`, name: `tree${island?.trees?.[tree] ?? 3}`, ...PLACES[`tree${tree}` as Place], place: `tree${tree}` as Place, label: t('Banana tree') })),
 		{ key: 'tv', name: 'tv', ...PLACES.tv, place: 'tv' as Place, label: t('TV') },
@@ -337,8 +383,8 @@
 								</div>
 							{/if}
 						{/each}
-						<button type="button" class={['lm-monkey', monkey.walking && !asleep && 'is-walking', asleep && 'is-asleep']} style="left: {monkeyAt.x}px; top: {monkeyAt.y}px; z-index: {Math.round(monkeyAt.y) + 2}" aria-label={asleep ? t('Wake him up') : t('Give a banana')} onclick={(event) => (event.stopPropagation(), feed())}>
-							<span class="lm-monkey-picture" style="{sheet.monkey(island?.colour ?? 0, asleep || (island?.energy ?? 100) < 15, MONKEY_SCALE)}; transform: scaleX({monkey.facing})"></span>
+						<button type="button" class={['lm-monkey', posture === 'slp' && 'is-asleep']} style="left: {monkeyAt.x}px; top: {monkeyAt.y}px; z-index: {asleep ? PLACES.hammock.y + 2 : Math.round(monkeyAt.y) + 2}" aria-label={asleep ? t('Wake him up') : t('Give a banana')} onclick={(event) => (event.stopPropagation(), feed())}>
+							<MonkeyPet {assets} colour={island?.colour ?? 0} {posture} direction={asleep ? 2 : monkey.direction} {gesture} scale={PET_SCALE} />
 							{#if island?.name}<span class="lm-monkey__name">{island.name}</span>{/if}
 							{#if bubble}<span class="lm-monkey__bubble">{bubble}</span>{/if}
 						</button>

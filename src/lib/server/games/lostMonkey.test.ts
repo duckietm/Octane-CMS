@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
+import { PET, petDirection, petFrame, petPostureMs } from '#lib/games/lostmonkey/pet.ts';
 import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 
@@ -278,12 +279,33 @@ describe('Copy Writer', () => {
 describe('the island sheets', () => {
 	it.each([
 		['island.json', 'lm-island.png', island],
-		['drama.json', 'lm-drama.png', drama]
+		['drama.json', 'lm-drama.png', drama],
+		['pet.json', 'lm-pet.png', PET]
 	])("%s belongs to this %s: its version is the picture's sha1, and every frame lies inside it", (_, picture, atlas) => {
 		const png = readFileSync(`static/assets/games/lostmonkey/${picture}`);
 		expect(createHash('sha1').update(png).digest('hex').startsWith(atlas.version)).toBe(true);
 		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([atlas.width, atlas.height]);
 		for (const [x, y, w, h] of Object.values(atlas.frames) as number[][]) expect(x >= 0 && y >= 0 && x + w <= atlas.width && y + h <= atlas.height).toBe(true);
+	});
+});
+
+describe('the monkey, the hotel\'s pet', () => {
+	it('has every frame of its postures and gestures in the eight directions, and a palette for each colour to choose', () => {
+		for (let direction = 0; direction < 8; direction++) {
+			for (const posture of Object.values(PET.postures)) for (const id of posture.frames) expect(PET.frames[`a_${direction}_${id}`]).toBeDefined();
+			for (const id of Object.values(PET.gestures)) expect(PET.frames[`b_${direction}_${id}`]).toBeDefined();
+		}
+		expect(PET.palettes.length).toBeGreaterThanOrEqual(9);
+		for (const palette of PET.palettes) expect(palette).toHaveLength(PET.used.length * 6);
+	});
+
+	it('faces the way it walks, and plays a posture in the hotel\'s ticks (24 a second)', () => {
+		expect([petDirection(1, 0), petDirection(1, 1), petDirection(0, 1), petDirection(-1, 1), petDirection(-1, 0), petDirection(-1, -1), petDirection(0, -1), petDirection(1, -1)]).toEqual([1, 2, 3, 4, 5, 6, 7, 0]);
+		// Walking: 100 to 103, three ticks each, over and over.
+		expect([0, 125, 250, 375, 500].map((ms) => petFrame('mv', ms + 1))).toEqual([100, 101, 102, 103, 100]);
+		// Falling asleep plays once and stays on its last frame.
+		expect(petFrame('slp-in', petPostureMs('slp-in') * 2)).toBe(1406);
+		expect(petFrame('nothing', 1000)).toBe(0);
 	});
 });
 

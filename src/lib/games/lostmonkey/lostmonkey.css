@@ -152,27 +152,33 @@
 	background-repeat: no-repeat;
 }
 
-.lm-monkey > .lm-monkey-picture {
+.lm-monkey.is-asleep .lm-monkey__name {
+	bottom: 64px;
+}
+
+.lm-monkey.is-asleep .lm-monkey__bubble {
+	bottom: 88px;
+}
+
+.lm-monkey > .lm-pet {
+	filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
+}
+
+/* The hotel's pet: its pieces placed from its feet (the element's corner); a click on it is a click on the monkey. */
+.lm-pet {
 	position: absolute;
-	bottom: 0;
-	left: -32px;
-	filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.35));
+	top: 0;
+	left: 0;
 }
 
-.lm-monkey.is-walking > .lm-monkey-picture {
-	animation: lm-walk 0.36s ease-in-out infinite;
+.lm-pet__piece {
+	position: absolute;
+	background-repeat: no-repeat;
+	image-rendering: pixelated;
 }
 
-@keyframes lm-walk {
-	50% {
-		bottom: 6px;
-		rotate: 4deg;
-	}
-}
-
-.lm-monkey.is-asleep > .lm-monkey-picture {
-	bottom: -10px;
-	rotate: -78deg;
+.lm-pet__piece.is-shadow {
+	opacity: 0.25;
 }
 
 .lm-monkey__name,
@@ -185,7 +191,7 @@
 }
 
 .lm-monkey__name {
-	bottom: 88px;
+	bottom: 124px;
 	padding: 1px 8px;
 	border-radius: 8px;
 	background: rgb(0 0 0 / 0.55);
@@ -195,7 +201,7 @@
 }
 
 .lm-monkey__bubble {
-	bottom: 112px;
+	bottom: 148px;
 	padding: 3px 10px;
 	border: 2px solid #000000;
 	border-radius: 10px;
