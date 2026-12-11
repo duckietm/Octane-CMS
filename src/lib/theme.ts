@@ -198,6 +198,7 @@ import type { load as plateDropLoad } from '../routes/(site)/games/plate-drop/+p
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
 export type PlateDropData = LayoutData & Loaded<typeof plateDropLoad>;
+export type FastFoodData = PlateDropData;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
 

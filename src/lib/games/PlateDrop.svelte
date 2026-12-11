@@ -10,7 +10,7 @@
 	 * stands a few times a second, moves the dishes on in between with the game's own rules, and sends the player's
 	 * moves. Styled by itself, so it looks the same in every theme and in the game client's window.
 	 */
-	let { avatarImager, sprites = '/assets/games/plate-drop' }: { avatarImager: string; sprites?: string } = $props();
+	let { avatarImager, sprites = '/assets/games/fastfood' }: { avatarImager: string; sprites?: string } = $props();
 
 	// The sprite sheet in `sprites` (sprites.json + its picture), when there is one: the built-in pictures otherwise.
 	let sheet = $state<SpriteSheet | null>(null);

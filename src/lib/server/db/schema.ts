@@ -308,12 +308,12 @@ export interface OctaneCmsEventRemindersTable {
 }
 
 export interface OctaneCmsGameScoresTable {
-	/** The game's key (plate-drop). */
+	/** The game's key (plate-drop, fastfood). */
 	game: string;
 	user_id: number;
 	played: Generated<number>;
 	wins: Generated<number>;
-	/** What the game counts: dishes served in Plate Drop. */
+	/** What the game counts: dishes served in Plate Drop, stars in Fast Food. */
 	points: Generated<number>;
 	updated_at: Generated<Date>;
 }

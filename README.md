@@ -67,12 +67,11 @@ Behind Cloudflare most of this is already done: without a cache time Cloudflare 
 - **Settings**: `website_settings` (hotel name, logo, header, RCON address, ...), read every 30 seconds.
 - **Files**: images, icons and the game page scripts are bundled (`static/assets`). Uploads live in `STORAGE_DIR`
   (`storage/`, served as `/storage/...`).
-- **Game sprites**: Plate Drop draws itself with a sprite sheet when `static/assets/games/plate-drop/` holds one:
-  `sprites.json` (`{ "image": "sprites.png", "width", "height", "frames": { "name": [x, y, w, h, ax, ay] } }`) and
-  its picture. Frames it uses: `<soup|pizza|burger|cake>_2` (falling) and `_3` (served), `<dish>_crash_1..n`,
-  `[L5_|L15_|L10_]parachute_open_2` and `[L5_|L15_|L10_]missile` (lanes 1-4), `pu_big_parachute`, `explosion_1..n`,
-  `shield_1..n`, `shield_small` and the `button2_PU_<rocket|shield|bigchute>_normal` power icons. A missing frame (or
-  sheet) falls back to the built-in drawing.
+- **Games** (Theme settings → Games): *Fast Food*, ported from the hotel's own game (Polaris `FastFoodMatch`, Octane
+  `FastFoodView`), and *Plate Drop*. Both run on this server (`src/lib/server/games/`); their pictures and sounds are in
+  `static/assets/games/fastfood/` (`sprites.png` with its atlas `sprites.json`: `{ "image"?, "width", "height",
+  "frames": { "name": [x, y, w, h, regX, regY] } }`). Plate Drop uses the same sheet and falls back to its own drawing
+  for any frame the sheet lacks. Scores: `octane_cms_game_scores`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings
