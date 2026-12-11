@@ -1902,5 +1902,7 @@
     "Someone tried to sign up with your mail address": "Iemand probeerde zich aan te melden met je e-mailadres",
     "You already have an account": "Je hebt al een account",
     "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Iemand probeerde een account aan te maken met dit e-mailadres, maar het heeft er al een. Was jij het? Log in, of herstel hier je wachtwoord. Was jij het niet? Dan kun je deze mail negeren.",
-    "Check your mail: we sent a link to :mail to finish creating your account.": "Check je mail: we hebben een link naar :mail gestuurd om je account af te maken."
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Check je mail: we hebben een link naar :mail gestuurd om je account af te maken.",
+    "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\\'t receive the email, we will gladly send you another.": "Bedankt voor je aanmelding! Kun je, voordat je begint, je e-mailadres bevestigen door op de link te klikken die we je net hebben gemaild? Heb je de mail niet ontvangen? Dan sturen we je graag een nieuwe.",
+    "Return to :hotel": "Terug naar :hotel"
 }
