@@ -5,6 +5,8 @@
  * the picture next to the atlas (sprites.png when left out). Without a sheet the games draw their own pictures.
  */
 
+import { withBuild } from '#lib/build.ts';
+
 export interface SpriteFrame {
 	x: number;
 	y: number;
@@ -40,7 +42,7 @@ export const readAtlas = (raw: unknown, base: string): SpriteSheet | null => {
 
 	// Only a plain file name next to the atlas: an atlas can not point the browser somewhere else.
 	const image = typeof atlas.image === 'string' && /^[\w.-]+\.(png|webp|gif|jpe?g)$/i.test(atlas.image) ? atlas.image : 'sprites.png';
-	return frames.size ? { url: `${base}/${image}`, width: atlas.width, height: atlas.height, frames } : null;
+	return frames.size ? { url: withBuild(`${base}/${image}`), width: atlas.width, height: atlas.height, frames } : null;
 };
 
 /** Loads `<base>/sprites.json` and its picture once a page; null when either is missing or broken. */
@@ -50,7 +52,7 @@ export const loadSpriteSheet = (base: string): Promise<SpriteSheet | null> => {
 			base,
 			(async () => {
 				try {
-					const response = await fetch(`${base}/sprites.json`, { headers: { accept: 'application/json' } });
+					const response = await fetch(withBuild(`${base}/sprites.json`), { headers: { accept: 'application/json' } });
 					if (!response.ok) return null;
 					const sheet = readAtlas(await response.json(), base);
 					if (!sheet) return null;

@@ -52,6 +52,14 @@ http:
 Behind Cloudflare most of this is already done: without a cache time Cloudflare gives browsers its Browser Cache TTL
 (4 hours by default, Caching > Configuration).
 
+**A cache number per build.** Every `npm run build` gets a new cache number, and the site asks for its own static
+files with it: `/assets/games/lostmonkey/lm-logo.png?v=<number>`, in pages, scripts and the theme CSS alike. Cloudflare
+keeps a copy per address (query string included, the default "Standard" caching level), so after a deploy every
+picture and style sheet is fetched afresh, with no cache purge. The number is the build time; set `BUILD_ID` (in
+`.env` or the environment, e.g. `BUILD_ID=$(git rev-parse --short HEAD) npm run build`) to choose it. A file this
+server sends itself with a `?v=` is marked `max-age=31536000, immutable`. Not numbered: uploads (`/storage`), the
+game client's files and addresses a page puts together from the database.
+
 ## How it fits the hotel
 
 - **Database**: on start Octane CMS runs its migrations (`src/lib/server/migrations.ts`, recorded in
