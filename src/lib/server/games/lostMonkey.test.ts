@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
-import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM_BEST, jungleJamBeats, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
+import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 
 const NOW = 1_000_000_000;
@@ -155,11 +155,11 @@ describe('Lost Monkey islands', () => {
 	});
 
 	it("each game's best score: a whole Jungle Jam played perfectly counts in full, never more", () => {
-		// 138 balls, each 100 points times the streak's multiplier (up to four times).
-		expect(jungleJamBeats()).toHaveLength(138);
-		expect(JUNGLEJAM_BEST).toBe(49_500);
-		expect(mostScore('junglejam', 64_000)).toBe(JUNGLEJAM_BEST);
-		expect(mostScore('junglejam', 31_250)).toBe(JUNGLEJAM_BEST / 2);
+		// 113 fruits, each 10 points times the multiplier (one more every six perfect hits in a row, up to x8).
+		expect(jungleJamBeats()).toHaveLength(113);
+		expect(JUNGLEJAM_BEST).toBe(7360);
+		expect(mostScore('junglejam', 94_000)).toBe(JUNGLEJAM_BEST);
+		expect(mostScore('junglejam', 47_000)).toBe(JUNGLEJAM_BEST / 2);
 		// Banana Drama is random: its bound, every thing a bunch in a full crate (3 × 40) as often as things ever show up
 		// for two minutes.
 		expect(BANANADRAMA_BEST).toBe(401 * 120);
@@ -171,6 +171,45 @@ describe('Lost Monkey islands', () => {
 		await islands.act(1, 'create', { colour: 0, name: 'Pip' }, NOW);
 		// Fourteen hours awake: no energy left.
 		await expect(islands.act(1, 'play', { game: 'junglejam' }, NOW + 14 * 3_600_000)).rejects.toMatchObject({ code: 'too_tired' });
+	});
+});
+
+describe('Jungle Jam', () => {
+	const { startMs: START, phasesMs: PHASES, perfectMs, goodMs } = JUNGLEJAM;
+
+	it('two bongos, then three, then four, with no fruit landing as a bongo comes', () => {
+		const beats = jungleJamBeats();
+		expect(beats.every((beat) => beat.lane < beat.lanes)).toBe(true);
+		expect(beats.filter((beat) => beat.at < START + PHASES[0]).every((beat) => beat.lanes === 2)).toBe(true);
+		expect(beats.filter((beat) => beat.at >= START + PHASES[1]).every((beat) => beat.lanes === 4)).toBe(true);
+		expect(new Set(beats.map((beat) => beat.lanes))).toEqual(new Set([2, 3, 4]));
+		for (const phase of PHASES) expect(beats.some((beat) => Math.abs(beat.at - START - phase) < 800)).toBe(false);
+		expect(new Set(beats.map((beat) => beat.fruit))).toEqual(new Set(['melon', 'mango']));
+	});
+
+	it('perfect hits raise the multiplier every six, a good hit or a miss brings it back to x1', () => {
+		const game = new JungleJamGame();
+		const balls = game.balls;
+		for (let n = 0; n < 6; n++) expect(game.hit(balls[n].lane, balls[n].at + perfectMs)).toMatchObject({ action: 'perfect', points: 10 });
+		expect(game.multiplier).toBe(2);
+		expect(game.hit(balls[6].lane, balls[6].at - perfectMs)).toMatchObject({ action: 'perfect', points: 20 });
+		expect(game.hit(balls[7].lane, balls[7].at + goodMs)).toMatchObject({ action: 'good', points: 10 });
+		expect(game.multiplier).toBe(1);
+		expect(game.score).toBe(90);
+		// Nothing on the bongo, or too late.
+		expect(game.hit(balls[8].lane, balls[8].at - goodMs - 1)).toBeNull();
+		expect(game.advance(balls[8].at + goodMs + 1)).toMatchObject([{ action: 'miss', lane: balls[8].lane }]);
+		expect(game.misses).toBe(1);
+	});
+
+	it('sixteen missed fruits and the game is over', () => {
+		const game = new JungleJamGame();
+		game.advance(game.balls[14].at + goodMs + 1);
+		expect(game.ended).toBe(false);
+		game.advance(game.balls[15].at + goodMs + 1);
+		expect(game.misses).toBe(16);
+		expect(game.ended).toBe(true);
+		expect(game.hit(game.balls[16].lane, game.balls[16].at)).toBeNull();
 	});
 });
 

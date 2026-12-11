@@ -5,29 +5,74 @@ import PATTERNS from './junglejam.json';
  * them the best score a game can give (a score above it is cut down to it).
  */
 
-// ---- Jungle Jam: balls fall on four drums following the game's own beats, faster and faster, for a minute
+// ---- Jungle Jam: fruits fall on the bongos following the game's own beats, faster and faster. Two bongos first, a third
+// after half a minute, a fourth after a minute. Hit a bongo when its fruit lands on it: "Perfect!" (10 points) or
+// "Good!" (5), times the multiplier (x1, one more for every six perfect hits in a row, up to x8; a good hit or a missed
+// fruit brings it back to x1). Sixteen missed fruits and the game is over.
 
-export const JUNGLEJAM = { gameMs: 60_000, startMs: 2500, perfectMs: 90, goodMs: 190 };
+export const JUNGLEJAM = {
+	/** "Get ready..." and the count down. */
+	startMs: 4000,
+	gameMs: 90_000,
+	/** When the third and the fourth bongo come (ms after the start). */
+	phasesMs: [30_000, 60_000],
+	/** The fruits' fall, shorter and shorter. */
+	fallMs: [1400, 900],
+	/** No fruit lands this long before and after a bongo comes. */
+	quietMs: [800, 1800],
+	perfectMs: 90,
+	goodMs: 190,
+	perfectPoints: 10,
+	goodPoints: 5,
+	/** Perfect hits in a row for each step of the multiplier. */
+	perfectsPerStep: 6,
+	mostMultiplier: 8,
+	mostMisses: 16
+};
+
+export type JungleJamFruit = 'melon' | 'mango';
 
 export interface JungleJamBeat {
+	/** The bongo, of the bongos there are then (lanes). */
 	lane: number;
+	lanes: number;
+	/** When the fruit lands. */
 	at: number;
+	fruit: JungleJamFruit;
 }
 
-/** The beats of a game: the patterns one after the other, the tempo rising from 95 to 160 beats a minute. */
+/** How many bongos there are at a time (ms since the game was opened, the count down included). */
+export const jungleJamLanes = (at: number) => 2 + JUNGLEJAM.phasesMs.filter((phase) => at >= JUNGLEJAM.startMs + phase).length;
+
+/** How long a fruit landing then falls. */
+export const jungleJamFallMs = (at: number) => {
+	const [first, last] = JUNGLEJAM.fallMs;
+	return first + (last - first) * Math.min(1, Math.max(0, (at - JUNGLEJAM.startMs) / JUNGLEJAM.gameMs));
+};
+
+/** The beats of a game: the patterns one after the other (their 1 and 2 moving over the bongos), the tempo rising from 50 to 110 beats a minute. */
 export const jungleJamBeats = (): JungleJamBeat[] => {
 	const patterns = PATTERNS as string[][];
+	const { startMs, gameMs, phasesMs, quietMs } = JUNGLEJAM;
 	const beats: JungleJamBeat[] = [];
-	let time = JUNGLEJAM.startMs;
+	let time = startMs + 1200;
 	let index = 0;
 
-	while (time < JUNGLEJAM.gameMs + JUNGLEJAM.startMs - 1500) {
-		const progress = (time - JUNGLEJAM.startMs) / JUNGLEJAM.gameMs;
-		const pattern = patterns[Math.min(patterns.length - 1, Math.floor(progress * patterns.length * 0.6) + (index % 4))] ?? ['1', '2', '3', '4'];
-		const beat = 60_000 / (95 + 65 * progress);
+	while (time < startMs + gameMs - 1000) {
+		const progress = (time - startMs) / gameMs;
+		const pattern = patterns[Math.min(patterns.length - 1, Math.floor(progress * patterns.length * 0.6) + (index % 4))] ?? ['1', '2', '1', '2'];
+		const beat = 60_000 / (50 + 60 * progress);
 
 		for (const step of pattern) {
-			for (const lane of step) if (lane !== '0') beats.push({ lane: Number(lane) - 1, at: time });
+			const lanes = jungleJamLanes(time);
+			const quiet = phasesMs.some((phase) => time > startMs + phase - quietMs[0] && time < startMs + phase + quietMs[1]);
+			if (!quiet && time < startMs + gameMs - 1000) {
+				for (const lane of step) {
+					if (lane === '0') continue;
+					const count = beats.length;
+					beats.push({ lane: (Number(lane) - 1 + index) % lanes, lanes, at: Math.round(time), fruit: (count * 5 + index) % 3 === 0 ? 'mango' : 'melon' });
+				}
+			}
 			time += beat;
 		}
 		index++;
@@ -36,14 +81,80 @@ export const jungleJamBeats = (): JungleJamBeat[] => {
 	return beats;
 };
 
-/** Ten good hits in a row double the points, then three, then four times. */
-export const jungleJamMultiplier = (streak: number) => Math.min(4, 1 + Math.floor(streak / 10));
+/** The multiplier after so many perfect hits in a row. */
+export const jungleJamMultiplier = (perfects: number) => Math.min(JUNGLEJAM.mostMultiplier, 1 + Math.floor(perfects / JUNGLEJAM.perfectsPerStep));
 
-/** A hit's points: perfect (100) or good (50), times the multiplier of the streak with this hit. */
-export const jungleJamPoints = (offMs: number, streak: number) => (Math.abs(offMs) <= JUNGLEJAM.perfectMs ? 100 : 50) * jungleJamMultiplier(streak);
+/** Every fruit hit perfectly. */
+export const JUNGLEJAM_BEST = jungleJamBeats().reduce((total, _, index) => total + JUNGLEJAM.perfectPoints * jungleJamMultiplier(index), 0);
 
-/** Every ball hit perfectly. */
-export const JUNGLEJAM_BEST = jungleJamBeats().reduce((total, _, index) => total + jungleJamPoints(0, index + 1), 0);
+export interface JungleJamEffect {
+	id: number;
+	action: 'perfect' | 'good' | 'miss';
+	lane: number;
+	lanes: number;
+	at: number;
+	points: number;
+}
+
+export interface JungleJamBall extends JungleJamBeat {
+	done: boolean;
+	missed: boolean;
+}
+
+/** A game of Jungle Jam, played on the page (the times are ms since the game was opened, the count down included). */
+export class JungleJamGame {
+	balls: JungleJamBall[] = jungleJamBeats().map((beat) => ({ ...beat, done: false, missed: false }));
+	score = 0;
+	/** Perfect hits in a row. */
+	perfects = 0;
+	misses = 0;
+	ended = false;
+	private effects = 0;
+	/** The first ball not yet hit or missed (the balls are in order). */
+	private first = 0;
+
+	get multiplier() {
+		return jungleJamMultiplier(this.perfects);
+	}
+
+	/** The fruits missed so far, and the end of the game (its time over, or too many missed). */
+	advance(at: number): JungleJamEffect[] {
+		const effects: JungleJamEffect[] = [];
+		if (this.ended) return effects;
+
+		while (this.first < this.balls.length && (this.balls[this.first].done || this.balls[this.first].at + JUNGLEJAM.goodMs < at)) {
+			const ball = this.balls[this.first++];
+			if (ball.done) continue;
+			ball.done = ball.missed = true;
+			this.misses++;
+			this.perfects = 0;
+			effects.push({ id: ++this.effects, action: 'miss', lane: ball.lane, lanes: ball.lanes, at, points: 0 });
+		}
+
+		if (this.misses >= JUNGLEJAM.mostMisses || at >= JUNGLEJAM.startMs + JUNGLEJAM.gameMs) this.ended = true;
+		return effects;
+	}
+
+	/** A bongo hit: the fruit landing on it then, if there is one. */
+	hit(lane: number, at: number): JungleJamEffect | null {
+		if (this.ended || at < JUNGLEJAM.startMs) return null;
+		let best: JungleJamBall | null = null;
+
+		for (let index = this.first; index < this.balls.length && this.balls[index].at - JUNGLEJAM.goodMs <= at; index++) {
+			const ball = this.balls[index];
+			if (ball.done || ball.lane !== lane || Math.abs(ball.at - at) > JUNGLEJAM.goodMs) continue;
+			if (!best || Math.abs(ball.at - at) < Math.abs(best.at - at)) best = ball;
+		}
+		if (!best) return null;
+
+		best.done = true;
+		const perfect = Math.abs(best.at - at) <= JUNGLEJAM.perfectMs;
+		const points = (perfect ? JUNGLEJAM.perfectPoints : JUNGLEJAM.goodPoints) * this.multiplier;
+		this.score += points;
+		this.perfects = perfect ? this.perfects + 1 : 0;
+		return { id: ++this.effects, action: perfect ? 'perfect' : 'good', lane, lanes: best.lanes, at, points };
+	}
+}
 
 // ---- Banana Drama: things show up on the nine spots of a tree stump. Click the bananas and the hourglasses into the
 // crate, then click the crate (or Space) to pack it: five things and the most points, a full crate gives time too.

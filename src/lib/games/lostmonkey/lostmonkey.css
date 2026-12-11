@@ -586,18 +586,6 @@
 	font-weight: 700;
 }
 
-.lm-game__multiplier {
-	position: absolute;
-	top: 14px;
-	right: 20px;
-	color: #f2d21c;
-	font-size: 46px;
-	font-weight: 900;
-	text-shadow:
-		0 3px 0 #6b3f17,
-		0 0 10px #000000;
-}
-
 .lm-game__count {
 	position: absolute;
 	top: 45%;
@@ -621,41 +609,123 @@
 	transform: translateX(-50%);
 }
 
+/* Jungle Jam: the parrot on its branch, the lanes' light bands, the bongos, the fruits. */
+.lm-jam__parrot {
+	position: absolute;
+	top: 104px;
+	left: 4px;
+	width: 274px;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
 .lm-jam__lane {
 	position: absolute;
 	top: 0;
-	width: 116px;
-	height: 530px;
-	background: linear-gradient(transparent, rgb(255 255 160 / 0.18));
+	width: 120px;
+	height: 100%;
+	background: rgb(255 255 255 / 0.06);
+	pointer-events: none;
+	transition: background-color 0.2s;
 }
 
 .lm-jam__lane.is-miss {
-	background: linear-gradient(transparent, rgb(255 40 40 / 0.45));
+	background: rgb(255 60 60 / 0.25);
+}
+
+.lm-jam__mango {
+	position: absolute;
+	background-size: 100% 100%;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+.lm-jam__mango.is-missed {
+	opacity: 0.35;
 }
 
 .lm-jam__drum {
 	cursor: pointer;
 	touch-action: none;
+	animation: lm-jam-drum 0.35s ease-out;
 }
 
+.lm-jam__drum.is-down,
 .lm-jam__drum:active {
-	translate: 0 4px;
+	translate: 0 5px;
+	filter: brightness(1.15);
 }
 
-/* Each drum's key, on the front of the drum (clear of the balls landing on its head). */
-.lm-jam__keys span {
+@keyframes lm-jam-drum {
+	from {
+		opacity: 0;
+		translate: 0 40px;
+	}
+}
+
+/* Each bongo's key, on its front. */
+.lm-jam__key {
 	position: absolute;
-	bottom: 34px;
-	min-width: 28px;
-	padding: 1px 6px;
-	border-radius: 6px;
-	background: rgb(0 0 0 / 0.55);
+	top: 617px;
 	color: #ffffff;
-	font-size: 18px;
-	font-weight: 700;
-	text-align: center;
+	font-size: 20px;
+	font-weight: 900;
 	pointer-events: none;
-	transform: translateX(-50%);
+	text-shadow:
+		-2px -2px 0 #2b1a07,
+		2px -2px 0 #2b1a07,
+		-2px 2px 0 #2b1a07,
+		2px 2px 0 #2b1a07;
+	transform: translate(-50%, -50%);
+}
+
+.lm-play__say.lm-jam__say {
+	font-size: 24px;
+}
+
+.lm-jam__say.is-perfect {
+	color: #d8f26a;
+}
+
+.lm-play__say.lm-jam__points {
+	font-size: 22px;
+}
+
+.lm-play__score.lm-jam__times {
+	top: 70px;
+}
+
+.lm-play__score.lm-jam__times.is-up {
+	color: #d8f26a;
+}
+
+.lm-play__score.lm-jam__misses.is-short {
+	color: #ff7a8a;
+}
+
+.lm-jam .lm-game__help {
+	top: 130px;
+	width: 640px;
+	text-align: center;
+	white-space: normal;
+}
+
+.lm-jam__ready {
+	position: absolute;
+	top: 42%;
+	left: 50%;
+	color: #fff28a;
+	font-size: 64px;
+	font-weight: 900;
+	white-space: nowrap;
+	text-shadow: 0 4px 0 #6b3f17;
+	pointer-events: none;
+	transform: translate(-50%, -50%);
+}
+
+.lm-jam__ready.is-more {
+	top: 30%;
+	font-size: 40px;
 }
 
 .lm-sprite.is-missed {

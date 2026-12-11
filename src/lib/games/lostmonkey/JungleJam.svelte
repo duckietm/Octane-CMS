@@ -1,92 +1,84 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { JUNGLEJAM, jungleJamBeats, jungleJamMultiplier, jungleJamPoints } from './rules';
 	import type { Translate } from '#lib/i18n.ts';
+	import { JUNGLEJAM, JungleJamGame, jungleJamFallMs, jungleJamLanes, type JungleJamEffect } from './rules';
 	import type { LostMonkeySheet } from './sheet';
 
 	/**
-	 * Jungle Jam, one of Lost Monkey's games (ported from the hotel client's JungleJamGame): the balls fall on four
-	 * drums following the game's own beats (a drum, drums together, or a rest), faster and faster. Hit a drum (D F J K,
-	 * 1 2 3 4, the arrows, or a click) when its ball lands on it; ten good hits in a row double the points, then three,
-	 * then four times. One minute.
+	 * Jungle Jam, one of Lost Monkey's games: fruits fall on the bongos, two bongos first, then three, then four. Hit a
+	 * bongo (its key, 1 2 3 4, the arrows, or a click) when its fruit lands on it: "Perfect!" or "Good!", times the
+	 * multiplier that perfect hits in a row raise. Sixteen missed fruits and the game is over.
 	 */
 	let { sheet, assets, zoom, t, onend }: { sheet: LostMonkeySheet; assets: string; zoom: number; t: Translate; onend: (score: number) => void } = $props();
 
 	const W = 960;
 	const H = 640;
-	const LANES = [210, 390, 570, 750];
-	/** Where a ball lands: the middle of a drum's head (the drums stand on the bottom edge, 153 high). */
-	const HEAD_Y = 502;
-	const { gameMs: GAME_MS, startMs: START_MS, goodMs: GOOD_MS } = JUNGLEJAM;
-	/** The help stays up for the count down and the first seconds. */
-	const HELP_MS = START_MS + 4000;
-	const KEYS: Record<string, number> = { d: 0, f: 1, j: 2, k: 3, '1': 0, '2': 1, '3': 2, '4': 3, arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3 };
+	/** The bongos' middles, for two, three and four bongos. */
+	const LANES: Record<number, number[]> = { 2: [370, 590], 3: [260, 480, 700], 4: [150, 370, 590, 810] };
+	const KEY_NAMES: Record<number, string[]> = { 2: ['F', 'J'], 3: ['D', 'F', 'J'], 4: ['D', 'F', 'J', 'K'] };
+	const ARROWS: Record<number, string[]> = { 2: ['arrowleft', 'arrowright'], 3: ['arrowleft', 'arrowdown', 'arrowright'], 4: ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'] };
+	/** The bongos stand on the bottom edge; a fruit lands with its middle here, on a bongo's head. */
+	const DRUM_SCALE = 0.84;
+	const LAND_Y = 500;
+	const TOP_Y = -50;
+	/** The fruits as big as in the game this one copies. */
+	const MELON_SCALE = 1.6;
+	const MANGO = { w: 95, h: 63 };
+	const { startMs: START_MS, gameMs: GAME_MS, mostMisses: MOST_MISSES } = JUNGLEJAM;
+	/** "Get ready..." before the count down. */
+	const READY_MS = START_MS - 3000;
+	const EFFECT_MS = 800;
 
-	interface Ball {
-		lane: number;
-		at: number;
-		hit: boolean;
-		missed: boolean;
-	}
-
-	// The game itself, out of Svelte's reach; what is drawn is worked out from it every frame (now).
-	const game = { start: performance.now(), balls: jungleJamBeats().map((beat): Ball => ({ ...beat, hit: false, missed: false })), score: 0, streak: 0, splashes: [] as { lane: number; at: number; good: boolean }[], ended: false };
+	const game = new JungleJamGame();
+	const start = performance.now();
+	let effects: JungleJamEffect[] = [];
 	let now = $state(0);
+	let finished = false;
 
-	const multiplier = () => jungleJamMultiplier(game.streak);
-
-	const hit = (lane: number) => {
-		const at = performance.now() - game.start;
-		let best: Ball | null = null;
-
-		for (const ball of game.balls) {
-			if (ball.lane !== lane || ball.hit || ball.missed) continue;
-			if (Math.abs(ball.at - at) <= GOOD_MS && (!best || Math.abs(ball.at - at) < Math.abs(best.at - at))) best = ball;
-		}
-
-		if (best) {
-			best.hit = true;
-			game.streak++;
-			game.score += jungleJamPoints(best.at - at, game.streak);
-			game.splashes.push({ lane, at, good: true });
-		} else {
-			game.streak = 0;
-			game.splashes.push({ lane, at, good: false });
-		}
+	const end = () => {
+		if (finished) return;
+		finished = true;
+		onend(game.score);
 	};
 
 	/** The game stops now (the page's Stop button): the score so far counts. */
 	export const finish = () => {
-		if (game.ended) return;
 		game.ended = true;
-		onend(game.score);
+		end();
+	};
+
+	/** When each bongo was last hit (it goes down a moment, a fruit on it or not). */
+	let pressed: number[] = [];
+
+	const hit = (lane: number) => {
+		const at = performance.now() - start;
+		pressed[lane] = at;
+		const effect = game.hit(lane, at);
+		if (effect) effects = [...effects, effect];
 	};
 
 	onMount(() => {
 		let frame = 0;
 		const loop = () => {
-			const at = performance.now() - game.start;
-
-			for (const ball of game.balls) {
-				if (!ball.hit && !ball.missed && at - ball.at > GOOD_MS) {
-					ball.missed = true;
-					game.streak = 0;
-				}
-			}
-			game.splashes = game.splashes.filter((splash) => at - splash.at < 350);
-
-			if (at >= GAME_MS + START_MS && !game.ended) {
-				game.ended = true;
-				onend(game.score);
-				return;
-			}
-
+			const at = performance.now() - start;
+			const missed = game.advance(at);
+			effects = [...effects.filter((effect) => at - effect.at < EFFECT_MS), ...missed];
 			now = at;
+
+			// The last effects are seen out before the result.
+			if (game.ended && !effects.some((effect) => effect.action !== 'miss')) return end();
 			frame = requestAnimationFrame(loop);
 		};
 		const key = (event: KeyboardEvent) => {
-			const lane = KEYS[event.key.toLowerCase()];
-			if (lane === undefined || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+			const target = event.target as HTMLElement | null;
+			if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+			if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+			const lanes = jungleJamLanes(performance.now() - start);
+			const name = event.key.toLowerCase();
+			let lane = KEY_NAMES[lanes].findIndex((key) => key.toLowerCase() === name);
+			if (lane < 0) lane = ARROWS[lanes].indexOf(name);
+			if (lane < 0 && /^[1-4]$/.test(name) && Number(name) <= lanes) lane = Number(name) - 1;
+			if (lane < 0) return;
 			event.preventDefault();
 			event.stopPropagation();
 			hit(lane);
@@ -100,43 +92,78 @@
 		};
 	});
 
-	const fall = $derived(Math.max(900, 1700 - ((now - START_MS) / GAME_MS) * 700));
-	const left = $derived(Math.max(0, Math.ceil((GAME_MS + START_MS - now) / 1000)));
-	const shown = $derived(
+	const lanes = $derived(jungleJamLanes(now));
+	const xs = $derived(LANES[lanes]);
+	// Fresh objects every frame: the same object again would not be drawn again where it is now.
+	const fruits = $derived(
 		game.balls
-			.map((ball, index) => ({ ball, index, progress: 1 - (ball.at - now) / fall }))
-			.filter(({ ball, progress }) => !ball.hit && progress >= 0 && progress <= 1.25)
+			.map((ball, index) => {
+				if (ball.lanes !== lanes || (ball.done && !ball.missed)) return null;
+				const fall = jungleJamFallMs(ball.at);
+				const progress = 1 - (ball.at - now) / fall;
+				if (progress < 0 || progress > 1.35) return null;
+				return { index, fruit: ball.fruit, missed: ball.missed, x: LANES[ball.lanes][ball.lane], y: TOP_Y + (LAND_Y - TOP_Y) * progress };
+			})
+			.filter((fruit) => fruit !== null)
 	);
-	const misses = $derived(LANES.map((_, lane) => now >= 0 && game.splashes.some((splash) => splash.lane === lane && !splash.good)));
-	const splashes = $derived(now >= 0 ? game.splashes.filter((splash) => splash.good) : []);
+	const shown = $derived(now >= 0 ? effects.map((effect) => ({ ...effect, age: now - effect.at, k: Math.min(1, (now - effect.at) / EFFECT_MS) })) : []);
+	/** A bongo hit goes down a moment; a lane flashes red when its fruit is missed. */
+	const down = $derived(xs.map((_, lane) => now - (pressed[lane] ?? -1000) < 120));
+	const red = $derived(xs.map((_, lane) => shown.some((effect) => effect.lane === lane && effect.lanes === lanes && effect.action === 'miss' && effect.age < 400)));
 	const score = $derived(now >= 0 ? game.score : 0);
-	const times = $derived(now >= 0 ? multiplier() : 1);
+	const times = $derived(now >= 0 ? game.multiplier : 1);
+	const misses = $derived(now >= 0 ? game.misses : 0);
+	const left = $derived(Math.max(0, Math.min(GAME_MS, START_MS + GAME_MS - now)));
 </script>
 
-<div class="lm-game" style="width: {W * zoom}px; height: {H * zoom}px">
-	<div class="lm-game__inner" style="width: {W}px; height: {H}px; transform: scale({zoom}); background-image: url('{assets}/lm-jungle.png')">
-		<span class="lm-sprite" style={sheet.piece('title_junglejam', W / 2, 70, 0.9)}></span>
-		<div class="lm-game__score">
-			<span>{t('Score')}</span><strong>{score}</strong>
-			<span>{t('Time')}</span><strong>{now < START_MS ? 60 : left} s</strong>
-		</div>
-		{#if times > 1}<span class="lm-game__multiplier">{times}x</span>{/if}
-		{#each LANES as x, lane (lane)}
-			<div class={['lm-jam__lane', misses[lane] && 'is-miss']} style="left: {x - 58}px"></div>
+<div class="lm-game is-junglejam" role="application" aria-label="Jungle Jam" style="width: {W * zoom}px; height: {H * zoom}px">
+	<div class="lm-game__inner lm-jam" style="width: {W}px; height: {H}px; transform: scale({zoom}); background-image: url('{assets}/lm-junglejam-bg.png')">
+		<!-- The parrot on its branch, top left. -->
+		<img class="lm-jam__parrot" src="{assets}/lm-parrot.png" alt="" />
+
+		<!-- A light band over each bongo's lane. -->
+		{#each xs as x, lane (`${lanes}-${lane}`)}
+			<div class={['lm-jam__lane', red[lane] && 'is-miss']} style="left: {x - 60}px"></div>
 		{/each}
-		{#each shown as { ball, index, progress } (index)}
-			<span class={['lm-sprite', ball.missed && 'is-missed']} style={sheet.piece('jj_ball', LANES[ball.lane], HEAD_Y * progress, 1.1, 'centre')}></span>
+
+		<!-- The fruits. -->
+		{#each fruits as fruit (fruit.index)}
+			{#if fruit.fruit === 'mango'}
+				<span class={['lm-jam__mango', fruit.missed && 'is-missed']} style="left: {fruit.x - MANGO.w / 2}px; top: {fruit.y - MANGO.h / 2}px; width: {MANGO.w}px; height: {MANGO.h}px; background-image: url('{assets}/lm-junglejam-fruit.png')"></span>
+			{:else}
+				<span class={['lm-sprite', fruit.missed && 'is-missed']} style={sheet.piece('jj_ball', fruit.x, fruit.y, MELON_SCALE, 'centre')}></span>
+			{/if}
 		{/each}
-		{#each LANES as x, lane (lane)}
-			<button type="button" class="lm-sprite lm-jam__drum" style={sheet.piece('jj_drum', x, H - 6)} aria-label={['D', 'F', 'J', 'K'][lane]} onpointerdown={(event) => (event.preventDefault(), hit(lane))}></button>
+
+		<!-- The bongos and their keys. -->
+		{#each xs as x, lane (`${lanes}-${lane}`)}
+			<button type="button" class={['lm-sprite', 'lm-jam__drum', down[lane] && 'is-down']} style={sheet.piece('jj_drum', x, H, DRUM_SCALE)} aria-label={KEY_NAMES[lanes][lane]} onpointerdown={(event) => (event.preventDefault(), hit(lane))}></button>
+			<span class="lm-jam__key" style="left: {x}px">{KEY_NAMES[lanes][lane]}</span>
 		{/each}
-		{#each splashes as splash, index (index)}
-			<span class="lm-sprite" style={sheet.piece('jj_splash', LANES[splash.lane], HEAD_Y, 1, 'centre')}></span>
+
+		<!-- What happened. -->
+		{#each shown as effect (effect.id)}
+			{#if effect.action !== 'miss' && effect.lanes === lanes}
+				<span class={['lm-play__say', 'lm-jam__say', effect.action === 'perfect' && 'is-perfect']} style="left: {xs[effect.lane]}px; top: {350 - effect.age / 25}px; opacity: {1 - effect.k}">{effect.action === 'perfect' ? t('Perfect!') : t('Good!')}</span>
+				<span class="lm-play__say lm-jam__points" style="left: {xs[effect.lane]}px; top: {392 - effect.age / 25}px; opacity: {1 - effect.k}">+{effect.points}</span>
+			{/if}
 		{/each}
-		<div class="lm-jam__keys">
-			{#each ['D', 'F', 'J', 'K'] as key, lane (key)}<span style="left: {LANES[lane]}px">{key}</span>{/each}
-		</div>
-		{#if now < START_MS}<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>{/if}
-		{#if now < HELP_MS}<span class="lm-game__help">{t('Hit the drums (D F J K, or click them) when the balls land on them!')}</span>{/if}
+
+		<!-- The time left, the score, the multiplier and the missed fruits. -->
+		<span class="lm-play__bar"><span style="width: {(left / GAME_MS) * 100}%"></span></span>
+		<strong class="lm-play__score is-left">{t('Score')} : {score}</strong>
+		<strong class={['lm-play__score', 'is-left', 'lm-jam__times', times > 1 && 'is-up']}>x{times}</strong>
+		<strong class={['lm-play__score', 'lm-jam__misses', misses >= MOST_MISSES - 3 && 'is-short']}>{t('Missed: :n/:max', { n: misses, max: MOST_MISSES })}</strong>
+
+		{#if now < READY_MS}
+			<span class="lm-jam__ready">{t('Get ready...')}</span>
+		{:else if now < START_MS}
+			<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>
+		{/if}
+		{#if now < START_MS + 5000}<span class="lm-game__help">{t('Hit the bongos when the fruits land on them (keys or click). Perfect hits raise your multiplier! Do not miss too many fruits.')}</span>{/if}
+		{#each [1, 2] as phase (phase)}
+			{@const since = now - START_MS - JUNGLEJAM.phasesMs[phase - 1]}
+			{#if since >= 0 && since < 2000}<span class="lm-jam__ready is-more" style="opacity: {1 - since / 2000}">{t('One more bongo!')}</span>{/if}
+		{/each}
 	</div>
 </div>
