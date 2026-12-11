@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "Liian monta peliä on auki: liity johonkin niistä.",
     "You need at least two players: invite a friend or add a robot.": "Tarvitaan vähintään kaksi pelaajaa: kutsu kaveri tai lisää robotti.",
     "Your next parachute brakes much harder.": "Seuraava laskuvarjosi jarruttaa paljon voimakkaammin.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count kutsuttua pelaajaa pelaa vielä :minutes minuuttia hotellissa ennen kuin heidät lasketaan."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count kutsuttua pelaajaa pelaa vielä :minutes minuuttia hotellissa ennen kuin heidät lasketaan.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Tämä linkki on vanhentunut tai jo käytetty. Rekisteröidy uudelleen saadaksesi uuden.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Joku otti nimen ennen kuin vahvistit. Rekisteröidy uudelleen toisella nimellä.",
+    "This mail address already has an account. Log in, or reset your password.": "Tällä sähköpostiosoitteella on jo tili. Kirjaudu sisään tai nollaa salasanasi.",
+    "Confirm your account": "Vahvista tilisi",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Napsauta linkkiä vahvistaaksesi sähköpostiosoitteesi ja luodaksesi tilisi. Linkki toimii 24 tuntia.",
+    "Create my account": "Luo tilini",
+    "Someone tried to sign up with your mail address": "Joku yritti rekisteröityä sähköpostiosoitteellasi",
+    "You already have an account": "Sinulla on jo tili",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Joku yritti luoda tilin tällä sähköpostiosoitteella, mutta sillä on jo tili. Olitko se sinä? Kirjaudu sisään tai nollaa salasanasi täällä. Etkö ollut? Silloin voit ohittaa tämän viestin.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Tarkista sähköpostisi: lähetimme linkin osoitteeseen :mail tilisi viimeistelemiseksi."
 }

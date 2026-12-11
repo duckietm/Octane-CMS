@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "Çok fazla açık oyun var: birine katıl.",
     "You need at least two players: invite a friend or add a robot.": "En az iki oyuncu gerekir: bir arkadaşını davet et ya da robot ekle.",
     "Your next parachute brakes much harder.": "Bir sonraki paraşütün çok daha güçlü fren yapar.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Bu bağlantının süresi dolmuş veya zaten kullanılmış. Yeni bir tane almak için tekrar kaydol.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Sen onaylamadan önce biri bu ismi aldı. Başka bir isimle tekrar kaydol.",
+    "This mail address already has an account. Log in, or reset your password.": "Bu e-posta adresinin zaten bir hesabı var. Giriş yap veya şifreni sıfırla.",
+    "Confirm your account": "Hesabını onayla",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "E-posta adresini onaylamak ve hesabını oluşturmak için bağlantıya tıkla. Bağlantı 24 saat geçerlidir.",
+    "Create my account": "Hesabımı oluştur",
+    "Someone tried to sign up with your mail address": "Biri senin e-posta adresinle kaydolmaya çalıştı",
+    "You already have an account": "Zaten bir hesabın var",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Biri bu e-posta adresiyle hesap oluşturmaya çalıştı, ancak bu adresin zaten bir hesabı var. Sen miydin? Giriş yap veya şifreni buradan sıfırla. Sen değil miydin? O zaman bu e-postayı yok sayabilirsin.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "E-postanı kontrol et: hesabını oluşturmayı tamamlaman için :mail adresine bir bağlantı gönderdik."
 }

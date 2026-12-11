@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "Es sind zu viele Spiele offen: tritt einem davon bei.",
     "You need at least two players: invite a friend or add a robot.": "Es braucht mindestens zwei Spieler: lade einen Freund ein oder füge einen Roboter hinzu.",
     "Your next parachute brakes much harder.": "Dein nächster Fallschirm bremst viel stärker.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count eingeladene Spieler müssen noch :minutes Minuten im Hotel spielen, bevor sie zählen."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count eingeladene Spieler müssen noch :minutes Minuten im Hotel spielen, bevor sie zählen.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Dieser Link ist abgelaufen oder wurde bereits benutzt. Registriere dich erneut, um einen neuen zu erhalten.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Jemand hat diesen Namen genommen, bevor du bestätigt hast. Registriere dich erneut mit einem anderen Namen.",
+    "This mail address already has an account. Log in, or reset your password.": "Diese E-Mail-Adresse hat bereits ein Konto. Melde dich an oder setze dein Passwort zurück.",
+    "Confirm your account": "Bestätige dein Konto",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Klicke auf den Link, um deine E-Mail-Adresse zu bestätigen und dein Konto zu erstellen. Der Link gilt 24 Stunden.",
+    "Create my account": "Mein Konto erstellen",
+    "Someone tried to sign up with your mail address": "Jemand hat versucht, sich mit deiner E-Mail-Adresse zu registrieren",
+    "You already have an account": "Du hast bereits ein Konto",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Jemand hat versucht, mit dieser E-Mail-Adresse ein Konto zu erstellen, aber sie hat bereits eins. Warst du das? Melde dich an oder setze hier dein Passwort zurück. Warst du es nicht? Dann kannst du diese Mail ignorieren.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Sieh in dein Postfach: Wir haben einen Link an :mail geschickt, um dein Konto fertig zu erstellen."
 }

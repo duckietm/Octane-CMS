@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "For mange spill er åpne: bli med i et av dem.",
     "You need at least two players: invite a friend or add a robot.": "Du trenger minst to spillere: inviter en venn eller legg til en robot.",
     "Your next parachute brakes much harder.": "Den neste fallskjermen din bremser mye hardere.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count inviterte spillere må fortsatt spille :minutes minutter på hotellet før de teller."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count inviterte spillere må fortsatt spille :minutes minutter på hotellet før de teller.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Denne lenken er utløpt eller allerede brukt. Registrer deg på nytt for å få en ny.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Noen tok det navnet før du bekreftet. Registrer deg på nytt med et annet navn.",
+    "This mail address already has an account. Log in, or reset your password.": "Denne e-postadressen har allerede en konto. Logg inn, eller tilbakestill passordet ditt.",
+    "Confirm your account": "Bekreft kontoen din",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Klikk på lenken for å bekrefte e-postadressen din og opprette kontoen din. Lenken virker i 24 timer.",
+    "Create my account": "Opprett kontoen min",
+    "Someone tried to sign up with your mail address": "Noen prøvde å registrere seg med e-postadressen din",
+    "You already have an account": "Du har allerede en konto",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Noen prøvde å opprette en konto med denne e-postadressen, men den har allerede en. Var det deg? Logg inn, eller tilbakestill passordet ditt her. Var det ikke deg? Da kan du se bort fra denne e-posten.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Sjekk e-posten din: vi har sendt en lenke til :mail for å fullføre kontoen din."
 }

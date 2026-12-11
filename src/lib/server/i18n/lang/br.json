@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "Há jogos abertos demais: entre em um deles.",
     "You need at least two players: invite a friend or add a robot.": "São necessários pelo menos dois jogadores: convide um amigo ou adicione um robô.",
     "Your next parachute brakes much harder.": "Seu próximo paraquedas freia muito mais.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count jogadores convidados ainda precisam jogar :minutes minutos no hotel antes de contar."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count jogadores convidados ainda precisam jogar :minutes minutos no hotel antes de contar.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Este link expirou ou já foi usado. Cadastre-se novamente para receber um novo.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Alguém pegou esse nome antes de você confirmar. Cadastre-se novamente com outro nome.",
+    "This mail address already has an account. Log in, or reset your password.": "Este endereço de e-mail já tem uma conta. Entre ou redefina sua senha.",
+    "Confirm your account": "Confirme sua conta",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Clique no link para confirmar seu endereço de e-mail e criar sua conta. O link funciona por 24 horas.",
+    "Create my account": "Criar minha conta",
+    "Someone tried to sign up with your mail address": "Alguém tentou se cadastrar com seu endereço de e-mail",
+    "You already have an account": "Você já tem uma conta",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Alguém tentou criar uma conta com este endereço de e-mail, mas ele já tem uma. Foi você? Entre ou redefina sua senha aqui. Não foi você? Então pode ignorar este e-mail.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Verifique seu e-mail: enviamos um link para :mail para terminar de criar sua conta."
 }

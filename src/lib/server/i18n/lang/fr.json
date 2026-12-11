@@ -1552,5 +1552,15 @@
     "Too many games are open: join one of them.": "Trop de parties sont ouvertes : rejoins-en une.",
     "You need at least two players: invite a friend or add a robot.": "Il faut au moins deux joueurs : invite un ami ou ajoute un robot.",
     "Your next parachute brakes much harder.": "Ton prochain parachute freine beaucoup plus fort.",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count joueurs invités doivent encore jouer :minutes minutes dans l'hôtel avant d'être comptés."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count joueurs invités doivent encore jouer :minutes minutes dans l'hôtel avant d'être comptés.",
+    "This link has expired or was already used. Sign up again to get a new one.": "Ce lien a expiré ou a déjà été utilisé. Inscris-toi à nouveau pour en recevoir un nouveau.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Quelqu'un a pris ce nom avant ta confirmation. Inscris-toi à nouveau avec un autre nom.",
+    "This mail address already has an account. Log in, or reset your password.": "Cette adresse e-mail a déjà un compte. Connecte-toi ou réinitialise ton mot de passe.",
+    "Confirm your account": "Confirme ton compte",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Clique sur le lien pour confirmer ton adresse e-mail et créer ton compte. Le lien est valable 24 heures.",
+    "Create my account": "Créer mon compte",
+    "Someone tried to sign up with your mail address": "Quelqu'un a essayé de s'inscrire avec ton adresse e-mail",
+    "You already have an account": "Tu as déjà un compte",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Quelqu'un a essayé de créer un compte avec cette adresse e-mail, mais elle en a déjà un. C'était toi ? Connecte-toi ou réinitialise ton mot de passe ici. Ce n'était pas toi ? Tu peux ignorer cet e-mail.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Vérifie tes e-mails : nous avons envoyé un lien à :mail pour finir de créer ton compte."
 }
