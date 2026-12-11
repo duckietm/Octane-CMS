@@ -1892,5 +1892,15 @@
     "The recipient is entering the hotel right now. Try again in a minute.": "De ontvanger komt nu het hotel binnen. Probeer het over een minuut opnieuw.",
     "You are entering the hotel right now. Leave the hotel and try again in a minute.": "Je komt nu het hotel binnen. Verlaat het hotel en probeer het over een minuut opnieuw.",
     "The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.": "De speler komt nu het hotel binnen en de emulator is niet bereikbaar; probeer het over een minuut opnieuw.",
-    "You must be offline to change your username": "Je moet offline zijn om je gebruikersnaam te wijzigen"
+    "You must be offline to change your username": "Je moet offline zijn om je gebruikersnaam te wijzigen",
+    "This link has expired or was already used. Sign up again to get a new one.": "Deze link is verlopen of al gebruikt. Meld je opnieuw aan om een nieuwe te krijgen.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Iemand nam die naam voordat je bevestigde. Meld je opnieuw aan met een andere naam.",
+    "This mail address already has an account. Log in, or reset your password.": "Dit e-mailadres heeft al een account. Log in, of herstel je wachtwoord.",
+    "Confirm your account": "Bevestig je account",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Klik op de link om je e-mailadres te bevestigen en je account aan te maken. De link werkt 24 uur.",
+    "Create my account": "Maak mijn account aan",
+    "Someone tried to sign up with your mail address": "Iemand probeerde zich aan te melden met je e-mailadres",
+    "You already have an account": "Je hebt al een account",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Iemand probeerde een account aan te maken met dit e-mailadres, maar het heeft er al een. Was jij het? Log in, of herstel hier je wachtwoord. Was jij het niet? Dan kun je deze mail negeren.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Check je mail: we hebben een link naar :mail gestuurd om je account af te maken."
 }

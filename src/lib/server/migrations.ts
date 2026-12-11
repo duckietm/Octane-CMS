@@ -970,6 +970,18 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
 				('referral_min_online_minutes', '30', 'Minutes a referred player must spend in the hotel before the referral counts (0 = at sign-up)')`.execute(db);
 		}
+	},
+	{
+		id: 57,
+		name: 'sign-ups confirmed by mail',
+		// A sign-up waiting for its mail link (pendingRegistration.ts): the form answers the same for a free address
+		// and one with an account, so it cannot be used to find out who plays here. The token is stored hashed.
+		up: async (db) => {
+			await create(db, 'octane_cms_pending_registrations', `token CHAR(64) NOT NULL PRIMARY KEY, mail VARCHAR(255) NOT NULL,
+				username VARCHAR(50) NOT NULL, password VARCHAR(255) NOT NULL, gender CHAR(1) NOT NULL DEFAULT 'M', look VARCHAR(256) NOT NULL DEFAULT '',
+				beta_code VARCHAR(255) NOT NULL DEFAULT '', referral_code VARCHAR(255) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL,
+				created_at INT UNSIGNED NOT NULL, INDEX octane_cms_pending_registrations_mail (mail)`);
+		}
 	}
 ];
 

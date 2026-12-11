@@ -138,7 +138,7 @@ export class RegistrationError extends Error {
  * a whole /64, so a script could otherwise take a new address for every account): the rows sharing the address'
  * first two groups are read and compared by network.
  */
-const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Promise<number> => {
+export const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Promise<number> => {
 	if (!ip.includes(':') || /^::ffff:/i.test(ip)) {
 		const plain = ip.replace(/^::ffff:/i, '');
 		const row = await connection
@@ -159,6 +159,30 @@ const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Prom
 		.limit(5000)
 		.execute();
 	return rows.filter((row) => (row.ip_current && ipBucket(row.ip_current) === network) || (row.ip_register && ipBucket(row.ip_register) === network)).length;
+};
+
+/**
+ * The sign-up checks that do not involve the mail address (registration open, accounts per address, the name, the
+ * beta code), run before a confirmation mail is sent; createPlayer runs them all again when the link is used.
+ * Returns whether the address already has an account, which the caller must not show.
+ */
+export const checkRegistration = async (input: RegistrationInput, ip: string): Promise<{ mailTaken: boolean }> => {
+	const values = await settings();
+	const executor = db();
+
+	if (values.get('disable_registration') === '1') throw new RegistrationError({ registration: 'Registration is disabled.' });
+	if ((await accountsAtAddress(executor, ip)) >= (Number(values.get('max_accounts_per_ip')) || 99)) {
+		throw new RegistrationError({ registration: 'You have reached the max amount of allowed account' });
+	}
+	if (await executor.selectFrom('users').select('id').where('username', '=', input.username).executeTakeFirst()) {
+		throw new RegistrationError({ username: 'The username has already been taken.' });
+	}
+	if (values.get('requires_beta_code') === '1') {
+		const code = await executor.selectFrom('website_beta_codes').select('id').where('code', '=', input.betaCode).where('user_id', 'is', null).executeTakeFirst();
+		if (!code) throw new RegistrationError({ beta_code: 'The beta code is invalid.' });
+	}
+
+	return { mailTaken: (await executor.selectFrom('users').select('id').where('mail', '=', input.mail).executeTakeFirst()) !== undefined };
 };
 
 /**

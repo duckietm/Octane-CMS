@@ -782,5 +782,7 @@
     "shared a new screenshot from the hotel.": "otelden yeni bir ekran görüntüsü paylaştı.",
     "visitors in :room": ":room odasında ziyaretçi",
     "your@email.com": "senin@eposta.com",
-    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor."
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor.",
+    "Check your mail": "E-postanı kontrol et",
+    "Your account was not created.": "Hesabın oluşturulmadı."
 }

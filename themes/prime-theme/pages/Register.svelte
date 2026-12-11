@@ -18,6 +18,7 @@
 	const translate = useTranslator();
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
+	const sent = $derived(form && 'sent' in form && form.sent ? form.message : null);
 	const errors = $derived(form?.errors ?? {});
 	const TOTAL = 3;
 
@@ -134,7 +135,18 @@
 				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
 				<div><strong>{t('Registration is disabled.')}</strong><span><a href="/">{t('Home')}</a></span></div>
 			</div>
+		{:else if sent}
+			<div class="hp-onboard-alert hp-onboard-alert--ok" role="status">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+				<div><strong>{t('Check your mail')}</strong><span>{sent}</span></div>
+			</div>
 		{:else}
+			{#if data.notice}
+				<div class="hp-onboard-alert" role="alert">
+					<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+					<div><strong>{t('Your account was not created.')}</strong><span>{data.notice}</span></div>
+				</div>
+			{/if}
 			{#if firstError}
 				<div class="hp-onboard-alert" role="alert">
 					<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>

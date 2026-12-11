@@ -67,6 +67,19 @@ export interface BansTable {
 }
 
 /** Two-factor bookkeeping per player: the last accepted time step and recent wrong codes. */
+export interface OctaneCmsPendingRegistrationsTable {
+	token: string;
+	mail: string;
+	username: string;
+	password: string;
+	gender: string;
+	look: string;
+	beta_code: string;
+	referral_code: string;
+	ip: string;
+	created_at: number;
+}
+
 export interface OctaneCmsSsoTicketsTable {
 	user_id: number;
 	ticket: string;
@@ -916,6 +929,7 @@ export interface Database {
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;
 	octane_cms_login_failures: OctaneCmsLoginFailuresTable;
 	octane_cms_sso_tickets: OctaneCmsSsoTicketsTable;
+	octane_cms_pending_registrations: OctaneCmsPendingRegistrationsTable;
 	users_currency: UsersCurrencyTable;
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;

@@ -1710,5 +1710,15 @@
     "You are entering the hotel right now. Leave the hotel and try again in a minute.": "You are entering the hotel right now. Leave the hotel and try again in a minute.",
     "The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.": "The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.",
     "You must be offline to change your username": "You must be offline to change your username",
-    "You must be offline to change your preferences": "You must be offline to change your preferences"
+    "You must be offline to change your preferences": "You must be offline to change your preferences",
+    "This link has expired or was already used. Sign up again to get a new one.": "This link has expired or was already used. Sign up again to get a new one.",
+    "Someone took that name before you confirmed. Sign up again with another name.": "Someone took that name before you confirmed. Sign up again with another name.",
+    "This mail address already has an account. Log in, or reset your password.": "This mail address already has an account. Log in, or reset your password.",
+    "Confirm your account": "Confirm your account",
+    "Click the link to confirm your mail address and create your account. The link works for 24 hours.": "Click the link to confirm your mail address and create your account. The link works for 24 hours.",
+    "Create my account": "Create my account",
+    "Someone tried to sign up with your mail address": "Someone tried to sign up with your mail address",
+    "You already have an account": "You already have an account",
+    "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.": "Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.",
+    "Check your mail: we sent a link to :mail to finish creating your account.": "Check your mail: we sent a link to :mail to finish creating your account."
 }
