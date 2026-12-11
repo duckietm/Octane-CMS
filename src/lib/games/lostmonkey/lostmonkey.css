@@ -613,7 +613,7 @@
 .lm-jam__parrot {
 	position: absolute;
 	top: 104px;
-	right: -12px;
+	right: -44px;
 	width: 274px;
 	image-rendering: pixelated;
 	pointer-events: none;
@@ -705,7 +705,7 @@
 
 .lm-jam .lm-game__help {
 	top: 130px;
-	width: 640px;
+	width: 500px;
 	text-align: center;
 	white-space: normal;
 }
