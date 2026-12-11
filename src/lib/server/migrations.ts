@@ -931,8 +931,62 @@ export const MIGRATIONS: Migration[] = [
 				updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 			) ${TABLE}`);
 		}
+	},
+	{
+		id: 53,
+		name: 'paypal columns for an atomcms table',
+		// Migration 13 makes the table only when it is missing: a hotel coming from AtomCMS keeps AtomCMS' own
+		// website_paypal_transactions, which has no currency, capture_id or credited_at. Without them a top-up can
+		// not be stored nor credited. What the table lacks is added; its rows stay.
+		up: (db) => paypalColumns(db)
 	}
 ];
+
+const indexExists = async (db: Db, table: string, index: string): Promise<boolean> => {
+	const found = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ${table} AND index_name = ${index}`.execute(db);
+	return Number(found.rows[0]?.n) > 0;
+};
+
+/** Whether a column must have a value (NOT NULL without a default): an insert that leaves it out then fails. */
+const columnRequired = async (db: Db, table: string, column: string): Promise<boolean> => {
+	const found = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ${table}
+		AND column_name = ${column} AND is_nullable = 'NO' AND column_default IS NULL`.execute(db);
+	return Number(found.rows[0]?.n) > 0;
+};
+
+/** Every column and index the PayPal top-ups use (paypal.ts) on website_paypal_transactions, whoever made it (migration 53). */
+export const paypalColumns = async (db: Db): Promise<void> => {
+	const table = 'website_paypal_transactions';
+	if (!(await tableExists(db, table))) return;
+
+	await addColumn(db, table, 'status', 'VARCHAR(255) NULL');
+	await addColumn(db, table, 'description', 'VARCHAR(512) NULL');
+	await addColumn(db, table, 'currency', "VARCHAR(255) NOT NULL DEFAULT 'EUR'");
+	await addColumn(db, table, 'capture_id', 'VARCHAR(255) NULL');
+	await addColumn(db, table, 'credited_at', 'TIMESTAMP NULL');
+	await addColumn(db, table, 'created_at', 'TIMESTAMP NULL');
+	await addColumn(db, table, 'updated_at', 'TIMESTAMP NULL');
+
+	// A new order has no description yet, and a held one is written without a status change of AtomCMS' kind.
+	for (const [column, definition] of [
+		['description', 'VARCHAR(512) NULL'],
+		['status', 'VARCHAR(255) NULL']
+	]) {
+		if (await columnRequired(db, table, column)) await run(db, `ALTER TABLE \`${table}\` MODIFY \`${column}\` ${definition}`);
+	}
+
+	// One capture credits one order: capture_id is new, so every row is NULL and the unique key always fits.
+	if (!(await indexExists(db, table, 'website_paypal_transactions_capture_id_unique'))) {
+		await run(db, `CREATE UNIQUE INDEX website_paypal_transactions_capture_id_unique ON \`${table}\` (capture_id)`);
+	}
+	// Orders are looked up by PayPal's order id: unique when the old rows allow it, else an index all the same.
+	if (!(await indexExists(db, table, 'website_paypal_transactions_transaction_id_unique')) && !(await indexExists(db, table, 'website_paypal_transactions_transaction_id'))) {
+		const twice = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM (SELECT transaction_id FROM website_paypal_transactions GROUP BY transaction_id HAVING COUNT(*) > 1) AS twice`.execute(db);
+		const unique = Number(twice.rows[0]?.n) === 0;
+		await run(db, `CREATE ${unique ? 'UNIQUE ' : ''}INDEX website_paypal_transactions_transaction_id${unique ? '_unique' : ''} ON \`${table}\` (transaction_id)`);
+	}
+	if (!(await indexExists(db, table, 'website_paypal_transactions_user'))) await run(db, `CREATE INDEX website_paypal_transactions_user ON \`${table}\` (user_id)`);
+};
 
 /** Common reasons to contact the staff: a name and the short text of its help center box. */
 const TICKET_CATEGORIES: [string, string][] = [
