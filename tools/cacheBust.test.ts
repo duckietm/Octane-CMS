@@ -25,7 +25,9 @@ describe('the cache number of a build', () => {
 			`'https://example.com/assets/x.png'`,
 			`import a from './a.js';`,
 			'`https://discord.com/api/guilds/${id}/widget.json`',
-			'`/assets/${name}.png`'
+			'`/assets/${name}.png`',
+			"import.meta.glob('/themes/*/theme.json', { eager: true })",
+			"import.meta.glob<Messages>('/themes/*/lang/*.json', { eager: true })"
 		]) {
 			expect(stampSource(code, 'b1')).toBe(code);
 		}

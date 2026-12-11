@@ -42,19 +42,19 @@ const cut = (atlas: Atlas, picture: string, name: string, x: number, y: number, 
 	const top = anchor === 'bottom' ? y - h * scale : anchor === 'centre' ? y - (h * scale) / 2 : y;
 	const place = anchor === 'none' && x === 0 && y === 0 ? 'position: relative;' : `left: ${left}px; top: ${top}px;`;
 
-	return `${place} width: ${w * scale}px; height: ${h * scale}px; background-image: url('${picture}?v=${atlas.version}'); background-size: ${atlas.width * scale}px ${atlas.height * scale}px; background-position: ${-fx * scale}px ${-fy * scale}px`;
+	return `${place} width: ${w * scale}px; height: ${h * scale}px; background-image: url('${picture}'); background-size: ${atlas.width * scale}px ${atlas.height * scale}px; background-position: ${-fx * scale}px ${-fy * scale}px`;
 };
 
 /** The pictures of a copy of the assets (/assets/games/lostmonkey by default). */
 export const lostMonkeySheet = (assets: string) => ({
 	/** The style of a piece of the island's atlas, its bottom middle at (x, y) unless anchor says otherwise. */
 	piece(name: string, x = 0, y = 0, scale = 1, anchor: Anchor = 'bottom'): string {
-		return cut(ATLAS, `${assets}/lm-island.png`, name, x, y, scale, anchor);
+		return cut(ATLAS, `${assets}/lm-island.png?v=${ATLAS.version}`, name, x, y, scale, anchor);
 	},
 
 	/** The style of a thing of Banana Drama (bd_banana, bd_bomb…), the same way. */
 	drama(name: string, x = 0, y = 0, scale = 1, anchor: Anchor = 'bottom'): string {
-		return cut(DRAMA, `${assets}/lm-drama.png`, name, x, y, scale, anchor);
+		return cut(DRAMA, `${assets}/lm-drama.png?v=${DRAMA.version}`, name, x, y, scale, anchor);
 	},
 
 	/** The style of a coin of Copy Writer: state 0 dark, 1 lit, 2 glowing. */

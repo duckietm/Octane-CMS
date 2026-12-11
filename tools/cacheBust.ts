@@ -15,8 +15,11 @@ export const buildId = (requested = process.env.BUILD_ID): string => {
 const FILES = 'png|gif|jpe?g|webp|avif|svg|ico|bmp|mp3|ogg|wav|mp4|webm|css|js|json|woff2?|ttf|otf|swf|txt|xml';
 const PICTURES = 'png|gif|jpe?g|webp|avif|svg|ico|bmp|mp3|ogg|wav|mp4|webm';
 
-/** '/assets/x.png', "/images/x.gif", url(/themes/x/y.png): an address of this site's own, without a query. */
-const LITERAL = new RegExp(`(['"\`(])(/(?:assets|images|themes)/[^'"\`()\\s?#$\\\\]*\\.(?:${FILES}))(?=['"\`)])`, 'gi');
+/**
+ * '/assets/x.png', "/images/x.gif", url(/themes/x/y.png): an address of this site's own, without a query. Never a
+ * pattern with a * (import.meta.glob of the themes' theme.json and lang files): with a query it finds nothing.
+ */
+const LITERAL = new RegExp(`(['"\`(])(/(?:assets|images|themes)/[^'"\`()\\s?#$*\\\\]*\\.(?:${FILES}))(?=['"\`)])`, 'gi');
 
 /** \`\${assets}/x.png\`, url(\${assets}/x.png) and src="{assets}/x.png": a game's folder of pictures. */
 const TEMPLATE = new RegExp(`(\\$?\\{[\\w.]+\\}/[\\w./-]*\\.(?:${PICTURES}))(?=[\`)"'])`, 'gi');
@@ -32,12 +35,12 @@ const CSS_URL = new RegExp(`url\\((['"]?)((?:[^'"()?#\\s]*/)?(?:assets|images|th
 export const stampCss = (css: string, build: string): string =>
 	css.replace(CSS_URL, (whole, quote: string, path: string) => (path.includes('_app/') || path.includes('//') ? whole : `url(${quote}${path}?v=${build}${quote})`));
 
-/** Source this site and its themes are built from; not data that ends up in the database (migrations, JSON). */
+/** Source this site and its themes are built from; not data that ends up in the database (migrations, the default logo, JSON). */
 const stamped = (root: string, id: string): boolean => {
 	const [file, query = ''] = id.split('?');
 	const path = relative(root, file).split(sep).join('/');
 	if (path.startsWith('..') || !/^(src|themes)\//.test(path)) return false;
-	if (/\.test\.|\/migrations\.ts$|\.json$/.test(path)) return false;
+	if (/\.test\.|\/migrations\.ts$|\/logoGenerator\.ts$|\.json$/.test(path)) return false;
 	return /\.(svelte|ts|js|css)$/.test(path) || /lang\.css/.test(query);
 };
 
