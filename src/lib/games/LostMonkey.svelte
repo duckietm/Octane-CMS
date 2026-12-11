@@ -53,6 +53,9 @@
 		{ name: 'crates', x: 260, y: 470 }
 	];
 
+	/** A name to start from in the first window (the player can change it). */
+	const NAMES = ['Bongo', 'Coco', 'Kiki', 'Momo', 'Banjo', 'Pippo', 'Lulu', 'Nino'];
+
 	const NEEDS = [
 		{ key: 'hunger', label: 'Hunger', colour: '#e94fe0' },
 		{ key: 'energy', label: 'Energy', colour: '#ff8a3c' },
@@ -81,8 +84,9 @@
 	let width = $state(0);
 	let islandWidth = $state(0);
 	let innerHeight = $state(800);
-	let draftColour = $state(0);
-	let draftName = $state('');
+	/** The colour picked in the first window; until one is picked, the one the island came with. */
+	let draftColour = $state<number | null>(null);
+	let draftName = $state(NAMES[Math.floor(Math.random() * NAMES.length)]);
 	let playing = $state<{ finish: () => void } | undefined>();
 	let walk: { x: number; y: number; then: (() => void) | null } | null = null;
 	let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -91,6 +95,7 @@
 	const gameZoom = $derived(Math.max(0.3, Math.min(1.5, (width || 960) / 960, (innerHeight - 90) / 640)));
 	const asleep = $derived(!!island?.asleep);
 	const nameValid = $derived(LOSTMONKEY_NAME.test(draftName.trim()));
+	const colourShown = $derived(draftColour ?? island?.colour ?? 0);
 
 	const say = (text: string) => {
 		bubble = text;
@@ -184,7 +189,7 @@
 	};
 
 	const create = () => {
-		if (nameValid && !busy) void run('create', { colour: draftColour, name: draftName.trim() }, t('Hello! Thanks for taking care of me!'));
+		if (nameValid && !busy) void run('create', { colour: colourShown, name: draftName.trim() }, t('Hello! Thanks for taking care of me!'));
 	};
 
 	onMount(() => {
@@ -281,7 +286,7 @@
 
 	{#if screen === 'island'}
 		<div class="lm-main">
-			{#if island}
+			{#if island?.created}
 				<aside class="lm-hud">
 					<div class="lm-hud__head">
 						<span class="lm-monkey-picture" style={sheet.monkey(island.colour, asleep, 0.36)}></span>
@@ -353,17 +358,17 @@
 			<div class="lm-window lm-create" role="dialog" aria-label={t('Your monkey')}>
 				<h3>{t('Your monkey')}</h3>
 				<p>{t('A little monkey is lost on this island and needs you! Choose his colour and give him a name.')}</p>
-				<div class="lm-create__picture"><span class="lm-monkey-picture" style={sheet.monkey(draftColour, false, 0.7)}></span></div>
+				<div class="lm-create__picture"><span class="lm-monkey-picture" style={sheet.monkey(colourShown, false, 0.7)}></span></div>
 				<div class="lm-create__colours">
 					{#each Array.from({ length: 9 }, (_, colour) => colour) as colour (colour)}
-						<button type="button" class={['lm-colour', colour === draftColour && 'is-on']} aria-label={t('Colour :n', { n: colour + 1 })} onclick={() => (draftColour = colour)}>
-							<span class="lm-monkey-picture" style={sheet.monkey(colour, false, 0.2)}></span>
+						<button type="button" class={['lm-colour', colour === colourShown && 'is-on']} aria-label={t('Colour :n', { n: colour + 1 })} aria-pressed={colour === colourShown} onclick={() => (draftColour = colour)}>
+							<span class="lm-monkey-picture" style={sheet.monkey(colour, false, 0.42)}></span>
 						</button>
 					{/each}
 				</div>
 				<label class="lm-create__name">
 					<span>{t('His name')}</span>
-					<input type="text" maxlength="16" bind:value={draftName} placeholder="Bongo" onkeydown={(event) => event.key === 'Enter' && create()} />
+					<input type="text" maxlength="16" bind:value={draftName} placeholder="Bongo" onfocus={(event) => event.currentTarget.select()} onkeydown={(event) => event.key === 'Enter' && create()} />
 				</label>
 				{#if draftName.trim() && !nameValid}<p class="lm-create__error">{t(LOSTMONKEY_REFUSALS.bad_name)}</p>{/if}
 				<div class="lm-window__buttons"><button type="button" class="lm-button is-go" disabled={busy || !nameValid} onclick={create}>{t("Let's go!")}</button></div>

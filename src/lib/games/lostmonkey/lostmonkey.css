@@ -295,8 +295,14 @@
 }
 
 .lm-create__colours .lm-colour {
-	width: 30px;
-	height: 36px;
+	width: 40px;
+	height: 42px;
+	border-width: 2px;
+}
+
+/* The head and shoulders of each colour. */
+.lm-create__colours .lm-monkey-picture {
+	margin: -3px 0 0 -14px;
 }
 
 .lm-colour.is-on {
