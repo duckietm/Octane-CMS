@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import island from '#lib/games/lostmonkey/island.json';
-import { BANANADRAMA_BEST, JUNGLEJAM_BEST, jungleJamBeats } from '#lib/games/lostmonkey/rules.ts';
+import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, JUNGLEJAM_BEST, jungleJamBeats } from '#lib/games/lostmonkey/rules.ts';
 import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 import { CopyWriter, CopyWriterRefusal, CopyWriterTable, CopyWriterTables, type CopyWriterResult } from './copyWriter';
 
@@ -129,10 +129,10 @@ describe('Lost Monkey islands', () => {
 		expect(await islands.act(1, 'score', { score: 5000 }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
 		expect(islands.playing()).toBe(0);
 
-		// Twenty seconds of Banana Drama's 77.5: at most that part of its best score.
+		// Twenty seconds of Banana Drama's longest 122.5: at most that part of its best score.
 		await islands.act(1, 'play', { game: 'bananadrama' }, NOW + 10_000);
 		const view = await islands.act(1, 'score', { score: 99_999 }, NOW + 30_000);
-		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / 77_500), won: true }]);
+		expect(scores).toEqual([{ userId: 1, game: 'bananadrama', score: Math.ceil((BANANADRAMA_BEST * 20_000) / 122_500), won: true }]);
 		expect(view).toMatchObject({ coinsWon: 80, scoreNote: 'game' });
 		expect(view.scoreCounted).toBe(scores[0].score);
 	});
@@ -160,10 +160,10 @@ describe('Lost Monkey islands', () => {
 		expect(JUNGLEJAM_BEST).toBe(49_500);
 		expect(mostScore('junglejam', 64_000)).toBe(JUNGLEJAM_BEST);
 		expect(mostScore('junglejam', 31_250)).toBe(JUNGLEJAM_BEST / 2);
-		// Banana Drama is random: its bound is above any game played (about 10 650 at best).
-		expect(BANANADRAMA_BEST).toBeGreaterThan(11_000);
-		expect(BANANADRAMA_BEST).toBeLessThan(20_000);
+		// Banana Drama is random: its bound, every thing a bunch as often as things ever show up for two minutes.
+		expect(BANANADRAMA_BEST).toBe(481 * 55);
 	});
+
 
 	it('a tired monkey does not play', async () => {
 		const islands = new LostMonkeyIslands(store());
@@ -331,3 +331,73 @@ describe('the island sheet', () => {
 		for (const [x, y, w, h] of Object.values(island.frames) as number[][]) expect(x >= 0 && y >= 0 && x + w <= island.width && y + h <= island.height).toBe(true);
 	});
 });
+
+describe('Banana Drama', () => {
+	/** A game whose random numbers come from a list (then 0.5). */
+	const rigged = (...numbers: number[]) => new BananaDramaGame(() => numbers.shift() ?? 0.5);
+	const START = BANANADRAMA.startMs;
+
+	it('things show up in the empty cells after the count down, and go again', () => {
+		const game = new BananaDramaGame(seeded(3));
+		game.advance(START - 100);
+		expect(game.cells.every((cell) => cell === null)).toBe(true);
+		game.advance(START);
+		expect(game.cells.filter(Boolean)).toHaveLength(1);
+		game.advance(START + 10_000);
+		const shown = game.cells.filter(Boolean);
+		expect(shown.length).toBeGreaterThan(0);
+		for (const thing of shown) expect(thing!.until).toBeGreaterThan(game.played);
+	});
+
+	it('bananas fill the crate, twelve to a crate and a bonus; a bomb empties it; rotten ones cost points, never below nothing', () => {
+		const game = new BananaDramaGame(seeded(5));
+		const put = (kind: 'banana' | 'bunch' | 'rotten' | 'bomb' | 'snake' | 'hourglass') => {
+			game.advance(START + 1000);
+			game.cells[0] = { id: Math.random(), kind, from: 0, until: 999_999 };
+			return game.pick(0, START + 1000)!;
+		};
+
+		expect(put('rotten')).toMatchObject({ points: 0 });
+		expect(put('banana')).toMatchObject({ points: 10, crate: false });
+		for (let n = 0; n < 3; n++) put('bunch');
+		expect(game.crate).toBe(10);
+		expect(put('bunch')).toMatchObject({ points: 130, crate: true });
+		expect([game.crate, game.crates, game.score]).toEqual([1, 1, 230]);
+		expect(put('rotten').points).toBe(-20);
+		put('banana');
+		expect(put('bomb')).toMatchObject({ kind: 'bomb', points: 0 });
+		expect([game.crate, game.crates]).toEqual([0, 1]);
+	});
+
+	it('hourglasses give time and snakes take it; the game ends when the clock runs out, or after two minutes', () => {
+		const game = rigged();
+		const put = (kind: 'snake' | 'hourglass', at: number) => {
+			game.advance(at);
+			game.cells[4] = { id: at, kind, from: 0, until: 999_999 };
+			return game.pick(4, at)!;
+		};
+
+		expect(put('hourglass', START + 1000).timeMs).toBe(3000);
+		expect(game.left).toBe(BANANADRAMA.clockMs + 3000 - 1000);
+		expect(put('snake', START + 2000).timeMs).toBe(-5000);
+		game.advance(START + BANANADRAMA.clockMs - 2001);
+		expect(game.ended).toBe(false);
+		game.advance(START + BANANADRAMA.clockMs - 2000);
+		expect(game.ended).toBe(true);
+		expect(game.pick(0, START + BANANADRAMA.clockMs)).toBeNull();
+
+		const long = rigged();
+		long.bonusMs = 999_999;
+		long.advance(START + BANANADRAMA.longestMs);
+		expect(long.ended).toBe(true);
+	});
+
+	it('an empty cell does nothing', () => {
+		const game = rigged();
+		game.advance(START + 100);
+		const empty = game.cells.findIndex((cell) => cell === null);
+		expect(game.pick(empty, START + 100)).toBeNull();
+		expect(game.score).toBe(0);
+	});
+});
+
