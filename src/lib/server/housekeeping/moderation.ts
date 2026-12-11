@@ -93,17 +93,26 @@ export const roomChat = async (filter: ChatFilter, page: number) => {
 	return { rows: rows.slice(0, PER_PAGE), more: rows.length > PER_PAGE };
 };
 
-/** Private messages; only with a player name (a conversation, not a browse through everyone's messages). */
-export const privateChat = async (filter: ChatFilter, page: number) => {
-	const playerId = await userIdByName(filter.player);
+/**
+ * Private messages; only with a player name (a conversation, not a browse through everyone's messages). With
+ * `belowRank`, only conversations in which both players have a lower rank: staff do not read the messages of their
+ * peers or of the ranks above them (null: the owner, who reads all).
+ */
+export const privateChat = async (filter: ChatFilter, page: number, belowRank: number | null = null) => {
+	const player = filter.player ? await db().selectFrom('users').select(['id', 'rank']).where('username', '=', filter.player).executeTakeFirst() : undefined;
 
-	if (playerId === null) return { rows: [], more: false, needsPlayer: true };
+	if (!filter.player) return { rows: [], more: false, needsPlayer: true, higherRank: false };
+	if (!player) return { rows: [], more: false, needsPlayer: false, higherRank: false };
+	if (belowRank !== null && player.rank >= belowRank) return { rows: [], more: false, needsPlayer: false, higherRank: true };
 
+	const playerId = player.id;
 	let query = db()
 		.selectFrom('chatlogs_private as c')
 		.leftJoin('users as f', 'f.id', 'c.user_from_id')
 		.leftJoin('users as t', 't.id', 'c.user_to_id')
 		.where((eb) => eb.or([eb('c.user_from_id', '=', playerId), eb('c.user_to_id', '=', playerId)]));
+
+	if (belowRank !== null) query = query.where(sql<boolean>`COALESCE(f.rank, 0) < ${belowRank} AND COALESCE(t.rank, 0) < ${belowRank}`);
 
 	if (filter.text) query = query.where('c.message', 'like', `%${escapeLike(filter.text)}%`);
 	if (filter.from !== null) query = query.where('c.timestamp', '>=', filter.from);
@@ -116,7 +125,7 @@ export const privateChat = async (filter: ChatFilter, page: number) => {
 		.offset((page - 1) * PER_PAGE)
 		.execute();
 
-	return { rows: rows.slice(0, PER_PAGE), more: rows.length > PER_PAGE, needsPlayer: false };
+	return { rows: rows.slice(0, PER_PAGE), more: rows.length > PER_PAGE, needsPlayer: false, higherRank: false };
 };
 
 // ---------------------------------------------------------------- command log
