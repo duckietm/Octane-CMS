@@ -89,8 +89,10 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const preferences = Object.fromEntries(Object.keys(PREFERENCES).map((name) => [name, form.has(name)])) as Record<Preference, boolean> as Preferences;
 
-		if ((await updatePreferences(me(event).id, preferences)) === 'entering') {
-			return fail(409, { action: 'preferences', errors: { preferences: translate(event.locals.locale, 'You are entering the hotel right now. Leave the hotel and try again in a minute.') } });
+		const refused = await updatePreferences(me(event).id, preferences);
+		if (refused) {
+			const text = refused === 'online' ? 'You must be offline to change your preferences' : 'You are entering the hotel right now. Leave the hotel and try again in a minute.';
+			return fail(409, { action: 'preferences', errors: { preferences: translate(event.locals.locale, text) } });
 		}
 
 		return { action: 'preferences', success: translate(event.locals.locale, 'Your preferences have been saved') };

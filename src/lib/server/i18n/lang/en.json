@@ -1709,5 +1709,6 @@
     "The recipient is entering the hotel right now. Try again in a minute.": "The recipient is entering the hotel right now. Try again in a minute.",
     "You are entering the hotel right now. Leave the hotel and try again in a minute.": "You are entering the hotel right now. Leave the hotel and try again in a minute.",
     "The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.": "The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.",
-    "You must be offline to change your username": "You must be offline to change your username"
+    "You must be offline to change your username": "You must be offline to change your username",
+    "You must be offline to change your preferences": "You must be offline to change your preferences"
 }

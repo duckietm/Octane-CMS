@@ -123,7 +123,11 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 	return {};
 };
 
-export const updatePreferences = async (userId: number, preferences: Preferences): Promise<'entering' | null> => {
+/**
+ * Saves the preferences; only while offline: the emulator keeps a player's settings in memory while they are in the
+ * hotel and writes them back when they leave, over what was saved here.
+ */
+export const updatePreferences = async (userId: number, preferences: Preferences): Promise<'online' | 'entering' | null> => {
 	const values = Object.fromEntries(
 		Object.entries(PREFERENCES).map(([name, { column, inverted }]) => {
 			const on = preferences[name as Preference];
@@ -135,7 +139,8 @@ export const updatePreferences = async (userId: number, preferences: Preferences
 		.transaction()
 		.execute(async (trx) => {
 			const row = await trx.selectFrom('users').select(['online', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirstOrThrow();
-			if (row.online === '0' && (await loginUnderway(trx, userId, row.auth_ticket ?? ''))) return 'entering';
+			if (row.online !== '0') return 'online';
+			if (await loginUnderway(trx, userId, row.auth_ticket ?? '')) return 'entering';
 
 			const updated = await trx.updateTable('users_settings').set(values).where('user_id', '=', userId).executeTakeFirst();
 
