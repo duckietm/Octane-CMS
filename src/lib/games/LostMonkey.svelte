@@ -377,11 +377,14 @@
 				<h3>{t('The vending machine')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (panel = null)}>×</button></h3>
 				<div class="lm-window__row">
 					<span class="lm-sprite" style={sheet.piece('vending', 0, 0, 0.8, 'none')}></span>
-					<span>{t('Bananas for your monkey, :price coins each. You have :coins coins.', { price: island.bananaPrice, coins: island.coins })}</span>
+					<span>
+						{t('Bananas for your monkey, :price coins each. You have :coins coins and :bananas bananas.', { price: island.bananaPrice, coins: island.coins, bananas: island.bananas })}
+						{#if island.coins < island.bananaPrice}<em class="lm-window__note">{t("You need :n more coins: win them in the island's games.", { n: island.bananaPrice - island.coins })}</em>{/if}
+					</span>
 				</div>
 				<div class="lm-window__buttons">
 					{#each [1, 5, 10] as count (count)}
-						<button type="button" class="lm-button is-go" disabled={busy || island.coins < count * island.bananaPrice} onclick={() => run('bananas', { count }, t('Thanks!'))}>{t(':n bananas (:price coins)', { n: count, price: count * island.bananaPrice })}</button>
+						<button type="button" class="lm-button is-go" disabled={busy || island.coins < count * island.bananaPrice} onclick={() => run('bananas', { count }, t('Thanks!'))}>{count === 1 ? t('1 banana (:price coins)', { price: island.bananaPrice }) : t(':n bananas (:price coins)', { n: count, price: count * island.bananaPrice })}</button>
 					{/each}
 				</div>
 			</div>
