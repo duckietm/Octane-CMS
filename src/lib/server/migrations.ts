@@ -949,6 +949,16 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'octane_cms_login_failures', `user_id INT NOT NULL PRIMARY KEY, failures INT UNSIGNED NOT NULL DEFAULT 0,
 				window_start INT UNSIGNED NOT NULL DEFAULT 0`);
 		}
+	},
+	{
+		id: 55,
+		name: 'sso tickets',
+		// When each player's game login ticket was made, and whether they were in the hotel then: a ticket is cleared
+		// once it was used or after SSO_TICKET_MINUTES, so one that leaks (a log, the browser history) soon stops working.
+		up: async (db) => {
+			await create(db, 'octane_cms_sso_tickets', `user_id INT NOT NULL PRIMARY KEY, ticket VARCHAR(255) NOT NULL,
+				issued_at INT UNSIGNED NOT NULL, was_online TINYINT(1) NOT NULL DEFAULT 0`);
+		}
 	}
 ];
 

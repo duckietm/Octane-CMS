@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
 import { db } from './database';
 import { env } from './env';
 import { settings } from './settings';
@@ -39,6 +40,44 @@ export const clientPathAllowed = (path: string): boolean => {
 	}
 };
 
+/** Notes when a ticket was made (and whether the player was in the hotel then), for expireTickets. */
+const recordTicket = async (userId: number, ticket: string): Promise<void> => {
+	const issued = Math.floor(Date.now() / 1000);
+	await sql`INSERT INTO octane_cms_sso_tickets (user_id, ticket, issued_at, was_online)
+		SELECT id, ${ticket}, ${issued}, online <> '0' FROM users WHERE id = ${userId}
+		ON DUPLICATE KEY UPDATE ticket = VALUES(ticket), issued_at = VALUES(issued_at), was_online = VALUES(was_online)`
+		.execute(db())
+		.catch((error) => console.error('[octane-cms] SSO ticket not recorded:', (error as Error).message));
+};
+
+/**
+ * Clears game login tickets that are no longer needed: used ones (the player came into the hotel after it was
+ * made) and ones older than SSO_TICKET_MINUTES. The emulator only reads a ticket when the client logs in, so a
+ * ticket that leaks afterwards (proxy logs, the browser history of the client address) no longer works. Only a
+ * ticket this site issued and that is still on the player is cleared; returns how many were.
+ */
+export const expireTickets = async (nowSeconds = Math.floor(Date.now() / 1000)): Promise<number> => {
+	const oldest = nowSeconds - env.ssoTicketMinutes * 60;
+	const cleared = await sql`UPDATE users u JOIN octane_cms_sso_tickets s ON s.user_id = u.id AND BINARY u.auth_ticket = BINARY s.ticket
+		SET u.auth_ticket = ''
+		WHERE s.issued_at <= ${oldest} OR (s.was_online = 0 AND u.online <> '0')`.execute(db());
+	// BINARY: an exact match, and the emulator's users table may use another collation than this site's tables.
+	// Rows whose ticket is gone or replaced (cleared here, a logout, the emulator, a newer ticket) are done.
+	await sql`DELETE s FROM octane_cms_sso_tickets s LEFT JOIN users u ON u.id = s.user_id AND BINARY u.auth_ticket = BINARY s.ticket WHERE u.id IS NULL`.execute(db());
+	return Number(cleared.numAffectedRows ?? 0);
+};
+
+let ticketTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Runs expireTickets every 30 seconds. */
+export const startTicketTimer = (): void => {
+	if (ticketTimer) return;
+	ticketTimer = setInterval(() => {
+		expireTickets().catch((error) => console.error('[octane-cms] SSO ticket expiry failed:', (error as Error).message));
+	}, 30_000);
+	ticketTimer.unref?.();
+};
+
 /** A fresh login ticket on the player (as AtomCMS' issueSso), also recording their address. */
 export const issueTicket = async (userId: number, ip: string): Promise<string> => {
 	const hotel = ((await settings()).get('hotel_name') ?? 'Atom').replace(/\s/g, '');
@@ -52,6 +91,7 @@ export const issueTicket = async (userId: number, ip: string): Promise<string> =
 				.set({ auth_ticket: ticket, ...(ip ? { ip_current: ip.slice(0, 45) } : {}) })
 				.where('id', '=', userId)
 				.execute();
+			await recordTicket(userId, ticket);
 
 			return ticket;
 		}

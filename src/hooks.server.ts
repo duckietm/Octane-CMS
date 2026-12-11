@@ -15,6 +15,7 @@ import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
 import { startReminderTimer } from '#lib/server/eventReminders.ts';
+import { startTicketTimer } from '#lib/server/client.ts';
 import { loadHiddenOnline } from '#lib/server/hiddenOnline.ts';
 
 
@@ -35,6 +36,8 @@ export const init: ServerInit = async () => {
 
 	// "Remind me" on the event calendar: an alert in the game when the event starts.
 	startReminderTimer();
+	// Game login tickets stop working once used or after SSO_TICKET_MINUTES.
+	startTicketTimer();
 };
 
 const securityHeaders: Record<string, string> = {

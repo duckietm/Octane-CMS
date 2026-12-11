@@ -67,6 +67,13 @@ export interface BansTable {
 }
 
 /** Two-factor bookkeeping per player: the last accepted time step and recent wrong codes. */
+export interface OctaneCmsSsoTicketsTable {
+	user_id: number;
+	ticket: string;
+	issued_at: number;
+	was_online: number;
+}
+
 export interface OctaneCmsLoginFailuresTable {
 	user_id: number;
 	failures: number;
@@ -906,6 +913,7 @@ export interface Database {
 	octane_cms_sessions: OctaneCmsSessionsTable;
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;
 	octane_cms_login_failures: OctaneCmsLoginFailuresTable;
+	octane_cms_sso_tickets: OctaneCmsSsoTicketsTable;
 	users_currency: UsersCurrencyTable;
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
