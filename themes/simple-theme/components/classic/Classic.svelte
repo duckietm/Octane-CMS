@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import '../../classic.css';
 
@@ -26,13 +26,14 @@
 		{
 			href: data.user ? '/user/me' : '/',
 			label: 'Home',
-			match: ['/user', '/home', '/battle-pass', '/collectibles', '/draw-badge', '/logo-generator', '/two-factor-challenge', '/login'],
+			match: ['/user', '/home', '/battle-pass', '/games', '/collectibles', '/draw-badge', '/logo-generator', '/two-factor-challenge', '/login'],
 			links: data.user
 				? [
 						{ href: '/user/me', label: 'My page' },
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
 						{ href: '/draw-badge', label: 'Badge Drawer' },
 						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
+						...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games' }] : []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: []

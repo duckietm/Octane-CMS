@@ -180,6 +180,13 @@
 			"help": "The /battle-pass page: seasons, missions and rewards (housekeeping: Battle pass). Off: the page is not there and its menu link is hidden."
 		},
 		{
+			"key": "games",
+			"label": "Games",
+			"type": "toggle",
+			"default": "1",
+			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Plate Drop). Off: the pages are not there and the links are hidden."
+		},
+		{
 			"key": "achievements",
 			"label": "Achievements",
 			"type": "toggle",
