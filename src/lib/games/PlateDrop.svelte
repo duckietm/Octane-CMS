@@ -2,13 +2,24 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { DEFAULT_RULES, PHYSICS, REFUSALS, fastestFlight, fly, type DishView, type GameView, type PlateDropAction, type PlateDropRules, type PlateDropView, type PlayerView, type Power } from './plateDrop';
+	import Sprite from './Sprite.svelte';
+	import { framesOf, loadSpriteSheet, type SpriteSheet } from './sprites';
 
 	/**
 	 * Plate Drop in the browser. The server decides everything (/api/games/plate-drop); this only asks how the game
 	 * stands a few times a second, moves the dishes on in between with the game's own rules, and sends the player's
 	 * moves. Styled by itself, so it looks the same in every theme and in the game client's window.
 	 */
-	let { avatarImager }: { avatarImager: string } = $props();
+	let { avatarImager, sprites = '/assets/games/plate-drop' }: { avatarImager: string; sprites?: string } = $props();
+
+	// The sprite sheet in `sprites` (sprites.json + its picture), when there is one: the built-in pictures otherwise.
+	let sheet = $state<SpriteSheet | null>(null);
+	const has = (name: string) => sheet?.frames.has(name) ?? false;
+	// Every lane its own colour of parachute and rocket (red, blue, yellow, green, as the lanes): the sheet's L-prefixes.
+	const SKINS = ['', 'L5_', 'L15_', 'L10_'];
+	const skinOf = (lane: number) => SKINS[lane % SKINS.length];
+	const dishKey = (kind: number) => PHYSICS.dishes[kind]?.key ?? 'soup';
+	const POWER_SPRITES: Record<Power, [string, string]> = { rocket: ['button2_PU_rocket_normal', 'rocket_small'], shield: ['button2_PU_shield_normal', 'shield_small'], jumbo: ['button2_PU_bigchute_normal', 'big_parachute_small'] };
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -173,6 +184,9 @@
 
 		void loop();
 		raf = requestAnimationFrame(draw);
+		void loadSpriteSheet(sprites).then((loaded) => {
+			if (!stopped) sheet = loaded;
+		});
 		window.addEventListener('keydown', key);
 		window.addEventListener('message', message);
 
@@ -186,8 +200,11 @@
 	});
 </script>
 
-{#snippet dishArt(kind: number)}
-	{#if kind === 0}
+{#snippet dishArt(kind: number, landed = false)}
+	{@const food = `${dishKey(kind)}_${landed ? 3 : 2}`}
+	{#if sheet && has(food)}
+		<Sprite {sheet} frames={food} />
+	{:else if kind === 0}
 		<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M17 8c-2-3 2-4 0-7M24 8c-2-3 2-4 0-7M31 8c-2-3 2-4 0-7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8" /><ellipse cx="24" cy="13" rx="19" ry="4.5" fill="#f7a53b" stroke="#7b3b12" stroke-width="2" /><path d="M5 13c0 9 8 14 19 14s19-5 19-14" fill="#fff4e0" stroke="#7b3b12" stroke-width="2" stroke-linejoin="round" /><path d="M11 19c4 4 10 5 13 5" fill="none" stroke="#e7cfa7" stroke-width="2" stroke-linecap="round" /></svg>
 	{:else if kind === 1}
 		<svg viewBox="0 0 48 30" aria-hidden="true"><ellipse cx="24" cy="17" rx="21" ry="10" fill="#e9b25c" stroke="#7b3b12" stroke-width="2" /><ellipse cx="24" cy="16" rx="16.5" ry="7" fill="#e5492d" /><ellipse cx="24" cy="16" rx="13" ry="5" fill="#ffd95c" /><circle cx="17" cy="15" r="2.4" fill="#b5261b" /><circle cx="27" cy="13.5" r="2.4" fill="#b5261b" /><circle cx="30" cy="18" r="2.4" fill="#b5261b" /><circle cx="21" cy="19" r="1.5" fill="#3c8a3a" /></svg>
@@ -198,8 +215,11 @@
 	{/if}
 {/snippet}
 
-{#snippet powerArt(power: Power)}
-	{#if power === 'rocket'}
+{#snippet powerArt(power: Power, small = false)}
+	{@const picture = POWER_SPRITES[power][small ? 1 : 0]}
+	{#if sheet && has(picture)}
+		<Sprite {sheet} frames={picture} />
+	{:else if power === 'rocket'}
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2z" fill="#f2f4f8" stroke="#263247" stroke-width="1.6" stroke-linejoin="round" /><circle cx="12" cy="9" r="2" fill="#4aa3e8" stroke="#263247" stroke-width="1.2" /><path d="M8 13l-3 4 3-.5M16 13l3 4-3-.5" fill="#e5352d" stroke="#263247" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 16l2 6 2-6z" fill="#ffb020" /></svg>
 	{:else if power === 'shield'}
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#4aa3e8" stroke="#16365a" stroke-width="1.6" stroke-linejoin="round" /><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -357,14 +377,15 @@
 	{:else}
 		<!-- The game: a strip of sky and a table for every player. -->
 		<div class="pd-arena" style:--pd-columns={game.players.length}>
-			{#each game.players as player (player.id)}
+			{#each game.players as player, lane (player.id)}
 				{@const flash = flashes[player.id]}
+				{@const chute = player.dish?.jumbo && has('pu_big_parachute') ? 'pu_big_parachute' : `${skinOf(lane)}parachute_open_2`}
 				{@const height = player.dish ? heightOf(player.dish) : 0}
 				<div class={['pd-lane', player.you && 'is-you', game.winner === player.id && 'is-winner']}>
 					<div class="pd-lane__head">
 						{@render face(player)}
 						<span class="pd-lane__name">{player.name}</span>
-						{#if player.shield}<span class="pd-lane__shield" title={t('Shield')}>{@render powerArt('shield')}</span>{/if}
+						{#if player.shield}<span class="pd-lane__shield" title={t('Shield')}>{@render powerArt('shield', true)}</span>{/if}
 					</div>
 					<div class="pd-sky">
 						{@render scenery()}
@@ -376,13 +397,20 @@
 							{/if}
 							{#if player.dish}
 								<div class={['pd-dish', `is-${player.dish.phase}`, player.dish.jumbo && 'is-jumbo', speedOf(player.dish) > 0.75 && 'is-fast']} style:top={`calc(${1 - height} * (100% - 5.5rem))`}>
+									{#if sheet && has(chute)}
+										<span class="pd-chute pd-chute--sprite"><Sprite {sheet} frames={chute} /></span>
+									{:else}
 									<svg class="pd-chute" viewBox="0 0 60 44" aria-hidden="true"><path d="M2 22C2 9 15 2 30 2s28 7 28 20c-5-3-9-3-14 0-5-3-9-3-14 0-5-3-9-3-14 0-5-3-9-3-14 0z" fill="var(--pd-lane-color)" stroke="#1b2a44" stroke-width="2" stroke-linejoin="round" /><path d="M16 22c0-10 6-18 14-20M44 22c0-10-6-18-14-20" fill="none" stroke="#fff" stroke-width="3" opacity=".5" /><path d="M2 22l24 21M58 22L34 43M30 22v21M16 22l12 21M44 22L32 43" stroke="#1b2a44" stroke-width="1" fill="none" /></svg>
+									{/if}
 									<span class="pd-dish__food">{@render dishArt(player.dish.kind)}</span>
+									{#if sheet && flash?.type === 'hit' && has('explosion_1')}<span class="pd-boom"><Sprite {sheet} frames={framesOf(sheet, 'explosion_')} fps={24} /></span>{/if}
+									{#if sheet && flash?.type === 'blocked' && has('shield_1')}<span class="pd-bubble"><Sprite {sheet} frames={framesOf(sheet, 'shield_')} fps={8} loop /></span>{/if}
 								</div>
 							{/if}
 						</div>
 						{#each game.rockets.filter((rocket) => rocket.to === player.id) as rocket (rocket.from)}
-							<span class="pd-rocket" style:animation-duration={`${PHYSICS.rocketFlightMs}ms`}>{@render powerArt('rocket')}</span>
+							{@const missile = `${skinOf(game.players.findIndex((each) => each.id === rocket.from))}missile`}
+							<span class="pd-rocket" style:animation-duration={`${PHYSICS.rocketFlightMs}ms`}>{#if sheet && has(missile)}<Sprite {sheet} frames={missile} />{:else}{@render powerArt('rocket')}{/if}</span>
 						{/each}
 						<div class="pd-ground">
 							<span class="pd-chef">
@@ -392,7 +420,7 @@
 							<span class="pd-cloth"></span>
 							<span class="pd-stack" aria-hidden="true">{#each { length: Math.min(player.served, 8) } as _, index (index)}<i></i>{/each}</span>
 							<span class="pd-plate">
-								{#if flash?.type === 'broken'}{@render splat()}{:else if flash && (flash.type === 'served' || flash.type === 'perfect')}<span class="pd-landed">{@render dishArt(flash.dish)}</span>{#if flash.type === 'perfect'}<span class="pd-sparkle" aria-hidden="true">✦ ✦ ✦</span>{/if}{/if}
+								{#if flash?.type === 'broken'}{@const crash = framesOf(sheet, `${dishKey(flash.dish)}_crash_`)}{#if sheet && crash.length}<span class="pd-crash"><Sprite {sheet} frames={crash} fps={20} /></span>{:else}{@render splat()}{/if}{:else if flash && (flash.type === 'served' || flash.type === 'perfect')}<span class="pd-landed">{@render dishArt(flash.dish, true)}</span>{#if flash.type === 'perfect'}<span class="pd-sparkle" aria-hidden="true">✦ ✦ ✦</span>{/if}{/if}
 							</span>
 						</div>
 						{#if flash}<span class={['pd-flash', `is-${flash.kind}`]}>{t(flash.text)}</span>{/if}
@@ -825,6 +853,49 @@
 		transition:
 			transform 140ms ease-out,
 			opacity 140ms ease-out;
+	}
+
+	.pd-chute--sprite {
+		display: block;
+	}
+
+	.pd-chute--sprite :global(svg),
+	.pd-rocket :global(svg),
+	.pd-crash :global(svg),
+	.pd-boom :global(svg),
+	.pd-bubble :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* With a sprite sheet: its explosion when a rocket hits, its bubble when a shield stops one, its crash on the plate. */
+	.pd-boom,
+	.pd-bubble {
+		position: absolute;
+		left: 50%;
+		bottom: -0.5rem;
+		z-index: 3;
+		width: 6rem;
+		height: 5rem;
+		margin-left: -3rem;
+		pointer-events: none;
+	}
+
+	.pd-bubble {
+		width: 4.4rem;
+		height: 4.4rem;
+		margin-left: -2.2rem;
+		opacity: 0.8;
+	}
+
+	.pd-crash {
+		position: absolute;
+		bottom: -1rem;
+		left: 50%;
+		width: 7rem;
+		height: 4.4rem;
+		margin-left: -3.5rem;
 	}
 
 	.pd-dish.is-ready .pd-chute,
