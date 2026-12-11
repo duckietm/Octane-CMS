@@ -619,6 +619,14 @@
 	pointer-events: none;
 }
 
+/* A leaf of the background, cut out, over the end of the parrot's branch. */
+.lm-jam__leaf {
+	position: absolute;
+	top: 220px;
+	left: 270px;
+	pointer-events: none;
+}
+
 .lm-jam__lane {
 	position: absolute;
 	top: 0;
