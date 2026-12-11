@@ -3,8 +3,7 @@ import island from './island.json';
 
 /**
  * Lost Monkey's pictures (from the hotel client): the island's atlas (lm-island.png, its pieces in island.json as
- * name → [x, y, w, h]), the monkeys (lm-monkeys.png: nine colours awake, cells 0 to 8, then asleep, 9 to 17, four a
- * row), the coins of Copy Writer (lm-coins.png: rows X, Y, Z, A, B; dark, lit, glowing) and the things of Banana
+ * name → [x, y, w, h]), the coins of Copy Writer (lm-coins.png: rows X, Y, Z, A, B; dark, lit, glowing) and the things of Banana
  * Drama (lm-drama.png, its pieces in drama.json).
  *
  * An atlas's version is the start of its picture's sha1 and goes in the picture's address, so a browser never cuts a
@@ -20,8 +19,6 @@ interface Atlas {
 const ATLAS = island as unknown as Atlas;
 const DRAMA = drama as unknown as Atlas;
 
-export const MONKEY_W = 127;
-export const MONKEY_H = 173;
 export const COIN_W = 107;
 export const COIN_H = 98;
 const COIN_ROWS = 'XYZAB';
@@ -58,12 +55,6 @@ export const lostMonkeySheet = (assets: string) => ({
 	/** The style of a thing of Banana Drama (bd_banana, bd_bomb…), the same way. */
 	drama(name: string, x = 0, y = 0, scale = 1, anchor: Anchor = 'bottom'): string {
 		return cut(DRAMA, `${assets}/lm-drama.png`, name, x, y, scale, anchor);
-	},
-
-	/** The style of a monkey of this colour, awake or asleep. */
-	monkey(colour: number, asleep = false, scale = 1): string {
-		const cell = (asleep ? 9 : 0) + (((colour % 9) + 9) % 9);
-		return `width: ${MONKEY_W * scale}px; height: ${MONKEY_H * scale}px; background-image: url('${assets}/lm-monkeys.png'); background-size: ${4 * MONKEY_W * scale}px ${5 * MONKEY_H * scale}px; background-position: ${-(cell % 4) * MONKEY_W * scale}px ${-Math.floor(cell / 4) * MONKEY_H * scale}px`;
 	},
 
 	/** The style of a coin of Copy Writer: state 0 dark, 1 lit, 2 glowing. */

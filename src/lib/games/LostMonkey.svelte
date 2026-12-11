@@ -336,7 +336,7 @@
 			{#if island?.created}
 				<aside class="lm-hud">
 					<div class="lm-hud__head">
-						<span class="lm-monkey-picture" style={sheet.monkey(island.colour, asleep, 0.36)}></span>
+						<span class="lm-portrait" style="width: 46px; height: 62px"><span class="lm-portrait__feet" style="top: {asleep ? 46 : 60}px"><MonkeyPet {assets} colour={island.colour} posture={asleep ? 'slp' : 'std'} direction={2} scale={1} still /></span></span>
 						<div class="lm-hud__mood">
 							{#if island.name}<strong class="lm-hud__name">{island.name}</strong>{/if}
 							<span class="lm-sprite" style={sheet.piece(`mood${island.mood}`, 0, 0, 1, 'none')}></span>
@@ -358,7 +358,7 @@
 					<div class="lm-hud__colours">
 						{#each Array.from({ length: 9 }, (_, colour) => colour) as colour (colour)}
 							<button type="button" class={['lm-colour', colour === island.colour && 'is-on']} disabled={busy} aria-label={t('Colour :n', { n: colour + 1 })} onclick={() => run('colour', { colour })}>
-								<span class="lm-monkey-picture" style={sheet.monkey(colour, false, 0.16)}></span>
+								<span class="lm-portrait"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} {colour} posture="std" direction={3} scale={1} still /></span></span>
 							</button>
 						{/each}
 					</div>
@@ -405,11 +405,11 @@
 			<div class="lm-window lm-create" role="dialog" aria-label={t('Your monkey')}>
 				<h3>{t('Your monkey')}</h3>
 				<p>{t('A little monkey is lost on this island and needs you! Choose his colour and give him a name.')}</p>
-				<div class="lm-create__picture"><span class="lm-monkey-picture" style={sheet.monkey(colourShown, false, 0.7)}></span></div>
+				<div class="lm-create__picture"><span class="lm-portrait" style="width: 90px; height: 128px"><span class="lm-portrait__feet" style="top: 126px"><MonkeyPet {assets} colour={colourShown} posture="std" direction={2} scale={2} still /></span></span></div>
 				<div class="lm-create__colours">
 					{#each Array.from({ length: 9 }, (_, colour) => colour) as colour (colour)}
 						<button type="button" class={['lm-colour', colour === colourShown && 'is-on']} aria-label={t('Colour :n', { n: colour + 1 })} aria-pressed={colour === colourShown} onclick={() => (draftColour = colour)}>
-							<span class="lm-monkey-picture" style={sheet.monkey(colour, false, 0.42)}></span>
+							<span class="lm-portrait"><span class="lm-portrait__feet" style="top: 64px"><MonkeyPet {assets} {colour} posture="std" direction={3} scale={1} still /></span></span>
 						</button>
 					{/each}
 				</div>

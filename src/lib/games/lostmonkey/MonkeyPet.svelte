@@ -5,9 +5,9 @@
 	/**
 	 * The monkey as the hotel's pet: its posture (std, mv, eat, slp…) played in a direction, a gesture over its head
 	 * (hng, trd…) if any, and its shadow; its feet where it is placed. A posture that leads to another (slp-in, then
-	 * slp) goes on to it once played.
+	 * slp) goes on to it once played. A still one (a portrait) shows the first frame of its posture.
 	 */
-	let { assets, colour, posture, direction, gesture = null, scale = 2 }: { assets: string; colour: number; posture: string; direction: PetDirection; gesture?: string | null; scale?: number } = $props();
+	let { assets, colour, posture, direction, gesture = null, scale = 2, still = false }: { assets: string; colour: number; posture: string; direction: PetDirection; gesture?: string | null; scale?: number; still?: boolean } = $props();
 
 	let picture = $state('');
 	let now = $state(0);
@@ -27,6 +27,7 @@
 	});
 
 	onMount(() => {
+		if (still) return;
 		let frame = 0;
 		const loop = () => {
 			now = performance.now();

@@ -147,9 +147,19 @@
 	cursor: pointer;
 }
 
-.lm-monkey-picture {
+/* A portrait of the monkey (the pet, still): its feet so far down in the box, in the middle. */
+.lm-portrait {
+	position: relative;
 	display: block;
-	background-repeat: no-repeat;
+	overflow: hidden;
+	width: 100%;
+	height: 100%;
+	flex: 0 0 auto;
+}
+
+.lm-portrait__feet {
+	position: absolute;
+	left: 50%;
 }
 
 .lm-monkey.is-asleep .lm-monkey__name {
@@ -304,11 +314,6 @@
 	width: 40px;
 	height: 42px;
 	border-width: 2px;
-}
-
-/* The head and shoulders of each colour. */
-.lm-create__colours .lm-monkey-picture {
-	margin: -3px 0 0 -14px;
 }
 
 .lm-colour.is-on {
