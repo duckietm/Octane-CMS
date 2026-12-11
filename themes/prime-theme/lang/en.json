@@ -781,5 +781,6 @@
     "shared": "shared",
     "shared a new screenshot from the hotel.": "shared a new screenshot from the hotel.",
     "visitors in :room": "visitors in :room",
-    "your@email.com": "your@email.com"
+    "your@email.com": "your@email.com",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count invited players still have to play :minutes minutes in the hotel before they count."
 }

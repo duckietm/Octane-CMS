@@ -1551,5 +1551,6 @@
     "This game is full.": "Tämä peli on täynnä.",
     "Too many games are open: join one of them.": "Liian monta peliä on auki: liity johonkin niistä.",
     "You need at least two players: invite a friend or add a robot.": "Tarvitaan vähintään kaksi pelaajaa: kutsu kaveri tai lisää robotti.",
-    "Your next parachute brakes much harder.": "Seuraava laskuvarjosi jarruttaa paljon voimakkaammin."
+    "Your next parachute brakes much harder.": "Seuraava laskuvarjosi jarruttaa paljon voimakkaammin.",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count kutsuttua pelaajaa pelaa vielä :minutes minuuttia hotellissa ennen kuin heidät lasketaan."
 }

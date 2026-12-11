@@ -1554,5 +1554,6 @@
     "This game is full.": "Questa partita è piena.",
     "Too many games are open: join one of them.": "Ci sono troppe partite aperte: unisciti a una di esse.",
     "You need at least two players: invite a friend or add a robot.": "Servono almeno due giocatori: invita un amico o aggiungi un robot.",
-    "Your next parachute brakes much harder.": "Il tuo prossimo paracadute frena molto di più."
+    "Your next parachute brakes much harder.": "Il tuo prossimo paracadute frena molto di più.",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count giocatori invitati devono ancora giocare :minutes minuti nell'hotel prima di essere contati."
 }

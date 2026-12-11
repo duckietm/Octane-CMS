@@ -1551,5 +1551,6 @@
     "This game is full.": "Bu oyun dolu.",
     "Too many games are open: join one of them.": "Çok fazla açık oyun var: birine katıl.",
     "You need at least two players: invite a friend or add a robot.": "En az iki oyuncu gerekir: bir arkadaşını davet et ya da robot ekle.",
-    "Your next parachute brakes much harder.": "Bir sonraki paraşütün çok daha güçlü fren yapar."
+    "Your next parachute brakes much harder.": "Bir sonraki paraşütün çok daha güçlü fren yapar.",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor."
 }

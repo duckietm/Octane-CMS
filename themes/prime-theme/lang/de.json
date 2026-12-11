@@ -781,5 +781,6 @@
     "shared": "geteilt",
     "shared a new screenshot from the hotel.": "hat einen neuen Screenshot aus dem Hotel geteilt.",
     "visitors in :room": "Besucher in :room",
-    "your@email.com": "deine@email.de"
+    "your@email.com": "deine@email.de",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count eingeladene Spieler müssen noch :minutes Minuten im Hotel spielen, bevor sie zählen."
 }

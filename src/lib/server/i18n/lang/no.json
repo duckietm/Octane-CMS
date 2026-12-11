@@ -1551,5 +1551,6 @@
     "This game is full.": "Dette spillet er fullt.",
     "Too many games are open: join one of them.": "For mange spill er åpne: bli med i et av dem.",
     "You need at least two players: invite a friend or add a robot.": "Du trenger minst to spillere: inviter en venn eller legg til en robot.",
-    "Your next parachute brakes much harder.": "Den neste fallskjermen din bremser mye hardere."
+    "Your next parachute brakes much harder.": "Den neste fallskjermen din bremser mye hardere.",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count inviterte spillere må fortsatt spille :minutes minutter på hotellet før de teller."
 }
