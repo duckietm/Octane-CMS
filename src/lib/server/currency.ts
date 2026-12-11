@@ -1,4 +1,4 @@
-import type { Transaction } from 'kysely';
+import { sql, type Transaction } from 'kysely';
 import type { Database } from './db/schema';
 import { db } from './database';
 
@@ -69,8 +69,39 @@ export const giveCurrency = async (userId: number, type: -1 | 0 | 5 | 101, amoun
 	}
 };
 
+/**
+ * Runs `work` while the players' wallets are locked (a MySQL named lock per player, taken in id order). Player
+ * payments and every offline purchase take it, so a payment's funds check and its debit cannot interleave with a
+ * purchase spending the same balance. `busy` is the error thrown when a lock is not free within 5 seconds.
+ */
+export const withWallets = async <T>(ids: number[], work: () => Promise<T>, busy: () => Error): Promise<T> =>
+	db()
+		.connection()
+		.execute(async (connection) => {
+			const held: string[] = [];
+
+			try {
+				for (const id of [...new Set(ids)].sort((a, b) => a - b)) {
+					const name = `octane_cms_wallet_${id}`;
+					const result = await sql<{ locked: number | null }>`SELECT GET_LOCK(${name}, 5) AS locked`.execute(connection);
+
+					if (Number(result.rows[0]?.locked) !== 1) throw busy();
+
+					held.push(name);
+				}
+
+				return await work();
+			} finally {
+				for (const name of held.reverse()) await sql`SELECT RELEASE_LOCK(${name})`.execute(connection);
+			}
+		});
+
+/** A purchase paid with spendOffline: one transaction, run while the player's wallet is locked. */
+export const spendingTransaction = <T>(userId: number, work: (trx: Transaction<Database>) => Promise<T>): Promise<T> =>
+	withWallets([userId], () => db().transaction().execute(work), () => new SpendError('busy'));
+
 export class SpendError extends Error {
-	constructor(public readonly reason: 'online' | 'funds') {
+	constructor(public readonly reason: 'online' | 'funds' | 'busy') {
 		super(reason);
 	}
 }
@@ -78,7 +109,8 @@ export class SpendError extends Error {
 /**
  * Takes a price from an offline player inside the caller's transaction (home shop, badge drawer). The player row
  * and the currency row are locked; a player in the hotel is refused, since the emulator keeps their balance in memory
- * and would write it back over this change.
+ * and would write it back over this change. Run it in spendingTransaction, so a player payment cannot spend the
+ * same balance at the same time.
  */
 export const spendOffline = async (trx: Transaction<Database>, userId: number, type: -1 | 0 | 5 | 101, amount: number): Promise<void> => {
 	const user = await trx.selectFrom('users').select(['online', 'credits']).where('id', '=', userId).forUpdate().executeTakeFirst();

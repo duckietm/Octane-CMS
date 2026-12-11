@@ -240,7 +240,19 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 						.forUpdate()
 						.executeTakeFirst();
 
-					if (referrer && referrer.id !== userId && referrer.ip_current !== ip && referrer.ip_register !== ip) {
+					// Compared by network (an IPv6 home has a whole /64), and one referral per network per referrer: alts made
+					// from one place do not earn the reward.
+					const bucket = ipBucket(ip);
+					const earlier = referrer
+						? await trx.selectFrom('referrals').select('referred_user_ip').where('user_id', '=', referrer.id).orderBy('id', 'desc').limit(2000).execute()
+						: [];
+					const fresh =
+						referrer !== undefined &&
+						ipBucket(referrer.ip_current ?? '') !== bucket &&
+						ipBucket(referrer.ip_register ?? '') !== bucket &&
+						!earlier.some((row) => ipBucket(row.referred_user_ip ?? '') === bucket);
+
+					if (referrer && referrer.id !== userId && fresh) {
 						const stamp = new Date();
 						const updated = await trx
 							.updateTable('user_referrals')

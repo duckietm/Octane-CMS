@@ -55,6 +55,9 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 	// can no longer be changed or banned.
 	if (input.rank !== target.rank && (input.rank > actor.rank || (input.rank === actor.rank && !(await isTopRank(actor.rank))) || target.id === actor.id)) throw new StaffActionError('You cannot give a rank above your own, or change your own rank.');
 	if (input.motto.length > 127) throw new StaffActionError('The motto may be at most 127 characters.');
+	// One's own address is changed in the account settings, which ask for the password: here a stolen staff session
+	// could set its own address and then reset the password.
+	if (target.id === actor.id && input.mail !== (target.mail ?? '')) throw new StaffActionError('Change your own mail address in your account settings.');
 	if (input.mail.length > 255 || (input.mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.mail))) throw new StaffActionError('The mail address is not valid.');
 	if (!(await db().selectFrom('permissions').select('id').where('id', '=', input.rank).executeTakeFirst())) throw new StaffActionError('This rank does not exist.');
 

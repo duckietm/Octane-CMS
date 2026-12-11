@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, periodKey, REWARD_TYPES, rewardName, type MissionMetric, type MissionPeriod, type RewardType, type TierCurve } from '#lib/battlePass.ts';
-import { giveCurrency, spendOffline, SpendError, currencyTypeOf } from './currency';
+import { giveCurrency, spendingTransaction, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
 import { memo } from './memo';
 import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
@@ -559,14 +559,13 @@ const buyGoldNow = async (userId: number, now: Date): Promise<void> => {
 	}
 
 	try {
-		await db()
-			.transaction()
-			.execute(async (trx) => {
+		await spendingTransaction(userId, async (trx) => {
 				await spendOffline(trx, userId, type, season.goldPrice);
 				await setGold(season.id, userId, now, trx);
 			});
 	} catch (error) {
 		if (error instanceof SpendError) {
+			if (error.reason === 'busy') throw new BattlePassError('Another purchase is still being made. Please try again in a moment.');
 			throw new BattlePassError(error.reason === 'funds' ? 'You do not have enough :currency.' : 'The hotel cannot take payments right now. Leave the hotel and try again.', { currency: season.goldCurrency });
 		}
 		throw error;
@@ -700,10 +699,12 @@ export const awardSeasonPrizes = async (now = new Date()): Promise<number> => {
 		const reward = { type: (award.type in REWARD_TYPES ? award.type : 'credits') as RewardType, value: award.value, amount: Math.max(1, Number(award.amount)), label: award.label ?? '' };
 		try {
 			await deliverReward(award.user_id, reward, `${award.season}: #${award.rank}`);
-		} catch {
+		} catch (error) {
+			// The hotel may have taken part or all of it: sending again could give the prize twice, so staff check it.
+			const status = error instanceof DeliveryUnknownError ? 'review' : Number(award.attempts) + 1 >= PRIZE_ATTEMPTS ? 'failed' : 'pending';
 			await db()
 				.updateTable('octane_cms_bp_prize_awards')
-				.set({ attempts: Number(award.attempts) + 1, status: Number(award.attempts) + 1 >= PRIZE_ATTEMPTS ? 'failed' : 'pending' })
+				.set({ attempts: Number(award.attempts) + 1, status })
 				.where('prize_id', '=', award.prize_id)
 				.where('user_id', '=', award.user_id)
 				.execute();

@@ -89,7 +89,7 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 		createdAt: ticket.created_at?.toISOString() ?? null,
 		author: { username: ticket.username, look: ticket.look },
 		own,
-		can: { edit: own || manage, reply: ticket.open === 1 && (own || manage), delete: own || deleteAny, toggle: own || manage },
+		can: { edit: (own && ticket.open === 1 && !replies.some((reply) => reply.user_id !== ticket.user_id)) || manage, reply: ticket.open === 1 && (own || manage), delete: own || deleteAny, toggle: own || manage },
 		replies: replies.map((reply) => ({
 			id: reply.id,
 			content: reply.content,

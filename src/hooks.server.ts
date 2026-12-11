@@ -15,6 +15,7 @@ import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
 import { startReminderTimer } from '#lib/server/eventReminders.ts';
+import { loadHiddenOnline } from '#lib/server/hiddenOnline.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -221,6 +222,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 		}
 	}
+
+	// Pages show players who hide their online status as offline (kept fresh here, read at most every 15 s).
+	await loadHiddenOnline();
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%lang%', event.locals.locale)
