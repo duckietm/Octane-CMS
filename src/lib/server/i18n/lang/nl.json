@@ -1885,5 +1885,6 @@
     "Your password has been changed! Connected sign-ins (Google, Discord, ...) were removed: connect yours again in the account settings.": "Je wachtwoord is gewijzigd! Gekoppelde inlogmethodes (Google, Discord, ...) zijn verwijderd: koppel de jouwe opnieuw in de accountinstellingen.",
     "This home has no guestbook.": "Deze home heeft geen gastenboek.",
     "Another purchase is still being made. Please try again in a moment.": "Er wordt nog een andere aankoop gedaan. Probeer het zo opnieuw.",
-    "Change your own mail address in your account settings.": "Wijzig je eigen e-mailadres in je accountinstellingen."
+    "Change your own mail address in your account settings.": "Wijzig je eigen e-mailadres in je accountinstellingen.",
+    "Only the owner can change this setting.": "Alleen de eigenaar kan deze instelling wijzigen."
 }

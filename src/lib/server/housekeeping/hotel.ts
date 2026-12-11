@@ -93,6 +93,22 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 const GUARDED_EMULATOR_KEYS = new Set(Object.values(SHARED_WITH_EMULATOR));
 export const isGuardedEmulatorKey = (key: string): boolean => GUARDED_EMULATOR_KEYS.has(key) || /secret|passw|token|api[._-]?key|private/i.test(key);
 
+/** Whole groups of emulator keys that steer the server itself (by the key's first part). */
+const OWNER_GROUPS = /^(rcon|io|network|net|ws|websockets?|db|database|mysql|runtime|threads?|debug|logging|encryption|crypto|ssl|tls|proxy|nitro|camera|imager|youtube)(\.|$)/i;
+/** Parts of a key that point at the outside world: addresses, ports, folders, allow-lists. */
+const OWNER_PARTS = /^(host|hostname|ip|ips|port|url|urls|uri|endpoint|domain|location|path|paths|dir|directory|folder|file|whitelist|allowlist|allowed|header|origin|origins)$/i;
+/** Currency the emulator hands out by itself (every few minutes, on sign-up, as a reward). */
+const OWNER_ECONOMY = /^hotel\.(auto|users?\.(start|default)|start(ing)?|new\.?users?)\.|(credits|pixels|duckets|points|diamonds|seasonal)[._-]?(amount|reward|start|starting|bonus|max|per)|^(hotel\.)?(credits|pixels|points|diamonds)\.(start|starting|default|amount)/i;
+
+/**
+ * Emulator settings only the highest rank changes (other staff see them, read-only): where RCON listens and who may
+ * use it, ports, folders and addresses the emulator reads from or writes to, and the currency it hands out by itself.
+ * Anyone with the emulator section could otherwise open RCON to an address of their own, point an output folder at
+ * the website's files, or have the hotel pay every player (and their own accounts) without end.
+ */
+export const isOwnerOnlyEmulatorKey = (key: string): boolean =>
+	isGuardedEmulatorKey(key) || OWNER_GROUPS.test(key) || key.split(/[._-]/).some((part) => OWNER_PARTS.test(part)) || OWNER_ECONOMY.test(key);
+
 export const emulatorSettings = async (search: string, owner = false) => {
 	let query = db().selectFrom('emulator_settings').select(['key', 'value', 'comment']);
 
@@ -104,9 +120,9 @@ export const emulatorSettings = async (search: string, owner = false) => {
 	// value replaces it. A search must not find one by its value either.
 	const needle = search.toLowerCase();
 	return rows.flatMap((row) => {
-		if (!isGuardedEmulatorKey(row.key)) return [row];
+		if (!isGuardedEmulatorKey(row.key)) return [{ ...row, locked: !owner && isOwnerOnlyEmulatorKey(row.key) }];
 		if (!owner || (needle && !row.key.toLowerCase().includes(needle))) return [];
-		return [{ key: row.key, value: '', comment: 'Secret: not shown. Leave empty to keep it, or type a new value to replace it.' }];
+		return [{ key: row.key, value: '', comment: 'Secret: not shown. Leave empty to keep it, or type a new value to replace it.', locked: false }];
 	});
 };
 
@@ -122,8 +138,8 @@ export const emulatorTexts = async (search: string, page: number, perPage = 50) 
 
 /** Changes existing keys only (a typo can never add a setting the emulator does not know); returns the keys changed. */
 export const saveEmulatorValues = async (table: 'emulator_settings' | 'emulator_texts', changes: Map<string, string>, maxLength: number, owner = false): Promise<{ key: string; from: string; to: string }[]> => {
-	// A guarded setting is left alone unless the highest rank saves it.
-	if (table === 'emulator_settings' && !owner) for (const key of [...changes.keys()]) if (isGuardedEmulatorKey(key)) changes.delete(key);
+	// Secrets and the settings that steer the server are left alone unless the highest rank saves them.
+	if (table === 'emulator_settings' && !owner) for (const key of [...changes.keys()]) if (isOwnerOnlyEmulatorKey(key)) changes.delete(key);
 
 	const keys = [...changes.keys()].slice(0, 500);
 
