@@ -67,6 +67,12 @@ export interface BansTable {
 }
 
 /** Two-factor bookkeeping per player: the last accepted time step and recent wrong codes. */
+export interface OctaneCmsLoginFailuresTable {
+	user_id: number;
+	failures: number;
+	window_start: number;
+}
+
 export interface OctaneCmsTwoFactorTable {
 	user_id: number;
 	last_step: number;
@@ -899,6 +905,7 @@ export interface Database {
 	bans: BansTable;
 	octane_cms_sessions: OctaneCmsSessionsTable;
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;
+	octane_cms_login_failures: OctaneCmsLoginFailuresTable;
 	users_currency: UsersCurrencyTable;
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;

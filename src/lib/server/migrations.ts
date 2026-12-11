@@ -939,6 +939,16 @@ export const MIGRATIONS: Migration[] = [
 		// website_paypal_transactions, which has no currency, capture_id or credited_at. Without them a top-up can
 		// not be stored nor credited. What the table lacks is added; its rows stay.
 		up: (db) => paypalColumns(db)
+	},
+	{
+		id: 54,
+		name: 'login failures',
+		// Per player: the wrong passwords in the current window, over every address. Kept in the database, so a flood
+		// of attempts on made-up names cannot push a real account's count out of memory, and restarts keep it.
+		up: async (db) => {
+			await create(db, 'octane_cms_login_failures', `user_id INT NOT NULL PRIMARY KEY, failures INT UNSIGNED NOT NULL DEFAULT 0,
+				window_start INT UNSIGNED NOT NULL DEFAULT 0`);
+		}
 	}
 ];
 

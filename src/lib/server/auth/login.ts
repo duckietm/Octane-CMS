@@ -1,5 +1,6 @@
 import type { Cookies, RequestEvent } from '@sveltejs/kit';
 import { translate } from '../i18n/translate';
+import { sql } from 'kysely';
 import { db, now } from '../database';
 import { hit, hitsOf, ipBucket } from '../ratelimit';
 import { sign, unsign } from '../signed';
@@ -14,6 +15,30 @@ const TWO_FACTOR_SECONDS = 5 * 60;
 /** Wrong passwords per account (from any address) before its logins wait. */
 const LOGIN_FAILURES_PER_ACCOUNT = 30;
 const LOGIN_FAILURE_WINDOW_MS = 15 * 60_000;
+
+/**
+ * Whether a real account has had LOGIN_FAILURES_PER_ACCOUNT wrong passwords in the window. Counted in the database
+ * (as the two-factor codes): the in-memory count drops its oldest names under a flood, and this one does not.
+ */
+const accountLocked = async (userId: number): Promise<boolean> => {
+	const row = await db()
+		.selectFrom('octane_cms_login_failures')
+		.select(['failures', 'window_start'])
+		.where('user_id', '=', userId)
+		.executeTakeFirst()
+		.catch(() => undefined);
+	return row !== undefined && Number(row.failures) >= LOGIN_FAILURES_PER_ACCOUNT && Number(row.window_start) * 1000 + LOGIN_FAILURE_WINDOW_MS > Date.now();
+};
+
+const recordAccountFailure = async (userId: number): Promise<void> => {
+	const nowSeconds = Math.floor(Date.now() / 1000);
+	const window = LOGIN_FAILURE_WINDOW_MS / 1000;
+	await db().insertInto('octane_cms_login_failures').ignore().values({ user_id: userId, failures: 0, window_start: nowSeconds }).execute();
+	await sql`UPDATE octane_cms_login_failures
+		SET failures = IF(window_start + ${window} <= ${nowSeconds}, 1, failures + 1),
+			window_start = IF(window_start + ${window} <= ${nowSeconds}, ${nowSeconds}, window_start)
+		WHERE user_id = ${userId}`.execute(db());
+};
 
 export type LoginResult = { ok: true; redirect: string } | { ok: false; status: number; message: string };
 
@@ -94,7 +119,6 @@ export const login = async (event: RequestEvent, username: string, password: str
 
 	// Per account over every address: a botnet guessing one player's password gets at most this many wrong tries.
 	const failuresKey = `login-fail:${username.toLowerCase()}`;
-	const locked = hitsOf(failuresKey, LOGIN_FAILURE_WINDOW_MS) >= LOGIN_FAILURES_PER_ACCOUNT;
 
 	const found = await db()
 		.selectFrom('users')
@@ -104,6 +128,7 @@ export const login = async (event: RequestEvent, username: string, password: str
 	// The database compares names loosely (accents, some special characters): "àdmin" finds "admin". Only the name as
 	// it is written counts, so the limits above (kept per typed name) cannot be dodged with look-alike spellings.
 	const user = found && found.username.toLowerCase() === username.toLowerCase() ? found : undefined;
+	const locked = hitsOf(failuresKey, LOGIN_FAILURE_WINDOW_MS) >= LOGIN_FAILURES_PER_ACCOUNT || (user !== undefined && (await accountLocked(user.id)));
 
 	// That wait must not lock the player out too: anyone could keep it going with wrong passwords on their name.
 	// A browser that logged in to this account before (its cookie), or the address the player last used, still
@@ -121,6 +146,7 @@ export const login = async (event: RequestEvent, username: string, password: str
 
 	if (!user || !check.valid) {
 		hit(failuresCount, LOGIN_FAILURES_PER_ACCOUNT, LOGIN_FAILURE_WINDOW_MS);
+		if (!locked && user) await recordAccountFailure(user.id).catch(() => undefined);
 		return { ok: false, status: 400, message: t('These credentials do not match our records.') };
 	}
 
