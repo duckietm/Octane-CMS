@@ -5,7 +5,7 @@
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -49,6 +49,7 @@
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
 	const battlePass = $derived(battlePassOn(data.themeSettings));
+	const games = $derived(gamesOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
 	/** Today's site design for this visitor (housekeeping: Themes → Designs): its picture is the header, its logo the logo. */
 	const design = $derived(data.design);
@@ -180,6 +181,11 @@
 					{#if battlePass}
 						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
+						</a>
+					{/if}
+					{#if games}
+						<a href="/games" class={['nav-item dark:text-gray-200', path.startsWith('/games') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
+							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}
 						</a>
 					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>

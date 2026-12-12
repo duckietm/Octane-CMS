@@ -2,12 +2,23 @@ import { cleanHtml } from '#lib/server/html.ts';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { audit } from './audit';
 import { storeImage, UploadError } from '../uploads';
+import { hasPermission } from '../permissions';
+import { isTopRank } from './users';
 import { deleteRow, formFields, getRow, insertRow, listRows, readForm, resource, RESOURCES, updateRow, type Resource, type Values } from './resources';
 
 /** The page and form handlers behind /housekeeping/<section>/<resource>[/new|/<id>], shared by every resource. */
 const find = (event: RequestEvent, section: Resource['section']): Resource => resource(event.params.resource ?? '', section) ?? error(404, 'Not found');
 
 const plain = (row: Values) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value instanceof Date ? value.toISOString() : value === null ? null : typeof value === 'bigint' ? Number(value) : value]));
+
+const NOT_ALLOWED = 'Your rank cannot change what hands out currency, badges or balance (it needs the currencies permission).';
+
+/** Whether the staff member may add or change rows of this resource (see Resource.valuable). */
+export const mayEdit = async (event: RequestEvent, item: Resource): Promise<boolean> => {
+	if (!item.valuable) return true;
+	const rank = event.locals.user?.rank ?? 0;
+	return (await hasPermission(rank, 'housekeeping_currencies')) || (await isTopRank(rank));
+};
 
 export const sectionIndex = (section: Resource['section']) => () => ({
 	resources: RESOURCES.filter((item) => item.section === section).map((item) => ({ key: item.key, title: item.title }))
@@ -59,6 +70,7 @@ export const listActions = (section: Resource['section']) => ({
 		const id = Number((await event.request.formData()).get('id'));
 		const row = Number.isInteger(id) && id > 0 ? await getRow(item, id) : null;
 		if (!row) return fail(404, { error: 'Unknown row.' });
+		if (!(await mayEdit(event, item))) return fail(403, { error: NOT_ALLOWED });
 
 		const values: Values = Object.fromEntries(item.fields.map((field) => [field.name, row[field.name] ?? null]));
 		const copy = await insertRow(item, values);
@@ -104,6 +116,7 @@ export const formActions = (section: Resource['section']) => ({
 	default: async (event: RequestEvent) => {
 		const item = find(event, section);
 		const form = await event.request.formData();
+		if (!(await mayEdit(event, item))) return fail(403, { errors: { form: NOT_ALLOWED }, submitted: {} });
 		// A picture uploaded for an image field takes the place of its address.
 		for (const field of item.fields.filter((each) => each.type === 'image')) {
 			const file = form.get(`${field.name}__upload`);

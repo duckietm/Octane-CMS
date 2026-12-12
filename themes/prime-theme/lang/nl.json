@@ -286,7 +286,7 @@
     "Habbo Home": "Habbo Home",
     "Happening now": "Nu bezig",
     "Help categories": "Helpcategorieën",
-    "Here is a list of all the owned :value`s": "Here is a list of all the owned :value`s",
+    "Here is a list of all the owned :value`s": "Hier is een lijst van alle spelers die een :value hebben",
     "Here you find the finished :hotel releases. Internal test versions and small development steps are combined, so the overview stays clear.": "Hier vind je de afgeronde :hotel-releases. Interne testversies en kleine ontwikkelstappen zijn samengevoegd, zodat het overzicht duidelijk blijft.",
     "Home rating": "Home-beoordeling",
     "Home statistics": "Home-statistieken",
@@ -341,7 +341,7 @@
     "Made by the community": "Gemaakt door de community",
     "Main navigation": "Hoofdnavigatie",
     "Maintenance mode": "Onderhoudsmodus",
-    "Make sure to use an email that you remember, if you ever lose your password, your email will be required.": "Zorg ervoor dat u een e-mailadres gebruikt dat u zich herinnert, want als u uw wachtwoord verliest, wordt u om uw e-mailadres gevraagd.",
+    "Make sure to use an email that you remember, if you ever lose your password, your email will be required.": "Zorg ervoor dat je een e-mailadres gebruikt dat je onthoudt, want als je je wachtwoord verliest, word je om je e-mailadres gevraagd.",
     "Manage your email and basic account details.": "Beheer je e-mail en basisaccountgegevens.",
     "Management": "Beheer",
     "Matching packages": "Passende pakketten",
@@ -781,5 +781,8 @@
     "shared": "gedeeld",
     "shared a new screenshot from the hotel.": "heeft een nieuwe screenshot uit het hotel gedeeld.",
     "visitors in :room": "bezoekers in :room",
-    "your@email.com": "jouw@email.nl"
+    "your@email.com": "jouw@email.nl",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count uitgenodigde spelers moeten nog :minutes minuten in het hotel spelen voordat ze meetellen.",
+    "Check your mail": "Check je mail",
+    "Your account was not created.": "Je account is niet aangemaakt."
 }

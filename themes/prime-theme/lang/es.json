@@ -781,5 +781,8 @@
     "shared": "compartido",
     "shared a new screenshot from the hotel.": "compartió una nueva captura del hotel.",
     "visitors in :room": "visitantes en :room",
-    "your@email.com": "tu@correo.com"
+    "your@email.com": "tu@correo.com",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count jugadores invitados aún tienen que jugar :minutes minutos en el hotel antes de contar.",
+    "Check your mail": "Revisa tu correo",
+    "Your account was not created.": "Tu cuenta no se ha creado."
 }

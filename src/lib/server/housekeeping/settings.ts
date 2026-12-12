@@ -32,7 +32,7 @@ const RULES: Record<string, (value: string) => string | null> = {
 	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
-const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
+const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|referral_min_online_minutes|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
 const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts)$/;
 
 /** Settings with a fixed set of values (shown as a list to pick from): value → label. */
@@ -152,6 +152,7 @@ export const savePermissions = async (values: Map<string, string>, actorRank: nu
 	const current = new Map((await allPermissions()).map((row) => [row.permission, row.min_rank ?? '']));
 	const changed: { key: string; from: string; to: string }[] = [];
 	const errors: Record<string, string> = {};
+	const minStaff = Number((await db().selectFrom('website_settings').select('value').where('key', '=', 'min_staff_rank').executeTakeFirst())?.value) || 4;
 
 	for (const [key, raw] of values) {
 		if (!current.has(key) || raw.trim() === current.get(key)) continue;
@@ -162,6 +163,12 @@ export const savePermissions = async (values: Map<string, string>, actorRank: nu
 		// A permission without a rank number is held by nobody, so only the highest rank can hand it out.
 		if ((!owner && !/^\d+$/.test(String(current.get(key)))) || Number(current.get(key)) > actorRank || Number(raw.trim()) > actorRank) {
 			errors[key] = 'You can only change permissions you have yourself, to a rank up to your own.';
+			continue;
+		}
+
+		// Handing a housekeeping right to players (and so to one's own second account) is for the owner only.
+		if (!owner && key.startsWith('housekeeping') && Number(raw.trim()) < minStaff && Number(raw.trim()) < Number(current.get(key))) {
+			errors[key] = 'Only the owner can give a housekeeping permission to ranks below the staff ranks.';
 			continue;
 		}
 

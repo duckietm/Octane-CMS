@@ -77,7 +77,7 @@
 		<h2 class="classic-box-title">{t()('Preferences')}</h2>
 		<div class="classic-box-body classic-settings-form">
 			<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-2">
-				<Notice success={success('preferences')} />
+				<Notice success={success('preferences')} error={errors.preferences} />
 				{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
 					<label class="flex items-center gap-2"><input type="checkbox" {name} {checked} class="rounded" /> {t()(preferenceLabels[name] ?? name)}</label>
 				{/each}

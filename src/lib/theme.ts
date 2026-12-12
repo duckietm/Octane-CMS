@@ -38,6 +38,9 @@ export const eventsOn = (themeSettings: Record<string, Record<string, string>> |
 /** Whether the theme in use has the battle pass switched on (housekeeping: Theme settings → Battle pass). */
 export const battlePassOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.battlepass === '1';
 
+/** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
+export const gamesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.games === '1';
+
 /** Whether the theme in use shows the help articles as the help center (housekeeping: Theme settings → Help articles). */
 export const helpArticlesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.help_articles === '1';
 
@@ -189,6 +192,14 @@ import type { load as battlePassLoad } from '../routes/(site)/battle-pass/+page.
 
 export type EventsData = LayoutData & Loaded<typeof eventsLoad>;
 export type BattlePassData = LayoutData & Loaded<typeof battlePassLoad>;
+
+import type { load as gamesLoad } from '../routes/(site)/games/+page.server';
+import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page.server';
+import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
+
+export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
+export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
+export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
 

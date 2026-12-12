@@ -67,6 +67,32 @@ export interface BansTable {
 }
 
 /** Two-factor bookkeeping per player: the last accepted time step and recent wrong codes. */
+export interface OctaneCmsPendingRegistrationsTable {
+	token: string;
+	mail: string;
+	username: string;
+	password: string;
+	gender: string;
+	look: string;
+	beta_code: string;
+	referral_code: string;
+	ip: string;
+	created_at: number;
+}
+
+export interface OctaneCmsSsoTicketsTable {
+	user_id: number;
+	ticket: string;
+	issued_at: number;
+	was_online: number;
+}
+
+export interface OctaneCmsLoginFailuresTable {
+	user_id: number;
+	failures: number;
+	window_start: number;
+}
+
 export interface OctaneCmsTwoFactorTable {
 	user_id: number;
 	last_step: number;
@@ -307,6 +333,24 @@ export interface OctaneCmsEventRemindersTable {
 	created_at: Generated<Date>;
 }
 
+export interface OctaneCmsGameScoresTable {
+	/** The game's key (fastfood, lostmonkey). */
+	game: string;
+	user_id: number;
+	played: Generated<number>;
+	wins: Generated<number>;
+	/** What the game counts: stars in Fast Food, the scores of Lost Monkey's games. */
+	points: Generated<number>;
+	updated_at: Generated<Date>;
+}
+
+/** Lost Monkey: a player's island, as JSON (LostMonkeyIsland.toJson). */
+export interface OctaneCmsLostMonkeyIslandsTable {
+	user_id: number;
+	state: string;
+	updated_at: Generated<Date>;
+}
+
 export interface WebsiteChangelogReleasesTable {
 	id: Generated<number>;
 	version: string;
@@ -363,6 +407,8 @@ export interface ReferralsTable {
 	user_id: number;
 	referred_user_id: number;
 	referred_user_ip: string;
+	/** 0 while the referred player has not played long enough yet (migration 56). */
+	counted: Generated<number>;
 	created_at: Date | null;
 	updated_at: Date | null;
 }
@@ -881,6 +927,9 @@ export interface Database {
 	bans: BansTable;
 	octane_cms_sessions: OctaneCmsSessionsTable;
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;
+	octane_cms_login_failures: OctaneCmsLoginFailuresTable;
+	octane_cms_sso_tickets: OctaneCmsSsoTicketsTable;
+	octane_cms_pending_registrations: OctaneCmsPendingRegistrationsTable;
 	users_currency: UsersCurrencyTable;
 	website_articles: WebsiteArticlesTable;
 	website_password_resets: WebsitePasswordResetsTable;
@@ -898,6 +947,8 @@ export interface Database {
 	octane_cms_bp_xp_log: OctaneCmsBpXpLogTable;
 	octane_cms_bp_prizes: OctaneCmsBpPrizesTable;
 	octane_cms_bp_prize_awards: OctaneCmsBpPrizeAwardsTable;
+	octane_cms_game_scores: OctaneCmsGameScoresTable;
+	octane_cms_lostmonkey_islands: OctaneCmsLostMonkeyIslandsTable;
 	octane_cms_changelog_releases: WebsiteChangelogReleasesTable;
 	octane_cms_changelog_entries: WebsiteChangelogEntriesTable;
 	octane_cms_article_categories: WebsiteArticleCategoriesTable;

@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { memo } from './memo';
 import { db } from './database';
 import { settings } from './settings';
+import { shownOnline } from './hiddenOnline';
 
 /** The community front page: player and news search, busy rooms and the top five by achievement points. */
 
@@ -27,7 +28,7 @@ export const searchCommunity = async (query: string) => {
 
 	return {
 		text,
-		users: users.map((row) => ({ username: row.username, look: row.look, motto: row.motto, online: row.online === '1' })),
+		users: users.map((row) => ({ username: row.username, look: row.look, motto: row.motto, online: shownOnline(row.username, row.online) })),
 		articles: articles.map((row) => ({ slug: row.slug, title: row.title, shortStory: row.short_story, image: row.image }))
 	};
 };
@@ -56,7 +57,7 @@ export const topAchievers = async () => {
 		.limit(5)
 		.execute();
 
-	topCache = { at: Date.now(), rows: rows.map((row) => ({ username: row.username, look: row.look, online: row.online === '1', score: Number(row.achievement_score) })) };
+	topCache = { at: Date.now(), rows: rows.map((row) => ({ username: row.username, look: row.look, online: shownOnline(row.username, row.online), score: Number(row.achievement_score) })) };
 	return topCache.rows;
 };
 

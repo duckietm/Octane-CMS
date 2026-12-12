@@ -8,6 +8,7 @@ import { isTruthy, settings } from './settings';
 import { containsFilteredWord } from './auth/registration';
 import { ARTICLE_MORPH, articleIdsWithTag, tagsForArticles } from './articleTags';
 import { hit } from './ratelimit';
+import { shownOnline } from './hiddenOnline';
 
 /** Public user fields everywhere on the community pages (AtomCMS' PublicUserData). */
 export interface PublicUser {
@@ -18,7 +19,7 @@ export interface PublicUser {
 }
 
 const publicUser = (row: { username: string | null; look: string | null; motto: string | null; online: string | null }): PublicUser | null =>
-	row.username === null ? null : { username: row.username, look: row.look ?? '', motto: row.motto ?? '', online: row.online === '1' };
+	row.username === null ? null : { username: row.username, look: row.look ?? '', motto: row.motto ?? '', online: shownOnline(row.username, row.online) };
 
 /** The reactions AtomCMS offers (config habbo.reactions); the images are /assets/images/icons/reactions/<name>.png. */
 export const REACTIONS = [

@@ -92,11 +92,13 @@ const checkTwoFactor = async (userId: number, input: { code?: string; recoveryCo
 	if (index < 0) return false;
 
 	codes[index] = recoveryCode();
-	await db()
+	// Only when the list is still the one read above: two requests with the same code at once cannot both pass.
+	const used = await db()
 		.updateTable('users')
 		.set({ two_factor_recovery_codes: laravelEncrypt(JSON.stringify(codes), env.appKey) })
 		.where('id', '=', userId)
-		.execute();
+		.where('two_factor_recovery_codes', '=', user.two_factor_recovery_codes)
+		.executeTakeFirst();
 
-	return true;
+	return Number(used.numUpdatedRows) === 1;
 };

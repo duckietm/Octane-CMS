@@ -3,6 +3,7 @@ import { audit } from '#lib/server/housekeeping/audit.ts';
 import { pageOf, privateChat, readChatFilter, roomChat, unixFrom } from '#lib/server/housekeeping/moderation.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hasPermission } from '#lib/server/permissions.ts';
+import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
@@ -36,7 +37,12 @@ export const actions: Actions = {
 
 		if (!filter.player) return fail(422, { error: t('Private messages are read per player: enter a player name.') });
 
-		const result = await privateChat(filter, page);
+		const rank = event.locals.user?.rank ?? 0;
+		const result = await privateChat(filter, page, (await isTopRank(rank)) ? null : rank);
+		if (result.higherRank) {
+			await audit(event, 'chatlog.private.refused', filter.player, { reason: 'rank' });
+			return fail(403, { error: t('You cannot read the private messages of a player of your rank or higher.') });
+		}
 		await audit(event, 'chatlog.private.view', filter.player, { text: filter.text || null, page });
 
 		return { private: { ...result, player: filter.player, text: filter.text, page } };

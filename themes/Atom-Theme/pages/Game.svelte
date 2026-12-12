@@ -5,7 +5,7 @@
 	/**
 	 * The game page: the client full screen with the button bar (home, reload, full screen, online players, client
 	 * language, battle pass, pay a player). Rendered as plain HTML; the bar's behaviour comes from /octane/client-overlay.js,
-	 * client-pay.js and client-battlepass.js (served by the CMS itself, not the client's /assets), which read the data-*
+	 * client-pay.js, client-battlepass.js and client-games.js (served by the CMS itself, not the client's /assets), which read the data-*
 	 * attributes below. On a phone the buttons fold into a tab at the left edge (client-overlay.css).
 	 */
 	let { data }: { data: GameData } = $props();
@@ -22,7 +22,8 @@
 	{#if data.payments}<link rel="stylesheet" href="/octane/client-pay.css" />{/if}
 	<script src="/octane/client-overlay.js" defer></script>
 	{#if data.payments}<script src="/octane/client-pay.js" defer></script>{/if}
-	{#if data.battlePass}<link rel="stylesheet" href="/octane/client-battlepass.css" />{/if}
+	{#if data.battlePass || data.games}<link rel="stylesheet" href="/octane/client-battlepass.css" />{/if}
+	{#if data.games}<script src="/octane/client-games.js" defer></script>{/if}
 	{#if data.battlePass}<script src="/octane/client-battlepass.js" defer></script>{/if}
 	<script src="/octane/game.js" defer></script>
 	<script src="/assets/js/atom.js" defer></script>
@@ -104,6 +105,25 @@
 								<button type="button" class="atom-client-bp__x" data-bp-close aria-label={t()('Close')}>&times;</button>
 							</div>
 							<iframe class="atom-client-bp__frame" title={t()('Battle pass')} data-bp-frame></iframe>
+						</div>
+					</div>
+				</div>
+			{/if}
+
+			{#if data.games}
+				<div class="atom-client-overlay" data-client-games data-src="/game/games">
+					<button type="button" class="atom-client-overlay__toggle" data-games-open aria-haspopup="dialog" aria-expanded="false" aria-controls="client-games-window" title={t()('Games')}>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 4.6a2.5 2.5 0 0 1-4.4 2L16 15H8l-2.4 2.6a2.5 2.5 0 0 1-4.4-2L2.1 11A5 5 0 0 1 7 7zM7 10v3M5.5 11.5h3M16 10.5h.01M18 12.5h.01" /></svg>
+						<span class="atom-client-overlay__sr-only">{t()('Games')}</span>
+					</button>
+					<div id="client-games-window" class="atom-client-bp" data-games-window hidden>
+						<div class="atom-client-bp__card" role="dialog" aria-modal="true" aria-label={t()('Games')} data-games-card>
+							<div class="atom-client-bp__head">
+								<h2 class="atom-client-bp__title">🎮 {t()('Games')}</h2>
+								<a class="atom-client-bp__link" href="/games" target="_blank" rel="noopener" title={t()('Open in a new tab')} aria-label={t()('Open in a new tab')}>&#8599;</a>
+								<button type="button" class="atom-client-bp__x" data-games-close aria-label={t()('Close')}>&times;</button>
+							</div>
+							<iframe class="atom-client-bp__frame" title={t()('Games')} data-games-frame></iframe>
 						</div>
 					</div>
 				</div>

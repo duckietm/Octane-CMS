@@ -57,8 +57,9 @@
 		if (errors.mail || errors.password) step = 'credentials';
 	});
 
+	const sent = $derived(form && 'sent' in form && form.sent ? form.message : null);
 	const errors = $derived((form?.errors ?? {}) as Record<string, string | undefined>);
-	const credentialsError = $derived(localError ?? errors.mail ?? errors.password ?? errors.registration ?? null);
+	const credentialsError = $derived(localError ?? errors.mail ?? errors.password ?? errors.registration ?? data.notice ?? null);
 	const avatarError = $derived(
 		localError ?? errors.username ?? errors.look ?? errors.gender ?? errors.beta_code ?? errors.terms ?? errors.captcha ?? errors.registration ?? null
 	);
@@ -94,7 +95,11 @@
 
 <Reception {data}>
 	<Modal title={t('Habbo Details')} titleId="register-dialog-title" closeLabel={t('Close')} dialogClass={step === 'avatar' ? 'dialog-avatar' : ''}>
-		{#if step === 'credentials'}
+		{#if sent}
+			<div class="card-body octane-card-content-shell">
+				<div class="info-line" role="status">{sent}</div>
+			</div>
+		{:else if step === 'credentials'}
 			<form class="card-body octane-card-content-shell" autocomplete="on" onsubmit={next} oninput={() => (localError = null)}>
 				<div class="register-intro octane-card-panel">
 					<T text={t("Let's create your account. Enter your email and pick a password.")} />

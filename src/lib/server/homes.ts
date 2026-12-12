@@ -1,9 +1,10 @@
 import { sql } from 'kysely';
 import { containsFilteredWord } from './auth/registration';
-import { CURRENCY_TYPE, spendOffline, SpendError } from './currency';
+import { CURRENCY_TYPE, spendingTransaction, spendOffline, SpendError } from './currency';
 import { db } from './database';
 import { settings } from './settings';
 import { tagsOf } from './userTags';
+import { shownOnline } from './hiddenOnline';
 
 /**
  * Player homes (AtomCMS' HomeService): a page of stickers, notes, widgets and one background that its owner
@@ -74,7 +75,7 @@ export interface HomeOwner {
 export const homeOwner = async (username: string): Promise<HomeOwner | null> => {
 	const row = await db().selectFrom('users').select(['id', 'username', 'look', 'motto', 'online', 'account_created']).where('username', '=', username.slice(0, 50)).executeTakeFirst();
 
-	return row ? { id: row.id, username: row.username, look: row.look, motto: row.motto, online: row.online === '1', memberSince: row.account_created } : null;
+	return row ? { id: row.id, username: row.username, look: row.look, motto: row.motto, online: shownOnline(row.id, row.online), memberSince: row.account_created } : null;
 };
 
 /**
@@ -237,9 +238,7 @@ export const MAX_OWNED_ITEMS = 2000;
 export const buyHomeItem = async (userId: number, itemId: number, quantity: number): Promise<{ ids: number[]; item: ShopItem }> => {
 	if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HomeError('You can buy between 1 and 100 at a time.');
 
-	return db()
-		.transaction()
-		.execute(async (trx) => {
+	return spendingTransaction(userId, async (trx) => {
 			// Locks the player first (spendOffline locks the same row again), then the item.
 			const user = await trx.selectFrom('users').select(['id', 'online']).where('id', '=', userId).forUpdate().executeTakeFirst();
 			const item = await trx.selectFrom('home_items').selectAll().where('id', '=', itemId).forUpdate().executeTakeFirst();
@@ -266,6 +265,7 @@ export const buyHomeItem = async (userId: number, itemId: number, quantity: numb
 				await spendOffline(trx, userId, item.currency_type as -1 | 0 | 5 | 101, item.price * quantity);
 			} catch (failure) {
 				if (failure instanceof SpendError) {
+					if (failure.reason === 'busy') throw new HomeError('Another purchase is still being made. Please try again in a moment.');
 					throw failure.reason === 'online'
 						? new HomeError('You must be offline to buy this item.')
 						: new HomeError("You don't have enough :currency to buy this item.", { currency: HOME_CURRENCIES[item.currency_type] });
@@ -505,7 +505,7 @@ export const widgetData = async (owner: HomeOwner, viewerId: number | null, kind
 			.offset((current - 1) * FRIENDS_PER_PAGE)
 			.execute();
 
-		data.friends = { users: rows.map((row) => ({ username: row.username, look: row.look, online: row.online === '1' })), page: current, pages: pages(total, FRIENDS_PER_PAGE) };
+		data.friends = { users: rows.map((row) => ({ username: row.username, look: row.look, online: shownOnline(row.username, row.online) })), page: current, pages: pages(total, FRIENDS_PER_PAGE) };
 	}
 
 	if (kinds.has('groups')) {
@@ -544,7 +544,7 @@ export const widgetData = async (owner: HomeOwner, viewerId: number | null, kind
 			id: row.id,
 			username: row.username,
 			look: row.look,
-			online: row.online === '1',
+			online: shownOnline(row.username, row.online),
 			content: row.content,
 			createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
 			mayDelete: viewerId !== null && (viewerId === owner.id || viewerId === row.user_id)
@@ -562,6 +562,18 @@ export const postMessage = async (authorId: number, ownerId: number, text: strin
 
 	if (content.length < 1) throw new HomeError('Write a message first.');
 	if (await containsFilteredWord(content)) throw new HomeError('You entered something that is not allowed on :hotel', { hotel: (await settings()).get('hotel_name') ?? '' });
+
+	// Only a home that shows a guestbook takes messages (else they would pile up unseen).
+	const guestbook = await db()
+		.selectFrom('user_home_items as u')
+		.innerJoin('home_items as h', 'h.id', 'u.home_item_id')
+		.select('u.id')
+		.where('u.user_id', '=', ownerId)
+		.where('u.placed', '=', 1)
+		.where('h.type', '=', 'w')
+		.where('h.name', '=', 'My Guestbook')
+		.executeTakeFirst();
+	if (!guestbook) throw new HomeError('This home has no guestbook.');
 
 	await db()
 		.transaction()

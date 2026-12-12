@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '../db/schema';
 import { ipBucket } from '../ratelimit';
+import { matchesFilter, plainWord } from '../wordFilter';
 import { db, now } from '../database';
 import { setting, settings } from '../settings';
 
@@ -89,9 +90,7 @@ export const validateRegistration = (input: RegistrationInput, usernamePattern: 
 export const containsFilteredWord = async (value: string): Promise<boolean> => {
 	if ((await setting('website_wordfilter_enabled')) !== '1') return false;
 
-	const lower = value.toLowerCase();
-
-	return (await filteredWords()).some((word) => lower.includes(word));
+	return matchesFilter(value, await filteredWords());
 };
 
 /** The word filter, read at most once a minute (every message, tag and note is checked against it; a change in
@@ -103,7 +102,7 @@ const filteredWords = (): Promise<string[]> => {
 			.selectFrom('website_wordfilter')
 			.select('word')
 			.execute()
-			.then((rows) => rows.map(({ word }) => word.toLowerCase()).filter((word) => word !== ''));
+			.then((rows) => rows.map(({ word }) => plainWord(word)).filter((word) => word !== ''));
 		wordCache = { at: Date.now(), words };
 		words.catch(() => (wordCache = null));
 	}
@@ -139,7 +138,7 @@ export class RegistrationError extends Error {
  * a whole /64, so a script could otherwise take a new address for every account): the rows sharing the address'
  * first two groups are read and compared by network.
  */
-const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Promise<number> => {
+export const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Promise<number> => {
 	if (!ip.includes(':') || /^::ffff:/i.test(ip)) {
 		const plain = ip.replace(/^::ffff:/i, '');
 		const row = await connection
@@ -160,6 +159,30 @@ const accountsAtAddress = async (connection: Kysely<Database>, ip: string): Prom
 		.limit(5000)
 		.execute();
 	return rows.filter((row) => (row.ip_current && ipBucket(row.ip_current) === network) || (row.ip_register && ipBucket(row.ip_register) === network)).length;
+};
+
+/**
+ * The sign-up checks that do not involve the mail address (registration open, accounts per address, the name, the
+ * beta code), run before a confirmation mail is sent; createPlayer runs them all again when the link is used.
+ * Returns whether the address already has an account, which the caller must not show.
+ */
+export const checkRegistration = async (input: RegistrationInput, ip: string): Promise<{ mailTaken: boolean }> => {
+	const values = await settings();
+	const executor = db();
+
+	if (values.get('disable_registration') === '1') throw new RegistrationError({ registration: 'Registration is disabled.' });
+	if ((await accountsAtAddress(executor, ip)) >= (Number(values.get('max_accounts_per_ip')) || 99)) {
+		throw new RegistrationError({ registration: 'You have reached the max amount of allowed account' });
+	}
+	if (await executor.selectFrom('users').select('id').where('username', '=', input.username).executeTakeFirst()) {
+		throw new RegistrationError({ username: 'The username has already been taken.' });
+	}
+	if (values.get('requires_beta_code') === '1') {
+		const code = await executor.selectFrom('website_beta_codes').select('id').where('code', '=', input.betaCode).where('user_id', 'is', null).executeTakeFirst();
+		if (!code) throw new RegistrationError({ beta_code: 'The beta code is invalid.' });
+	}
+
+	return { mailTaken: (await executor.selectFrom('users').select('id').where('mail', '=', input.mail).executeTakeFirst()) !== undefined };
 };
 
 /**
@@ -240,8 +263,25 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 						.forUpdate()
 						.executeTakeFirst();
 
-					if (referrer && referrer.id !== userId && referrer.ip_current !== ip && referrer.ip_register !== ip) {
+					// Compared by network (an IPv6 home has a whole /64), and one referral per network per referrer: alts made
+					// from one place do not earn the reward.
+					const bucket = ipBucket(ip);
+					const earlier = referrer
+						? await trx.selectFrom('referrals').select('referred_user_ip').where('user_id', '=', referrer.id).orderBy('id', 'desc').limit(2000).execute()
+						: [];
+					const fresh =
+						referrer !== undefined &&
+						ipBucket(referrer.ip_current ?? '') !== bucket &&
+						ipBucket(referrer.ip_register ?? '') !== bucket &&
+						!earlier.some((row) => ipBucket(row.referred_user_ip ?? '') === bucket);
+
+					if (referrer && referrer.id !== userId && fresh) {
 						const stamp = new Date();
+						// With a play time set, the referral waits (countReferrals) until the new player has played.
+						const waits = (Number(await setting('referral_min_online_minutes')) || 0) > 0;
+						await trx.insertInto('referrals').values({ user_id: referrer.id, referred_user_id: userId, referred_user_ip: ip, counted: waits ? 0 : 1, created_at: stamp, updated_at: stamp }).execute();
+						if (waits) return userId;
+
 						const updated = await trx
 							.updateTable('user_referrals')
 							.set((eb) => ({ referrals_total: eb('referrals_total', '+', 1), updated_at: stamp }))
@@ -251,8 +291,6 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 						if (Number(updated.numUpdatedRows) === 0) {
 							await trx.insertInto('user_referrals').values({ user_id: referrer.id, referrals_total: 1, created_at: stamp, updated_at: stamp }).execute();
 						}
-
-						await trx.insertInto('referrals').values({ user_id: referrer.id, referred_user_id: userId, referred_user_ip: ip, created_at: stamp, updated_at: stamp }).execute();
 					}
 				}
 

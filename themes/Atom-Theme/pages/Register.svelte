@@ -14,6 +14,7 @@
 
 	let { data, form }: { data: RegisterData; form: RegisterForm } = $props();
 	const t = useTranslator();
+	const sent = $derived(form && 'sent' in form && form.sent ? form.message : null);
 	const errors = $derived(form?.errors ?? {});
 	let gender = $state<'M' | 'F'>('M');
 	let look = $state('');
@@ -61,6 +62,8 @@
 
 		{#if data.registrationDisabled}
 			<p class="rounded bg-red-500 p-3 text-white">{t()('Registration is disabled.')}</p>
+		{:else if sent}
+			<p class="rounded bg-green-600 p-3 text-white" role="status">{sent}</p>
 		{:else}
 			<div class="flex w-full justify-between gap-8">
 				<form
@@ -82,6 +85,7 @@
 						};
 					}}
 				>
+					{#if data.notice}<p class="mb-4 rounded bg-red-500 p-3 text-white" role="alert">{data.notice}</p>{/if}
 					{#if errors.registration}<p class="mb-4 rounded bg-red-500 p-3 text-white">{errors.registration}</p>{/if}
 
 					{#if data.socialProviders.length > 0}

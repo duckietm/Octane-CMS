@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { access, constants, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { containsFilteredWord } from './auth/registration';
-import { currencyTypeOf, spendOffline, SpendError } from './currency';
+import { currencyTypeOf, spendingTransaction, spendOffline, SpendError } from './currency';
 import { db } from './database';
 import { env } from './env';
 import { encodeGif } from './gif';
@@ -105,9 +105,7 @@ export const buyDrawnBadge = async (userId: number, pixels: Uint8Array, name: st
 	await writeFile(path, encodeGif(pixels, BADGE_SIZE, BADGE_SIZE), { flag: 'wx' });
 
 	try {
-		await db()
-			.transaction()
-			.execute(async (trx) => {
+		await spendingTransaction(userId, async (trx) => {
 				await spendOffline(trx, userId, currencyTypeOf(currency) ?? -1, cost);
 				const stamp = new Date();
 				await trx.insertInto('website_drawbadges').values({ user_id: userId, badge_path: path, badge_url: url, badge_name: texts.name, badge_desc: texts.description, created_at: stamp, updated_at: stamp }).execute();
@@ -116,6 +114,7 @@ export const buyDrawnBadge = async (userId: number, pixels: Uint8Array, name: st
 		await unlink(path).catch(() => undefined);
 
 		if (failure instanceof SpendError) {
+			if (failure.reason === 'busy') throw new BadgeError('Another purchase is still being made. Please try again in a moment.');
 			throw failure.reason === 'online' ? new BadgeError('You must be offline to buy this item.') : new BadgeError('badge_purchase_error_insufficient', { currency });
 		}
 		throw failure;
