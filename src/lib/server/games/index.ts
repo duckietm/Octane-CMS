@@ -8,6 +8,7 @@ import { FastFoodTables } from './fastFood';
 import { LostMonkeyIslands } from './lostMonkey';
 import { SplashDuelTables } from './splashDuel';
 import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
+import { SPLASHDUEL_BADGES } from '#lib/games/splashDuel.ts';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
@@ -88,10 +89,41 @@ export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
 	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
 });
 
-/** The Splash Duel games of this server; a match played to the end is counted (its rounds won are the points). */
+/**
+ * The Splash Duel badges a player has earned (by the wins on the Games page) and not been given yet, given in the
+ * hotel in order. A badge the hotel could not take now stops there: it is given after the next win. Answers the
+ * badges given.
+ */
+export const giveSplashDuelBadges = async (userId: number, give = (code: string) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '')): Promise<string[]> => {
+	const { wins } = await ownScore('splashduel', userId);
+	const due = SPLASHDUEL_BADGES.filter((badge) => wins >= badge.wins);
+	if (!due.length) return [];
+
+	const codes = due.map((badge) => badge.code);
+	const owned = new Set((await db().selectFrom('users_badges').select('badge_code').where('user_id', '=', userId).where('badge_code', 'in', codes).execute()).map((row) => row.badge_code));
+	const given: string[] = [];
+
+	for (const code of codes) {
+		if (owned.has(code)) continue;
+		try {
+			await give(code);
+		} catch (cause) {
+			console.warn(`[games] Splash Duel badge ${code} for user ${userId} not given yet:`, (cause as Error).message);
+			break;
+		}
+		given.push(code);
+	}
+
+	return given;
+};
+
+/** The Splash Duel games of this server; a match played to the end is counted (its rounds won are the points), its winner's badges given. */
 export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
-	void recordResult('splashduel', winners, result.players.map((player) => ({ id: player.id, points: player.rounds }))).catch((cause) => console.error('[games] could not save a Splash Duel result:', (cause as Error).message));
+	void (async () => {
+		await recordResult('splashduel', winners, result.players.map((player) => ({ id: player.id, points: player.rounds })));
+		for (const winner of winners) splashDuelTables.notify(winner, await giveSplashDuelBadges(winner));
+	})().catch((cause) => console.error('[games] could not save a Splash Duel result:', (cause as Error).message));
 });
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */

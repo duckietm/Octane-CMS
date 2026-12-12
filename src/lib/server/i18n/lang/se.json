@@ -1794,5 +1794,13 @@
     "Two players to start: wait for a friend or add a robot.": "Två spelare för att starta: vänta på en vän eller lägg till en robot.",
     "You": "Du",
     "You win the round!": "Du vinner rundan!",
-    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blockera · ↑ balans"
+    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blockera · ↑ balans",
+    "New badge!": "Ny badge!",
+    "New badges!": "Nya badges!",
+    "Win matches to earn badges in the hotel.": "Vinn dueller och få badges på hotellet.",
+    ":wins / :n wins": ":wins / :n vinster",
+    "Splash Duel: first win": "Splash Duel: första vinsten",
+    "Splash Duel: 10 wins": "Splash Duel: 10 vinster",
+    "Splash Duel: 50 wins": "Splash Duel: 50 vinster",
+    "Splash Duel: 100 wins": "Splash Duel: 100 vinster"
 }

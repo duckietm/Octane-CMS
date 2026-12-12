@@ -1790,5 +1790,13 @@
     "Two players to start: wait for a friend or add a robot.": "Aloittamiseen tarvitaan kaksi pelaajaa: odota kaveria tai lisää robotti.",
     "You": "Sinä",
     "You win the round!": "Voitat erän!",
-    "← → swing · ↓ block · ↑ steady": "← → lyö · ↓ torju · ↑ tasapaino"
+    "← → swing · ↓ block · ↑ steady": "← → lyö · ↓ torju · ↑ tasapaino",
+    "New badge!": "Uusi merkki!",
+    "New badges!": "Uusia merkkejä!",
+    "Win matches to earn badges in the hotel.": "Voita kaksintaisteluja ja ansaitse merkkejä hotellissa.",
+    ":wins / :n wins": ":wins / :n voittoa",
+    "Splash Duel: first win": "Splash Duel: ensimmäinen voitto",
+    "Splash Duel: 10 wins": "Splash Duel: 10 voittoa",
+    "Splash Duel: 50 wins": "Splash Duel: 50 voittoa",
+    "Splash Duel: 100 wins": "Splash Duel: 100 voittoa"
 }

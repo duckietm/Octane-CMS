@@ -1790,5 +1790,13 @@
     "Two players to start: wait for a friend or add a robot.": "To spillere for å starte: vent på en venn eller legg til en robot.",
     "You": "Deg",
     "You win the round!": "Du vinner runden!",
-    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blokker · ↑ balanse"
+    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blokker · ↑ balanse",
+    "New badge!": "Nytt merke!",
+    "New badges!": "Nye merker!",
+    "Win matches to earn badges in the hotel.": "Vinn dueller og få merker på hotellet.",
+    ":wins / :n wins": ":wins / :n seire",
+    "Splash Duel: first win": "Splash Duel: første seier",
+    "Splash Duel: 10 wins": "Splash Duel: 10 seire",
+    "Splash Duel: 50 wins": "Splash Duel: 50 seire",
+    "Splash Duel: 100 wins": "Splash Duel: 100 seire"
 }

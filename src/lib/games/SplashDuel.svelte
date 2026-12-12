@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { SPLASHDUEL, SPLASHDUEL_DEFAULT_RULES, SPLASHDUEL_REFUSALS, SPLASHDUEL_SILENT, type SplashDuelAction, type SplashDuelEvent, type SplashDuelGameView, type SplashDuelPlayerView, type SplashDuelView } from './splashDuel';
+	import { SPLASHDUEL, SPLASHDUEL_BADGES, SPLASHDUEL_DEFAULT_RULES, SPLASHDUEL_REFUSALS, SPLASHDUEL_SILENT, type SplashDuelAction, type SplashDuelEvent, type SplashDuelGameView, type SplashDuelPlayerView, type SplashDuelView, splashDuelBadgeImage } from './splashDuel';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
 
@@ -67,6 +67,8 @@
 	let room: HTMLDivElement | undefined = $state();
 	/** The leans as drawn: they follow the server's smoothly. */
 	let leans = $state<Record<number, number>>({});
+	/** Badges just given in the hotel, shown until the player closes the note. */
+	let newBadges = $state<string[]>([]);
 
 	let lastSeq = 0;
 	let lastGame = 0;
@@ -126,6 +128,7 @@
 			}
 		}
 
+		if (next.badges?.length) newBadges = [...newBadges, ...next.badges.filter((code) => !newBadges.includes(code))];
 		if (current?.state === 'waiting') rounds = current.rules.rounds;
 		receivedAt = performance.now();
 		now = receivedAt;
@@ -333,6 +336,23 @@
 	});
 </script>
 
+<!-- The badges just given in the hotel for the matches won. -->
+{#snippet badgeNote()}
+	{#if newBadges.length}
+		<div class="sd-badges" role="status">
+			<strong>🎉 {newBadges.length === 1 ? t('New badge!') : t('New badges!')}</strong>
+			<ul>
+				{#each newBadges as code (code)}
+					{@const badge = SPLASHDUEL_BADGES.find((each) => each.code === code)}
+					<li><img src={splashDuelBadgeImage(code)} alt="" width="40" height="40" />{badge ? t(badge.name) : code}</li>
+				{/each}
+			</ul>
+			<p>{newBadges.length === 1 ? t('A new badge is waiting for you in the hotel.') : t(':n new badges are waiting for you in the hotel.', { n: newBadges.length })}</p>
+			<button type="button" class="sd-btn sd-btn--go" onclick={() => (newBadges = [])}>{t('Great!')}</button>
+		</div>
+	{/if}
+{/snippet}
+
 <!-- One duelist, facing the other, leaning with its balance (or falling in the water). -->
 {#snippet duelist(player: SplashDuelPlayerView, current: SplashDuelGameView)}
 	{@const colour = COLOURS[player.seat] ?? COLOURS[0]}
@@ -497,6 +517,7 @@
 							<button type="button" class="sd-btn" disabled={busy} onclick={() => act('leave')}>{t('Back to the lobby')}</button>
 						</div>
 						{#if !game.youAreHost && game.players.length === 2}<p class="sd-quiet">{t('Waiting for :name to start a new game...', { name: game.host })}</p>{/if}
+						{@render badgeNote()}
 					</section>
 				</div>
 			{/if}
@@ -520,6 +541,7 @@
 			<div class="sd-layer">
 				<section class="sd-panel sd-panel--wide" aria-label="Splash Duel">
 					<header class="sd-panel__head"><h3>Splash Duel</h3></header>
+					{@render badgeNote()}
 					<p>{t('A pillow fight on a plank over the pool! Swing, block and keep your balance: the first to knock the other into the water wins the round.')}</p>
 					<div class="sd-rounds">
 						<span>{t('Rounds to win')}</span>
@@ -882,6 +904,35 @@
 		margin-right: 8px;
 		border-radius: 50%;
 		vertical-align: -1px;
+	}
+	.sd-badges {
+		margin: 10px 0;
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: #fff6d6;
+		box-shadow: 0 0 0 2px #ffc93c inset;
+		text-align: center;
+	}
+	.sd-badges ul {
+		list-style: none;
+		margin: 8px 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 6px 14px;
+	}
+	.sd-badges li {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-weight: 700;
+	}
+	.sd-badges img {
+		image-rendering: pixelated;
+	}
+	.sd-badges p {
+		margin: 0 0 8px;
 	}
 	.sd-quiet {
 		color: #557086;

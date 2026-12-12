@@ -159,3 +159,15 @@ describe('Splash Duel', () => {
 		expect(tables.view(BOB, T0 + 30_000).game?.players.map((player) => player.name)).toEqual(['Bob']);
 	});
 });
+
+describe('Splash Duel badge notes', () => {
+	it('tells a player once about the badges given', () => {
+		const tables = new SplashDuelTables(still);
+		tables.notify(ANN.id, ['SPLASH1']);
+		tables.notify(ANN.id, ['SPLASH10']);
+		tables.notify(BOB.id, []);
+		expect(tables.view(ANN, T0).badges).toEqual(['SPLASH1', 'SPLASH10']);
+		expect(tables.view(ANN, T0).badges).toBeUndefined();
+		expect(tables.view(BOB, T0).badges).toBeUndefined();
+	});
+});

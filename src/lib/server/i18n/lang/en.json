@@ -1789,5 +1789,13 @@
     "Two players to start: wait for a friend or add a robot.": "Two players to start: wait for a friend or add a robot.",
     "You": "You",
     "You win the round!": "You win the round!",
-    "← → swing · ↓ block · ↑ steady": "← → swing · ↓ block · ↑ steady"
+    "← → swing · ↓ block · ↑ steady": "← → swing · ↓ block · ↑ steady",
+    "New badge!": "New badge!",
+    "New badges!": "New badges!",
+    "Win matches to earn badges in the hotel.": "Win matches to earn badges in the hotel.",
+    ":wins / :n wins": ":wins / :n wins",
+    "Splash Duel: first win": "Splash Duel: first win",
+    "Splash Duel: 10 wins": "Splash Duel: 10 wins",
+    "Splash Duel: 50 wins": "Splash Duel: 50 wins",
+    "Splash Duel: 100 wins": "Splash Duel: 100 wins"
 }

@@ -217,6 +217,41 @@
 	list-style: decimal;
 }
 
+.gm-badges {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.gm-badges li {
+	display: grid;
+	justify-items: center;
+	gap: 0.25rem;
+	padding: 0.6rem;
+	border-radius: 0.6rem;
+	background: rgb(0 0 0 / 0.04);
+	text-align: center;
+	font-size: 0.85rem;
+}
+
+.gm-badges img {
+	image-rendering: pixelated;
+	filter: grayscale(1);
+	opacity: 0.55;
+}
+
+.gm-badges li.is-won img {
+	filter: none;
+	opacity: 1;
+}
+
+.gm-badges small {
+	opacity: 0.75;
+}
+
 .gm-top {
 	width: 100%;
 	border-collapse: collapse;
