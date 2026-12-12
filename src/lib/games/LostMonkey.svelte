@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { enterFull, exitFull, type FullMode } from './fullscreen';
 	import { LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
@@ -98,6 +99,10 @@
 	let width = $state(0);
 	let islandWidth = $state(0);
 	let innerHeight = $state(800);
+	let topHeight = $state(40);
+	let root = $state<HTMLDivElement>();
+	/** Full screen: the browser's own, or (an iPhone has none for a page) fixed over the page. */
+	let fullMode = $state<FullMode | null>(null);
 	/** The colour picked in the first window; until one is picked, the one the island came with. */
 	let draftColour = $state<number | null>(null);
 	let draftName = $state(NAMES[Math.floor(Math.random() * NAMES.length)]);
@@ -105,11 +110,20 @@
 	let walk: { x: number; y: number; then: (() => void) | null } | null = null;
 	let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const zoom = $derived(Math.max(0.3, Math.min(1.1, (islandWidth || MAP) / MAP, (innerHeight - 90) / MAP)));
-	const gameZoom = $derived(Math.max(0.3, Math.min(1.5, (width || 960) / 960, (innerHeight - 90) / 640)));
+	/** The height left for the island or a game: in full screen all but the top bar, on the page some room for the site too. */
+	const room = $derived(fullMode ? innerHeight - topHeight - 30 : innerHeight - 90);
+	const zoom = $derived(Math.max(0.3, Math.min(1.1, (islandWidth || MAP) / MAP, room / MAP)));
+	const gameZoom = $derived(Math.max(0.3, Math.min(1.5, (width || 960) / 960, room / 640)));
 	const asleep = $derived(!!island?.asleep);
 	const nameValid = $derived(LOSTMONKEY_NAME.test(draftName.trim()));
 	const colourShown = $derived(draftColour ?? island?.colour ?? 0);
+
+	const toggleFull = async () => {
+		if (fullMode) {
+			exitFull(fullMode);
+			fullMode = null;
+		} else if (root) fullMode = await enterFull(root);
+	};
 
 	const say = (text: string) => {
 		bubble = text;
@@ -278,9 +292,25 @@
 			if (seconds % 6 === 0 && !act && !walk && !island?.asleep) perform('eyb');
 		}, 1000);
 
+		// The browser's full screen left with its own key or gesture; over the page, Escape leaves it.
+		const fullscreen = () => {
+			if (fullMode === 'browser' && document.fullscreenElement !== root) {
+				exitFull(fullMode);
+				fullMode = null;
+			}
+		};
+		const key = (event: KeyboardEvent) => {
+			if (event.key === 'Escape' && fullMode === 'page') {
+				exitFull(fullMode);
+				fullMode = null;
+			}
+		};
+
 		void load();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('message', message);
+		window.addEventListener('keydown', key);
+		document.addEventListener('fullscreenchange', fullscreen);
 		return () => {
 			stopped = true;
 			clearTimeout(timer);
@@ -289,6 +319,9 @@
 			clearInterval(second);
 			cancelAnimationFrame(raf);
 			window.removeEventListener('message', message);
+			window.removeEventListener('keydown', key);
+			document.removeEventListener('fullscreenchange', fullscreen);
+			exitFull(fullMode);
 		};
 	});
 
@@ -325,8 +358,8 @@
 
 <svelte:window bind:innerHeight />
 
-<div class="lm" bind:clientWidth={width}>
-	<div class="lm-top">
+<div class={['lm', fullMode && 'is-full']} bind:this={root} bind:clientWidth={width}>
+	<div class="lm-top" bind:clientHeight={topHeight}>
 		<img class="lm-top__logo" src="{assets}/lm-logo.png" alt="Lost Monkey" />
 		{#if island?.created}
 			<span class="lm-top__info">{t('Coins won today: :n / :max', { n: island.coinsToday, max: island.dailyCoins })}</span>
@@ -334,6 +367,7 @@
 		{#if screen !== 'island'}
 			<button type="button" class="lm-button is-stop" onclick={() => (playing ? playing.finish() : endGame(0))}>{t('Stop the game')}</button>
 		{/if}
+		<button type="button" class="lm-button lm-top__full" onclick={toggleFull}>{fullMode ? t('Exit full screen') : t('Full screen')}</button>
 	</div>
 
 	{#if screen === 'island'}

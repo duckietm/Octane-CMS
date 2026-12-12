@@ -12,6 +12,26 @@
 	line-height: 1.35;
 	user-select: none;
 	-webkit-user-select: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-touch-callout: none;
+}
+
+/* Fixed over the page as well: an iPhone has no full screen for a page, only this. */
+.lm.is-full {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	width: 100%;
+	height: 100dvh;
+	overflow: auto;
+	border: none;
+	border-radius: 0;
+}
+
+/* A window needs its room, even when the island is small (a phone). */
+.lm:not(.is-full):has(> .lm-layer) {
+	min-height: min(34rem, 85svh);
 }
 
 .lm button {
@@ -27,6 +47,14 @@
 	border-bottom: 3px solid #f2d21c;
 	background: linear-gradient(#238a35, #155e22);
 	color: #ffffff;
+}
+
+.lm-top__full {
+	margin-left: auto;
+}
+
+.lm-button.is-stop + .lm-top__full {
+	margin-left: 0;
 }
 
 .lm-top__logo {
@@ -372,11 +400,13 @@
 	align-items: center;
 	justify-content: center;
 	padding: 12px;
+	overflow-y: auto;
 	background: rgb(0 0 0 / 0.45);
 }
 
 .lm-window {
 	display: flex;
+	margin: auto;
 	width: min(430px, 100%);
 	flex-direction: column;
 	gap: 12px;
@@ -502,6 +532,8 @@
 	background: #ffffff;
 	color: #1d2f14;
 	font: inherit;
+	/* Under 16px an iPhone zooms the page in on the field. */
+	font-size: 16px;
 	font-weight: 700;
 	user-select: text;
 }

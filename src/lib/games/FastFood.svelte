@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { BIG_PARACHUTE, FASTFOOD, FASTFOOD_DEFAULT_RULES, FASTFOOD_REFUSALS, FASTFOOD_SILENT, MISSILE, SHIELD, fastFoodFly, type FastFoodAction, type FastFoodGameView, type FastFoodPlayerView, type FastFoodRules, type FastFoodView } from './fastFood';
+	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { loadSpriteSheet, type SpriteSheet } from './sprites';
 
 	/**
@@ -9,7 +10,9 @@
 	 * the restaurant on its 1920x960 stage, scaled to the page, its tables, plates, parachutes, power-ups and sounds.
 	 * The server decides everything (/api/games/fastfood); this asks how the game stands a few times a second, moves
 	 * the plates on in between with the game's own physics, and sends the player's moves. Space (or the big button)
-	 * drops the plate, then opens its parachute; E (or the small button) uses the power-up.
+	 * drops the plate, then opens its parachute; E (or the small button) uses the power-up. On a phone a tap on the
+	 * restaurant is the big button, and full screen lays the game over the whole page where the browser has no full
+	 * screen of its own (an iPhone).
 	 */
 	let { avatarImager, assets = '/assets/games/fastfood' }: { avatarImager: string; assets?: string } = $props();
 
@@ -60,7 +63,11 @@
 	let receivedAt = $state(0);
 	let soundOn = $state(true);
 	let shown = $state(true);
-	let full = $state(false);
+	let fullMode = $state<FullMode | null>(null);
+	/** Played with a finger, and the phone held upright (the restaurant is wide: sideways it is twice as big). */
+	let touch = $state(false);
+	let upright = $state(false);
+	let barHeight = $state(0);
 	let width = $state(0);
 	let height = $state(0);
 	let room: HTMLDivElement | undefined = $state();
@@ -78,6 +85,7 @@
 	const live = $derived(game?.state === 'countdown' || game?.state === 'playing');
 	const since = $derived(now - receivedAt);
 	const tick = $derived(Math.floor(now / 120));
+	const full = $derived(fullMode !== null);
 	const zoom = $derived(full ? Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT) : Math.min(1, width / STAGE_WIDTH) || 0.5);
 
 	const sound = (name: string, volume = 0.6) => {
@@ -105,9 +113,11 @@
 		localStorage.setItem('fastfood.sound', soundOn ? 'on' : 'off');
 	};
 
-	const toggleFull = () => {
-		if (document.fullscreenElement) void document.exitFullscreen();
-		else void room?.requestFullscreen?.().catch(() => undefined);
+	const toggleFull = async () => {
+		if (fullMode) {
+			exitFull(fullMode);
+			fullMode = null;
+		} else if (room) fullMode = await enterFull(room, true);
 	};
 
 	// ---- talking to the server
@@ -457,6 +467,12 @@
 		// Space: the big button; E: the power-up.
 		const key = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement | null;
+			// Over the page (no browser full screen, as on an iPhone) Escape leaves it too.
+			if (event.code === 'Escape' && fullMode === 'page') {
+				exitFull(fullMode);
+				fullMode = null;
+				return;
+			}
 			if (!live || event.repeat || (target && (/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName) || target.isContentEditable))) return;
 			if (event.code === 'Space') {
 				event.preventDefault();
@@ -479,7 +495,18 @@
 			}
 		};
 
-		const fullscreen = () => (full = document.fullscreenElement === room);
+		// The browser's full screen left with its own key or gesture.
+		const fullscreen = () => {
+			if (fullMode === 'browser' && document.fullscreenElement !== room) {
+				exitFull(fullMode);
+				fullMode = null;
+			}
+		};
+		const sideways = matchMedia('(orientation: portrait)');
+		const turned = () => (upright = sideways.matches);
+		touch = touchScreen();
+		turned();
+		sideways.addEventListener('change', turned);
 
 		void loop();
 		raf = requestAnimationFrame(frame);
@@ -495,6 +522,8 @@
 			window.removeEventListener('keydown', key, true);
 			window.removeEventListener('message', message);
 			document.removeEventListener('fullscreenchange', fullscreen);
+			sideways.removeEventListener('change', turned);
+			exitFull(fullMode);
 		};
 	});
 
@@ -522,7 +551,7 @@
 	{/if}
 {/snippet}
 
-<div class={['ff', full && 'is-full']} bind:this={room} bind:clientWidth={width} bind:clientHeight={height}>
+<div class={['ff', full && 'is-full']} style:--ff-bar={`${barHeight}px`} bind:this={room} bind:clientWidth={width} bind:clientHeight={height}>
 	<div class="ff-stage" style:width={`${STAGE_WIDTH * zoom}px`} style:height={`${STAGE_HEIGHT * zoom}px`}>
 		<div class="ff-stage__inner" style:transform={`scale(${zoom})`}>
 			{#if !game || game.state === 'waiting'}
@@ -549,7 +578,7 @@
 						<div class="ff-countdown">
 							<span class="ff-countdown__title">{t('Get ready!')}</span>
 							<span class="ff-countdown__number">{Math.max(1, Math.ceil((game.timeLeft - since) / 1000))}</span>
-							<span class="ff-countdown__hint">{t('Space: drop the plate, then open the parachute · E: power-up')}</span>
+							<span class="ff-countdown__hint">{touch ? t('Tap: drop the plate, then open the parachute · Small button: power-up') : t('Space: drop the plate, then open the parachute · E: power-up')}</span>
 						</div>
 					{/if}
 					{#if goShown}<div class="ff-countdown is-go"><span class="ff-countdown__number">{t('Go!')}</span></div>{/if}
@@ -600,7 +629,9 @@
 		</div>
 	</div>
 
-	<div class="ff-topbar">
+	{#if touch && upright && !full && game && game.state !== 'waiting'}<p class="ff-turn">{t('Turn your phone sideways for a bigger restaurant.')}</p>{/if}
+
+	<div class="ff-topbar" bind:clientHeight={barHeight}>
 		<button type="button" class="ff-btn" onclick={() => openRules(game?.youAreHost && game.state === 'waiting' ? 'edit' : game ? 'read' : 'help')}>{t('Rules')}</button>
 		<button type="button" class="ff-btn" onclick={toggleFull}>{full ? t('Exit full screen') : t('Full screen')}</button>
 		{#if game}<button type="button" class="ff-btn ff-btn--stop" disabled={busy} onclick={leave}>{t('Leave the restaurant')}</button>{/if}
@@ -717,11 +748,26 @@
 		background: #0d344d;
 		color: #16233a;
 		font-family: HabboAirUbuntu, Ubuntu, system-ui, sans-serif;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-touch-callout: none;
 	}
 
+	/* Fixed over the page as well: an iPhone has no full screen for a page, only this. */
 	.ff.is-full {
+		position: fixed;
+		inset: 0;
+		z-index: 2147483000;
+		width: 100%;
+		height: 100dvh;
+		min-height: 0;
 		border-radius: 0;
 		background: #07131c;
+	}
+
+	/* A phone: the lobby and the cards need more room than the small restaurant. */
+	.ff:not(.is-full):has(> .ff-layer) {
+		min-height: min(36rem, 88svh);
 	}
 
 	.ff-stage {
@@ -1049,15 +1095,35 @@
 
 	/* ---- over the restaurant, in page pixels ---- */
 	/* Bottom right: the only corner the restaurant leaves free (names on top, the buttons bottom left). */
+	/* Above the cards (full screen and leaving stay at hand), which leave it its room. */
 	.ff-topbar {
 		position: absolute;
 		right: 8px;
 		bottom: 8px;
-		z-index: 5;
+		z-index: 7;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: flex-end;
 		gap: 6px;
+	}
+
+	.ff-turn {
+		position: absolute;
+		top: 6px;
+		left: 50%;
+		z-index: 5;
+		width: max-content;
+		max-width: calc(100% - 16px);
+		margin: 0;
+		padding: 3px 10px;
+		border-radius: 6px;
+		background: rgb(0 0 0 / 0.6);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-align: center;
+		transform: translateX(-50%);
+		pointer-events: none;
 	}
 
 	.ff-toast {
@@ -1081,7 +1147,7 @@
 		z-index: 6;
 		display: grid;
 		place-items: center;
-		padding: 3rem 0.75rem 0.75rem;
+		padding: 3rem 0.75rem 3.25rem;
 		overflow: auto;
 	}
 
@@ -1390,6 +1456,58 @@
 		to {
 			opacity: 0;
 			transform: scale(1.3);
+		}
+	}
+
+	/* A phone sideways: the bar over the restaurant stays small, the tables show under it. */
+	@media (max-height: 520px) {
+		.ff-topbar .ff-btn {
+			min-height: 1.9rem;
+			padding: 0.15rem 0.6rem;
+			font-size: 0.75rem;
+		}
+
+		.ff-topbar {
+			right: 4px;
+			bottom: 4px;
+			gap: 4px;
+		}
+
+		.ff-layer {
+			padding-bottom: 2.4rem;
+		}
+	}
+
+	/* A small screen: the buttons go under the restaurant instead of over it. */
+	@media (max-width: 640px) {
+		.ff:not(.is-full) {
+			flex-direction: column;
+			justify-content: flex-start;
+			min-height: 0;
+		}
+
+		/* With a card open the room is taller: the restaurant on top, the buttons at the bottom. */
+		.ff:not(.is-full) .ff-stage {
+			margin-bottom: auto;
+		}
+
+		/* The cards stop above the buttons, which are under the restaurant now. */
+		.ff:not(.is-full) .ff-layer {
+			bottom: var(--ff-bar);
+			padding-bottom: 0.75rem;
+		}
+
+		.ff:not(.is-full) .ff-topbar {
+			position: static;
+			justify-content: center;
+			padding: 6px;
+		}
+
+		.ff:not(.is-full) .ff-turn {
+			position: static;
+			max-width: none;
+			margin: 0 6px 6px;
+			transform: none;
 		}
 	}
 
