@@ -43,8 +43,8 @@
 					<h2>{game.name}</h2>
 					<p>{t(game.text)}</p>
 					<ul class="gm-facts">
-						<li>{t(':amount players', { amount: game.players })}</li>
-						{#if game.open > 0}<li>{t(':amount games open', { amount: game.open })}</li>{/if}
+						<li>{game.players === '1' ? t('1 player') : t(':amount players', { amount: game.players })}</li>
+						{#if game.open > 0}<li>{game.open === 1 ? t('1 game open') : t(':amount games open', { amount: game.open })}</li>{/if}
 						{#if game.best}<li>🏆 {game.best.username}</li>{/if}
 					</ul>
 					<a class="gm-link gm-link--go" href={`${base}/${game.key}`}>{t('Play')}</a>

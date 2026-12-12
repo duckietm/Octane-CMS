@@ -3,6 +3,7 @@
 	import { useTranslator } from '#lib/i18n.ts';
 	import { BIG_PARACHUTE, FASTFOOD, FASTFOOD_DEFAULT_RULES, FASTFOOD_REFUSALS, FASTFOOD_SILENT, MISSILE, SHIELD, fastFoodFly, type FastFoodAction, type FastFoodGameView, type FastFoodPlayerView, type FastFoodRules, type FastFoodView } from './fastFood';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
+	import { loopSound, playSound, preloadSounds, unlockSound } from './sound';
 	import { loadSpriteSheet, type SpriteSheet } from './sprites';
 
 	/**
@@ -77,7 +78,7 @@
 	let lastSeq = 0;
 	let lastGame = 0;
 	let polling = false;
-	let music: HTMLAudioElement | null = null;
+	let music: { stop: () => void } | null = null;
 
 	const game = $derived(view?.game ?? null);
 	const you = $derived(view?.userId ?? 0);
@@ -89,21 +90,15 @@
 	const zoom = $derived(full ? Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT) : Math.min(1, width / STAGE_WIDTH) || 0.5);
 
 	const sound = (name: string, volume = 0.6) => {
-		if (!soundOn || !name) return;
-		const audio = new Audio(`${assets}/sounds/${name}.mp3`);
-		audio.volume = volume;
-		audio.play().catch(() => undefined);
+		if (soundOn && name) playSound(`${assets}/sounds/${name}.mp3`, volume);
 	};
 
 	const playMusic = (playing: boolean) => {
-		if (!music) {
-			if (!playing) return;
-			music = new Audio(`${assets}/sounds/${SOUNDS.music}.mp3`);
-			music.loop = true;
-			music.volume = 0.3;
+		if (playing && soundOn && !music) music = loopSound(`${assets}/sounds/${SOUNDS.music}.mp3`, 0.3);
+		else if (!(playing && soundOn) && music) {
+			music.stop();
+			music = null;
 		}
-		if (playing && soundOn) music.play().catch(() => undefined);
-		else music.pause();
 	};
 
 	$effect(() => playMusic(live && shown && soundOn));
@@ -506,6 +501,9 @@
 		const turned = () => (upright = sideways.matches);
 		touch = touchScreen();
 		turned();
+		// The sound wakes up on the first tap (an iPhone plays none before), and loads now.
+		const stopUnlock = unlockSound();
+		preloadSounds([...Object.values(SOUNDS), ...CRASH_SOUNDS].map((name) => `${assets}/sounds/${name}.mp3`));
 		sideways.addEventListener('change', turned);
 
 		void loop();
@@ -518,7 +516,9 @@
 			stopped = true;
 			clearTimeout(timer);
 			cancelAnimationFrame(raf);
-			music?.pause();
+			music?.stop();
+			music = null;
+			stopUnlock();
 			window.removeEventListener('keydown', key, true);
 			window.removeEventListener('message', message);
 			document.removeEventListener('fullscreenchange', fullscreen);
