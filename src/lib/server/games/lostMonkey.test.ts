@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
+import { LOSTMONKEY_PET } from '#lib/games/lostMonkey.ts';
 import { PET, petDirection, petFrame, petPostureMs } from '#lib/games/lostmonkey/pet.ts';
 import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DRAMA_PACK, DRAMA_PICK, DRAMA_SWIPE, MoveLog, replayScore, seededRandom } from '#lib/games/lostmonkey/replay.ts';
@@ -206,6 +207,26 @@ describe('Lost Monkey islands', () => {
 		expect((await later.act(9, 'wash', {}, december)).newFurni).toEqual(['penguin_elf']);
 		expect((await later.act(9, 'wash', {}, december + 1000)).newFurni).toBeUndefined();
 		expect(given).toEqual(['9:lm_crystal_skull', '9:lm_bananadrink', '9:penguin_elf']);
+	});
+
+	it('at level 10 the monkey itself becomes a hotel pet, with its name and colour, once', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const pets: string[] = [];
+		islands.givePet = async (userId, name, colour) => void pets.push(`${userId}:${name}:${colour}`);
+		islands.giveFurni = async () => undefined;
+
+		await islands.act(10, 'create', { colour: 5, name: 'Coco' }, NOW);
+		expect(pets).toEqual([]);
+		saved.saved.set(10, JSON.stringify({ ...JSON.parse(saved.saved.get(10)!), xp: 3000 }));
+		const later = new LostMonkeyIslands(saved);
+		later.givePet = islands.givePet;
+		later.giveFurni = islands.giveFurni;
+		const ten = await later.act(10, 'wash', {}, NOW + 1000);
+		expect(ten.level).toBe(10);
+		expect(ten.newFurni).toEqual(expect.arrayContaining(['nest_with_statue', LOSTMONKEY_PET]));
+		await later.act(10, 'wash', {}, NOW + 2000);
+		expect(pets).toEqual(['10:Coco:5']);
 	});
 
 	it('an island from before the levels gets the XP of its rockets', () => {

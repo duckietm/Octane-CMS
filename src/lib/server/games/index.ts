@@ -5,6 +5,7 @@ import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
 import { LostMonkeyIslands } from './lostMonkey';
+import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
@@ -94,6 +95,16 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 
 /** The level badges of Lost Monkey, given in the hotel as the monkey levels up (as a battle pass badge: never twice). */
 lostMonkeyIslands.giveBadge = (userId, code) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '');
+
+/**
+ * The monkey itself as a pet: in the player's pet inventory, as the emulator writes a pet bought in the catalogue (the
+ * hotel has no RCON command for pets; a player in the hotel sees it the next time they enter).
+ */
+lostMonkeyIslands.givePet = async (userId, name, colour) => {
+	const petName = name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 15) || 'Monkey';
+	await sql`INSERT INTO users_pets (user_id, room_id, name, race, type, color, experience, energy, respect, created)
+		VALUES (${userId}, 0, ${petName}, ${colour}, ${LOSTMONKEY_PET_TYPE}, 'FFFFFF', 0, 100, 0, ${Math.floor(Date.now() / 1000)})`.execute(db());
+};
 
 /** The furni of Lost Monkey (found by their item name: each hotel has its own ids), given as a battle pass furni: a gift in the hotel. */
 lostMonkeyIslands.giveFurni = async (userId, item) => {

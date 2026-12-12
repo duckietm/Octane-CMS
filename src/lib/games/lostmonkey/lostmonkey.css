@@ -1113,3 +1113,4 @@
 .lm-window__sub { margin: 0.4rem 0 0; color: #6b360d; font-size: 15px; font-weight: 900; }
 .lm-levelup__badge { object-fit: contain; }
 .lm-badges img { object-fit: contain; }
+.lm-badges__pet { width: 46px; height: 62px; flex: none; }

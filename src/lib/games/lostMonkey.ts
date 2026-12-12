@@ -83,11 +83,19 @@ export const lostMonkeyLevel = (xp: number): number => LOSTMONKEY_LEVELS.filter(
 /** The hotel badge of a level, as Habbo gave it for the iPhone game (ACH_BadMonkeyLevelUp1 to 10). */
 export const lostMonkeyBadge = (level: number): string => `ACH_BadMonkeyLevelUp${level}`;
 
+/** The reward that is the monkey itself, as a hotel pet (in LOSTMONKEY_FURNI). */
+export const LOSTMONKEY_PET = 'pet_monkey';
+
+/** The hotel pet type of the monkey (its race is the island monkey's colour: the same palettes). */
+export const LOSTMONKEY_PET_TYPE = 14;
+
 /** The hotel furni the island gives, as Habbo gave them for the iPhone game: at a level, or once in a month of the year (its seasonal gift, given at the first action that month). */
-export const LOSTMONKEY_FURNI: readonly { item: string; name: string; level?: number; month?: number }[] = [
+export const LOSTMONKEY_FURNI: readonly { item: string; name: string; level?: number; month?: number; pet?: true }[] = [
 	{ item: 'lm_crystal_skull', name: 'Crystal Skull', level: 6 },
 	{ item: 'lm_bananadrink', name: 'Banana Drink Machine', level: 6 },
 	{ item: 'nest_with_statue', name: 'Monkey Statue & Nest', level: 10 },
+	/** Not a furni: the monkey itself, as a pet in the hotel (its name and colour). */
+	{ item: LOSTMONKEY_PET, name: 'Your monkey as a pet', level: 10, pet: true },
 	{ item: 'lm_pumpkin', name: 'Lost Monkey Pumpkin', month: 10 },
 	{ item: 'penguin_elf', name: 'Christmas Penguin', month: 12 }
 ];

@@ -1,6 +1,6 @@
 import { newSeed, replayScore } from '#lib/games/lostmonkey/replay.ts';
 import { ISLAND_GAMES } from '#lib/games/lostmonkey/rules.ts';
-import { LOSTMONKEY_FURNI, LOSTMONKEY_GAMES, LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, lostMonkeyBadge, lostMonkeyLevel, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
+import { LOSTMONKEY_FURNI, LOSTMONKEY_GAMES, LOSTMONKEY_PET, LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, lostMonkeyBadge, lostMonkeyLevel, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
 
 /**
  * Lost Monkey's islands, ported from the hotel (Polaris LostMonkeyIsland and LostMonkeyManager): each player's island,
@@ -415,6 +415,8 @@ export class LostMonkeyIslands {
 	giveBadge: ((userId: number, code: string) => Promise<void>) | null = null;
 	/** Gives a furni in the hotel, by its item name (throws when it can not now: it is tried again at the next action). */
 	giveFurni: ((userId: number, item: string) => Promise<void>) | null = null;
+	/** Gives the monkey as a pet in the hotel, with its name and colour (throws when it can not now). */
+	givePet: ((userId: number, name: string, colour: number) => Promise<void>) | null = null;
 	/** The rewards that failed already (their error is written once). */
 	private readonly failed = new Set<string>();
 
@@ -516,7 +518,7 @@ export class LostMonkeyIslands {
 		const giveBadge = this.giveBadge;
 		const giveFurni = this.giveFurni;
 		const badgesDue = giveBadge !== null && island.badgeLevel < island.level();
-		const furniDue = giveFurni !== null ? island.furniDue(now) : [];
+		const furniDue = giveFurni !== null || this.givePet !== null ? island.furniDue(now) : [];
 		if ((!badgesDue && furniDue.length === 0) || this.giving.has(userId)) return given;
 
 		this.giving.add(userId);
@@ -534,7 +536,13 @@ export class LostMonkeyIslands {
 			}
 			for (const item of furniDue) {
 				try {
-					await giveFurni!(userId, item);
+					if (item === LOSTMONKEY_PET) {
+						if (!this.givePet) continue;
+						await this.givePet(userId, island.name, island.colour);
+					} else {
+						if (!giveFurni) continue;
+						await giveFurni(userId, item);
+					}
 				} catch (cause) {
 					this.warn(`the furni ${item}`, cause);
 					continue;

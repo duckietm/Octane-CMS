@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { enterFull, exitFull, type FullMode } from './fullscreen';
-	import { LOSTMONKEY_FURNI, LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
+	import { LOSTMONKEY_FURNI, LOSTMONKEY_LEVELS, LOSTMONKEY_PET, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
@@ -560,7 +560,11 @@
 				<ul class="lm-badges">
 					{#each LOSTMONKEY_FURNI as furni (furni.item)}
 						<li class={island.furni.includes(furni.item) ? 'is-won' : ''}>
-							<img src={furniImage(furni.item)} alt="" width="40" height="40" onerror={noBadge} />
+							{#if furni.pet}
+								<span class="lm-portrait lm-badges__pet"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} colour={island.colour} posture="std" direction={2} scale={1} still /></span></span>
+							{:else}
+								<img src={furniImage(furni.item)} alt="" width="40" height="40" onerror={noBadge} />
+							{/if}
 							<strong>{furniName(furni.item)}</strong>
 							<small>{island.furni.includes(furni.item) ? t('Received') : furni.level !== undefined ? t('Level :n', { n: furni.level }) : t(GIFT_MONTHS[furni.month ?? 0] ?? 'Gift')}</small>
 						</li>
@@ -585,8 +589,16 @@
 				{/if}
 				{#each newFurni as item (item)}
 					<div class="lm-window__row">
-						<img class="lm-levelup__badge" src={furniImage(item)} alt="" width="40" height="40" onerror={noBadge} />
-						<span>{t(':furni is waiting for you in the hotel, as a gift.', { furni: furniName(item) })}</span>
+						{#if item === LOSTMONKEY_PET}
+							<span class="lm-portrait lm-badges__pet"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} colour={island.colour} posture="std" direction={2} scale={1} still /></span></span>
+							<span>
+								{t(':name can come home: he is now your pet in the hotel!', { name: island.name })}
+								<em class="lm-window__note">{t('Find him in your inventory, under pets. If you are in the hotel now, he is there the next time you enter it.')}</em>
+							</span>
+						{:else}
+							<img class="lm-levelup__badge" src={furniImage(item)} alt="" width="40" height="40" onerror={noBadge} />
+							<span>{t(':furni is waiting for you in the hotel, as a gift.', { furni: furniName(item) })}</span>
+						{/if}
 					</div>
 				{/each}
 				<div class="lm-window__buttons">
