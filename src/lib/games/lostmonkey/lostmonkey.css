@@ -1109,3 +1109,7 @@
 .lm-badges li:not(.is-won) img { filter: grayscale(1); opacity: 0.45; }
 .lm-badges li.is-won { background: #ffe9a8; }
 .lm-badges small { font-size: 0.7rem; opacity: 0.8; }
+
+.lm-window__sub { margin: 0.4rem 0 0; color: #6b360d; font-size: 15px; font-weight: 900; }
+.lm-levelup__badge { object-fit: contain; }
+.lm-badges img { object-fit: contain; }

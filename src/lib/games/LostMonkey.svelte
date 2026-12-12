@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { enterFull, exitFull, type FullMode } from './fullscreen';
-	import { LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
+	import { LOSTMONKEY_FURNI, LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
@@ -92,8 +92,9 @@
 	let seconds = $state(0);
 	let bubble = $state('');
 	let panel = $state<'shop' | 'rocket' | 'badges' | null>(null);
-	/** The levels just reached, whose badges the hotel just gave (a window says so). */
+	/** The levels just reached and the furni just given, whose badges and furni the hotel just gave (a window says so). */
 	let levelUp = $state<number[]>([]);
+	let newFurni = $state<string[]>([]);
 	let screen = $state<'island' | LostMonkeyGame>('island');
 	let result = $state<{ game: LostMonkeyGame; score: number; coins: number; note?: LostMonkeyScoreNote } | null>(null);
 	let story = $state(-1);
@@ -123,6 +124,14 @@
 	const levelFrom = $derived(LOSTMONKEY_LEVELS[Math.max(0, (island?.level ?? 1) - 1)] ?? 0);
 	const levelTo = $derived(LOSTMONKEY_LEVELS[island?.level ?? 1] ?? null);
 	const badgeImage = (level: number) => `${island?.badgesPath ?? '/c_images/album1584/'}${lostMonkeyBadge(level)}.gif`;
+	const furniImage = (item: string) => (island?.furniIcons?.includes('%name%') ? island.furniIcons.replace('%name%', encodeURIComponent(item)) : '');
+	const furniName = (item: string) => t(LOSTMONKEY_FURNI.find((each) => each.item === item)?.name ?? item);
+	/** When the seasonal furni come (the months of LOSTMONKEY_FURNI). */
+	const GIFT_MONTHS: Record<number, string> = { 10: 'Gift in October', 12: 'Gift in December' };
+	const closeGifts = () => {
+		levelUp = [];
+		newFurni = [];
+	};
 	/** A badge picture the hotel's album does not have: hidden rather than shown broken. */
 	const noBadge = (event: Event) => ((event.currentTarget as HTMLImageElement).style.visibility = 'hidden');
 
@@ -154,6 +163,7 @@
 		if (response.ok && answer) {
 			island = answer;
 			if (answer.newBadges?.length) levelUp = answer.newBadges;
+			if (answer.newFurni?.length) newFurni = answer.newFurni;
 			return answer;
 		}
 		if (response.status === 401) problem = 'Your session has expired. Reload the page and try again.';
@@ -536,7 +546,7 @@
 		<div class="lm-layer">
 			<div class="lm-window" role="dialog" aria-label={t('Badges')}>
 				<h3>{t('Badges')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (panel = null)}>×</button></h3>
-				<p>{t('Every coin your monkey earns is one XP. Each new level gives a badge in the hotel.')}</p>
+				<p>{t('Every coin your monkey earns is one XP. Each new level gives a badge in the hotel, and some levels give furni too.')}</p>
 				<ul class="lm-badges">
 					{#each LOSTMONKEY_LEVELS as from, index (index)}
 						<li class={index + 1 <= island.level ? 'is-won' : ''}>
@@ -546,23 +556,41 @@
 						</li>
 					{/each}
 				</ul>
+				<h4 class="lm-window__sub">{t('Furni for your room')}</h4>
+				<ul class="lm-badges">
+					{#each LOSTMONKEY_FURNI as furni (furni.item)}
+						<li class={island.furni.includes(furni.item) ? 'is-won' : ''}>
+							<img src={furniImage(furni.item)} alt="" width="40" height="40" onerror={noBadge} />
+							<strong>{furniName(furni.item)}</strong>
+							<small>{island.furni.includes(furni.item) ? t('Received') : furni.level !== undefined ? t('Level :n', { n: furni.level }) : t(GIFT_MONTHS[furni.month ?? 0] ?? 'Gift')}</small>
+						</li>
+					{/each}
+				</ul>
 			</div>
 		</div>
 	{/if}
 
-	{#if levelUp.length > 0 && island}
+	{#if (levelUp.length > 0 || newFurni.length > 0) && island}
 		<div class="lm-layer">
-			<div class="lm-window" role="dialog" aria-label={t('Level up!')}>
-				<h3>{t('Level up!')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (levelUp = [])}>×</button></h3>
-				<div class="lm-window__row">
-					<img class="lm-levelup__badge" src={badgeImage(levelUp[levelUp.length - 1])} alt="" width="40" height="40" onerror={noBadge} />
-					<span>
-						{t(':name reached level :n!', { name: island.name, n: levelUp[levelUp.length - 1] })}
-						<em class="lm-window__note">{levelUp.length === 1 ? t('A new badge is waiting for you in the hotel.') : t(':n new badges are waiting for you in the hotel.', { n: levelUp.length })}</em>
-					</span>
-				</div>
+			<div class="lm-window" role="dialog" aria-label={levelUp.length > 0 ? t('Level up!') : t('A gift!')}>
+				<h3>{levelUp.length > 0 ? t('Level up!') : t('A gift!')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={closeGifts}>×</button></h3>
+				{#if levelUp.length > 0}
+					<div class="lm-window__row">
+						<img class="lm-levelup__badge" src={badgeImage(levelUp[levelUp.length - 1])} alt="" width="40" height="40" onerror={noBadge} />
+						<span>
+							{t(':name reached level :n!', { name: island.name, n: levelUp[levelUp.length - 1] })}
+							<em class="lm-window__note">{levelUp.length === 1 ? t('A new badge is waiting for you in the hotel.') : t(':n new badges are waiting for you in the hotel.', { n: levelUp.length })}</em>
+						</span>
+					</div>
+				{/if}
+				{#each newFurni as item (item)}
+					<div class="lm-window__row">
+						<img class="lm-levelup__badge" src={furniImage(item)} alt="" width="40" height="40" onerror={noBadge} />
+						<span>{t(':furni is waiting for you in the hotel, as a gift.', { furni: furniName(item) })}</span>
+					</div>
+				{/each}
 				<div class="lm-window__buttons">
-					<button type="button" class="lm-button is-go" onclick={() => (levelUp = [])}>{t('Great!')}</button>
+					<button type="button" class="lm-button is-go" onclick={closeGifts}>{t('Great!')}</button>
 				</div>
 			</div>
 		</div>

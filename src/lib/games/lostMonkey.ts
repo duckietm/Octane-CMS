@@ -46,6 +46,11 @@ export interface LostMonkeyIslandView {
 	newBadges?: number[];
 	/** Where the hotel's badge pictures are (the badges_path setting), ending in a slash. */
 	badgesPath?: string;
+	/** The furni of LOSTMONKEY_FURNI the hotel has given (their item names), and those just given by the last action. */
+	furni: string[];
+	newFurni?: string[];
+	/** The furni icons (the furniture_icons_path setting, %name% for the item name; empty: none). */
+	furniIcons?: string;
 	/** The most coins one game gives. */
 	gameCoins: number;
 	/** After a game: the coins it gave, the score that counted, and why it gave less than a tenth of it (if it did). */
@@ -77,6 +82,15 @@ export const lostMonkeyLevel = (xp: number): number => LOSTMONKEY_LEVELS.filter(
 
 /** The hotel badge of a level, as Habbo gave it for the iPhone game (ACH_BadMonkeyLevelUp1 to 10). */
 export const lostMonkeyBadge = (level: number): string => `ACH_BadMonkeyLevelUp${level}`;
+
+/** The hotel furni the island gives, as Habbo gave them for the iPhone game: at a level, or once in a month of the year (its seasonal gift, given at the first action that month). */
+export const LOSTMONKEY_FURNI: readonly { item: string; name: string; level?: number; month?: number }[] = [
+	{ item: 'lm_crystal_skull', name: 'Crystal Skull', level: 6 },
+	{ item: 'lm_bananadrink', name: 'Banana Drink Machine', level: 6 },
+	{ item: 'nest_with_statue', name: 'Monkey Statue & Nest', level: 10 },
+	{ item: 'lm_pumpkin', name: 'Lost Monkey Pumpkin', month: 10 },
+	{ item: 'penguin_elf', name: 'Christmas Penguin', month: 12 }
+];
 
 /** The monkey's name: 2 to 16 letters or numbers (spaces, - _ and ' allowed), starting with a letter or number. */
 export const LOSTMONKEY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} '_-]{1,15}$/u;

@@ -94,3 +94,10 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 
 /** The level badges of Lost Monkey, given in the hotel as the monkey levels up (as a battle pass badge: never twice). */
 lostMonkeyIslands.giveBadge = (userId, code) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '');
+
+/** The furni of Lost Monkey (found by their item name: each hotel has its own ids), given as a battle pass furni: a gift in the hotel. */
+lostMonkeyIslands.giveFurni = async (userId, item) => {
+	const found = (await sql<{ id: number }>`SELECT id FROM items_base WHERE item_name = ${item} LIMIT 1`.execute(db())).rows[0];
+	if (!found) throw new Error(`${item} is not in items_base`);
+	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');
+};

@@ -176,6 +176,38 @@ describe('Lost Monkey islands', () => {
 		expect(await again.view(8, day(4) + 2000)).toMatchObject({ level: 2, xp: 4 * CHEST_COINS, badgeLevel: 2 });
 	});
 
+	it('the furni come at their level and in their month, each once, and one the hotel refused does not hold back the others', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const given: string[] = [];
+		const missing = new Set(['lm_bananadrink']);
+		islands.giveFurni = async (userId, item) => {
+			if (missing.has(item)) throw new Error(`${item} is not in items_base`);
+			given.push(`${userId}:${item}`);
+		};
+
+		// In May: nothing for a level 1 monkey.
+		const may = Date.UTC(2026, 4, 3);
+		expect((await islands.act(9, 'create', { colour: 0, name: 'Momo' }, may)).newFurni).toBeUndefined();
+
+		// Level 6 (800 XP): the skull; the drink machine the hotel does not have waits.
+		saved.saved.set(9, JSON.stringify({ ...JSON.parse(saved.saved.get(9)!), xp: 800 }));
+		const later = new LostMonkeyIslands(saved);
+		later.giveFurni = islands.giveFurni;
+		const six = await later.act(9, 'wash', {}, may + 1000);
+		expect(six).toMatchObject({ level: 6, newFurni: ['lm_crystal_skull'], furni: ['lm_crystal_skull'] });
+		expect((await later.act(9, 'wash', {}, may + 2000)).newFurni).toBeUndefined();
+
+		missing.clear();
+		expect((await later.act(9, 'wash', {}, may + 3000)).newFurni).toEqual(['lm_bananadrink']);
+
+		// December: the Christmas Penguin, once.
+		const december = Date.UTC(2026, 11, 12);
+		expect((await later.act(9, 'wash', {}, december)).newFurni).toEqual(['penguin_elf']);
+		expect((await later.act(9, 'wash', {}, december + 1000)).newFurni).toBeUndefined();
+		expect(given).toEqual(['9:lm_crystal_skull', '9:lm_bananadrink', '9:penguin_elf']);
+	});
+
 	it('an island from before the levels gets the XP of its rockets', () => {
 		const old = LostMonkeyIsland.fromJson({ ...LostMonkeyIsland.fresh(NOW, 0).toJson(), launches: 1, rocket: 2, created: true, xp: undefined, badgeLevel: undefined }, NOW);
 		expect(old.xp).toBe(25 + 40 + 60 + 80 + 110 + 150 + 200 + 100 + 25 + 40);
