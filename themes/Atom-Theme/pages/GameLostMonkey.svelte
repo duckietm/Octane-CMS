@@ -46,6 +46,7 @@
 				<li>{t('Keep his needs up: bananas from the trees for hunger, the hammock for energy, the shower for hygiene, the TV for fun.')}</li>
 				<li>{t("Play the island's games, Jungle Jam and Banana Drama, to win coins (a tenth of your score, up to :n a day).", { n: 400 })}</li>
 				<li>{t('Spend the coins on bananas and on the rocket: built part by part, it flies your monkey around the world.')}</li>
+				<li>{t('Every coin your monkey earns is one XP: ten levels to reach, each with its badge in the hotel.')}</li>
 				<li>{t('Copy Writer: type back the row the parrot shows, with others or robots. The last monkey awake wins.')}</li>
 			</ol>
 		</section>

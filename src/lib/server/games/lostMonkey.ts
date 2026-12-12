@@ -1,6 +1,6 @@
 import { newSeed, replayScore } from '#lib/games/lostmonkey/replay.ts';
 import { ISLAND_GAMES } from '#lib/games/lostmonkey/rules.ts';
-import { LOSTMONKEY_GAMES, LOSTMONKEY_NAME, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
+import { LOSTMONKEY_GAMES, LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, lostMonkeyBadge, lostMonkeyLevel, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from '#lib/games/lostMonkey.ts';
 
 /**
  * Lost Monkey's islands, ported from the hotel (Polaris LostMonkeyIsland and LostMonkeyManager): each player's island,
@@ -69,6 +69,10 @@ export class LostMonkeyIsland {
 	coinsToday = 0;
 	/** The day the chest was last opened (-1: never). */
 	chestDay = -1;
+	/** The experience: every coin earned (games, chest, launches) is a point; the level comes from it. */
+	xp = 0;
+	/** The levels whose badge the hotel has given. */
+	badgeLevel = 0;
 
 	/** A new island, its trees full. */
 	static fresh(now: number, colour: number): LostMonkeyIsland {
@@ -176,6 +180,7 @@ export class LostMonkeyIsland {
 
 		this.chestDay = day;
 		this.coins += CHEST_COINS;
+		this.xp += CHEST_COINS;
 		return CHEST_COINS;
 	}
 
@@ -187,6 +192,7 @@ export class LostMonkeyIsland {
 		this.rocket = 0;
 		this.launches++;
 		this.coins += LAUNCH_REWARD;
+		this.xp += LAUNCH_REWARD;
 		this.fun = 100;
 	}
 
@@ -209,6 +215,7 @@ export class LostMonkeyIsland {
 		const coins = Math.max(0, Math.min(DAILY_COINS - this.coinsToday, Math.min(GAME_COINS, Math.trunc(score / 10))));
 		this.coins += coins;
 		this.coinsToday += coins;
+		this.xp += coins;
 		return coins;
 	}
 
@@ -224,6 +231,11 @@ export class LostMonkeyIsland {
 		this.setColour(colour);
 		this.name = clean;
 		this.created = true;
+	}
+
+	/** The monkey's level, from 1; 0 before it is chosen. */
+	level(): number {
+		return this.created ? lostMonkeyLevel(this.xp) : 0;
 	}
 
 	/** The monkey's mood, from 0 (happy) to 4 (miserable): the lowest of its needs. */
@@ -253,7 +265,9 @@ export class LostMonkeyIsland {
 			updated: this.updated,
 			coinDay: this.coinDay,
 			coinsToday: this.coinsToday,
-			chestDay: this.chestDay
+			chestDay: this.chestDay,
+			xp: this.xp,
+			badgeLevel: this.badgeLevel
 		};
 	}
 
@@ -285,6 +299,12 @@ export class LostMonkeyIsland {
 			island.coinDay = typeof json.coinDay === 'number' ? json.coinDay : 0;
 			island.coinsToday = typeof json.coinsToday === 'number' ? json.coinsToday : 0;
 			island.chestDay = typeof json.chestDay === 'number' ? json.chestDay : -1;
+			// An island from before the levels: the coins its rockets brought in count.
+			island.xp =
+				typeof json.xp === 'number' && json.xp >= 0
+					? Math.trunc(json.xp)
+					: island.launches * (PARTS.reduce((sum, part) => sum + part, 0) + LAUNCH_REWARD) + PARTS.slice(0, island.rocket).reduce((sum, part) => sum + part, 0);
+			island.badgeLevel = typeof json.badgeLevel === 'number' ? Math.max(0, Math.min(LOSTMONKEY_LEVELS.length, Math.trunc(json.badgeLevel))) : 0;
 
 			const trees = json.trees;
 			const grown = json.treeAt;
@@ -327,6 +347,9 @@ export class LostMonkeyIsland {
 			dailyCoins: DAILY_COINS,
 			gameCoins: GAME_COINS,
 			launchReward: LAUNCH_REWARD,
+			level: this.level(),
+			xp: this.xp,
+			badgeLevel: this.badgeLevel,
 			chestFull: this.chestDay !== day,
 			chestCoins: CHEST_COINS,
 			chestIn: this.chestDay !== day ? 0 : Math.max(0, (day + 1) * DAY_MS - now),
@@ -374,6 +397,10 @@ export class LostMonkeyIslands {
 	private readonly islands = new Map<number, LostMonkeyIsland>();
 	private readonly loading = new Map<number, Promise<LostMonkeyIsland>>();
 	private readonly plays = new Map<number, { at: number; game: LostMonkeyGame; seed: number }>();
+	/** The players whose badges are being given now (one at a time, so a double click never gives one twice). */
+	private readonly giving = new Set<number>();
+	/** Gives a badge in the hotel (throws when it can not now: it is tried again at the next action). */
+	giveBadge: ((userId: number, code: string) => Promise<void>) | null = null;
 
 	constructor(
 		private readonly store: LostMonkeyStore,
@@ -458,9 +485,36 @@ export class LostMonkeyIslands {
 		else if (action === 'score') scored = this.score(userId, island, body, now, day);
 
 		await this.store.save(userId, JSON.stringify(island.toJson()));
-		const view = island.view(now, day);
+		const given = await this.badges(userId, island);
+		const view = { ...island.view(now, day), ...(given.length > 0 && { newBadges: given }) };
 		if (seed !== undefined) return { ...view, gameSeed: seed };
 		return scored ? { ...view, coinsWon: scored.coins, scoreCounted: scored.counted, ...(scored.note && { scoreNote: scored.note }) } : view;
+	}
+
+	/** The badges of the levels reached and not given yet, given in order; answers the levels given. One that fails waits for the next action. */
+	private async badges(userId: number, island: LostMonkeyIsland): Promise<number[]> {
+		const give = this.giveBadge;
+		if (!give || island.badgeLevel >= island.level() || this.giving.has(userId)) return [];
+
+		this.giving.add(userId);
+		const given: number[] = [];
+		try {
+			while (island.badgeLevel < island.level()) {
+				const level = island.badgeLevel + 1;
+				try {
+					await give(userId, lostMonkeyBadge(level));
+				} catch (cause) {
+					console.error(`[games] could not give the Lost Monkey badge of level ${level}:`, (cause as Error).message);
+					break;
+				}
+				island.badgeLevel = level;
+				given.push(level);
+			}
+			if (given.length > 0) await this.store.save(userId, JSON.stringify(island.toJson()));
+		} finally {
+			this.giving.delete(userId);
+		}
+		return given;
 	}
 
 	/** A game starts: answers its seed (its chance), with which the page plays it and the server plays it again. */

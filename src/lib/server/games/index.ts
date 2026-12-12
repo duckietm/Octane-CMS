@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { deliverReward } from '../battlePass';
 import { db } from '../database';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
@@ -90,3 +91,6 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 		void recordResult('lostmonkey', score.won ? score.userId : [], [{ id: score.userId, points: score.score }]).catch((cause) => console.error('[games] could not save a Lost Monkey score:', (cause as Error).message));
 	}
 );
+
+/** The level badges of Lost Monkey, given in the hotel as the monkey levels up (as a battle pass badge: never twice). */
+lostMonkeyIslands.giveBadge = (userId, code) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '');

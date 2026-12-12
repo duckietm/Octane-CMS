@@ -144,6 +144,45 @@ describe('Lost Monkey islands', () => {
 		expect(island.view(NOW).chestFull).toBe(false);
 	});
 
+	it('the coins earned are its XP: each level reached gives its badge, in order, once, and one the hotel refused is given at the next action', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const given: string[] = [];
+		let hotelDown = false;
+		islands.giveBadge = async (userId, code) => {
+			if (hotelDown) throw new Error('down');
+			given.push(`${userId}:${code}`);
+		};
+
+		const created = await islands.act(8, 'create', { colour: 2, name: 'Bobo' }, NOW);
+		expect(created).toMatchObject({ level: 1, xp: 0, badgeLevel: 1, newBadges: [1] });
+		expect(given).toEqual(['8:ACH_BadMonkeyLevelUp1']);
+		expect((await islands.act(8, 'wash', {}, NOW + 1000)).newBadges).toBeUndefined();
+
+		// Three days of chests: 45 XP, still level 1; the fourth reaches level 2 (50) while the hotel is down.
+		const day = (n: number) => (Math.floor(NOW / 86_400_000) + n) * 86_400_000 + 1;
+		for (const n of [1, 2, 3]) await islands.act(8, 'chest', {}, day(n));
+		hotelDown = true;
+		const reached = await islands.act(8, 'chest', {}, day(4));
+		expect(reached).toMatchObject({ level: 2, xp: 4 * CHEST_COINS, badgeLevel: 1 });
+		expect(reached.newBadges).toBeUndefined();
+
+		hotelDown = false;
+		expect(await islands.act(8, 'wash', {}, day(4) + 1000)).toMatchObject({ badgeLevel: 2, newBadges: [2] });
+		expect(given).toEqual(['8:ACH_BadMonkeyLevelUp1', '8:ACH_BadMonkeyLevelUp2']);
+
+		// Kept with the island.
+		const again = new LostMonkeyIslands(saved);
+		expect(await again.view(8, day(4) + 2000)).toMatchObject({ level: 2, xp: 4 * CHEST_COINS, badgeLevel: 2 });
+	});
+
+	it('an island from before the levels gets the XP of its rockets', () => {
+		const old = LostMonkeyIsland.fromJson({ ...LostMonkeyIsland.fresh(NOW, 0).toJson(), launches: 1, rocket: 2, created: true, xp: undefined, badgeLevel: undefined }, NOW);
+		expect(old.xp).toBe(25 + 40 + 60 + 80 + 110 + 150 + 200 + 100 + 25 + 40);
+		expect(old.level()).toBe(6);
+		expect(old.badgeLevel).toBe(0);
+	});
+
 	it('scores a game no faster than it could be played, and only a game of a sensible length', async () => {
 		const scores: LostMonkeyScore[] = [];
 		const islands = new LostMonkeyIslands(store(), (score) => scores.push(score));

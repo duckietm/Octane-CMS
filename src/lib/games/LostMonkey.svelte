@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { enterFull, exitFull, type FullMode } from './fullscreen';
-	import { LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
+	import { LOSTMONKEY_LEVELS, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
@@ -91,7 +91,9 @@
 	/** A second count, for the gestures that come and go. */
 	let seconds = $state(0);
 	let bubble = $state('');
-	let panel = $state<'shop' | 'rocket' | null>(null);
+	let panel = $state<'shop' | 'rocket' | 'badges' | null>(null);
+	/** The levels just reached, whose badges the hotel just gave (a window says so). */
+	let levelUp = $state<number[]>([]);
 	let screen = $state<'island' | LostMonkeyGame>('island');
 	let result = $state<{ game: LostMonkeyGame; score: number; coins: number; note?: LostMonkeyScoreNote } | null>(null);
 	let story = $state(-1);
@@ -117,6 +119,12 @@
 	const asleep = $derived(!!island?.asleep);
 	const nameValid = $derived(LOSTMONKEY_NAME.test(draftName.trim()));
 	const colourShown = $derived(draftColour ?? island?.colour ?? 0);
+	/** The level's progress: from its start to the next level's (a full bar at the last level). */
+	const levelFrom = $derived(LOSTMONKEY_LEVELS[Math.max(0, (island?.level ?? 1) - 1)] ?? 0);
+	const levelTo = $derived(LOSTMONKEY_LEVELS[island?.level ?? 1] ?? null);
+	const badgeImage = (level: number) => `${island?.badgesPath ?? '/c_images/album1584/'}${lostMonkeyBadge(level)}.gif`;
+	/** A badge picture the hotel's album does not have: hidden rather than shown broken. */
+	const noBadge = (event: Event) => ((event.currentTarget as HTMLImageElement).style.visibility = 'hidden');
 
 	const toggleFull = async () => {
 		if (fullMode) {
@@ -145,6 +153,7 @@
 		const answer = await response.json().catch(() => null);
 		if (response.ok && answer) {
 			island = answer;
+			if (answer.newBadges?.length) levelUp = answer.newBadges;
 			return answer;
 		}
 		if (response.status === 401) problem = 'Your session has expired. Reload the page and try again.';
@@ -398,6 +407,14 @@
 						<span title={t('Bananas')}><span class="lm-sprite" style={sheet.piece('bananas', 0, 0, 0.6, 'none')}></span><b>{island.bananas}</b></span>
 						<span title={t('Coins')}><span class="lm-sprite" style={sheet.piece('chest_small', 0, 0, 0.6, 'none')}></span><b>{island.coins}</b></span>
 					</div>
+					<button type="button" class="lm-level" title={t('Badges')} onclick={() => (panel = 'badges')}>
+						<img src={badgeImage(Math.max(1, island.level))} alt="" width="40" height="40" onerror={noBadge} />
+						<span class="lm-level__text">
+							<strong>{t('Level :n', { n: island.level })}</strong>
+							<span class="lm-level__bar"><span style="width: {levelTo === null ? 100 : Math.round(((island.xp - levelFrom) / (levelTo - levelFrom)) * 100)}%"></span></span>
+							<small>{levelTo === null ? t('Highest level!') : t(':xp / :next XP', { xp: island.xp, next: levelTo })}</small>
+						</span>
+					</button>
 					<button type="button" class="lm-button is-go" disabled={busy || (!asleep && island.bananas <= 0)} onclick={feed}>{asleep ? t('Wake him up') : t('Give a banana')}</button>
 					<div class="lm-hud__colours">
 						{#each Array.from({ length: 9 }, (_, colour) => colour) as colour (colour)}
@@ -510,6 +527,42 @@
 					{:else}
 						<button type="button" class="lm-button is-go" disabled={busy} onclick={launch}>{t('Launch!')}</button>
 					{/if}
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	{#if panel === 'badges' && island}
+		<div class="lm-layer">
+			<div class="lm-window" role="dialog" aria-label={t('Badges')}>
+				<h3>{t('Badges')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (panel = null)}>×</button></h3>
+				<p>{t('Every coin your monkey earns is one XP. Each new level gives a badge in the hotel.')}</p>
+				<ul class="lm-badges">
+					{#each LOSTMONKEY_LEVELS as from, index (index)}
+						<li class={index + 1 <= island.level ? 'is-won' : ''}>
+							<img src={badgeImage(index + 1)} alt="" width="40" height="40" onerror={noBadge} />
+							<strong>{t('Level :n', { n: index + 1 })}</strong>
+							<small>{index + 1 <= island.badgeLevel ? t('Badge received') : index + 1 <= island.level ? t('On its way…') : t(':xp XP', { xp: from })}</small>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+	{/if}
+
+	{#if levelUp.length > 0 && island}
+		<div class="lm-layer">
+			<div class="lm-window" role="dialog" aria-label={t('Level up!')}>
+				<h3>{t('Level up!')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (levelUp = [])}>×</button></h3>
+				<div class="lm-window__row">
+					<img class="lm-levelup__badge" src={badgeImage(levelUp[levelUp.length - 1])} alt="" width="40" height="40" onerror={noBadge} />
+					<span>
+						{t(':name reached level :n!', { name: island.name, n: levelUp[levelUp.length - 1] })}
+						<em class="lm-window__note">{levelUp.length === 1 ? t('A new badge is waiting for you in the hotel.') : t(':n new badges are waiting for you in the hotel.', { n: levelUp.length })}</em>
+					</span>
+				</div>
+				<div class="lm-window__buttons">
+					<button type="button" class="lm-button is-go" onclick={() => (levelUp = [])}>{t('Great!')}</button>
 				</div>
 			</div>
 		</div>

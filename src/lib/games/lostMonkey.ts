@@ -37,6 +37,15 @@ export interface LostMonkeyIslandView {
 	chestCoins: number;
 	chestIn: number;
 	launchReward: number;
+	/** The monkey's level (1 to LOSTMONKEY_LEVELS.length) and experience: every coin it earns is one point. */
+	level: number;
+	xp: number;
+	/** The levels whose badge the hotel has given (the badges of the levels above are on their way). */
+	badgeLevel: number;
+	/** After an action: the levels reached whose badges were just given. */
+	newBadges?: number[];
+	/** Where the hotel's badge pictures are (the badges_path setting), ending in a slash. */
+	badgesPath?: string;
 	/** The most coins one game gives. */
 	gameCoins: number;
 	/** After a game: the coins it gave, the score that counted, and why it gave less than a tenth of it (if it did). */
@@ -59,6 +68,15 @@ export type LostMonkeyAction = (typeof LOSTMONKEY_ACTIONS)[number];
 /** The island's own games, played in the browser. */
 export const LOSTMONKEY_GAMES = ['junglejam', 'bananadrama', 'copywriter'] as const;
 export type LostMonkeyGame = (typeof LOSTMONKEY_GAMES)[number];
+
+/** The experience each level starts at (level 1 from the start): every coin the monkey earns is a point. */
+export const LOSTMONKEY_LEVELS = [0, 50, 150, 300, 500, 800, 1200, 1700, 2300, 3000] as const;
+
+/** The level of this much experience. */
+export const lostMonkeyLevel = (xp: number): number => LOSTMONKEY_LEVELS.filter((from) => xp >= from).length;
+
+/** The hotel badge of a level, as Habbo gave it for the iPhone game (ACH_BadMonkeyLevelUp1 to 10). */
+export const lostMonkeyBadge = (level: number): string => `ACH_BadMonkeyLevelUp${level}`;
 
 /** The monkey's name: 2 to 16 letters or numbers (spaces, - _ and ' allowed), starting with a letter or number. */
 export const LOSTMONKEY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} '_-]{1,15}$/u;

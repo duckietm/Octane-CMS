@@ -4,6 +4,7 @@ import { env } from '#lib/server/env.ts';
 import { LostMonkeyRefusal } from '#lib/server/games/lostMonkey.ts';
 import { gamesOn, lostMonkeyIslands } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { site } from '#lib/server/site.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
 /**
@@ -24,7 +25,7 @@ const player = async (event: RequestEvent) => {
 
 export const GET: RequestHandler = async (event) => {
 	const user = await player(event);
-	return json(await lostMonkeyIslands.view(user.id, Date.now()), { headers: NO_STORE });
+	return json({ ...(await lostMonkeyIslands.view(user.id, Date.now())), badgesPath: (await site()).badgesPath }, { headers: NO_STORE });
 };
 
 export const POST: RequestHandler = async (event) => {
@@ -38,7 +39,7 @@ export const POST: RequestHandler = async (event) => {
 	if (!body || !action) error(400);
 
 	try {
-		return json(await lostMonkeyIslands.act(user.id, action, body, Date.now()), { headers: NO_STORE });
+		return json({ ...(await lostMonkeyIslands.act(user.id, action, body, Date.now())), badgesPath: (await site()).badgesPath }, { headers: NO_STORE });
 	} catch (refused) {
 		if (!(refused instanceof LostMonkeyRefusal)) throw refused;
 		return json({ refused: refused.code }, { status: 409, headers: NO_STORE });

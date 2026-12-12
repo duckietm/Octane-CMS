@@ -1065,3 +1065,47 @@
 		2px 2px 0 #3b2a07;
 	transform: translateX(-50%);
 }
+
+/* The monkey's level and its badges. */
+.lm-level {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+	padding: 0.3rem 0.4rem;
+	border: 2px solid #c79a4b;
+	border-radius: 8px;
+	background: #fff6dc;
+	color: #5b3a12;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.lm-level:hover { background: #ffefc2; }
+.lm-level img, .lm-badges img, .lm-levelup__badge { image-rendering: pixelated; flex: none; }
+.lm-level__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lm-level__text small { font-size: 0.75rem; opacity: 0.85; }
+.lm-level__bar { display: block; height: 6px; border-radius: 3px; background: #e8d3a6; overflow: hidden; }
+.lm-level__bar > span { display: block; height: 100%; background: #e9a400; }
+.lm-badges {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+	gap: 0.5rem;
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.lm-badges li {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 0.4rem 0.2rem;
+	border-radius: 8px;
+	background: #f1e6cc;
+	text-align: center;
+	font-size: 0.8rem;
+}
+.lm-badges li:not(.is-won) img { filter: grayscale(1); opacity: 0.45; }
+.lm-badges li.is-won { background: #ffe9a8; }
+.lm-badges small { font-size: 0.7rem; opacity: 0.8; }
