@@ -13,6 +13,7 @@
 	let { data, form }: { data: RegisterData; form: RegisterForm } = $props();
 	const t = useTranslator();
 	const hotel = $derived(data.site.hotelName);
+	const sent = $derived(form && 'sent' in form && form.sent ? form.message : null);
 	const errors = $derived<Record<string, string | undefined>>(form?.errors ?? {});
 	let gender = $state<'M' | 'F'>('M');
 	let look = $state('');
@@ -46,6 +47,8 @@
 
 		{#if data.registrationDisabled}
 			<p class="hb-notice hb-notice-bad">{t()('Registration is disabled.')}</p>
+		{:else if sent}
+			<p class="hb-notice hb-notice-ok" role="status">{sent}</p>
 		{:else}
 			<form
 				method="POST"
@@ -73,6 +76,7 @@
 					};
 				}}
 			>
+				{#if data.notice}<p class="hb-notice hb-notice-bad" role="alert">{data.notice}</p>{/if}
 				{#if errors.registration}<p class="hb-notice hb-notice-bad" role="alert">{errors.registration}</p>{/if}
 
 				{#if data.socialProviders.length > 0}

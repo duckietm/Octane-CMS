@@ -1,6 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { GAMES, gamesOn, topPlayers } from '#lib/server/games/index.ts';
-import { plateDropTables } from '#lib/server/games/plateDrop.ts';
+import { GAMES, fastFoodTables, gamesOn, lostMonkeyIslands, topPlayers } from '#lib/server/games/index.ts';
 import type { PageServerLoad } from './$types';
 
 /** The games (Theme settings → Games): every game with how many play it right now and its best player. */
@@ -11,7 +10,7 @@ export const load: PageServerLoad = async () => {
 		games: await Promise.all(
 			GAMES.map(async (game) => ({
 				...game,
-				open: game.key === 'plate-drop' ? plateDropTables.open() : 0,
+				open: game.key === 'fastfood' ? fastFoodTables.open() : lostMonkeyIslands.playing(),
 				best: (await topPlayers(game.key, 1))[0] ?? null
 			}))
 		)

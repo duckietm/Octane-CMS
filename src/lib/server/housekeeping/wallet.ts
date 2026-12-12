@@ -1,5 +1,6 @@
 import { db } from '../database';
 import { adjustCurrencyNow, RconInsufficientFundsError, rconReachable } from '../rcon';
+import { loginUnderway } from '../client';
 
 /**
  * A player's hotel currencies for staff: credits plus every currency type the emulator knows (seasonal.types),
@@ -74,10 +75,11 @@ export const changeCurrency = async (userId: number, type: number, amount: numbe
 	await db()
 		.transaction()
 		.execute(async (trx) => {
-			const user = await trx.selectFrom('users').select(['online', 'credits']).where('id', '=', userId).forUpdate().executeTakeFirst();
+			const user = await trx.selectFrom('users').select(['online', 'credits', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirst();
 
 			if (!user) throw new WalletError('Player not found');
 			if (user.online !== '0') throw new WalletError('The player is in the hotel and the emulator cannot be reached; try again when they are offline.');
+			if (await loginUnderway(trx, userId, user.auth_ticket ?? '')) throw new WalletError('The player is entering the hotel right now and the emulator cannot be reached; try again in a minute.');
 
 			if (type === -1) {
 				if (user.credits + amount < 0) throw new WalletError('The player does not have that much to take.');

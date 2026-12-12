@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
-const row = { id: 7, username: 'Player', password: 'hash', two_factor_secret: null, two_factor_confirmed_at: null, ip_current: '10.0.0.5', ip_register: '10.0.0.9' };
+/** The mocked database answers every lookup with this row: the player, and their count of wrong passwords. */
+const row = { id: 7, username: 'Player', password: 'hash', two_factor_secret: null, two_factor_confirmed_at: null, ip_current: '10.0.0.5', ip_register: '10.0.0.9', failures: 0, window_start: 0 };
 const chain = (): unknown => new Proxy(() => undefined, { get: (_t, name) => (name === 'executeTakeFirst' ? async () => row : name === 'execute' ? async () => [] : name === 'then' ? undefined : () => chain()) });
 
 vi.mock('../database', () => ({ db: () => chain(), now: () => Math.floor(Date.now() / 1000) }));
@@ -31,7 +32,24 @@ const lockOut = () => {
 };
 
 describe('the wait after many wrong passwords on one account', () => {
-	beforeEach(() => resetLimits());
+	beforeEach(() => {
+		resetLimits();
+		row.failures = 0;
+		row.window_start = 0;
+	});
+
+	it('holds when the count in memory was pushed out (a flood of made-up names), as the database keeps it', async () => {
+		row.failures = 30;
+		row.window_start = Math.floor(Date.now() / 1000) - 60;
+		expect(await login(visitor('203.0.113.1').event, 'Player', 'right')).toMatchObject({ ok: false, status: 429 });
+		expect(await login(visitor('10.0.0.5').event, 'Player', 'right')).toMatchObject({ ok: true });
+	});
+
+	it('ends with the window', async () => {
+		row.failures = 30;
+		row.window_start = Math.floor(Date.now() / 1000) - 16 * 60;
+		expect(await login(visitor('203.0.113.1').event, 'Player', 'right')).toMatchObject({ ok: true });
+	});
 
 	it('stops a stranger, even with the right password', async () => {
 		lockOut();

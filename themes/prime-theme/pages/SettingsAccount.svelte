@@ -87,6 +87,7 @@
 		<form method="POST" action="?/preferences" class="hp-identity-card" use:enhance={keep}>
 			<div class="hp-identity-card__head"><div><span>{t('In the hotel')}</span><h2>{t('Preferences')}</h2><p>{t('Decide who may reach you in the hotel.')}</p></div></div>
 			{#if success('preferences')}<Alert icon="✓">{success('preferences')}</Alert>{/if}
+			{#if errors.preferences}<Alert variant="danger" icon="!">{errors.preferences}</Alert>{/if}
 			<div class="hp-toggle-list">
 				{#each Object.entries(account.preferences) as [name, on] (name)}
 					<label><span><strong>{preferenceTexts[name]?.[0] ?? name}</strong><small>{preferenceTexts[name]?.[1] ?? ''}</small></span><span class="hp-switch"><input type="checkbox" {name} checked={on === true} /><i></i></span></label>

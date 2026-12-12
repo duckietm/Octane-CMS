@@ -2,6 +2,7 @@ import { containsFilteredWord } from './auth/registration';
 import { memo } from './memo';
 import { db } from './database';
 import { settings } from './settings';
+import { shownOnline } from './hiddenOnline';
 
 /**
  * Player tags (words a player picks to describe themselves): popular tags, finding players with a tag, and the tag
@@ -87,7 +88,7 @@ export const playersWithTag = async (value: string, page: number, perPage = 24) 
 		.offset((current - 1) * perPage)
 		.execute();
 
-	return { tag, users: rows.map((row) => ({ username: row.username, look: row.look, motto: row.motto, online: row.online === '1' })), total, page: current, pages };
+	return { tag, users: rows.map((row) => ({ username: row.username, look: row.look, motto: row.motto, online: shownOnline(row.username, row.online) })), total, page: current, pages };
 };
 
 export interface TagFight {

@@ -194,10 +194,12 @@ export type EventsData = LayoutData & Loaded<typeof eventsLoad>;
 export type BattlePassData = LayoutData & Loaded<typeof battlePassLoad>;
 
 import type { load as gamesLoad } from '../routes/(site)/games/+page.server';
-import type { load as plateDropLoad } from '../routes/(site)/games/plate-drop/+page.server';
+import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page.server';
+import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
-export type PlateDropData = LayoutData & Loaded<typeof plateDropLoad>;
+export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
+export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
 

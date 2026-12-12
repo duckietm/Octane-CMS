@@ -15,6 +15,9 @@ import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { avatarImageResponse } from '#lib/server/imager/response.ts';
 import { isPrivateHost } from '#lib/privateHost.ts';
 import { startReminderTimer } from '#lib/server/eventReminders.ts';
+import { startTicketTimer } from '#lib/server/client.ts';
+import { crossSiteForbidden } from '#lib/server/csrf.ts';
+import { loadHiddenOnline } from '#lib/server/hiddenOnline.ts';
 
 
 /** Says at startup when an image folder is wrong, instead of every image quietly 404ing. */
@@ -34,6 +37,8 @@ export const init: ServerInit = async () => {
 
 	// "Remind me" on the event calendar: an alert in the game when the event starts.
 	startReminderTimer();
+	// Game login tickets stop working once used or after SSO_TICKET_MINUTES.
+	startTicketTimer();
 };
 
 const securityHeaders: Record<string, string> = {
@@ -92,6 +97,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
 	const routePath = decodedPath(pathname);
 	if (routePath === null) return new Response('Bad request', { status: 400 });
+
+	// Forms from other sites are refused here, not by SvelteKit (it can only trust Apple for the whole site): see csrf.ts.
+	if (crossSiteForbidden(event.request, event.url, routePath)) {
+		const message = `Cross-site ${event.request.method} form submissions are forbidden`;
+		return event.request.headers.get('accept') === 'application/json' ? Response.json({ message }, { status: 403 }) : new Response(message, { status: 403 });
+	}
 
 	// Behind a proxy (traefik, nginx) every request seems to come from the proxy unless the site reads the visitor's
 	// address from the proxy's header: then limits would count everyone as one visitor.
@@ -221,6 +232,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 		}
 	}
+
+	// Pages show players who hide their online status as offline (kept fresh here, read at most every 15 s).
+	await loadHiddenOnline();
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%lang%', event.locals.locale)

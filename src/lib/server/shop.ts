@@ -4,6 +4,7 @@ import type { Database } from './db/schema';
 import { env } from './env';
 import { dispatchCommand, rconReachable, sendCommand } from './rcon';
 import { hit } from './ratelimit';
+import { loginUnderway } from './client';
 
 /**
  * The shop, as AtomCMS' PurchaseShopPackage / FulfillPackage / RedeemVoucher: packages bought with the website
@@ -219,13 +220,19 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 		if (gift && !hit(`gift-kick:${receiver.id}`, 3, 10 * 60_000)) throw new ShopError('Please logout before purchasing a package');
 	}
 
+	// A player who is logging in is refused before anyone is disconnected (checked again, locked, below).
+	const ticket = (await db().selectFrom('users').select('auth_ticket').where('id', '=', receiver.id).executeTakeFirst())?.auth_ticket ?? '';
+	if (receiver.online === '0' && (await loginUnderway(db(), receiver.id, ticket))) {
+		throw new ShopError(gift ? 'The recipient is entering the hotel right now. Try again in a minute.' : 'You are entering the hotel right now. Leave the hotel and try again in a minute.');
+	}
+
 	await takeOffline(receiver, disconnectMessage);
 
 	return db()
 		.transaction()
 		.execute(async (trx) => {
 			const ids = [...new Set([buyer.id, receiver.id])].sort((a, b) => a - b);
-			const locked = await trx.selectFrom('users').select(['id', 'username', 'rank', 'online', 'website_balance']).where('id', 'in', ids).orderBy('id').forUpdate().execute();
+			const locked = await trx.selectFrom('users').select(['id', 'username', 'rank', 'online', 'website_balance', 'auth_ticket']).where('id', 'in', ids).orderBy('id').forUpdate().execute();
 			const lockedBuyer = locked.find((row) => row.id === buyer.id);
 			const lockedReceiver = locked.find((row) => row.id === receiver.id);
 			const pack = await trx
@@ -239,6 +246,10 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 			if (!pack || Number(pack.open) !== 1) throw new ShopError('This package is no longer available');
 			if (gift && pack.is_giftable !== 1) throw new ShopError('This package is not giftable');
 			if (lockedReceiver.online !== '0') throw new ShopError('Please logout before purchasing a package');
+			// Credits and a rank are written on the player's row: one logging in right now would have them written over.
+			if (await loginUnderway(trx, lockedReceiver.id, lockedReceiver.auth_ticket ?? '')) {
+				throw new ShopError(gift ? 'The recipient is entering the hotel right now. Try again in a minute.' : 'You are entering the hotel right now. Leave the hotel and try again in a minute.');
+			}
 			if (pack.min_rank && lockedReceiver.rank < pack.min_rank) throw new ShopError(gift ? "The recipient's rank is too low to receive this package" : 'Your rank is too low to purchase this package');
 			if (pack.max_rank && lockedReceiver.rank > pack.max_rank) throw new ShopError(gift ? "The recipient's rank is too high to receive this package" : 'Your rank is too high to purchase this package');
 

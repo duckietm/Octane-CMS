@@ -49,7 +49,11 @@
 					{#each settings as setting (setting.key)}
 						<div class="hk-settings-row">
 							<label for={`e-${setting.key}`}><span class="hk-settings-key">{setting.key}</span>{#if setting.comment}<span class="hk-help block">{setting.comment}</span>{/if}</label>
-							<input id={`e-${setting.key}`} name={`value:${setting.key}`} value={setting.value} maxlength="512" class="hk-input hk-mono" />
+							{#if setting.locked}
+								<input id={`e-${setting.key}`} value={setting.value} readonly disabled title={t()('Only the owner can change this setting.')} class="hk-input hk-mono opacity-60" />
+							{:else}
+								<input id={`e-${setting.key}`} name={`value:${setting.key}`} value={setting.value} maxlength="512" class="hk-input hk-mono" />
+							{/if}
 						</div>
 					{/each}
 				</details>

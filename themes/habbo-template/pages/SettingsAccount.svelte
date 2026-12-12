@@ -78,7 +78,7 @@
 
 	<SettingsBox title={t()('Preferences')}>
 		<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="hb-set-form">
-			<Notice success={success('preferences')} />
+			<Notice success={success('preferences')} error={errors.preferences} />
 			<div class="hb-set-checks">
 				{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
 					<label class="hb-set-check"><input type="checkbox" {name} {checked} /> <span>{t()(preferenceLabels[name] ?? name)}</span></label>

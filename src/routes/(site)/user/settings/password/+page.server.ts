@@ -28,7 +28,9 @@ export const actions: Actions = {
 		await db().updateTable('users').set({ password: await hashPassword(password) }).where('id', '=', user.id).execute();
 		// Every other device is signed out; this one stays.
 		await endOtherSessions(user.id, event.locals.sessionId ?? undefined);
+		// Someone who knew the old password may have connected a sign-in of their own: that would let them back in.
+		await db().deleteFrom('website_social_logins').where('user_id', '=', user.id).execute();
 
-		return { success: t('Your password has been changed!') };
+		return { success: t('Your password has been changed! Connected sign-ins (Google, Discord, ...) were removed: connect yours again in the account settings.') };
 	}
 };

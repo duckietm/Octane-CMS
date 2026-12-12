@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { dirname, posix, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { buildId, cacheBust } from './tools/cacheBust.ts';
 import { activeTheme, themeResolver, themeStatic } from './tools/theme.ts';
 
 /**
@@ -70,14 +71,18 @@ const contentSecurityPolicy = (dev: boolean): NonNullable<Parameters<typeof svel
 	};
 };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
 	const root = process.cwd();
 	// THEME may sit in .env too; the build picks the theme, so switching themes means building again.
 	const theme = activeTheme(root, process.env.THEME ?? loadEnv(mode, root, '').THEME);
+	// Each build's cache number, added to every static file address (?v=...): after a deploy Cloudflare and the
+	// browsers fetch the new files instead of serving yesterday's. BUILD_ID (e.g. a git commit) may set it.
+	const building = command === 'build';
+	const build = buildId(process.env.BUILD_ID ?? loadEnv(mode, root, '').BUILD_ID);
 
 	return {
-		plugins: [imagerWorker(root), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['https://appleid.apple.com'] }, csp: contentSecurityPolicy(mode === 'development') })],
-		define: { __OCTANE_CMS_THEME__: JSON.stringify(theme) },
+		plugins: [imagerWorker(root), cacheBust(root, build), themeStatic(root), themeResolver(root, theme), tailwindcss(), sveltekit({ adapter: adapter({ out: 'build' }), csrf: { trustedOrigins: ['*'] }, csp: contentSecurityPolicy(mode === 'development'), version: { name: build } })],
+		define: { __OCTANE_CMS_THEME__: JSON.stringify(theme), ...(building ? { __OCTANE_BUILD__: JSON.stringify(build) } : {}) },
 		test: {
 			include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],
 			environment: 'node'

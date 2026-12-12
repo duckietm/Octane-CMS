@@ -24,23 +24,71 @@ export const onlineFriends = async (userId: number, limit = 10): Promise<OnlineF
 	return rows.map((row) => ({ username: row.username, look: row.look, motto: row.motto, lastOnline: row.last_online }));
 };
 
+/**
+ * Counts this player's waiting referrals whose new player has now spent referral_min_online_minutes in the hotel
+ * (the emulator's users_settings.online_time; without it, having logged in to the hotel once). Each is counted
+ * once (a conditional update), also with two requests at the same time.
+ */
+export const countReferrals = async (referrerId: number): Promise<void> => {
+	const minutes = Number((await settings()).get('referral_min_online_minutes')) || 0;
+	const waiting = db().selectFrom('referrals as r').innerJoin('users as u', 'u.id', 'r.referred_user_id').select('r.id').where('r.user_id', '=', referrerId).where('r.counted', '=', 0);
+	const ready = await (minutes <= 0
+		? waiting.execute()
+		: waiting
+				.innerJoin('users_settings as s', 's.user_id', 'r.referred_user_id')
+				.where('s.online_time', '>=', minutes * 60)
+				.execute()
+				.catch(() => waiting.where('u.last_online', '>', 0).execute())
+	).catch(() => []);
+
+	for (const { id } of ready) {
+		await db()
+			.transaction()
+			.execute(async (trx) => {
+				const taken = await trx.updateTable('referrals').set({ counted: 1, updated_at: new Date() }).where('id', '=', id).where('counted', '=', 0).executeTakeFirst();
+				if (Number(taken.numUpdatedRows) !== 1) return;
+				const stamp = new Date();
+				const updated = await trx
+					.updateTable('user_referrals')
+					.set((eb) => ({ referrals_total: eb('referrals_total', '+', 1), updated_at: stamp }))
+					.where('user_id', '=', referrerId)
+					.executeTakeFirst();
+				if (Number(updated.numUpdatedRows) === 0) await trx.insertInto('user_referrals').values({ user_id: referrerId, referrals_total: 1, created_at: stamp, updated_at: stamp }).execute();
+			});
+	}
+};
+
 export interface ReferralStatus {
 	code: string;
 	total: number;
+	/** Referred players who have not played long enough yet. */
+	pending: number;
+	/** The minutes they must play. */
+	minutes: number;
 	needed: number;
 	reward: number;
 }
 
 export const referralStatus = async (userId: number): Promise<ReferralStatus> => {
-	const [user, referrals, values] = await Promise.all([
+	await countReferrals(userId).catch((error) => console.error('[referrals] counting failed:', (error as Error).message));
+	const [user, referrals, values, pending] = await Promise.all([
 		db().selectFrom('users').select('referral_code').where('id', '=', userId).executeTakeFirst(),
 		db().selectFrom('user_referrals').select('referrals_total').where('user_id', '=', userId).executeTakeFirst(),
-		settings()
+		settings(),
+		db()
+			.selectFrom('referrals')
+			.select((eb) => eb.fn.countAll<number>().as('n'))
+			.where('user_id', '=', userId)
+			.where('counted', '=', 0)
+			.executeTakeFirst()
+			.catch(() => undefined)
 	]);
 
 	return {
 		code: user?.referral_code ?? '',
 		total: Number(referrals?.referrals_total ?? 0),
+		pending: Number(pending?.n ?? 0),
+		minutes: Number(values.get('referral_min_online_minutes')) || 0,
 		needed: Number(values.get('referrals_needed')) || 0,
 		reward: Number(values.get('referral_reward_amount')) || 0
 	};
@@ -59,6 +107,7 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 
 	if (needed < 1 || reward < 1) return 'not-enough';
 
+	await countReferrals(userId);
 	const { giveCurrency, CurrencyGrantError } = await import('./currency');
 	const { RconOutcomeUnknownError } = await import('./rcon');
 

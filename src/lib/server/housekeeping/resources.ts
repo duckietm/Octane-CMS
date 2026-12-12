@@ -61,6 +61,12 @@ export interface Resource {
 	generator?: { field: string; make: () => string; max: number };
 	/** A "duplicate" button on the list: a copy of the row is made and opened for editing. */
 	duplicable?: boolean;
+	/**
+	 * Its rows hand out currency, badges or shop balance (shop items, packages, vouchers, battle pass rewards):
+	 * adding or changing one also needs housekeeping_currencies (or the top rank), the same rule as giving currency
+	 * on a player's page, so a staff member cannot make a free package or a voucher for themselves.
+	 */
+	valuable?: boolean;
 }
 
 const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
@@ -341,6 +347,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'items',
 		section: 'shop',
+		valuable: true,
 		table: 'website_shop_items',
 		title: 'Shop items',
 		singular: 'shop item',
@@ -362,6 +369,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'packages',
 		section: 'shop',
+		valuable: true,
 		table: 'website_shop_packages',
 		title: 'Shop packages',
 		singular: 'shop package',
@@ -387,6 +395,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'package-items',
 		section: 'shop',
+		valuable: true,
 		table: 'website_shop_package_items',
 		title: 'Package contents',
 		singular: 'package content',
@@ -402,6 +411,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'vouchers',
 		section: 'shop',
+		valuable: true,
 		table: 'website_shop_vouchers',
 		title: 'Shop vouchers',
 		singular: 'shop voucher',
@@ -499,6 +509,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'rewards',
 		section: 'battlepass',
+		valuable: true,
 		table: 'octane_cms_bp_rewards',
 		title: 'Rewards',
 		singular: 'reward',
@@ -525,6 +536,7 @@ export const RESOURCES: Resource[] = [
 	{
 		key: 'prizes',
 		section: 'battlepass',
+		valuable: true,
 		table: 'octane_cms_bp_prizes',
 		title: 'Top player prizes',
 		singular: 'top player prize',

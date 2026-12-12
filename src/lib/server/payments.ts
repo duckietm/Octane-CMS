@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { activeAccountBan } from './bans';
+import { withWallets } from './currency';
 import { db } from './database';
 import { env } from './env';
 import { adjustCurrencyNow, alertUser, RconError, RconInsufficientFundsError, RconOutcomeUnknownError, RconUnreachableError, rconReachable, type CurrencyType } from './rcon';
@@ -116,29 +117,8 @@ export const wallet = async (userId: number, translate: (text: string) => string
 };
 
 /** Holds both wallet locks (in id order, so two crossing payments cannot deadlock) while `work` runs. */
-const whileLocked = async <T>(ids: number[], work: () => Promise<T>): Promise<T> =>
-	db()
-		.connection()
-		.execute(async (connection) => {
-			const held: string[] = [];
-
-			try {
-				for (const id of [...ids].sort((a, b) => a - b)) {
-					const name = `octane_cms_wallet_${id}`;
-					const result = await sql<{ locked: number | null }>`SELECT GET_LOCK(${name}, 5) AS locked`.execute(connection);
-
-					if (Number(result.rows[0]?.locked) !== 1) {
-						throw new PaymentError('Another payment is still being made. Please try again in a moment.', 409);
-					}
-
-					held.push(name);
-				}
-
-				return await work();
-			} finally {
-				for (const name of held.reverse()) await sql`SELECT RELEASE_LOCK(${name})`.execute(connection);
-			}
-		});
+const whileLocked = <T>(ids: number[], work: () => Promise<T>): Promise<T> =>
+	withWallets(ids, work, () => new PaymentError('Another payment is still being made. Please try again in a moment.', 409));
 
 export interface PaymentResult {
 	amount: number;

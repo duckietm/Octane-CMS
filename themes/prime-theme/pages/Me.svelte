@@ -261,6 +261,7 @@
 					<b>{canClaim ? t('Your reward is ready') : t(':count more until the next reward', { count: remaining })}</b>
 					<div><i style:width={`${progress}%`}></i></div>
 				</div>
+				{#if referrals.pending > 0}<p class="hp-me2-referral__note"><small>{t(':count invited players still have to play :minutes minutes in the hotel before they count.', { count: referrals.pending, minutes: referrals.minutes })}</small></p>{/if}
 				<div class="hp-me2-referral__link">
 					<input id="hp-me2-referral-link" value={referrals.link} readonly aria-label={t('Referral link')} />
 					<button type="button" onclick={copy}>{copied ? t('Copied') : t('Copy link')}</button>

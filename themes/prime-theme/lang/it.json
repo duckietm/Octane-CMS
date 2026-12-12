@@ -781,5 +781,8 @@
     "shared": "ex aequo",
     "shared a new screenshot from the hotel.": "ha condiviso un nuovo screenshot dall'hotel.",
     "visitors in :room": "visitatori in :room",
-    "your@email.com": "tua@email.com"
+    "your@email.com": "tua@email.com",
+    ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count giocatori invitati devono ancora giocare :minutes minuti nell'hotel prima di essere contati.",
+    "Check your mail": "Controlla la tua email",
+    "Your account was not created.": "Il tuo account non è stato creato."
 }

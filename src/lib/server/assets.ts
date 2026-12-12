@@ -99,7 +99,9 @@ export const serveAsset = async (root: string, pathname: string, prefix = '/asse
 		const headers = {
 			'content-type': type,
 			// HTML (a game client's index.html) must not be cached: it changes with each client update.
-			'cache-control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400',
+			// A file asked for with the build's cache number (?v=...) never changes under that address: the next build
+			// asks for a new one, so the browser and Cloudflare may keep it for a year.
+			'cache-control': type.startsWith('text/html') ? 'no-cache' : request && new URL(request.url).searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
 			etag,
 			'last-modified': lastModified,
 			'x-content-type-options': 'nosniff'

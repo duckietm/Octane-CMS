@@ -2,15 +2,22 @@ import { sql } from 'kysely';
 import { db } from '../database';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
-import { plateDropTables } from './plateDrop';
+import { FastFoodTables } from './fastFood';
+import { LostMonkeyIslands } from './lostMonkey';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
 	{
-		key: 'plate-drop',
-		name: 'Plate Drop',
-		players: '2-4',
-		text: 'Drop your dishes from the sky and open the parachute at the very last moment. The first to serve them all wins.'
+		key: 'fastfood',
+		name: 'Fast Food',
+		players: '2-3',
+		text: 'The diners are starving! Drop their plates from up high and open the parachute as late as you dare: too late and the food is lost. The first to serve all their plates wins.'
+	},
+	{
+		key: 'lostmonkey',
+		name: 'Lost Monkey',
+		players: '1',
+		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home."
 	}
 ] as const;
 
@@ -19,10 +26,34 @@ export type GameKey = (typeof GAMES)[number]['key'];
 /** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
 export const gamesOn = async (): Promise<boolean> => (await themeValues())[themeName]?.games === '1';
 
+/**
+ * The games a day that count in a player's scores, per game: far more than anyone plays for fun, so a script that
+ * plays all day (or two accounts that let each other win) can not climb the scores without end. The games beyond
+ * still play, and the island's coins have their own daily limit.
+ */
+export const DAILY_SCORED = 30;
+const scoredToday = new Map<string, number>();
+let scoredDay = 0;
+
+/** Whether this game of this player still counts today (and counts it). */
+export const countsToday = (game: GameKey, userId: number, now = Date.now()): boolean => {
+	const day = Math.floor(now / 86_400_000);
+	if (day !== scoredDay) {
+		scoredDay = day;
+		scoredToday.clear();
+	}
+	const key = `${game}:${userId}`;
+	const count = scoredToday.get(key) ?? 0;
+	if (count >= DAILY_SCORED) return false;
+	scoredToday.set(key, count + 1);
+	return true;
+};
+
 /** Counts a finished game for its human players: one more played, a win for the winner, their points. */
-export const recordResult = async (game: GameKey, winner: number, players: { id: number; points: number }[]): Promise<void> => {
-	for (const player of players.filter((each) => each.id > 0)) {
-		const won = player.id === winner ? 1 : 0;
+export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<void> => {
+	const winners = Array.isArray(winner) ? winner : [winner];
+	for (const player of players.filter((each) => each.id > 0 && countsToday(game, each.id))) {
+		const won = winners.includes(player.id) ? 1 : 0;
 		await sql`INSERT INTO octane_cms_game_scores (game, user_id, played, wins, points) VALUES (${game}, ${player.id}, 1, ${won}, ${player.points})
 			ON DUPLICATE KEY UPDATE played = played + 1, wins = wins + ${won}, points = points + ${player.points}`.execute(db());
 	}
@@ -41,9 +72,21 @@ export const ownScore = async (game: GameKey, userId: number) => {
 	return { played: Number(row?.played ?? 0), wins: Number(row?.wins ?? 0), points: Number(row?.points ?? 0) };
 };
 
-// A game played to the end is counted; a failure to write it never disturbs the table.
-plateDropTables.onFinish = (result) => {
-	void recordResult('plate-drop', result.winner, result.players.map((player) => ({ id: player.id, points: player.served }))).catch((cause) => console.error('[games] could not save a Plate Drop result:', (cause as Error).message));
-};
+/** The Fast Food games of this server; a game played to the end is counted (its stars are the points). */
+export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
+	const winners = result.players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
+});
 
-export { plateDropTables };
+/** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */
+export const lostMonkeyIslands = new LostMonkeyIslands(
+	{
+		load: async (userId) => (await db().selectFrom('octane_cms_lostmonkey_islands').select('state').where('user_id', '=', userId).executeTakeFirst())?.state ?? null,
+		save: async (userId, state) => {
+			await sql`INSERT INTO octane_cms_lostmonkey_islands (user_id, state) VALUES (${userId}, ${state}) ON DUPLICATE KEY UPDATE state = VALUES(state)`.execute(db());
+		}
+	},
+	(score) => {
+		void recordResult('lostmonkey', score.won ? score.userId : [], [{ id: score.userId, points: score.score }]).catch((cause) => console.error('[games] could not save a Lost Monkey score:', (cause as Error).message));
+	}
+);

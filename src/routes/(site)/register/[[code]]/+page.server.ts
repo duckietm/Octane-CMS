@@ -14,13 +14,29 @@ import { captchaConfig, verifyCaptchas } from '#lib/server/captcha.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
+import { startRegistration } from '#lib/server/auth/pendingRegistration.ts';
+import { mailConfigured } from '#lib/server/mail.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { playerHome } from '#lib/server/themeSettings.ts';
 
-export const load: PageServerLoad = async ({ locals, params }) => {
+/** Why a confirmation link did not make the account (/register?confirm=...), as a text for the page. */
+const CONFIRM_NOTICES: Record<string, string> = {
+	expired: 'This link has expired or was already used. Sign up again to get a new one.',
+	username: 'Someone took that name before you confirmed. Sign up again with another name.',
+	mail: 'This mail address already has an account. Log in, or reset your password.',
+	limit: 'You have reached the max amount of allowed account',
+	beta: 'The beta code is invalid.',
+	disabled: 'Registration is disabled.',
+	busy: 'The hotel is busy, please try again.'
+};
+
+export const load: PageServerLoad = async ({ locals, params, url }) => {
 	if (locals.user) redirect(303, playerHome());
 
+	const notice = CONFIRM_NOTICES[url.searchParams.get('confirm') ?? ''];
+
 	return {
+		notice: notice ? translate(locals.locale, notice) : null,
 		referralCode: (params.code ?? '').slice(0, 255),
 		looks: REGISTRATION_LOOKS,
 		requiresBetaCode: (await setting('requires_beta_code')) === '1',
@@ -74,6 +90,32 @@ export const actions: Actions = {
 
 		if (!(await verifyCaptchas(form, ip))) {
 			return failed(422, { captcha: 'The captcha was not completed. Please try again.' });
+		}
+
+		// With mail set up, the account is made when the link in the mail is opened; the answer is the same whether
+		// the address is free or already has an account (see pendingRegistration.ts).
+		if (mailConfigured()) {
+			try {
+				await startRegistration(input, await hashPassword(input.password), ip, {
+					confirm: {
+						subject: t('Confirm your account'),
+						heading: t('Welcome to :hotel!', { hotel: await setting('hotel_name', 'the hotel') }),
+						body: t('Click the link to confirm your mail address and create your account. The link works for 24 hours.'),
+						button: t('Create my account')
+					},
+					taken: {
+						subject: t('Someone tried to sign up with your mail address'),
+						heading: t('You already have an account'),
+						body: t('Someone tried to create an account with this mail address, but it already has one. Was it you? Log in, or reset your password here. Was it not you? Then you can ignore this mail.'),
+						button: t('Reset Password')
+					}
+				});
+			} catch (error) {
+				if (error instanceof RegistrationError) return failed(422, error.errors);
+				throw error;
+			}
+
+			return { sent: true as const, message: t('Check your mail: we sent a link to :mail to finish creating your account.', { mail: input.mail }) };
 		}
 
 		let userId: number;

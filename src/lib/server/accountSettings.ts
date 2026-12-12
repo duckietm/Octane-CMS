@@ -3,6 +3,7 @@ import { LIMITS, containsFilteredWord, phpRegex } from './auth/registration';
 import { checkPassword } from './auth/password';
 import { dispatchCommand, rconReachable } from './rcon';
 import { setting } from './settings';
+import { loginUnderway } from './client';
 
 /**
  * Account settings as AtomCMS' UpdateAccountSettings: mail, motto and (when the emulator granted a rename)
@@ -91,22 +92,29 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 
 	if (!connected && current.online !== '0') return { account: 'You must be offline to change your account settings' };
 
-	if (renaming) {
-		const settings = await db().selectFrom('users_settings').select('can_change_name').where('user_id', '=', userId).executeTakeFirst();
-
-		if (settings?.can_change_name !== '1') return { username: 'You are not allowed to change your username' };
-	}
-
-	await db()
+	const refused = await db()
 		.transaction()
-		.execute(async (trx) => {
-			await trx.updateTable('users').set({ mail: input.mail, motto: input.motto }).where('id', '=', userId).execute();
+		.execute(async (trx): Promise<AccountErrors | null> => {
+			// Locked: no game ticket (so no login) can start while this is saved. The emulator reads the player's row
+			// when they log in and writes it back later: a change made in between would be lost.
+			const row = await trx.selectFrom('users').select(['online', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirstOrThrow();
+			if (row.online === '0' && (await loginUnderway(trx, userId, row.auth_ticket ?? ''))) return { account: 'You are entering the hotel right now. Leave the hotel and try again in a minute.' };
+			if (!connected && row.online !== '0') return { account: 'You must be offline to change your account settings' };
 
 			if (renaming && input.username !== null) {
+				// The emulator keeps the name of a player in the hotel in memory.
+				if (row.online !== '0') return { username: 'You must be offline to change your username' };
+				// Used up here, once: two saves at the same time cannot both rename.
+				const allowed = await trx.updateTable('users_settings').set({ can_change_name: '0' }).where('user_id', '=', userId).where('can_change_name', '=', '1').executeTakeFirst();
+				if (Number(allowed.numUpdatedRows) !== 1) return { username: 'You are not allowed to change your username' };
 				await trx.updateTable('users').set({ username: input.username }).where('id', '=', userId).execute();
-				await trx.updateTable('users_settings').set({ can_change_name: '0' }).where('user_id', '=', userId).execute();
 			}
+
+			await trx.updateTable('users').set({ mail: input.mail, motto: input.motto }).where('id', '=', userId).execute();
+			return null;
 		});
+
+	if (refused) return refused;
 
 	if (connected && input.motto !== current.motto) {
 		await dispatchCommand('setmotto', { user_id: userId, motto: input.motto });
@@ -115,7 +123,11 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 	return {};
 };
 
-export const updatePreferences = async (userId: number, preferences: Preferences): Promise<void> => {
+/**
+ * Saves the preferences; only while offline: the emulator keeps a player's settings in memory while they are in the
+ * hotel and writes them back when they leave, over what was saved here.
+ */
+export const updatePreferences = async (userId: number, preferences: Preferences): Promise<'online' | 'entering' | null> => {
 	const values = Object.fromEntries(
 		Object.entries(PREFERENCES).map(([name, { column, inverted }]) => {
 			const on = preferences[name as Preference];
@@ -123,23 +135,37 @@ export const updatePreferences = async (userId: number, preferences: Preferences
 		})
 	);
 
-	const updated = await db().updateTable('users_settings').set(values).where('user_id', '=', userId).executeTakeFirst();
+	return db()
+		.transaction()
+		.execute(async (trx) => {
+			const row = await trx.selectFrom('users').select(['online', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirstOrThrow();
+			if (row.online !== '0') return 'online';
+			if (await loginUnderway(trx, userId, row.auth_ticket ?? '')) return 'entering';
 
-	if (Number(updated.numUpdatedRows) === 0 && !(await db().selectFrom('users_settings').select('user_id').where('user_id', '=', userId).executeTakeFirst())) {
-		await db().insertInto('users_settings').values({ user_id: userId, can_change_name: '0', ...values } as never).execute();
-	}
+			const updated = await trx.updateTable('users_settings').set(values).where('user_id', '=', userId).executeTakeFirst();
+
+			if (Number(updated.numUpdatedRows) === 0 && !(await trx.selectFrom('users_settings').select('user_id').where('user_id', '=', userId).executeTakeFirst())) {
+				await trx.insertInto('users_settings').values({ user_id: userId, can_change_name: '0', ...values } as never).execute();
+			}
+			return null;
+		});
 };
 
 /** Removes every friendship, both directions; only while offline (the emulator keeps friends in memory). */
-export const removeAllFriends = async (userId: number): Promise<number | 'online'> => {
-	const user = await db().selectFrom('users').select('online').where('id', '=', userId).executeTakeFirstOrThrow();
+export const removeAllFriends = async (userId: number): Promise<number | 'online' | 'entering'> =>
+	db()
+		.transaction()
+		.execute(async (trx) => {
+			const user = await trx.selectFrom('users').select(['online', 'auth_ticket']).where('id', '=', userId).forUpdate().executeTakeFirstOrThrow();
 
-	if (user.online !== '0') return 'online';
+			if (user.online !== '0') return 'online';
+			// A player logging in right now gets the friends list from before (checked under the lock, see loginUnderway).
+			if (await loginUnderway(trx, userId, user.auth_ticket ?? '')) return 'entering';
 
-	const result = await db()
-		.deleteFrom('messenger_friendships')
-		.where((eb) => eb.or([eb('user_one_id', '=', userId), eb('user_two_id', '=', userId)]))
-		.executeTakeFirst();
+			const result = await trx
+				.deleteFrom('messenger_friendships')
+				.where((eb) => eb.or([eb('user_one_id', '=', userId), eb('user_two_id', '=', userId)]))
+				.executeTakeFirst();
 
-	return Math.floor(Number(result.numDeletedRows) / 2);
-};
+			return Math.floor(Number(result.numDeletedRows) / 2);
+		});

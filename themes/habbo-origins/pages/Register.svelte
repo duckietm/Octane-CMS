@@ -20,6 +20,7 @@
 	const translate = useTranslator();
 	const t = $derived(translate());
 	const hotel = $derived(data.site.hotelName);
+	const sent = $derived(form && 'sent' in form && form.sent ? form.message : null);
 	const errors = $derived(form?.errors ?? {});
 	let gender = $state<'M' | 'F'>('M');
 	let look = $state('');
@@ -62,6 +63,10 @@
 		<Panel title={t('Create your account!')} heading="h1">
 			<p class="ho-notice ho-notice-error" role="alert">{t('Registration is disabled.')}</p>
 		</Panel>
+	{:else if sent}
+		<Panel title={t('Create your account!')} heading="h1">
+			<p class="ho-notice ho-notice-ok" role="status">{sent}</p>
+		</Panel>
 	{:else}
 		<form
 			method="POST"
@@ -84,6 +89,7 @@
 		>
 			<Panel title={t('Create your account!')} heading="h1">
 				<p class="ho-register-intro">{t('Create a free account, and be a part of a fun online world!')} {t('Already have an account?')} <a href="/login">{t('Log in')}</a></p>
+				{#if data.notice}<p class="ho-notice ho-notice-error" role="alert">{data.notice}</p>{/if}
 				{#if errors.registration}<p class="ho-notice ho-notice-error" role="alert">{errors.registration}</p>{/if}
 
 				{#if data.socialProviders.length > 0}
