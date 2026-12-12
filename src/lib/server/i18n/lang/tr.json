@@ -1790,13 +1790,5 @@
     "Two players to start: wait for a friend or add a robot.": "Başlamak için iki oyuncu: bir arkadaşını bekle ya da robot ekle.",
     "You": "Sen",
     "You win the round!": "Raundu sen kazandın!",
-    "← → swing · ↓ block · ↑ steady": "← → vur · ↓ blokla · ↑ denge",
-    "New badge!": "Yeni rozet!",
-    "New badges!": "Yeni rozetler!",
-    "Win matches to earn badges in the hotel.": "Düello kazan, otelde rozet kazan.",
-    ":wins / :n wins": ":wins / :n galibiyet",
-    "Splash Duel: first win": "Splash Duel: ilk galibiyet",
-    "Splash Duel: 10 wins": "Splash Duel: 10 galibiyet",
-    "Splash Duel: 50 wins": "Splash Duel: 50 galibiyet",
-    "Splash Duel: 100 wins": "Splash Duel: 100 galibiyet"
+    "← → swing · ↓ block · ↑ steady": "← → vur · ↓ blokla · ↑ denge"
 }

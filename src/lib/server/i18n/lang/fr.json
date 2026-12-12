@@ -1793,13 +1793,5 @@
     "Two players to start: wait for a friend or add a robot.": "Deux joueurs pour commencer : attendez un ami ou ajoutez un robot.",
     "You": "Vous",
     "You win the round!": "Vous gagnez la manche !",
-    "← → swing · ↓ block · ↑ steady": "← → frapper · ↓ bloquer · ↑ équilibre",
-    "New badge!": "Nouveau badge !",
-    "New badges!": "Nouveaux badges !",
-    "Win matches to earn badges in the hotel.": "Gagnez des duels pour obtenir des badges dans l'hôtel.",
-    ":wins / :n wins": ":wins / :n victoires",
-    "Splash Duel: first win": "Splash Duel : première victoire",
-    "Splash Duel: 10 wins": "Splash Duel : 10 victoires",
-    "Splash Duel: 50 wins": "Splash Duel : 50 victoires",
-    "Splash Duel: 100 wins": "Splash Duel : 100 victoires"
+    "← → swing · ↓ block · ↑ steady": "← → frapper · ↓ bloquer · ↑ équilibre"
 }

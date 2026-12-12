@@ -53,19 +53,6 @@ export const SPLASHDUEL = {
 	fall: 1
 } as const;
 
-/**
- * The hotel badges for matches won (the wins counted on the Games page): given in the hotel when a player reaches
- * them. Their pictures are in /assets/games/splashduel/badges, to copy into the hotel's badge folder.
- */
-export const SPLASHDUEL_BADGES: readonly { code: string; wins: number; name: string }[] = [
-	{ code: 'SPLASH1', wins: 1, name: 'Splash Duel: first win' },
-	{ code: 'SPLASH10', wins: 10, name: 'Splash Duel: 10 wins' },
-	{ code: 'SPLASH50', wins: 50, name: 'Splash Duel: 50 wins' },
-	{ code: 'SPLASH100', wins: 100, name: 'Splash Duel: 100 wins' }
-];
-
-export const splashDuelBadgeImage = (code: string): string => `/assets/games/splashduel/badges/${code}.gif`;
-
 // ---- what the server tells a player
 
 export type SplashDuelState = 'waiting' | 'countdown' | 'playing' | 'between' | 'finished';
@@ -127,8 +114,6 @@ export interface SplashDuelView {
 	userId: number;
 	game: SplashDuelGameView | null;
 	games: SplashDuelSummary[];
-	/** Badges just given in the hotel for the matches won (told once). */
-	badges?: string[];
 }
 
 export type SplashDuelAction = 'create' | 'robot' | 'join' | 'leave' | 'rules' | 'bot' | 'bot-remove' | 'start' | 'hit' | 'block' | 'steady';

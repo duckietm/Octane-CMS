@@ -454,8 +454,6 @@ export interface SplashDuelResult {
 export class SplashDuelTables {
 	private readonly matches = new Map<number, SplashDuelMatch>();
 	private readonly matchOf = new Map<number, number>();
-	/** The badges given to a player, to tell them the next time they ask. */
-	private readonly notices = new Map<number, string[]>();
 	private nextId = 1;
 
 	constructor(
@@ -463,13 +461,6 @@ export class SplashDuelTables {
 		/** Called once for every match that ends. */
 		public onFinish: (result: SplashDuelResult) => void = () => undefined
 	) {}
-
-	/** Badges given in the hotel: told to the player the next time they ask. */
-	notify(userId: number, badges: string[]): void {
-		if (!badges.length) return;
-		if (this.notices.size > 5000) this.notices.clear();
-		this.notices.set(userId, [...(this.notices.get(userId) ?? []), ...badges]);
-	}
 
 	/** The games waiting for a player, for the Games page. */
 	open(): number {
@@ -487,12 +478,8 @@ export class SplashDuelTables {
 			this.record(match);
 		}
 
-		const badges = this.notices.get(user.id);
-		this.notices.delete(user.id);
-
 		return {
 			userId: user.id,
-			...(badges ? { badges } : {}),
 			game: match ? match.show(user.id, now) : null,
 			// Only the games a player could join (a game against a robot is nobody else's business).
 			games: [...this.matches.values()].filter((each) => each.state === 'waiting' && !each.players.some((player) => player.bot)).map((each) => each.summary())

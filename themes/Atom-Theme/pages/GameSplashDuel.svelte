@@ -1,7 +1,6 @@
 <script lang="ts">
 	import '#lib/games/games.css';
 	import SplashDuel from '#lib/games/SplashDuel.svelte';
-	import { SPLASHDUEL_BADGES, splashDuelBadgeImage } from '#lib/games/splashDuel.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { SplashDuelData } from '#lib/theme.ts';
 
@@ -73,19 +72,4 @@
 			{#if data.score && data.score.played > 0}<p>{data.user?.username}: {t('Wins')} {data.score.wins} · {t('Played')} {data.score.played}</p>{/if}
 		</section>
 	</div>
-
-	<section class="gm-box">
-		<h2>🏅 {t('Badges')}</h2>
-		<p>{t('Win matches to earn badges in the hotel.')}</p>
-		<ul class="gm-badges">
-			{#each SPLASHDUEL_BADGES as badge (badge.code)}
-				{@const wins = data.score?.wins ?? 0}
-				<li class={[wins >= badge.wins && 'is-won']}>
-					<img src={splashDuelBadgeImage(badge.code)} alt="" width="40" height="40" loading="lazy" />
-					<strong>{t(badge.name)}</strong>
-					<small>{wins >= badge.wins ? t('Received') : t(':wins / :n wins', { wins, n: badge.wins })}</small>
-				</li>
-			{/each}
-		</ul>
-	</section>
 </div>
