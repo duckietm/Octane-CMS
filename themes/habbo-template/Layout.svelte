@@ -49,7 +49,9 @@
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
 					// Only while the battle pass is switched on (housekeeping: Theme settings).
 					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
-					...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item] : []),
+					...(gamesOn(data.themeSettings)
+						? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item, { href: '/games/highscores', label: 'Highscores', icon: 'trophy', match: '/games/highscores' } as Item]
+						: []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },

@@ -184,9 +184,11 @@
 						</a>
 					{/if}
 					{#if games}
-						<a href="/games" class={['nav-item dark:text-gray-200', path.startsWith('/games') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
-							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}
-						</a>
+						<Dropdown active={path.startsWith('/games')} uppercase>
+							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}{/snippet}
+							<NavLink href="/games">{t('Games')}</NavLink>
+							<NavLink href="/games/highscores">{t('Highscores')}</NavLink>
+						</Dropdown>
 					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}

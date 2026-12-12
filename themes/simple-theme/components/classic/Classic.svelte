@@ -33,7 +33,12 @@
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
 						{ href: '/draw-badge', label: 'Badge Drawer' },
 						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
-						...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games' }] : []),
+						...(gamesOn(data.themeSettings)
+							? [
+									{ href: '/games', label: 'Games' },
+									{ href: '/games/highscores', label: 'Highscores' }
+								]
+							: []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: []
