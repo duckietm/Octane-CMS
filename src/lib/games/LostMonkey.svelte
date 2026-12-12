@@ -57,7 +57,6 @@
 	const DECOR = [
 		{ name: 'parasol', x: 690, y: 960 },
 		{ name: 'chest', x: 930, y: 430 },
-		{ name: 'coconuts', x: 110, y: 720 },
 		{ name: 'totem', x: 640, y: 440 },
 		{ name: 'palm2', x: 40, y: 560 },
 		{ name: 'crates', x: 260, y: 470 }
