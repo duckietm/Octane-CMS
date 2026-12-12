@@ -1793,5 +1793,15 @@
     "Two players to start: wait for a friend or add a robot.": "Deux joueurs pour commencer : attendez un ami ou ajoutez un robot.",
     "You": "Vous",
     "You win the round!": "Vous gagnez la manche !",
-    "← → swing · ↓ block · ↑ steady": "← → frapper · ↓ bloquer · ↑ équilibre"
+    "← → swing · ↓ block · ↑ steady": "← → frapper · ↓ bloquer · ↑ équilibre",
+    "Highscores": "Meilleurs scores",
+    "The best players of every game: who wins the most?": "Les meilleurs joueurs de chaque jeu : qui gagne le plus ?",
+    "1 win": "1 victoire",
+    ":n wins": ":n victoires",
+    "Win rate": "Taux de victoire",
+    "Your place: #:rank of :total": "Votre place : #:rank sur :total",
+    "You have not played :game yet.": "Vous n'avez pas encore joué à :game.",
+    "All highscores": "Tous les meilleurs scores",
+    "Stars": "Étoiles",
+    "Rounds won": "Manches gagnées"
 }

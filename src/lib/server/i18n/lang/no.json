@@ -1790,5 +1790,15 @@
     "Two players to start: wait for a friend or add a robot.": "To spillere for å starte: vent på en venn eller legg til en robot.",
     "You": "Deg",
     "You win the round!": "Du vinner runden!",
-    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blokker · ↑ balanse"
+    "← → swing · ↓ block · ↑ steady": "← → slå · ↓ blokker · ↑ balanse",
+    "Highscores": "Toppliste",
+    "The best players of every game: who wins the most?": "De beste spillerne i hvert spill: hvem vinner mest?",
+    "1 win": "1 seier",
+    ":n wins": ":n seire",
+    "Win rate": "Seiersprosent",
+    "Your place: #:rank of :total": "Din plass: #:rank av :total",
+    "You have not played :game yet.": "Du har ikke spilt :game ennå.",
+    "All highscores": "Alle topplister",
+    "Stars": "Stjerner",
+    "Rounds won": "Vunne runder"
 }

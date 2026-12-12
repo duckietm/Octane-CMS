@@ -1790,5 +1790,15 @@
     "Two players to start: wait for a friend or add a robot.": "Başlamak için iki oyuncu: bir arkadaşını bekle ya da robot ekle.",
     "You": "Sen",
     "You win the round!": "Raundu sen kazandın!",
-    "← → swing · ↓ block · ↑ steady": "← → vur · ↓ blokla · ↑ denge"
+    "← → swing · ↓ block · ↑ steady": "← → vur · ↓ blokla · ↑ denge",
+    "Highscores": "En yüksek skorlar",
+    "The best players of every game: who wins the most?": "Her oyunun en iyi oyuncuları: en çok kim kazanıyor?",
+    "1 win": "1 galibiyet",
+    ":n wins": ":n galibiyet",
+    "Win rate": "Kazanma oranı",
+    "Your place: #:rank of :total": "Sıran: #:rank / :total",
+    "You have not played :game yet.": "Henüz :game oynamadın.",
+    "All highscores": "Tüm skorlar",
+    "Stars": "Yıldız",
+    "Rounds won": "Kazanılan raunt"
 }

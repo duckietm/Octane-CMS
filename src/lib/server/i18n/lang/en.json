@@ -1789,5 +1789,15 @@
     "Two players to start: wait for a friend or add a robot.": "Two players to start: wait for a friend or add a robot.",
     "You": "You",
     "You win the round!": "You win the round!",
-    "← → swing · ↓ block · ↑ steady": "← → swing · ↓ block · ↑ steady"
+    "← → swing · ↓ block · ↑ steady": "← → swing · ↓ block · ↑ steady",
+    "Highscores": "Highscores",
+    "The best players of every game: who wins the most?": "The best players of every game: who wins the most?",
+    "1 win": "1 win",
+    ":n wins": ":n wins",
+    "Win rate": "Win rate",
+    "Your place: #:rank of :total": "Your place: #:rank of :total",
+    "You have not played :game yet.": "You have not played :game yet.",
+    "All highscores": "All highscores",
+    "Stars": "Stars",
+    "Rounds won": "Rounds won"
 }

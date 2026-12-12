@@ -261,3 +261,203 @@
 	vertical-align: middle;
 	image-rendering: pixelated;
 }
+
+/* The highscores: a tab for each game, its banner, the podium, the table and your own place. */
+.gm-hs-tabs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 0.6rem;
+	margin-bottom: 1rem;
+}
+
+.gm-hs-tab {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.7rem 0.45rem 0.45rem;
+	border: 2px solid #1b2a44;
+	border-radius: 12px;
+	background: #f6f9fd;
+	box-shadow: 0 4px 0 rgb(0 0 0 / 0.25);
+	color: #16233a;
+	font-weight: 800;
+	text-decoration: none;
+}
+
+.gm-hs-tab:hover {
+	background: #e4ecf7;
+}
+
+.gm-hs-tab.is-on {
+	background: #ffcc33;
+	transform: translateY(2px);
+	box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+}
+
+.gm-hs-tab:focus-visible {
+	outline: 3px solid #ffb020;
+	outline-offset: 2px;
+}
+
+.gm-hs-tab__art {
+	flex: 0 0 3.2rem;
+	height: 2.4rem;
+	border-radius: 8px;
+	border: 2px solid #1b2a44;
+}
+
+.gm-hs-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.3rem 1rem;
+	min-height: 9rem;
+	margin: -1rem -1rem 1rem;
+	padding: 0.8rem 1rem;
+	border-bottom: 2px solid #1b2a44;
+	border-radius: 10px 10px 0 0;
+	color: #fff;
+	text-shadow: 0 2px 0 #10243d, 0 0 6px rgb(0 0 0 / 0.5);
+}
+
+.gm-hs-banner h2 {
+	margin: 0;
+	font-size: 1.6rem;
+	font-weight: 900;
+}
+
+.gm-hs-banner span {
+	font-weight: 700;
+}
+
+.gm-hs-empty {
+	padding: 1.5rem 0;
+	text-align: center;
+	font-weight: 700;
+}
+
+.gm-hs-podium {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: end;
+	gap: 0.5rem;
+	max-width: 34rem;
+	margin: 0 auto 1.2rem;
+	padding: 0;
+	list-style: none;
+}
+
+.gm-hs-podium li {
+	display: grid;
+	justify-items: center;
+	gap: 0.15rem;
+	min-width: 0;
+	text-align: center;
+}
+
+.gm-hs-podium a {
+	max-width: 100%;
+	overflow: hidden;
+	color: inherit;
+	font-weight: 800;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.gm-hs-podium small {
+	opacity: 0.75;
+}
+
+.gm-hs-podium__figure {
+	height: 6.5rem;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.gm-hs-podium__block {
+	display: grid;
+	place-items: center;
+	align-content: start;
+	width: 100%;
+	margin-top: 0.3rem;
+	padding-top: 0.4rem;
+	border: 2px solid #1b2a44;
+	border-radius: 10px 10px 0 0;
+	color: #16233a;
+	font-size: 1.4rem;
+	font-weight: 900;
+	line-height: 1.1;
+}
+
+.gm-hs-podium__block b {
+	font-size: 1.6rem;
+}
+
+.is-place1 .gm-hs-podium__block {
+	height: 6.5rem;
+	background: linear-gradient(#ffe27a, #f0b90b);
+}
+
+.is-place2 .gm-hs-podium__block {
+	height: 5rem;
+	background: linear-gradient(#f1f5f9, #b8c4d0);
+}
+
+.is-place3 .gm-hs-podium__block {
+	height: 3.8rem;
+	background: linear-gradient(#f6c79a, #cd7f32);
+}
+
+.gm-hs-podium li.is-empty .gm-hs-podium__block {
+	opacity: 0.4;
+}
+
+.gm-hs-scroll {
+	overflow-x: auto;
+}
+
+.gm-hs-table td:nth-child(2) {
+	white-space: nowrap;
+}
+
+.gm-hs-table td:first-child {
+	width: 2.5rem;
+	font-weight: 800;
+}
+
+.gm-top tbody tr.is-you {
+	background: #fff1b8;
+	box-shadow: inset 4px 0 0 #f0b90b;
+}
+
+.gm-hs-you {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem 1rem;
+	margin-top: 1rem;
+	padding: 0.7rem 0.9rem;
+	border-radius: 10px;
+	background: #e4ecf7;
+}
+
+.gm-hs-you span {
+	display: grid;
+}
+
+.gm-hs-you small {
+	opacity: 0.8;
+}
+
+@media (max-width: 560px) {
+	.gm-hs-podium__figure {
+		height: 5rem;
+	}
+
+	.gm-hs-table th:nth-child(5),
+	.gm-hs-table td:nth-child(5) {
+		display: none;
+	}
+}

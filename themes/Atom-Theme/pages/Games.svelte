@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '#lib/games/games.css';
+	import { GAME_ART } from '#lib/games/art.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { GamesData } from '#lib/theme.ts';
 
@@ -26,6 +27,7 @@
 <div class={['gm', embedded && 'is-embedded']}>
 	<header class="gm-box gm-head">
 		<h1>🎮 {t('Games')} <span class="gm-beta">BETA</span></h1>
+		<a class="gm-link gm-link--go" href={`${base}/highscores`}>🏆 {t('Highscores')}</a>
 		<p>{t('Play a quick game against other players, or against robots.')}</p>
 		<p class="gm-beta-note">{t('These games are new and still being tested. Found a bug, or have an idea? Let the staff know: your feedback makes them better!')}</p>
 	</header>
@@ -34,13 +36,7 @@
 		{#each data.games as game (game.key)}
 			<article class="gm-card">
 				<span class="gm-beta gm-beta--card">BETA</span>
-				{#if game.key === 'fastfood'}
-					<div class="gm-card__art" style="background: url('/assets/games/fastfood/ff-logo.png') center 40% / 70% no-repeat, url('/assets/games/fastfood/ff-bg-lobby.jpg') center / cover #0d344d" aria-hidden="true"></div>
-				{:else if game.key === 'lostmonkey'}
-					<div class="gm-card__art" style="background: url('/assets/games/lostmonkey/lm-logo.png') center 45% / 55% no-repeat, url('/assets/games/lostmonkey/lm-story-a21.jpg') center / cover #0b3d1e" aria-hidden="true"></div>
-				{:else if game.key === 'splashduel'}
-					<div class="gm-card__art" style="background: url('/assets/games/splashduel/sd-card.svg') center / cover #7fd0ff" aria-hidden="true"></div>
-				{/if}
+				{#if GAME_ART[game.key]}<div class="gm-card__art" style:background={GAME_ART[game.key]} aria-hidden="true"></div>{/if}
 				<div class="gm-card__body">
 					<h2>{game.name}</h2>
 					<p>{t(game.text)}</p>

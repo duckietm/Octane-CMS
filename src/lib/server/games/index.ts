@@ -76,6 +76,23 @@ export const topPlayers = async (game: GameKey, limit = 10) =>
 			WHERE s.game = ${game} ORDER BY s.wins DESC, s.points DESC, s.played ASC LIMIT ${limit}`.execute(db())
 	).rows.map((row) => ({ username: row.username, look: row.look, played: Number(row.played), wins: Number(row.wins), points: Number(row.points) }));
 
+/** How many have played a game (counted on the scores). */
+export const scoredPlayers = async (game: GameKey): Promise<number> =>
+	Number((await sql<{ total: number }>`SELECT COUNT(*) AS total FROM octane_cms_game_scores WHERE game = ${game} AND played > 0`.execute(db())).rows[0]?.total ?? 0);
+
+/** A player's place in a game's scores, ranked as topPlayers ranks them (null: never played it). */
+export const ownRank = async (game: GameKey, userId: number): Promise<number | null> => {
+	const row = (
+		await sql<{ place: number }>`
+			SELECT COUNT(*) + 1 AS place FROM octane_cms_game_scores s
+			JOIN octane_cms_game_scores me ON me.game = s.game AND me.user_id = ${userId} AND me.played > 0
+			WHERE s.game = ${game} AND s.user_id <> me.user_id
+				AND (s.wins > me.wins OR (s.wins = me.wins AND (s.points > me.points OR (s.points = me.points AND s.played < me.played))))`.execute(db())
+	).rows[0];
+	const played = await db().selectFrom('octane_cms_game_scores').select('played').where('game', '=', game).where('user_id', '=', userId).executeTakeFirst();
+	return played && Number(played.played) > 0 ? Number(row?.place ?? 1) : null;
+};
+
 /** A player's own line of a game's scores. */
 export const ownScore = async (game: GameKey, userId: number) => {
 	const row = await db().selectFrom('octane_cms_game_scores').select(['played', 'wins', 'points']).where('game', '=', game).where('user_id', '=', userId).executeTakeFirst();

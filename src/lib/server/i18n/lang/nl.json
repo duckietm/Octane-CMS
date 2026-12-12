@@ -1972,5 +1972,15 @@
     "Two players to start: wait for a friend or add a robot.": "Twee spelers om te beginnen: wacht op een vriend of voeg een robot toe.",
     "You": "Jij",
     "You win the round!": "Jij wint de ronde!",
-    "← → swing · ↓ block · ↑ steady": "← → slaan · ↓ blokkeren · ↑ balans"
+    "← → swing · ↓ block · ↑ steady": "← → slaan · ↓ blokkeren · ↑ balans",
+    "Highscores": "Highscores",
+    "The best players of every game: who wins the most?": "De beste spelers van elk spel: wie wint het vaakst?",
+    "1 win": "1 overwinning",
+    ":n wins": ":n overwinningen",
+    "Win rate": "Winstpercentage",
+    "Your place: #:rank of :total": "Jouw plek: #:rank van :total",
+    "You have not played :game yet.": "Je hebt :game nog niet gespeeld.",
+    "All highscores": "Alle highscores",
+    "Stars": "Sterren",
+    "Rounds won": "Rondes gewonnen"
 }
