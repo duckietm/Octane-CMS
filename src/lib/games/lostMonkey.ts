@@ -32,6 +32,10 @@ export interface LostMonkeyIslandView {
 	tvIn: number;
 	coinsToday: number;
 	dailyCoins: number;
+	/** The treasure chest: whether it has its coins today, how many, and when it fills again (ms). */
+	chestFull: boolean;
+	chestCoins: number;
+	chestIn: number;
 	launchReward: number;
 	/** The most coins one game gives. */
 	gameCoins: number;
@@ -49,7 +53,7 @@ export interface LostMonkeyIslandView {
  */
 export type LostMonkeyScoreNote = 'short' | 'game' | 'daily' | 'moves';
 
-export const LOSTMONKEY_ACTIONS = ['create', 'colour', 'harvest', 'feed', 'wash', 'tv', 'sleep', 'wake', 'bananas', 'build', 'launch', 'play', 'score'] as const;
+export const LOSTMONKEY_ACTIONS = ['create', 'colour', 'harvest', 'feed', 'wash', 'tv', 'sleep', 'wake', 'bananas', 'build', 'launch', 'chest', 'play', 'score'] as const;
 export type LostMonkeyAction = (typeof LOSTMONKEY_ACTIONS)[number];
 
 /** The island's own games, played in the browser. */
@@ -69,6 +73,7 @@ export const LOSTMONKEY_REFUSALS: Record<string, string> = {
 	rocket_ready: 'The rocket is ready: launch it!',
 	rocket_not_ready: 'The rocket is not finished.',
 	too_tired: 'Your monkey is too tired to play: let him sleep in the hammock.',
+	chest_empty: 'The chest is empty: come back tomorrow for more coins!',
 	bad_name: "Your monkey's name: 2 to 16 letters or numbers (spaces, - _ and ' allowed).",
 	not_created: 'Choose your monkey first!',
 	no_game: 'Something went wrong, try again.',

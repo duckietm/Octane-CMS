@@ -39,6 +39,9 @@ const LAUNCH_REWARD = 100;
 export const DAILY_COINS = 400;
 /** The most coins one game gives (a tenth of its score). */
 export const GAME_COINS = 80;
+/** The treasure chest's coins, once a day (besides the games' DAILY_COINS). */
+export const CHEST_COINS = 15;
+const DAY_MS = 86_400_000;
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 const floorMod = (value: number, by: number) => ((Math.trunc(value) % by) + by) % by;
@@ -64,6 +67,8 @@ export class LostMonkeyIsland {
 	updated = 0;
 	coinDay = 0;
 	coinsToday = 0;
+	/** The day the chest was last opened (-1: never). */
+	chestDay = -1;
 
 	/** A new island, its trees full. */
 	static fresh(now: number, colour: number): LostMonkeyIsland {
@@ -164,6 +169,16 @@ export class LostMonkeyIsland {
 		this.rocket++;
 	}
 
+	/** The treasure chest, once a day: its coins. */
+	openChest(day: number): number {
+		this.awake();
+		if (this.chestDay === day) throw new LostMonkeyRefusal('chest_empty');
+
+		this.chestDay = day;
+		this.coins += CHEST_COINS;
+		return CHEST_COINS;
+	}
+
 	/** The rocket flies: the monkey sees the world and comes back for another one. */
 	launch(): void {
 		this.awake();
@@ -237,7 +252,8 @@ export class LostMonkeyIsland {
 			treeAt: [...this.treeAt],
 			updated: this.updated,
 			coinDay: this.coinDay,
-			coinsToday: this.coinsToday
+			coinsToday: this.coinsToday,
+			chestDay: this.chestDay
 		};
 	}
 
@@ -268,6 +284,7 @@ export class LostMonkeyIsland {
 			island.updated = number('updated');
 			island.coinDay = typeof json.coinDay === 'number' ? json.coinDay : 0;
 			island.coinsToday = typeof json.coinsToday === 'number' ? json.coinsToday : 0;
+			island.chestDay = typeof json.chestDay === 'number' ? json.chestDay : -1;
 
 			const trees = json.trees;
 			const grown = json.treeAt;
@@ -285,7 +302,7 @@ export class LostMonkeyIsland {
 	}
 
 	/** What the player sees: the state, and when the trees grow their next bunch. */
-	view(now: number): LostMonkeyIslandView {
+	view(now: number, day = Math.floor(now / DAY_MS)): LostMonkeyIslandView {
 		const saved = this.toJson();
 		return {
 			hunger: saved.hunger,
@@ -310,6 +327,9 @@ export class LostMonkeyIsland {
 			dailyCoins: DAILY_COINS,
 			gameCoins: GAME_COINS,
 			launchReward: LAUNCH_REWARD,
+			chestFull: this.chestDay !== day,
+			chestCoins: CHEST_COINS,
+			chestIn: this.chestDay !== day ? 0 : Math.max(0, (day + 1) * DAY_MS - now),
 			tvIn: Math.max(0, this.tvAt + TV_COOLDOWN_MS - now)
 		};
 	}
@@ -415,7 +435,7 @@ export class LostMonkeyIslands {
 		return (await this.island(userId, now)).view(now);
 	}
 
-	async act(userId: number, action: LostMonkeyAction, body: Record<string, unknown>, now: number, day = Math.floor(now / 86_400_000)): Promise<LostMonkeyIslandView> {
+	async act(userId: number, action: LostMonkeyAction, body: Record<string, unknown>, now: number, day = Math.floor(now / DAY_MS)): Promise<LostMonkeyIslandView> {
 		const island = await this.island(userId, now);
 		let scored: Scored | undefined;
 		let seed: number | undefined;
@@ -433,11 +453,12 @@ export class LostMonkeyIslands {
 		else if (action === 'bananas') island.buyBananas(intOf(body, 'count'));
 		else if (action === 'build') island.buildRocket();
 		else if (action === 'launch') island.launch();
+		else if (action === 'chest') island.openChest(day);
 		else if (action === 'play') seed = this.play(userId, island, body, now);
 		else if (action === 'score') scored = this.score(userId, island, body, now, day);
 
 		await this.store.save(userId, JSON.stringify(island.toJson()));
-		const view = island.view(now);
+		const view = island.view(now, day);
 		if (seed !== undefined) return { ...view, gameSeed: seed };
 		return scored ? { ...view, coinsWon: scored.coins, scoreCounted: scored.counted, ...(scored.note && { scoreNote: scored.note }) } : view;
 	}

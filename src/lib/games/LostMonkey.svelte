@@ -37,7 +37,7 @@
 	const NEED_LOW = 30;
 	const NEED_GESTURES = { hunger: 'hng', energy: 'trd', hygiene: 'thr', fun: 'plf' } as const;
 
-	type Place = 'tree0' | 'tree1' | 'tree2' | 'tv' | 'toilet' | 'shower' | 'hammock' | 'vending' | 'rocket' | 'copywriter' | 'junglejam' | 'bananadrama';
+	type Place = 'tree0' | 'tree1' | 'tree2' | 'tv' | 'toilet' | 'shower' | 'hammock' | 'vending' | 'rocket' | 'copywriter' | 'junglejam' | 'bananadrama' | 'chest';
 
 	const PLACES: Record<Place, { x: number; y: number }> = {
 		tree0: { x: 330, y: 500 },
@@ -51,12 +51,13 @@
 		rocket: { x: 850, y: 770 },
 		copywriter: { x: 560, y: 800 },
 		junglejam: { x: 420, y: 930 },
-		bananadrama: { x: 300, y: 790 }
+		bananadrama: { x: 300, y: 790 },
+		/** On the beach, clear of the palms and of the rocket's top. */
+		chest: { x: 800, y: 560 }
 	};
 
 	const DECOR = [
 		{ name: 'parasol', x: 690, y: 960 },
-		{ name: 'chest', x: 930, y: 430 },
 		{ name: 'totem', x: 640, y: 440 },
 		{ name: 'palm2', x: 40, y: 560 },
 		{ name: 'crates', x: 260, y: 470 }
@@ -218,6 +219,10 @@
 				});
 			else if (place === 'vending') panel = 'shop';
 			else if (place === 'rocket') panel = 'rocket';
+			else if (place === 'chest') {
+				if (island && !island.chestFull) say(t('The chest is empty: come back tomorrow for more coins!'));
+				else void run('chest', {}, t('+:n coins!', { n: island?.chestCoins ?? 15 })).then((next) => next && perform('jmp'));
+			}
 			else void startGame(place);
 		});
 	};
@@ -351,6 +356,7 @@
 		{ key: 'copywriter', name: 'start_copywriter', ...PLACES.copywriter, place: 'copywriter' as Place, label: 'Copy Writer' },
 		{ key: 'junglejam', name: 'start_junglejam', ...PLACES.junglejam, place: 'junglejam' as Place, label: 'Jungle Jam' },
 		{ key: 'bananadrama', name: 'start_bananadrama', ...PLACES.bananadrama, place: 'bananadrama' as Place, label: 'Banana Drama' },
+		{ key: 'chest', name: 'chest', ...PLACES.chest, place: 'chest' as Place, label: island && !island.chestFull ? t('Treasure chest: full again tomorrow') : t('Treasure chest: :n coins a day', { n: island?.chestCoins ?? 15 }) },
 		...DECOR.map((item) => ({ key: item.name, ...item, place: null, label: '' }))
 	]);
 </script>
@@ -411,7 +417,7 @@
 						<img class="lm-island__map" src="{assets}/lm-island-map.jpg" alt="" width={MAP} height={MAP} draggable="false" />
 						{#each things as thing (thing.key)}
 							{#if thing.place}
-								<button type="button" class="lm-thing is-usable" style="left: {thing.x}px; top: {thing.y}px; z-index: {Math.round(thing.y)}" aria-label={thing.label} onclick={(event) => (event.stopPropagation(), use(thing.place!))}>
+								<button type="button" class={['lm-thing', 'is-usable', thing.key === 'chest' && (island?.chestFull ? 'is-full' : 'is-empty')]} style="left: {thing.x}px; top: {thing.y}px; z-index: {Math.round(thing.y)}" aria-label={thing.label} onclick={(event) => (event.stopPropagation(), use(thing.place!))}>
 									<span class="lm-sprite" style={sheet.piece(thing.name)}></span>
 									<span class="lm-thing__label">{thing.label}</span>
 								</button>

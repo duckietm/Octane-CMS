@@ -142,6 +142,32 @@
 	filter: drop-shadow(0 0 4px #fff28a) brightness(1.08);
 }
 
+/* The treasure chest: it shines while it has its coins, and is dull once opened, until tomorrow. */
+.lm-thing.is-full .lm-sprite {
+	animation: lm-chest 2.4s ease-in-out infinite;
+}
+
+.lm-thing.is-empty .lm-sprite {
+	filter: grayscale(0.85) brightness(0.8);
+}
+
+@keyframes lm-chest {
+	0%,
+	100% {
+		filter: drop-shadow(0 0 0 #fff28a);
+	}
+
+	50% {
+		filter: drop-shadow(0 0 6px #fff28a) brightness(1.1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lm-thing.is-full .lm-sprite {
+		animation: none;
+	}
+}
+
 .lm-thing__label {
 	position: absolute;
 	top: 4px;

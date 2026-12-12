@@ -6,7 +6,7 @@ import island from '#lib/games/lostmonkey/island.json';
 import { PET, petDirection, petFrame, petPostureMs } from '#lib/games/lostmonkey/pet.ts';
 import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DRAMA_PACK, DRAMA_PICK, DRAMA_SWIPE, MoveLog, replayScore, seededRandom } from '#lib/games/lostmonkey/replay.ts';
-import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
+import { CHEST_COINS, DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 
 const NOW = 1_000_000_000;
 
@@ -121,6 +121,27 @@ describe('Lost Monkey islands', () => {
 		// Another server process (or a restart) reads it back.
 		const again = new LostMonkeyIslands(kept);
 		expect((await again.view(5, NOW + 2000)).trees).toEqual([3, 0, 3]);
+	});
+
+	it('the treasure chest gives its coins once a day, and is full again the next day', async () => {
+		const islands = new LostMonkeyIslands(store());
+		const day = Math.floor(NOW / 86_400_000);
+		const before = await islands.act(6, 'create', { colour: 1, name: 'Kiki' }, NOW);
+		expect(before).toMatchObject({ chestFull: true, chestCoins: CHEST_COINS, chestIn: 0 });
+
+		const opened = await islands.act(6, 'chest', {}, NOW + 1000);
+		expect(opened.coins).toBe(before.coins + CHEST_COINS);
+		expect(opened.coinsToday).toBe(0);
+		expect(opened).toMatchObject({ chestFull: false, chestIn: (day + 1) * 86_400_000 - NOW - 1000 });
+		await expect(islands.act(6, 'chest', {}, NOW + 2000)).rejects.toMatchObject({ code: 'chest_empty' });
+
+		const tomorrow = (day + 1) * 86_400_000 + 1;
+		expect((await islands.view(6, tomorrow)).chestFull).toBe(true);
+		expect((await islands.act(6, 'chest', {}, tomorrow)).coins).toBe(opened.coins + CHEST_COINS);
+
+		// The day the chest was opened is saved with the island.
+		const island = LostMonkeyIsland.fromJson({ ...LostMonkeyIsland.fresh(NOW, 0).toJson(), chestDay: day }, NOW);
+		expect(island.view(NOW).chestFull).toBe(false);
 	});
 
 	it('scores a game no faster than it could be played, and only a game of a sensible length', async () => {
