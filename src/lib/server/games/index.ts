@@ -6,6 +6,7 @@ import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
 import { LostMonkeyIslands } from './lostMonkey';
+import { SplashDuelTables } from './splashDuel';
 import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
@@ -21,6 +22,12 @@ export const GAMES = [
 		name: 'Lost Monkey',
 		players: '1',
 		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home."
+	},
+	{
+		key: 'splashduel',
+		name: 'Splash Duel',
+		players: '2',
+		text: 'A pillow fight on a plank over the pool! Swing, block and keep your balance: the first to knock the other into the water wins the round.'
 	}
 ] as const;
 
@@ -79,6 +86,12 @@ export const ownScore = async (game: GameKey, userId: number) => {
 export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
+});
+
+/** The Splash Duel games of this server; a match played to the end is counted (its rounds won are the points). */
+export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
+	const winners = result.players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('splashduel', winners, result.players.map((player) => ({ id: player.id, points: player.rounds }))).catch((cause) => console.error('[games] could not save a Splash Duel result:', (cause as Error).message));
 });
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */

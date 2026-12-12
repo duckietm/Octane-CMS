@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+	<defs>
+		<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#d9f3ff"/></linearGradient>
+		<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3bb7e8"/><stop offset="1" stop-color="#0d6fb3"/></linearGradient>
+	</defs>
+	<rect width="480" height="270" fill="url(#s)"/>
+	<circle cx="420" cy="44" r="24" fill="#ffe27a"/>
+	<rect y="185" width="480" height="85" fill="url(#w)"/>
+	<path d="M 0 210 q 20 -8 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0" stroke="#bdeeff" stroke-width="3" fill="none"/>
+	<rect x="140" y="165" width="12" height="60" fill="#8a5a33"/>
+	<rect x="328" y="165" width="12" height="60" fill="#8a5a33"/>
+	<rect x="110" y="158" width="260" height="12" rx="4" fill="#c98b4f" stroke="#8a5a33" stroke-width="2"/>
+	<g transform="translate(196 158) rotate(-6)">
+		<rect x="-8" y="-22" width="6" height="22" rx="3" fill="#f2c79b"/><rect x="2" y="-22" width="6" height="22" rx="3" fill="#f2c79b"/>
+		<path d="M -12 -20 Q -14 -44 -9 -52 L 9 -52 Q 14 -44 12 -20 Z" fill="#ff8a3d"/>
+		<circle cx="0" cy="-64" r="12" fill="#f2c79b"/><path d="M -12.5 -63 Q -12 -79 0 -79 Q 12 -79 12.5 -63 Z" fill="#e8473c"/>
+		<circle cx="4" cy="-62" r="1.8" fill="#222"/><circle cx="9" cy="-62" r="1.8" fill="#222"/>
+		<line x1="3" y1="-48" x2="-3" y2="-82" stroke="#f2c79b" stroke-width="5" stroke-linecap="round"/>
+		<rect x="-24" y="-102" width="34" height="19" rx="8" fill="#fff" stroke="#c9d6e3" stroke-width="2" transform="rotate(-30 -7 -92)"/>
+	</g>
+	<g transform="translate(284 158) rotate(14) scale(-1 1)">
+		<rect x="-8" y="-22" width="6" height="22" rx="3" fill="#f2c79b"/><rect x="2" y="-22" width="6" height="22" rx="3" fill="#f2c79b"/>
+		<path d="M -12 -20 Q -14 -44 -9 -52 L 9 -52 Q 14 -44 12 -20 Z" fill="#3cc4b4"/>
+		<circle cx="0" cy="-64" r="12" fill="#f2c79b"/><path d="M -12.5 -63 Q -12 -79 0 -79 Q 12 -79 12.5 -63 Z" fill="#2f7fe0"/>
+		<circle cx="4" cy="-62" r="1.8" fill="#222"/><circle cx="9" cy="-62" r="1.8" fill="#222"/>
+		<line x1="3" y1="-48" x2="18" y2="-46" stroke="#f2c79b" stroke-width="5" stroke-linecap="round"/>
+		<rect x="14" y="-64" width="16" height="36" rx="7" fill="#fff" stroke="#9fb4c8" stroke-width="2"/>
+	</g>
+	<g fill="#fff" stroke="#c9d6e3"><ellipse cx="250" cy="90" rx="6" ry="3" transform="rotate(30 250 90)"/><ellipse cx="262" cy="104" rx="5" ry="2.5"/><ellipse cx="240" cy="78" rx="5" ry="2.5" transform="rotate(-40 240 78)"/></g>
+</svg>

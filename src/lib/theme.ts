@@ -196,10 +196,12 @@ export type BattlePassData = LayoutData & Loaded<typeof battlePassLoad>;
 import type { load as gamesLoad } from '../routes/(site)/games/+page.server';
 import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page.server';
 import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
+import type { load as splashDuelLoad } from '../routes/(site)/games/splashduel/+page.server';
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
 export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
 export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
+export type SplashDuelData = LayoutData & Loaded<typeof splashDuelLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
 

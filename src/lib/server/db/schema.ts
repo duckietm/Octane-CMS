@@ -334,7 +334,7 @@ export interface OctaneCmsEventRemindersTable {
 }
 
 export interface OctaneCmsGameScoresTable {
-	/** The game's key (fastfood, lostmonkey). */
+	/** The game's key (fastfood, lostmonkey, splashduel). */
 	game: string;
 	user_id: number;
 	played: Generated<number>;

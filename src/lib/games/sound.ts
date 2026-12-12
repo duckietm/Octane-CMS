@@ -125,3 +125,56 @@ export const loopSound = (url: string, volume = 1): { stop: () => void } => {
 		}
 	};
 };
+
+/** A sound made on the spot rather than loaded: a tone that slides from one pitch to another, or a burst of noise. */
+export interface Synth {
+	/** 'noise': a splash or a whoosh, filtered around `from` Hz (sliding to `to`). */
+	wave: OscillatorType | 'noise';
+	from: number;
+	to?: number;
+	ms: number;
+	volume?: number;
+	/** Starts this long after the call. */
+	delayMs?: number;
+}
+
+/** Plays made-up sounds (the games without sound files of their own). Silent before the first tap, as playSound. */
+export const playSynth = (parts: Synth[]): void => {
+	const ctx = audio();
+	if (!ctx || ctx.state !== 'running') return;
+
+	for (const part of parts) {
+		const at = ctx.currentTime + (part.delayMs ?? 0) / 1000;
+		const end = at + part.ms / 1000;
+		const gain = ctx.createGain();
+		gain.gain.setValueAtTime(0.0001, at);
+		gain.gain.exponentialRampToValueAtTime(part.volume ?? 0.3, at + Math.min(0.02, part.ms / 4000));
+		gain.gain.exponentialRampToValueAtTime(0.0001, end);
+		gain.connect(ctx.destination);
+
+		if (part.wave === 'noise') {
+			const length = Math.max(1, Math.floor((ctx.sampleRate * part.ms) / 1000));
+			const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+			const data = buffer.getChannelData(0);
+			for (let index = 0; index < length; index++) data[index] = Math.random() * 2 - 1;
+			const source = ctx.createBufferSource();
+			const filter = ctx.createBiquadFilter();
+			source.buffer = buffer;
+			filter.type = 'bandpass';
+			filter.Q.value = 0.8;
+			filter.frequency.setValueAtTime(part.from, at);
+			filter.frequency.exponentialRampToValueAtTime(part.to ?? part.from, end);
+			source.connect(filter).connect(gain);
+			source.start(at);
+			source.stop(end);
+		} else {
+			const oscillator = ctx.createOscillator();
+			oscillator.type = part.wave;
+			oscillator.frequency.setValueAtTime(part.from, at);
+			oscillator.frequency.exponentialRampToValueAtTime(part.to ?? part.from, end);
+			oscillator.connect(gain);
+			oscillator.start(at);
+			oscillator.stop(end);
+		}
+	}
+};
