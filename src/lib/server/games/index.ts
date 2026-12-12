@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import { deliverReward } from '../battlePass';
 import { db } from '../database';
+import { RconOutcomeUnknownError, RconUnreachableError, sendCommand } from '../rcon';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
@@ -97,17 +98,49 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 lostMonkeyIslands.giveBadge = (userId, code) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '');
 
 /**
- * The monkey itself as a pet: in the player's pet inventory, as the emulator writes a pet bought in the catalogue (the
- * hotel has no RCON command for pets; a player in the hotel sees it the next time they enter).
+ * Runs a reward command in the hotel. True when the hotel gave it; false when the hotel can not be reached or does
+ * not know the command (an emulator without givefurni / givepet): the caller then gives it through the database.
+ * An answer that never came may still have given it: counted as given (and logged), so a retry can not give it twice.
+ */
+const hotelGives = async (command: string, data: Record<string, unknown>): Promise<boolean> => {
+	try {
+		const answer = await sendCommand(command, data);
+		if (answer.status === 0) return true;
+		if (answer.message.trim().toLowerCase() === 'unknown command') return false;
+		throw new Error(`the hotel refused ${command}: ${answer.message}`);
+	} catch (cause) {
+		if (cause instanceof RconUnreachableError) return false;
+		if (cause instanceof RconOutcomeUnknownError) {
+			console.warn(`[games] ${command} for user ${String(data.user_id)} got no answer from the hotel; counted as given:`, cause.message);
+			return true;
+		}
+		throw cause;
+	}
+};
+
+/** A pet name the hotel takes: letters and digits only, 3 to 15 of them. */
+export const lostMonkeyPetName = (name: string): string => {
+	const letters = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 15);
+	return letters.length >= 3 ? letters : 'Monkey';
+};
+
+/**
+ * The monkey itself as a pet, in the player's pet inventory: through the hotel's givepet (a player in the hotel sees it
+ * at once), else as the emulator writes a pet bought in the catalogue (seen the next time they enter the hotel).
  */
 lostMonkeyIslands.givePet = async (userId, name, colour) => {
-	const petName = name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 15) || 'Monkey';
+	const petName = lostMonkeyPetName(name);
+	if (await hotelGives('givepet', { user_id: userId, type: LOSTMONKEY_PET_TYPE, race: colour, color: 'FFFFFF', name: petName })) return;
 	await sql`INSERT INTO users_pets (user_id, room_id, name, race, type, color, experience, energy, respect, created)
 		VALUES (${userId}, 0, ${petName}, ${colour}, ${LOSTMONKEY_PET_TYPE}, 'FFFFFF', 0, 100, 0, ${Math.floor(Date.now() / 1000)})`.execute(db());
 };
 
-/** The furni of Lost Monkey (found by their item name: each hotel has its own ids), given as a battle pass furni: a gift in the hotel. */
+/**
+ * The furni of Lost Monkey, by their item name (each hotel has its own ids): straight into the inventory through the
+ * hotel's givefurni, else as a battle pass furni (a gift for a player in the hotel, the inventory otherwise).
+ */
 lostMonkeyIslands.giveFurni = async (userId, item) => {
+	if (await hotelGives('givefurni', { user_id: userId, item_name: item, amount: 1 })) return;
 	const found = (await sql<{ id: number }>`SELECT id FROM items_base WHERE item_name = ${item} LIMIT 1`.execute(db())).rows[0];
 	if (!found) throw new Error(`${item} is not in items_base`);
 	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');

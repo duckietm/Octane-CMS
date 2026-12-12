@@ -593,11 +593,11 @@
 							<span class="lm-portrait lm-badges__pet"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} colour={island.colour} posture="std" direction={2} scale={1} still /></span></span>
 							<span>
 								{t(':name can come home: he is now your pet in the hotel!', { name: island.name })}
-								<em class="lm-window__note">{t('Find him in your inventory, under pets. If you are in the hotel now, he is there the next time you enter it.')}</em>
+								<em class="lm-window__note">{t('Find him in your inventory, under pets.')}</em>
 							</span>
 						{:else}
 							<img class="lm-levelup__badge" src={furniImage(item)} alt="" width="40" height="40" onerror={noBadge} />
-							<span>{t(':furni is waiting for you in the hotel, as a gift.', { furni: furniName(item) })}</span>
+							<span>{t(':furni is waiting for you in your hotel inventory.', { furni: furniName(item) })}</span>
 						{/if}
 					</div>
 				{/each}

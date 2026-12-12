@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countsToday, DAILY_SCORED } from './index';
+import { countsToday, DAILY_SCORED, lostMonkeyPetName } from './index';
 
 describe('the games scores', () => {
 	it('count a player\'s first games of the day, per game, and again the next day', () => {
@@ -11,5 +11,19 @@ describe('the games scores', () => {
 		expect(countsToday('fastfood', 1, day + 1000)).toBe(true);
 		// The next day it starts again.
 		expect(countsToday('lostmonkey', 1, day + 86_400_000)).toBe(true);
+	});
+});
+
+describe('Lost Monkey pet name', () => {
+	it('keeps letters and digits only, as the hotel takes them', () => {
+		expect(lostMonkeyPetName('Coco')).toBe('Coco');
+		expect(lostMonkeyPetName('Mr. Coco 2')).toBe('MrCoco2');
+		expect(lostMonkeyPetName('Señor Bánana')).toBe('SeñorBánana');
+		expect(lostMonkeyPetName('A very long monkey name')).toBe('Averylongmonkey');
+	});
+
+	it('falls back to Monkey when too little is left', () => {
+		expect(lostMonkeyPetName('!!')).toBe('Monkey');
+		expect(lostMonkeyPetName('Al')).toBe('Monkey');
 	});
 });
