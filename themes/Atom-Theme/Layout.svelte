@@ -182,17 +182,18 @@
 						{#if achievements}<NavLink href="/community/achievements">{t('Achievements')}</NavLink>{/if}
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
-					{#if battlePass}
-						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
-							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
-						</a>
-					{/if}
 					{#if games}
-						<Dropdown active={path.startsWith('/games')} uppercase>
+						<!-- The battle pass sits under Games while the games are on; on its own otherwise. -->
+						<Dropdown active={path.startsWith('/games') || (battlePass && path.startsWith('/battle-pass'))} uppercase>
 							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}{/snippet}
 							<NavLink href="/games">{t('Games')}</NavLink>
 							<NavLink href="/games/highscores">{t('Highscores')}</NavLink>
+							{#if battlePass}<NavLink href="/battle-pass">{t('Battle pass')}</NavLink>{/if}
 						</Dropdown>
+					{:else if battlePass}
+						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
+							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
+						</a>
 					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}
