@@ -242,3 +242,11 @@ export type ShopHistoryData = LayoutData & Loaded<typeof shopHistoryLoad>;
 import type { load as collectiblesLoad } from '../routes/(site)/collectibles/[[slug]]/+page.server';
 
 export type CollectiblesData = LayoutData & Loaded<typeof collectiblesLoad>;
+
+import type { load as pollsLoad } from '../routes/(site)/community/polls/+page.server';
+import type { actions as pollActions, load as pollLoad } from '../routes/(site)/community/polls/[id]/+page.server';
+
+/** Community → Polls, and one poll with its vote. */
+export type PollsData = LayoutData & Loaded<typeof pollsLoad>;
+export type PollData = LayoutData & Loaded<typeof pollLoad>;
+export type PollForm = ActionResult<typeof pollActions.default> | null;
