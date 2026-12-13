@@ -1006,6 +1006,27 @@ export const MIGRATIONS: Migration[] = [
 				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
 			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
 		}
+	},
+	{
+		id: 60,
+		name: 'polls',
+		// Polls (housekeeping: Polls; the site: Community → Polls): a draft is unseen, an open poll takes votes between
+		// its optional dates, a closed one shows its results. Questions are one choice, several choices or free text,
+		// the choices one per line. A player answers each question once (the unique key, not only the code).
+		up: async (db) => {
+			await create(db, 'octane_cms_polls', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NULL,
+				status VARCHAR(10) NOT NULL DEFAULT 'draft', show_results TINYINT(1) NOT NULL DEFAULT 1, starts_at DATETIME NULL, ends_at DATETIME NULL,
+				created_by INT UNSIGNED NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NULL DEFAULT NULL,
+				INDEX octane_cms_polls_status (status, id)`);
+			await create(db, 'octane_cms_poll_questions', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, poll_id INT UNSIGNED NOT NULL,
+				question VARCHAR(500) NOT NULL, type VARCHAR(10) NOT NULL DEFAULT 'single', options TEXT NOT NULL, sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+				INDEX octane_cms_poll_questions_poll (poll_id, sort_order)`);
+			await create(db, 'octane_cms_poll_votes', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, question_id INT UNSIGNED NOT NULL,
+				user_id INT UNSIGNED NOT NULL, answer VARCHAR(500) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				UNIQUE INDEX octane_cms_poll_votes_once (question_id, user_id), INDEX octane_cms_poll_votes_user (user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

@@ -33,6 +33,7 @@ export const SECTIONS = {
 	wordfilter: 'housekeeping_wordfilter',
 	ads: 'housekeeping_ads',
 	audit: 'housekeeping_audit',
+	polls: 'housekeeping_polls',
 	system: 'housekeeping_system'
 } as const;
 

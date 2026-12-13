@@ -53,6 +53,7 @@
 			items: [
 				{ section: 'articles', label: 'News', icon: 'articles' },
 				{ section: 'community', label: 'Community', icon: 'community' },
+				{ section: 'polls', label: 'Polls', icon: 'check' },
 				{ section: 'badges', label: 'Badges', icon: 'badges' },
 				{ section: 'logo', label: 'Logo creator', icon: 'logo' }
 			]

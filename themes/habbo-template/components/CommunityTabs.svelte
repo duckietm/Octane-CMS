@@ -8,6 +8,7 @@
 	const COMMUNITY_TABS = [
 		{ href: '/community', label: 'Community' },
 		{ href: '/community/photos', label: 'Photos' },
+		{ href: '/community/polls', label: 'Polls' },
 		{ href: '/community/rooms', label: 'Rooms' },
 		{ href: '/community/fansites', label: 'Fansites' },
 		{ href: '/community/articles', label: 'News' }
