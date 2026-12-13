@@ -47,13 +47,13 @@
 				? [
 						{ href: '/user/me', label: 'My page' },
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
-						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
 						...(gamesOn(data.themeSettings)
 							? [
 									{ href: '/games', label: 'Games' },
 									{ href: '/games/highscores', label: 'Highscores' }
 								]
 							: []),
+						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: [
