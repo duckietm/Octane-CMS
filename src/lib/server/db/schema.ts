@@ -580,6 +580,32 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** What a player has read of their notifications (notifications.ts), by the item's stable key. */
+export interface OctaneCmsNotificationReadsTable {
+	user_id: number;
+	item_key: string;
+	read_at: Generated<Date>;
+}
+
+/** The notification kinds a player switched off, comma separated. */
+export interface OctaneCmsNotificationSettingsTable {
+	user_id: number;
+	muted: Generated<string>;
+}
+
+/** Friend requests waiting for an answer (Polaris'). */
+export interface MessengerFriendrequestsTable {
+	id: Generated<number>;
+	user_to_id: number;
+	user_from_id: number;
+}
+
+/** Players online, every five minutes (UTC), for the housekeeping's charts. */
+export interface OctaneCmsOnlineSamplesTable {
+	sampled_at: Date;
+	online: number;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -857,6 +883,29 @@ export interface TaggablesTable {
 	taggable_id: number;
 }
 
+/** Calls for help from the game (Polaris keeps open ones in memory and writes them back: the website only reads). */
+export interface SupportTicketsTable {
+	id: Generated<number>;
+	/** 0 closed, 1 open, 2 picked by a moderator (Polaris' ModToolTicketState). */
+	state: number;
+	type: number;
+	timestamp: number;
+	score: number;
+	sender_id: number;
+	reported_id: number;
+	room_id: number;
+	mod_id: number;
+	issue: string;
+	category: number;
+}
+
+export interface SupportCfhTopicsTable {
+	id: Generated<number>;
+	category_id: number | null;
+	name_internal: string | null;
+	name_external: string | null;
+}
+
 export interface ChatlogsRoomTable {
 	id: Generated<number>;
 	room_id: number;
@@ -973,6 +1022,10 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
+	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
+	messenger_friendrequests: MessengerFriendrequestsTable;
+	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	octane_cms_help_sections: OctaneCmsHelpSectionsTable;
 	octane_cms_help_section_texts: OctaneCmsHelpSectionTextsTable;
@@ -1001,6 +1054,8 @@ export interface Database {
 	tags: TagsTable;
 	taggables: TaggablesTable;
 	chatlogs_room: ChatlogsRoomTable;
+	support_tickets: SupportTicketsTable;
+	support_cfh_topics: SupportCfhTopicsTable;
 	chatlogs_private: ChatlogsPrivateTable;
 	commandlogs: CommandlogsTable;
 	emulator_settings: EmulatorSettingsTable;

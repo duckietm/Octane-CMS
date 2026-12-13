@@ -90,6 +90,10 @@
 				{#if data.housekeeping}
 					<a href="/housekeeping" data-sveltekit-reload class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Housekeeping')}</a>
 				{/if}
+				<a href="/user/notifications" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300"
+					>{t('Notifications')}{#if data.unread > 0}
+						<span class="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">{data.unread}</span>{/if}</a
+				>
 				<a href="/user/settings/account" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300">{t('Settings')}</a>
 				<form method="POST" action="/logout">
 					<button class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Logout')}</button>

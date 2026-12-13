@@ -784,5 +784,7 @@
     "your@email.com": "sinun@sahkoposti.fi",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count kutsuttua pelaajaa pelaa vielä :minutes minuuttia hotellissa ennen kuin heidät lasketaan.",
     "Check your mail": "Tarkista sähköpostisi",
-    "Your account was not created.": "Tiliäsi ei luotu."
+    "Your account was not created.": "Tiliäsi ei luotu.",
+    "Notifications": "Ilmoitukset",
+    "Answers, messages and friend requests": "Vastaukset, viestit ja kaveripyynnöt"
 }

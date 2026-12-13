@@ -982,6 +982,30 @@ export const MIGRATIONS: Migration[] = [
 				beta_code VARCHAR(255) NOT NULL DEFAULT '', referral_code VARCHAR(255) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL,
 				created_at INT UNSIGNED NOT NULL, INDEX octane_cms_pending_registrations_mail (mail)`);
 		}
+	},
+	{
+		id: 58,
+		name: 'online history and the system section',
+		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
+		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
+		// after 90 days (onlineHistory.ts). The system section (status, error log) gets its own permission.
+		up: async (db) => {
+			await create(db, 'octane_cms_online_samples', 'sampled_at DATETIME NOT NULL PRIMARY KEY, online INT UNSIGNED NOT NULL');
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_system', '7', 'Lowest rank that sees the system status and the error log', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 59,
+		name: 'notifications',
+		// Notifications (notifications.ts) are things that already exist, seen from the player's side: nothing is written
+		// when something happens. Only what a player has read (one row per item, by its stable key) and the kinds they
+		// switched off are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_notification_reads', `user_id INT UNSIGNED NOT NULL, item_key VARCHAR(100) NOT NULL,
+				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
+			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
+		}
 	}
 ];
 

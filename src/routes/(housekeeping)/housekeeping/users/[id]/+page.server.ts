@@ -8,6 +8,8 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import { hasPermission } from '#lib/server/permissions.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { adjustBalance, money, shopBalance } from '#lib/server/shop.ts';
+import { liveAction, MUTE_MAX_MINUTES, sharedAccounts, type LiveAction, type LiveResult } from '#lib/server/housekeeping/playerTools.ts';
+import { rconReachable } from '#lib/server/rcon.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -26,8 +28,48 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		wallet: (await canChangeCurrencies(locals.user!.rank)) ? await walletOf(user.id) : null,
 		maxChange: MAX_CHANGE,
 		balance: money(await shopBalance(user.id), locals.locale),
-		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank
+		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank,
+		shared: await sharedAccounts(user),
+		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
+		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
+		muteMax: MUTE_MAX_MINUTES
 	};
+};
+
+const LIVE_OUTCOME: Record<Exclude<LiveResult, 'done'>, string> = {
+	offline: 'The player is not in the hotel any more.',
+	unreachable: 'The emulator cannot be reached right now, so nothing happened.',
+	unknown: 'The emulator did not answer in time: it may have done it.'
+};
+const LIVE_DONE: Record<LiveAction['kind'], string> = {
+	kick: 'The player has been sent out of the hotel.',
+	alert: 'The alert has been sent.',
+	mute: 'The player is muted.'
+};
+
+/** Kick, alert or mute a player in the hotel: who may ban, a player below their rank, never themselves. */
+const live = (kind: LiveAction['kind']) => async (event: RequestEvent) => {
+	const t = (text: string) => translate(event.locals.locale, text);
+	if (!(await canUse(event.locals.user, 'bans'))) error(403);
+	const target = await userForEdit(id(event));
+	if (!target) error(404, 'Player not found');
+	if (target.id === event.locals.user!.id || target.rank >= event.locals.user!.rank) return fail(403, { action: 'live', error: t('You can only change players of a lower rank than your own.') });
+
+	let action: LiveAction = { kind: 'kick' };
+	if (kind === 'alert') {
+		const message = String((await event.request.formData()).get('message') ?? '').trim();
+		if (message.length < 1 || message.length > 500) return fail(422, { action: 'live', error: t('Write a message of up to 500 characters.') });
+		action = { kind, message };
+	} else if (kind === 'mute') {
+		const minutes = Number((await event.request.formData()).get('minutes'));
+		if (!Number.isInteger(minutes) || minutes < 1 || minutes > MUTE_MAX_MINUTES) return fail(422, { action: 'live', error: t('Choose how long the mute lasts.') });
+		action = { kind, minutes };
+	}
+
+	const result = await liveAction(target.id, action);
+	if (result !== 'done') return fail(result === 'offline' ? 409 : 503, { action: 'live', error: t(LIVE_OUTCOME[result]) });
+	await audit(event, `user.${kind}`, target.id, action.kind === 'alert' ? { message: action.message } : action.kind === 'mute' ? { minutes: action.minutes } : null);
+	return { action: 'live', success: t(LIVE_DONE[kind]) };
 };
 
 const canChangeCurrencies = (rank: number) => hasPermission(rank, 'housekeeping_currencies');
@@ -75,6 +117,9 @@ const badgeAction = (give: boolean) => async (event: RequestEvent) => {
 };
 
 export const actions: Actions = {
+	kick: live('kick'),
+	alert: live('alert'),
+	mute: live('mute'),
 	currency: async (event) => {
 		const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);
 
