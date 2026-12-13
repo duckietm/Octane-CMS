@@ -72,6 +72,11 @@ import type { actions as meActions, load as meLoad } from '../routes/(site)/user
 export type MeData = LayoutData & Loaded<typeof meLoad>;
 export type MeForm = ActionResult<typeof meActions.claimReferral> | null;
 
+import type { actions as notificationsActions, load as notificationsLoad } from '../routes/(site)/user/notifications/+page.server';
+
+export type NotificationsData = LayoutData & Loaded<typeof notificationsLoad>;
+export type NotificationsForm = ActionResult<typeof notificationsActions.preferences> | ActionResult<typeof notificationsActions.readAll> | null;
+
 import type { actions as accountActions, load as accountLoad } from '../routes/(site)/user/settings/account/+page.server';
 import type { actions as passwordActions } from '../routes/(site)/user/settings/password/+page.server';
 import type { actions as sessionActions, load as sessionLoad } from '../routes/(site)/user/settings/session-logs/+page.server';

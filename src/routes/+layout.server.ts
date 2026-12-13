@@ -10,13 +10,14 @@ import { site } from '#lib/server/site.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
 import { onlineCount } from '#lib/server/users.ts';
+import { unreadCount } from '#lib/server/notifications.ts';
 import type { LayoutServerLoad } from './$types';
 
 /** The theme every other theme builds on (tools/theme.ts): its pages fill in what a theme leaves out. */
 const BASE_THEME = 'Atom-Theme';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
-	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice] = await Promise.all([
+	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice, unread] = await Promise.all([
 		site(),
 		onlineCount(),
 		locals.user ? balances(locals.user.id, locals.user.credits) : Promise.resolve(null),
@@ -24,7 +25,9 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		canUse(locals.user, 'logo'),
 		themeValues(),
 		activeDesign(),
-		locals.user ? designChoice(locals.user.id) : Promise.resolve(null)
+		locals.user ? designChoice(locals.user.id) : Promise.resolve(null),
+		// A failing source or table must not take the whole site down with it: the bell then shows no number.
+		locals.user ? unreadCount(locals.user).catch(() => 0) : Promise.resolve(0)
 	]);
 	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
 	const { design, offer } = designFor(live, choice);
@@ -32,6 +35,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	return {
 		user: locals.user,
 		wallet,
+		/** Unread notifications, for the bell in the top bar (0 for guests). */
+		unread,
 		/** Whether the top bar offers the housekeeping link. */
 		housekeeping,
 		/** Whether the menu offers the logo creator (in the housekeeping, generate_logo). */

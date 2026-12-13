@@ -985,6 +985,30 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 58,
+		name: 'online history and the system section',
+		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
+		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
+		// after 90 days (onlineHistory.ts). The system section (status, error log) gets its own permission.
+		up: async (db) => {
+			await create(db, 'octane_cms_online_samples', 'sampled_at DATETIME NOT NULL PRIMARY KEY, online INT UNSIGNED NOT NULL');
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_system', '7', 'Lowest rank that sees the system status and the error log', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 59,
+		name: 'notifications',
+		// Notifications (notifications.ts) are things that already exist, seen from the player's side: nothing is written
+		// when something happens. Only what a player has read (one row per item, by its stable key) and the kinds they
+		// switched off are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_notification_reads', `user_id INT UNSIGNED NOT NULL, item_key VARCHAR(100) NOT NULL,
+				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
+			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
+		}
+	},
+	{
+		id: 60,
 		name: 'polls',
 		// Polls (housekeeping: Polls; the site: Community → Polls): a draft is unseen, an open poll takes votes between
 		// its optional dates, a closed one shows its results. Questions are one choice, several choices or free text,
@@ -1002,14 +1026,6 @@ export const MIGRATIONS: Migration[] = [
 				UNIQUE INDEX octane_cms_poll_votes_once (question_id, user_id), INDEX octane_cms_poll_votes_user (user_id)`);
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
-		name: 'online history and the system section',
-		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
-		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
-		// after 90 days (onlineHistory.ts). The system section (status, error log) gets its own permission.
-		up: async (db) => {
-			await create(db, 'octane_cms_online_samples', 'sampled_at DATETIME NOT NULL PRIMARY KEY, online INT UNSIGNED NOT NULL');
-			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
-				VALUES ('housekeeping_system', '7', 'Lowest rank that sees the system status and the error log', NOW(), NOW())`.execute(db);
 		}
 	}
 ];

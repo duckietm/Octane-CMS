@@ -580,6 +580,32 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** What a player has read of their notifications (notifications.ts), by the item's stable key. */
+export interface OctaneCmsNotificationReadsTable {
+	user_id: number;
+	item_key: string;
+	read_at: Generated<Date>;
+}
+
+/** The notification kinds a player switched off, comma separated. */
+export interface OctaneCmsNotificationSettingsTable {
+	user_id: number;
+	muted: Generated<string>;
+}
+
+/** Friend requests waiting for an answer (Polaris'). */
+export interface MessengerFriendrequestsTable {
+	id: Generated<number>;
+	user_to_id: number;
+	user_from_id: number;
+}
+
+/** Players online, every five minutes (UTC), for the housekeeping's charts. */
+export interface OctaneCmsOnlineSamplesTable {
+	sampled_at: Date;
+	online: number;
+}
+
 /** A poll: a draft is unseen, an open one takes votes between its dates, a closed one shows its results. */
 export interface OctaneCmsPollsTable {
 	id: Generated<number>;
@@ -611,10 +637,6 @@ export interface OctaneCmsPollVotesTable {
 	user_id: number;
 	answer: string;
 	created_at: ColumnType<Date, never, never>;
-/** Players online, every five minutes (UTC), for the housekeeping's charts. */
-export interface OctaneCmsOnlineSamplesTable {
-	sampled_at: Date;
-	online: number;
 }
 
 export interface OctaneCmsAuditTable {
@@ -1033,10 +1055,13 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
+	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
+	messenger_friendrequests: MessengerFriendrequestsTable;
+	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
 	octane_cms_poll_votes: OctaneCmsPollVotesTable;
-	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	octane_cms_help_sections: OctaneCmsHelpSectionsTable;
 	octane_cms_help_section_texts: OctaneCmsHelpSectionTextsTable;

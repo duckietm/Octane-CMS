@@ -130,6 +130,7 @@
 					<div class="classic-topbar-links">
 						<span>{data.user.username}</span>
 						{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="classic-topbar-staff">{t('Housekeeping')}</a>{/if}
+						<a href="/user/notifications">{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</a>
 						<a href="/user/settings/account">{t('Settings')}</a>
 						<form method="POST" action="/logout" class="classic-inline"><button class="classic-topbar-button">{t('Logout')}</button></form>
 					</div>

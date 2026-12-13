@@ -135,6 +135,7 @@
 							<a href="/user/me">{t('Home')}</a>
 							<a href={`/home/${encodeURIComponent(data.user.username)}`}>{t('My Home')}</a>
 							<a href="/draw-badge">{t('Badge Drawer')}</a>
+							<a href="/user/notifications">{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</a>
 							<a href="/user/settings/account">{t('Settings')}</a>
 							<a href="/help-center">{t('Help center')}</a>
 							{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload>{t('Housekeeping')}</a>{/if}

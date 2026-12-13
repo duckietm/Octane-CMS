@@ -33,8 +33,8 @@ export const SECTIONS = {
 	wordfilter: 'housekeeping_wordfilter',
 	ads: 'housekeeping_ads',
 	audit: 'housekeeping_audit',
+	system: 'housekeeping_system',
 	polls: 'housekeeping_polls'
-	system: 'housekeeping_system'
 } as const;
 
 export type Section = keyof typeof SECTIONS;

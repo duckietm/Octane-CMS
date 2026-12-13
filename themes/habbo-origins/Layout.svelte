@@ -146,6 +146,10 @@
 						<span class="ho-usermenu-avatar"><img src={`${data.site.avatarImager}${data.user.look}&headonly=1&direction=3&head_direction=3&size=l`} alt="" /></span>
 						<span class="ho-usermenu-name">{data.user.username}</span>
 					</a>
+					<a href="/user/notifications" class="ho-round-button ho-bell" title={t('Notifications')} aria-label={data.unread > 0 ? `${t('Notifications')} (${data.unread})` : t('Notifications')}>
+						<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.5a1.3 1.3 0 0 0-1.3 1.3v.6A5.5 5.5 0 0 0 4.5 8.8v4l-1.8 2.4v.8h14.6v-.8l-1.8-2.4v-4a5.5 5.5 0 0 0-4.2-5.4v-.6A1.3 1.3 0 0 0 10 1.5zM7.8 17a2.2 2.2 0 0 0 4.4 0z" /></svg>
+						{#if data.unread > 0}<span class="ho-bell-count" aria-hidden="true">{data.unread > 99 ? '99+' : data.unread}</span>{/if}
+					</a>
 					<a href="/user/settings/account" class="ho-round-button" title={t('Settings')} aria-label={t('Settings')}>
 						<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.6 1h2.8l.5 2.3 1.6.7 2-1.3 2 2-1.3 2 .7 1.6 2.3.5v2.8l-2.3.5-.7 1.6 1.3 2-2 2-2-1.3-1.6.7-.5 2.3H8.6l-.5-2.3-1.6-.7-2 1.3-2-2 1.3-2-.7-1.6L.8 11.4V8.6l2.3-.5.7-1.6-1.3-2 2-2 2 1.3 1.6-.7zM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg>
 					</a>
