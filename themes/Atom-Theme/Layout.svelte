@@ -183,9 +183,9 @@
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
 					{#if games}
-						<!-- The battle pass sits under Games while the games are on; on its own otherwise. -->
+						<!-- Play: the games, their highscores and the battle pass. The battle pass stands on its own while the games are off. -->
 						<Dropdown active={path.startsWith('/games') || (battlePass && path.startsWith('/battle-pass'))} uppercase>
-							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}{/snippet}
+							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Play')}{/snippet}
 							<NavLink href="/games">{t('Games')}</NavLink>
 							<NavLink href="/games/highscores">{t('Highscores')}</NavLink>
 							{#if battlePass}<NavLink href="/battle-pass">{t('Battle pass')}</NavLink>{/if}
