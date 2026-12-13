@@ -784,5 +784,7 @@
     "your@email.com": "senin@eposta.com",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count davet edilen oyuncunun sayılması için otelde :minutes dakika daha oynaması gerekiyor.",
     "Check your mail": "E-postanı kontrol et",
-    "Your account was not created.": "Hesabın oluşturulmadı."
+    "Your account was not created.": "Hesabın oluşturulmadı.",
+    "Notifications": "Bildirimler",
+    "Answers, messages and friend requests": "Yanıtlar, mesajlar ve arkadaşlık istekleri"
 }

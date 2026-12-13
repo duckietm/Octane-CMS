@@ -49,9 +49,7 @@
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
 					// Only while the battle pass is switched on (housekeeping: Theme settings).
 					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
-					...(gamesOn(data.themeSettings)
-						? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item, { href: '/games/highscores', label: 'Highscores', icon: 'trophy', match: '/games/highscores' } as Item]
-						: []),
+					...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item] : []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },
@@ -137,6 +135,7 @@
 							<a href="/user/me">{t('Home')}</a>
 							<a href={`/home/${encodeURIComponent(data.user.username)}`}>{t('My Home')}</a>
 							<a href="/draw-badge">{t('Badge Drawer')}</a>
+							<a href="/user/notifications">{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</a>
 							<a href="/user/settings/account">{t('Settings')}</a>
 							<a href="/help-center">{t('Help center')}</a>
 							{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload>{t('Housekeeping')}</a>{/if}

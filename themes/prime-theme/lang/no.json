@@ -784,5 +784,7 @@
     "your@email.com": "din@epost.no",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count inviterte spillere må fortsatt spille :minutes minutter på hotellet før de teller.",
     "Check your mail": "Sjekk e-posten din",
-    "Your account was not created.": "Kontoen din ble ikke opprettet."
+    "Your account was not created.": "Kontoen din ble ikke opprettet.",
+    "Notifications": "Varsler",
+    "Answers, messages and friend requests": "Svar, meldinger og venneforespørsler"
 }

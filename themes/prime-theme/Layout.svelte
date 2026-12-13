@@ -255,6 +255,11 @@
 										<span><strong>{t('My profile')}</strong><small>{t('See your public page')}</small></span>
 										<i>›</i>
 									</a>
+									<a class="hp-account-item" href="/user/notifications" role="menuitem">
+										<span class="hp-account-item__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 10.5v4.8L3.3 18v1h17.4v-1l-2.2-2.7v-4.8a6.5 6.5 0 0 0-5-6.3v-.7A1.5 1.5 0 0 0 12 2Zm-2.6 18.5a2.6 2.6 0 0 0 5.2 0Z" /></svg></span>
+										<span><strong>{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</strong><small>{t('Answers, messages and friend requests')}</small></span>
+										<i>›</i>
+									</a>
 									<a class="hp-account-item" href="/user/settings/account" role="menuitem">
 										<span class="hp-account-item__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a8 8 0 0 0-1.7-1L15 3h-4l-.4 3a8 8 0 0 0-1.7 1L6.5 6l-2 3.4L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a8 8 0 0 0 1.7 1l.4 3h4l.4-3a8 8 0 0 0 1.7-1l2.5 1 2-3.4L19.4 13ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" /></svg></span>
 										<span><strong>{t('Settings')}</strong><small>{t('Account and security')}</small></span>

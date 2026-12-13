@@ -33,12 +33,7 @@
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
 						{ href: '/draw-badge', label: 'Badge Drawer' },
 						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
-						...(gamesOn(data.themeSettings)
-							? [
-									{ href: '/games', label: 'Games' },
-									{ href: '/games/highscores', label: 'Highscores' }
-								]
-							: []),
+						...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games' }] : []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: []
@@ -134,6 +129,7 @@
 					<div class="classic-topbar-links">
 						<span>{data.user.username}</span>
 						{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="classic-topbar-staff">{t('Housekeeping')}</a>{/if}
+						<a href="/user/notifications">{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</a>
 						<a href="/user/settings/account">{t('Settings')}</a>
 						<form method="POST" action="/logout" class="classic-inline"><button class="classic-topbar-button">{t('Logout')}</button></form>
 					</div>

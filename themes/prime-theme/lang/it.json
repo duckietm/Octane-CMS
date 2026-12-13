@@ -784,5 +784,7 @@
     "your@email.com": "tua@email.com",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count giocatori invitati devono ancora giocare :minutes minuti nell'hotel prima di essere contati.",
     "Check your mail": "Controlla la tua email",
-    "Your account was not created.": "Il tuo account non è stato creato."
+    "Your account was not created.": "Il tuo account non è stato creato.",
+    "Notifications": "Notifiche",
+    "Answers, messages and friend requests": "Risposte, messaggi e richieste di amicizia"
 }

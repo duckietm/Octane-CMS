@@ -70,7 +70,6 @@
 				</table>
 			{/if}
 			{#if data.score && data.score.played > 0}<p>{data.user?.username}: {t('Wins')} {data.score.wins} · {t('Played')} {data.score.played}</p>{/if}
-			<p><a class="gm-link" href={`${embedded ? '/game/games' : '/games'}/highscores?game=splashduel`}>🏆 {t('All highscores')}</a></p>
 		</section>
 	</div>
 </div>

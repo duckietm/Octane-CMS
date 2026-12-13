@@ -90,6 +90,10 @@
 				{#if data.housekeeping}
 					<a href="/housekeeping" data-sveltekit-reload class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Housekeeping')}</a>
 				{/if}
+				<a href="/user/notifications" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300"
+					>{t('Notifications')}{#if data.unread > 0}
+						<span class="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">{data.unread}</span>{/if}</a
+				>
 				<a href="/user/settings/account" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300">{t('Settings')}</a>
 				<form method="POST" action="/logout">
 					<button class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Logout')}</button>
@@ -184,11 +188,9 @@
 						</a>
 					{/if}
 					{#if games}
-						<Dropdown active={path.startsWith('/games')} uppercase>
-							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}{/snippet}
-							<NavLink href="/games">{t('Games')}</NavLink>
-							<NavLink href="/games/highscores">{t('Highscores')}</NavLink>
-						</Dropdown>
+						<a href="/games" class={['nav-item dark:text-gray-200', path.startsWith('/games') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
+							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}
+						</a>
 					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 						<i class="navigation-icon leaderboards mr-1 hidden lg:inline-flex"></i>{t('Leaderboards')}

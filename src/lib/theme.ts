@@ -72,6 +72,11 @@ import type { actions as meActions, load as meLoad } from '../routes/(site)/user
 export type MeData = LayoutData & Loaded<typeof meLoad>;
 export type MeForm = ActionResult<typeof meActions.claimReferral> | null;
 
+import type { actions as notificationsActions, load as notificationsLoad } from '../routes/(site)/user/notifications/+page.server';
+
+export type NotificationsData = LayoutData & Loaded<typeof notificationsLoad>;
+export type NotificationsForm = ActionResult<typeof notificationsActions.preferences> | ActionResult<typeof notificationsActions.readAll> | null;
+
 import type { actions as accountActions, load as accountLoad } from '../routes/(site)/user/settings/account/+page.server';
 import type { actions as passwordActions } from '../routes/(site)/user/settings/password/+page.server';
 import type { actions as sessionActions, load as sessionLoad } from '../routes/(site)/user/settings/session-logs/+page.server';
@@ -197,13 +202,11 @@ import type { load as gamesLoad } from '../routes/(site)/games/+page.server';
 import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page.server';
 import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
 import type { load as splashDuelLoad } from '../routes/(site)/games/splashduel/+page.server';
-import type { load as gameHighscoresLoad } from '../routes/(site)/games/highscores/+page.server';
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
 export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
 export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
 export type SplashDuelData = LayoutData & Loaded<typeof splashDuelLoad>;
-export type GameHighscoresData = LayoutData & Loaded<typeof gameHighscoresLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
 

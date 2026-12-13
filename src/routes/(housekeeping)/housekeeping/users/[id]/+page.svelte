@@ -13,6 +13,7 @@
 	const player = $derived(data.player);
 	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
+	const VIA: Record<string, string> = { current: 'Same IP now', registered: 'Same sign-up IP', session: 'Same website IP' };
 </script>
 
 <PageHead title={player.username} subtitle={`#${player.id} · ${player.motto}`}>
@@ -134,4 +135,38 @@
 			</Panel>
 		{/if}
 	</div>
+</div>
+
+<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
+	{#if data.live !== null}
+		<Panel title={t()('In the hotel now')} subtitle={data.live ? t()('Acts on the player in the game at once, through the emulator.') : t()('The emulator cannot be reached right now.')}>
+			<div class="flex flex-col gap-4">
+				<form method="POST" action="?/kick" use:enhance={({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); }}>
+					<button class="hk-btn" disabled={!data.live}>{t()('Kick out of the hotel')}</button>
+				</form>
+				<form method="POST" action="?/alert" use:enhance={keep} class="flex flex-col gap-2">
+					<label class="hk-field"><span class="hk-label">{t()('Alert')}</span><textarea name="message" required maxlength="500" class="hk-input" placeholder={t()('Shown to the player in a pop-up')}></textarea></label>
+					<button class="hk-btn self-start" disabled={!data.live}>{t()('Send the alert')}</button>
+				</form>
+				<form method="POST" action="?/mute" use:enhance class="flex flex-wrap items-end gap-2">
+					<label class="hk-field"><span class="hk-label">{t()('Mute for (minutes)')}</span><input name="minutes" type="number" min="1" max={data.muteMax} value="10" class="hk-input w-32" /></label>
+					<button class="hk-btn" disabled={!data.live}>{t()('Mute')}</button>
+				</form>
+			</div>
+		</Panel>
+	{/if}
+	<Panel title={t()('Accounts on the same addresses')} subtitle={t()('Sharing an address is not proof: families, schools and mobile networks share one too.')} flush>
+		{#if data.shared.length === 0}
+			<p class="hk-muted p-4 text-sm">{t()('No other account on these addresses.')}</p>
+		{:else}
+			<ul class="hk-feed">
+				{#each data.shared as other (other.id)}
+					<li>
+						<a href={`/housekeeping/users/${other.id}`} class="font-semibold">{other.username}</a>
+						<span class="flex flex-wrap gap-1">{#each other.via as via (via)}<span class="hk-badge">{t()(VIA[via] ?? via)}</span>{/each}{#if other.online}<span class="hk-badge hk-badge-green">{t()('Online')}</span>{/if}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</Panel>
 </div>
