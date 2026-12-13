@@ -598,6 +598,8 @@ export interface MessengerFriendrequestsTable {
 	id: Generated<number>;
 	user_to_id: number;
 	user_from_id: number;
+}
+
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
