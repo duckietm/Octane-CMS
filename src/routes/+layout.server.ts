@@ -5,7 +5,7 @@ import { activeDesign, designChoice, designFor } from '#lib/server/designs.ts';
 import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { balances } from '#lib/server/currency.ts';
 import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts';
-import { locales, messagesFor } from '#lib/server/i18n/messages.ts';
+import { messagesFor } from '#lib/server/i18n/messages.ts';
 import { site } from '#lib/server/site.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
@@ -66,7 +66,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		/** The game client's code and gamedata to fetch ahead while a player is on the website (players only). */
 		clientPreload: locals.user ? clientPreload() : null,
 		locale: locals.locale,
-		locales: locales(),
+		locales: locals.languages,
 		messages: messagesFor(locals.locale)
 	};
 };

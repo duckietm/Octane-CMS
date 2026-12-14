@@ -99,6 +99,16 @@ export const reportQueue = async (state: ReportState, page: number) => {
 	};
 };
 
+/** The latest reports a player filed or got, newest first (the player page's Reports tab). */
+export const reportsOf = async (userId: number, limit = 25) =>
+	(
+		await reportBase()
+			.where((eb) => eb.or([eb('r.sender_id', '=', userId), eb('r.reported_id', '=', userId)]))
+			.orderBy('r.id', 'desc')
+			.limit(limit)
+			.execute()
+	).map((row) => ({ ...shape(row), role: row.sender_id === userId ? ('filed' as const) : ('against' as const) }));
+
 /** One report, the room chat around it, earlier reports against the same player and their bans. */
 export const reportDetail = async (id: number) => {
 	const row = await reportBase().where('r.id', '=', id).executeTakeFirst();

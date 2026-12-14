@@ -250,3 +250,11 @@ import type { actions as pollActions, load as pollLoad } from '../routes/(site)/
 export type PollsData = LayoutData & Loaded<typeof pollsLoad>;
 export type PollData = LayoutData & Loaded<typeof pollLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
+
+import type { load as groupsLoad } from '../routes/(site)/community/groups/+page.server';
+import type { load as groupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
+import type { load as groupThreadLoad } from '../routes/(site)/community/groups/[id]/thread/[thread]/+page.server';
+
+export type GroupsData = LayoutData & Loaded<typeof groupsLoad>;
+export type GroupData = LayoutData & Loaded<typeof groupLoad>;
+export type GroupThreadData = LayoutData & Loaded<typeof groupThreadLoad>;

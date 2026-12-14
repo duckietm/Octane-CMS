@@ -32,13 +32,13 @@
 						{ href: '/user/me', label: 'My page' },
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
 						{ href: '/draw-badge', label: 'Badge Drawer' },
+						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
 						...(gamesOn(data.themeSettings)
 							? [
 									{ href: '/games', label: 'Games' },
 									{ href: '/games/highscores', label: 'Highscores' }
 								]
 							: []),
-						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: []
@@ -54,6 +54,7 @@
 				{ href: '/community/photos', label: 'Photos' },
 				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
+				{ href: '/community/groups', label: 'Groups' },
 				{ href: '/community/staff', label: 'Staff', also: ['/community/staff-applications', '/community/vacancies'] },
 				{ href: '/community/teams', label: 'Teams', also: ['/community/team-applications'] },
 				{ href: '/community/tags', label: 'Tags' },

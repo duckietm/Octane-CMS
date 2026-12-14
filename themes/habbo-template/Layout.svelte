@@ -36,7 +36,7 @@
 	/** Today's site design for this visitor (housekeeping: Themes → Designs), or null. */
 	const design = $derived(data.design);
 	const logo = $derived(design?.logo || data.site.logo);
-	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
+	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/groups', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path) || path.startsWith('/community/groups'));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
@@ -47,11 +47,11 @@
 			? [
 					{ href: '/user/me', label: 'Home', icon: 'home', match: '/user' },
 					{ href: '/community', label: 'Community', icon: 'community', match: '/community' },
+					// Only while the battle pass is switched on (housekeeping: Theme settings).
+					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
 					...(gamesOn(data.themeSettings)
 						? [{ href: '/games', label: 'Games', icon: 'game', match: '/games' } as Item, { href: '/games/highscores', label: 'Highscores', icon: 'trophy', match: '/games/highscores' } as Item]
 						: []),
-					// Only while the battle pass is switched on (housekeeping: Theme settings).
-					...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass', icon: 'ticket', match: '/battle-pass' } as Item] : []),
 					{ href: '/shop', label: 'Shop', icon: 'shop', match: '/shop' },
 					{ href: '/leaderboard', label: 'Leaderboards', icon: 'trophy', match: '/leaderboard' },
 					{ href: '/values', label: 'Rare values', icon: 'gem', match: '/values' },

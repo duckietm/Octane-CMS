@@ -10,12 +10,23 @@ import { hit } from '#lib/server/ratelimit.ts';
 import { adjustBalance, money, shopBalance } from '#lib/server/shop.ts';
 import { liveAction, MUTE_MAX_MINUTES, sharedAccounts, type LiveAction, type LiveResult } from '#lib/server/housekeeping/playerTools.ts';
 import { rconReachable } from '#lib/server/rcon.ts';
+import { activityTab, readTab, TABS, type Tab } from '#lib/server/housekeeping/playerActivity.ts';
+import { endOtherSessions } from '#lib/server/auth/session.ts';
+import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+/** The housekeeping section an activity tab belongs to: who cannot open that section does not get the tab. */
+const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users' };
+
+export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const user = await userForEdit(Number(params.id) || 0);
 
 	if (!user) error(404, 'Player not found');
+
+	const tabs: Tab[] = [];
+	for (const tab of TABS) if (await canUse(locals.user, TAB_SECTION[tab])) tabs.push(tab);
+	const requested = readTab(url.searchParams.get('tab'));
+	const tab = requested && tabs.includes(requested) ? requested : null;
 
 	return {
 		player: { ...user, two_factor_confirmed_at: undefined },
@@ -32,7 +43,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		shared: await sharedAccounts(user),
 		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
 		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
-		muteMax: MUTE_MAX_MINUTES
+		muteMax: MUTE_MAX_MINUTES,
+		tabs,
+		// Only the open tab is read; the others load when staff open them.
+		activity: tab ? await activityTab(tab, user.id) : null
 	};
 };
 
@@ -192,6 +206,17 @@ export const actions: Actions = {
 		await audit(event, 'user.two_factor_reset', target.id);
 
 		return { action: 'resetTwoFactor', success: translate(event.locals.locale, 'Two-factor authentication has been switched off for this player.') };
+	},
+	/** Signs the player out of the website everywhere (a stolen or shared account); the game ticket goes too. */
+	endSessions: async (event) => {
+		const target = await userForEdit(id(event));
+
+		if (!target || target.rank >= event.locals.user!.rank) return fail(403, { action: 'endSessions', error: translate(event.locals.locale, 'You can only change players of a lower rank than your own.') });
+
+		await endOtherSessions(target.id);
+		await audit(event, 'user.sessions_end', target.id);
+
+		return { action: 'endSessions', success: translate(event.locals.locale, 'The player is signed out of the website everywhere.') };
 	},
 	ban: async (event) => {
 		if (!(await canUse(event.locals.user, 'bans'))) error(403);
