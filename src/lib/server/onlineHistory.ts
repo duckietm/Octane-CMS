@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
+import { recordEconomyDay } from './housekeeping/economy';
 
 /**
  * How many players were in the hotel, every five minutes (octane_cms_online_samples): the emulator keeps no history,
@@ -29,10 +30,13 @@ export const sampleOnline = async (): Promise<void> => {
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
-/** Samples now and every five minutes; a sample that fails (database down) waits for the next. */
+/** Samples now and every five minutes (and, once a day, the economy); a sample that fails (database down) waits for the next. */
 export const startOnlineSampler = (): void => {
 	if (timer) return;
-	const run = () => void sampleOnline().catch((error) => console.error('[octane-cms] online sample failed:', (error as Error).message));
+	const run = () => {
+		void sampleOnline().catch((error) => console.error('[octane-cms] online sample failed:', (error as Error).message));
+		void recordEconomyDay().catch((error) => console.error('[octane-cms] economy snapshot failed:', (error as Error).message));
+	};
 	run();
 	timer = setInterval(run, EVERY_MS);
 	timer.unref?.();

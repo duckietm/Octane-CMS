@@ -600,7 +600,73 @@ export interface MessengerFriendrequestsTable {
 	user_from_id: number;
 }
 
+/** One part of what a finishing position of an event wins: an amount of a currency (-1 credits) or a badge. */
+export interface OctaneCmsEventPrizesTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	currency_type: number | null;
+	amount: Generated<number>;
+	badge_code: string | null;
+}
+
+/** A winner of an event: the prize as it was then (JSON) and the parts the emulator did not hand over (JSON). */
+export interface OctaneCmsEventWinnersTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	user_id: number;
+	prize: string;
+	missed: Generated<string>;
+	awarded_by: number;
+	created_at: Generated<Date>;
+/** The emulator's room categories; caption_save is the key the client keeps each player's list mode under. */
+export interface NavigatorFlatcatsTable {
+	id: Generated<number>;
+	min_rank: number;
+	caption_save: string;
+	caption: string;
+	can_trade: '0' | '1';
+	max_user_count: number;
+	/** '1': an official category. */
+	public: '0' | '1';
+	/** 1: rooms shown as thumbnails. */
+	list_type: number;
+	order_num: number;
+}
+
+/** The emulator's featured room lists. */
+export interface NavigatorPubliccatsTable {
+	id: Generated<number>;
+	name: string;
+	image: ColumnType<'0' | '1', '0' | '1' | undefined, '0' | '1'>;
+	visible: '0' | '1';
+	order_num: number;
+}
+
+/** The rooms of a featured list. */
+export interface NavigatorPublicsTable {
+	public_cat_id: number;
+	room_id: number;
+	visible: '0' | '1';
+}
+
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
+/** A mail verification link per player (only its hash); see auth/mailVerification.ts. */
+export interface OctaneCmsMailVerificationsTable {
+	user_id: number;
+	mail: string;
+	token: string;
+	created_at: number;
+/** Each currency's supply at the start of a UTC day (type -1 is credits); see housekeeping/economy.ts. */
+export interface OctaneCmsEconomyDaysTable {
+	day: Date;
+	type: number;
+	holders: number;
+	total: number;
+	staff: number;
+}
+
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
 	online: number;
@@ -1058,7 +1124,14 @@ export interface Database {
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
+	octane_cms_event_prizes: OctaneCmsEventPrizesTable;
+	octane_cms_event_winners: OctaneCmsEventWinnersTable;
+	navigator_flatcats: NavigatorFlatcatsTable;
+	navigator_publiccats: NavigatorPubliccatsTable;
+	navigator_publics: NavigatorPublicsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
+	octane_cms_mail_verifications: OctaneCmsMailVerificationsTable;
+	octane_cms_economy_days: OctaneCmsEconomyDaysTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
 	octane_cms_poll_votes: OctaneCmsPollVotesTable;

@@ -2,6 +2,7 @@ import { activeAccountBan } from '../bans';
 import { endOtherSessions } from '../auth/session';
 import { db, now } from '../database';
 import { dispatchCommand, rconReachable, sendCommand } from '../rcon';
+import { mailChanged } from '../auth/mailVerification';
 
 export const searchUsers = async (query: string) => {
 	const term = query.trim().slice(0, 50);
@@ -80,7 +81,10 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 		await db().updateTable('users').set({ motto: input.motto }).where('id', '=', id).execute();
 	}
 
-	if (input.mail !== (target.mail ?? '')) await db().updateTable('users').set({ mail: input.mail || null }).where('id', '=', id).execute();
+	if (input.mail !== (target.mail ?? '')) {
+		await db().updateTable('users').set({ mail: input.mail || null }).where('id', '=', id).execute();
+		await mailChanged(id);
+	}
 
 	return { from: { rank: target.rank, motto: target.motto, mail: target.mail }, to: input };
 };

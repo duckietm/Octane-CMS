@@ -249,8 +249,19 @@ import type { actions as pollActions, load as pollLoad } from '../routes/(site)/
 /** Community → Polls, and one poll with its vote. */
 export type PollsData = LayoutData & Loaded<typeof pollsLoad>;
 export type PollData = LayoutData & Loaded<typeof pollLoad>;
+
+import type { load as hotelGroupsLoad } from '../routes/(site)/community/groups/+page.server';
+import type { load as hotelGroupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
+import type { load as hotelGroupThreadLoad } from '../routes/(site)/community/groups/[id]/forum/[thread]/+page.server';
+
+export type HotelGroupsData = LayoutData & Loaded<typeof hotelGroupsLoad>;
+export type HotelGroupData = LayoutData & Loaded<typeof hotelGroupLoad>;
+export type HotelGroupThreadData = LayoutData & Loaded<typeof hotelGroupThreadLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
 
+import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
+
+export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;
 import type { load as groupsLoad } from '../routes/(site)/community/groups/+page.server';
 import type { load as groupLoad } from '../routes/(site)/community/groups/[id]/+page.server';
 import type { load as groupThreadLoad } from '../routes/(site)/community/groups/[id]/thread/[thread]/+page.server';

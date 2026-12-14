@@ -1030,6 +1030,43 @@ export const MIGRATIONS: Migration[] = [
 	},
 	{
 		id: 61,
+		name: 'mail verification links',
+		// A player checks their mail address from their account settings (auth/mailVerification.ts): one link per player,
+		// only its hash stored, for the address it was sent to.
+		up: async (db) => {
+			await create(db, 'octane_cms_mail_verifications', `user_id INT NOT NULL PRIMARY KEY, mail VARCHAR(255) NOT NULL, token CHAR(64) NOT NULL,
+				created_at INT UNSIGNED NOT NULL, UNIQUE KEY octane_cms_mail_verifications_token (token)`);
+		name: 'economy overview',
+		// Housekeeping → Economy (housekeeping/economy.ts): each currency's supply at the start of every UTC day, written by
+		// the online sampler, since the emulator keeps no history. Type -1 is credits (on users).
+		up: async (db) => {
+			await create(db, 'octane_cms_economy_days', `day DATE NOT NULL, type SMALLINT NOT NULL, holders INT UNSIGNED NOT NULL DEFAULT 0,
+				total BIGINT NOT NULL DEFAULT 0, staff BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (day, type)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_economy', '6', 'Lowest rank that reads how much of each currency exists and who holds it', NOW(), NOW())`.execute(db);
+		name: 'groups in the housekeeping',
+		// Housekeeping → Groups (groups.ts): every group, its members and its whole forum, hidden posts included.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_groups', '5', 'Lowest rank that reads every group, its members and its forum (hidden posts too)', NOW(), NOW())`.execute(db);
+		name: 'event prizes',
+		// Housekeeping → Event prizes (housekeeping/eventPrizes.ts): what each finishing position wins, and the winners with
+		// what reached them. A winner row is written before anything is handed over (one per position and one per player),
+		// so a second click cannot pay twice; what the emulator refused stays in `missed` to be handed over again.
+		up: async (db) => {
+			await create(db, 'octane_cms_event_prizes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				currency_type SMALLINT NULL, amount INT UNSIGNED NOT NULL DEFAULT 0, badge_code VARCHAR(32) NULL, INDEX octane_cms_event_prizes_event (event_id, position)`);
+			await create(db, 'octane_cms_event_winners', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				user_id INT UNSIGNED NOT NULL, prize VARCHAR(1000) NOT NULL, missed VARCHAR(1000) NOT NULL DEFAULT '[]', awarded_by INT UNSIGNED NOT NULL,
+				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY octane_cms_event_winners_position (event_id, position),
+				UNIQUE KEY octane_cms_event_winners_user (event_id, user_id), INDEX octane_cms_event_winners_player (user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_event_prizes', '6', 'Lowest rank that sets event prizes and hands them to winners', NOW(), NOW())`.execute(db);
+		name: 'navigator in the housekeeping',
+		// Housekeeping → Navigator (housekeeping/navigator.ts): room categories and featured room lists.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
 		name: 'rooms in the housekeeping',
 		// Housekeeping → Rooms (housekeeping/rooms.ts): search every room and change one through the running emulator.
 		up: async (db) => {
