@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MailVerification from '#theme/components/MailVerification.svelte';
 	import { enhance } from '$app/forms';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { SettingsAccountData, SettingsAccountForm, SocialProvider } from '#lib/theme.ts';
@@ -82,6 +83,7 @@
 				</label>
 				<button class="hp-identity-button hp-identity-button--primary">{t('Confirm change')}</button>
 			</form>
+			<MailVerification check={data.mailCheck} />
 		</section>
 
 		<form method="POST" action="?/preferences" class="hp-identity-card" use:enhance={keep}>

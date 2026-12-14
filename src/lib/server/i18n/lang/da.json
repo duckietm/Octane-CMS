@@ -1889,5 +1889,22 @@
     "Reply in the hotel, from the group forum.": "Svar i hotellet, fra gruppens forum.",
     "Search groups": "Søg efter grupper",
     "This message has been hidden.": "Denne besked er blevet skjult.",
-    "Visit the group room: :room": "Besøg gruppens rum: :room"
+    "Visit the group room: :room": "Besøg gruppens rum: :room",
+    "Confirm your email address": "Bekræft din e-mailadresse",
+    "Is this your email address?": "Er det din e-mailadresse?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Åbn linket nedenfor for at bekræfte, at adressen er din. Det virker én gang, i 24 timer.",
+    "Confirm my email address": "Bekræft min e-mailadresse",
+    "The hotel cannot send mail right now.": "Hotellet kan ikke sende e-mails lige nu.",
+    "Add an email address first.": "Tilføj først en e-mailadresse.",
+    "Your email address is already confirmed.": "Din e-mailadresse er allerede bekræftet.",
+    "You asked for several links already. Please wait an hour and try again.": "Du har allerede bedt om flere links. Vent en time, og prøv igen.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Vi har sendt dig et link. Tjek din indbakke og også spam.",
+    "Email address confirmed": "E-mailadresse bekræftet",
+    "Thank you! Your email address is confirmed.": "Tak! Din e-mailadresse er bekræftet.",
+    "This link does not work": "Dette link virker ikke",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Det er allerede brugt eller ældre end 24 timer. Bed om et nyt i dine kontoindstillinger.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Din e-mailadresse blev ændret, efter linket blev sendt. Bed om et nyt i dine kontoindstillinger.",
+    "Your email address is confirmed.": "Din e-mailadresse er bekræftet.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Din e-mailadresse er ikke bekræftet endnu. At bekræfte den viser, at den er din, så den kan bruges til at få din konto tilbage.",
+    "Send me a link": "Send mig et link"
 }

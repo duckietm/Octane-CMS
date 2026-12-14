@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MailVerification from '#theme/components/MailVerification.svelte';
 	import { enhance } from '$app/forms';
 	import DesignModeCard from '../../Atom-Theme/components/DesignModeCard.svelte';
 	import SocialButtons from '../../Atom-Theme/components/SocialButtons.svelte';
@@ -70,6 +71,7 @@
 				{#if errors.motto}<p class="ho-field-error" role="alert">{errors.motto}</p>{/if}
 				<button class="ho-button ho-button-green">{t('Save')}</button>
 			</form>
+			<MailVerification check={data.mailCheck} />
 		</section>
 
 		<section class="ho-section">

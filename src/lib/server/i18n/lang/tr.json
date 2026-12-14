@@ -1889,5 +1889,22 @@
     "Reply in the hotel, from the group forum.": "Otelde, grup forumundan yanıtla.",
     "Search groups": "Grup ara",
     "This message has been hidden.": "Bu mesaj gizlendi.",
-    "Visit the group room: :room": "Grup odasını ziyaret et: :room"
+    "Visit the group room: :room": "Grup odasını ziyaret et: :room",
+    "Confirm your email address": "E-posta adresini onayla",
+    "Is this your email address?": "Bu e-posta adresi senin mi?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Bu adresin sana ait olduğunu onaylamak için aşağıdaki bağlantıyı aç. Bağlantı bir kez ve 24 saat boyunca çalışır.",
+    "Confirm my email address": "E-posta adresimi onayla",
+    "The hotel cannot send mail right now.": "Otel şu anda e-posta gönderemiyor.",
+    "Add an email address first.": "Önce bir e-posta adresi ekle.",
+    "Your email address is already confirmed.": "E-posta adresin zaten onaylı.",
+    "You asked for several links already. Please wait an hour and try again.": "Zaten birkaç bağlantı istedin. Lütfen bir saat bekleyip tekrar dene.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Sana bir bağlantı gönderdik. Gelen kutunu ve spam klasörünü de kontrol et.",
+    "Email address confirmed": "E-posta adresi onaylandı",
+    "Thank you! Your email address is confirmed.": "Teşekkürler! E-posta adresin onaylandı.",
+    "This link does not work": "Bu bağlantı çalışmıyor",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Zaten kullanılmış ya da 24 saatten eski. Hesap ayarlarından yeni bir tane iste.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Bağlantı gönderildikten sonra e-posta adresin değişti. Hesap ayarlarından yeni bir tane iste.",
+    "Your email address is confirmed.": "E-posta adresin onaylı.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "E-posta adresin henüz onaylanmadı. Onaylamak adresin sana ait olduğunu gösterir, böylece hesabını geri almak için ona güvenilebilir.",
+    "Send me a link": "Bana bir bağlantı gönder"
 }

@@ -1892,5 +1892,22 @@
     "Reply in the hotel, from the group forum.": "Réponds dans l'hôtel, depuis le forum du groupe.",
     "Search groups": "Chercher des groupes",
     "This message has been hidden.": "Ce message a été masqué.",
-    "Visit the group room: :room": "Visite la salle du groupe : :room"
+    "Visit the group room: :room": "Visite la salle du groupe : :room",
+    "Confirm your email address": "Confirme ton adresse e-mail",
+    "Is this your email address?": "Cette adresse e-mail est-elle à toi ?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Ouvre le lien ci-dessous pour confirmer que cette adresse est à toi. Il fonctionne une fois, pendant 24 heures.",
+    "Confirm my email address": "Confirmer mon adresse e-mail",
+    "The hotel cannot send mail right now.": "L'hôtel ne peut pas envoyer d'e-mails pour le moment.",
+    "Add an email address first.": "Ajoute d'abord une adresse e-mail.",
+    "Your email address is already confirmed.": "Ton adresse e-mail est déjà confirmée.",
+    "You asked for several links already. Please wait an hour and try again.": "Tu as déjà demandé plusieurs liens. Attends une heure et réessaie.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Nous t'avons envoyé un lien. Regarde ta boîte mail, et aussi les spams.",
+    "Email address confirmed": "Adresse e-mail confirmée",
+    "Thank you! Your email address is confirmed.": "Merci ! Ton adresse e-mail est confirmée.",
+    "This link does not work": "Ce lien ne fonctionne pas",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Il a déjà été utilisé ou date de plus de 24 heures. Demandes-en un nouveau dans les paramètres de ton compte.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Ton adresse e-mail a changé après l'envoi du lien. Demandes-en un nouveau dans les paramètres de ton compte.",
+    "Your email address is confirmed.": "Ton adresse e-mail est confirmée.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Ton adresse e-mail n'est pas encore confirmée. La confirmer montre qu'elle est à toi, pour qu'on puisse s'y fier pour récupérer ton compte.",
+    "Send me a link": "Envoie-moi un lien"
 }

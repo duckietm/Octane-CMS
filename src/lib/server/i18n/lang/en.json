@@ -1846,5 +1846,22 @@
     "Reply in the hotel, from the group forum.": "Reply in the hotel, from the group forum.",
     "Search groups": "Search groups",
     "This message has been hidden.": "This message has been hidden.",
-    "Visit the group room: :room": "Visit the group room: :room"
+    "Visit the group room: :room": "Visit the group room: :room",
+    "Confirm your email address": "Confirm your email address",
+    "Is this your email address?": "Is this your email address?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Open the link below to confirm that this address is yours. It works once, for 24 hours.",
+    "Confirm my email address": "Confirm my email address",
+    "The hotel cannot send mail right now.": "The hotel cannot send mail right now.",
+    "Add an email address first.": "Add an email address first.",
+    "Your email address is already confirmed.": "Your email address is already confirmed.",
+    "You asked for several links already. Please wait an hour and try again.": "You asked for several links already. Please wait an hour and try again.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "We sent you a link. Check your mailbox, and your spam folder too.",
+    "Email address confirmed": "Email address confirmed",
+    "Thank you! Your email address is confirmed.": "Thank you! Your email address is confirmed.",
+    "This link does not work": "This link does not work",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "It was used already or is older than 24 hours. Ask for a new one in your account settings.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Your email address changed after the link was sent. Ask for a new one in your account settings.",
+    "Your email address is confirmed.": "Your email address is confirmed.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.",
+    "Send me a link": "Send me a link"
 }

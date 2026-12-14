@@ -4,6 +4,7 @@ import { checkPassword } from './auth/password';
 import { dispatchCommand, rconReachable } from './rcon';
 import { setting } from './settings';
 import { loginUnderway } from './client';
+import { mailChanged } from './auth/mailVerification';
 
 /**
  * Account settings as AtomCMS' UpdateAccountSettings: mail, motto and (when the emulator granted a rename)
@@ -111,6 +112,7 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 			}
 
 			await trx.updateTable('users').set({ mail: input.mail, motto: input.motto }).where('id', '=', userId).execute();
+			if (input.mail !== current.mail) await mailChanged(userId, trx);
 			return null;
 		});
 

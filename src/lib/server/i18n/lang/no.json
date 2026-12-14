@@ -1889,5 +1889,22 @@
     "Reply in the hotel, from the group forum.": "Svar i hotellet, fra gruppeforumet.",
     "Search groups": "Søk etter grupper",
     "This message has been hidden.": "Denne meldingen er skjult.",
-    "Visit the group room: :room": "Besøk grupperommet: :room"
+    "Visit the group room: :room": "Besøk grupperommet: :room",
+    "Confirm your email address": "Bekreft e-postadressen din",
+    "Is this your email address?": "Er dette e-postadressen din?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Åpne lenken nedenfor for å bekrefte at adressen er din. Den virker én gang, i 24 timer.",
+    "Confirm my email address": "Bekreft e-postadressen min",
+    "The hotel cannot send mail right now.": "Hotellet kan ikke sende e-post akkurat nå.",
+    "Add an email address first.": "Legg til en e-postadresse først.",
+    "Your email address is already confirmed.": "E-postadressen din er allerede bekreftet.",
+    "You asked for several links already. Please wait an hour and try again.": "Du har allerede bedt om flere lenker. Vent en time og prøv igjen.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Vi har sendt deg en lenke. Sjekk innboksen, og søppelposten også.",
+    "Email address confirmed": "E-postadresse bekreftet",
+    "Thank you! Your email address is confirmed.": "Takk! E-postadressen din er bekreftet.",
+    "This link does not work": "Denne lenken virker ikke",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Den er allerede brukt eller eldre enn 24 timer. Be om en ny i kontoinnstillingene.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "E-postadressen din endret seg etter at lenken ble sendt. Be om en ny i kontoinnstillingene.",
+    "Your email address is confirmed.": "E-postadressen din er bekreftet.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "E-postadressen din er ikke bekreftet ennå. Å bekrefte den viser at den er din, så den kan stoles på for å få kontoen tilbake.",
+    "Send me a link": "Send meg en lenke"
 }

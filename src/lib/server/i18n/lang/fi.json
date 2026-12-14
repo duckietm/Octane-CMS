@@ -1889,5 +1889,22 @@
     "Reply in the hotel, from the group forum.": "Vastaa hotellissa ryhmän foorumilla.",
     "Search groups": "Hae ryhmiä",
     "This message has been hidden.": "Tämä viesti on piilotettu.",
-    "Visit the group room: :room": "Vieraile ryhmän huoneessa: :room"
+    "Visit the group room: :room": "Vieraile ryhmän huoneessa: :room",
+    "Confirm your email address": "Vahvista sähköpostiosoitteesi",
+    "Is this your email address?": "Onko tämä sähköpostiosoitteesi?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Avaa alla oleva linkki vahvistaaksesi, että osoite on sinun. Se toimii kerran, 24 tunnin ajan.",
+    "Confirm my email address": "Vahvista sähköpostiosoitteeni",
+    "The hotel cannot send mail right now.": "Hotelli ei voi lähettää sähköpostia juuri nyt.",
+    "Add an email address first.": "Lisää ensin sähköpostiosoite.",
+    "Your email address is already confirmed.": "Sähköpostiosoitteesi on jo vahvistettu.",
+    "You asked for several links already. Please wait an hour and try again.": "Olet jo pyytänyt useita linkkejä. Odota tunti ja yritä uudelleen.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Lähetimme sinulle linkin. Katso postilaatikkosi ja myös roskaposti.",
+    "Email address confirmed": "Sähköpostiosoite vahvistettu",
+    "Thank you! Your email address is confirmed.": "Kiitos! Sähköpostiosoitteesi on vahvistettu.",
+    "This link does not work": "Tämä linkki ei toimi",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Se on jo käytetty tai yli 24 tuntia vanha. Pyydä uusi tilisi asetuksista.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Sähköpostiosoitteesi muuttui linkin lähettämisen jälkeen. Pyydä uusi tilisi asetuksista.",
+    "Your email address is confirmed.": "Sähköpostiosoitteesi on vahvistettu.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Sähköpostiosoitettasi ei ole vielä vahvistettu. Vahvistus osoittaa, että se on sinun, joten siihen voi luottaa tilin palauttamisessa.",
+    "Send me a link": "Lähetä minulle linkki"
 }

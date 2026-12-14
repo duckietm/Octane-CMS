@@ -1889,5 +1889,22 @@
     "Reply in the hotel, from the group forum.": "Responde en el hotel, desde el foro del grupo.",
     "Search groups": "Buscar grupos",
     "This message has been hidden.": "Este mensaje ha sido ocultado.",
-    "Visit the group room: :room": "Visita la sala del grupo: :room"
+    "Visit the group room: :room": "Visita la sala del grupo: :room",
+    "Confirm your email address": "Confirma tu dirección de correo",
+    "Is this your email address?": "¿Es tuya esta dirección de correo?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Abre el enlace de abajo para confirmar que esta dirección es tuya. Funciona una vez, durante 24 horas.",
+    "Confirm my email address": "Confirmar mi dirección de correo",
+    "The hotel cannot send mail right now.": "El hotel no puede enviar correos ahora mismo.",
+    "Add an email address first.": "Añade primero una dirección de correo.",
+    "Your email address is already confirmed.": "Tu dirección de correo ya está confirmada.",
+    "You asked for several links already. Please wait an hour and try again.": "Ya pediste varios enlaces. Espera una hora e inténtalo de nuevo.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Te enviamos un enlace. Revisa tu correo, también la carpeta de spam.",
+    "Email address confirmed": "Dirección de correo confirmada",
+    "Thank you! Your email address is confirmed.": "¡Gracias! Tu dirección de correo está confirmada.",
+    "This link does not work": "Este enlace no funciona",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Ya se usó o tiene más de 24 horas. Pide uno nuevo en los ajustes de tu cuenta.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Tu dirección de correo cambió después de enviar el enlace. Pide uno nuevo en los ajustes de tu cuenta.",
+    "Your email address is confirmed.": "Tu dirección de correo está confirmada.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Tu dirección de correo aún no está confirmada. Confirmarla demuestra que es tuya, para poder confiar en ella al recuperar tu cuenta.",
+    "Send me a link": "Envíame un enlace"
 }

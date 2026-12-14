@@ -258,3 +258,7 @@ export type HotelGroupsData = LayoutData & Loaded<typeof hotelGroupsLoad>;
 export type HotelGroupData = LayoutData & Loaded<typeof hotelGroupLoad>;
 export type HotelGroupThreadData = LayoutData & Loaded<typeof hotelGroupThreadLoad>;
 export type PollForm = ActionResult<typeof pollActions.default> | null;
+
+import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
+
+export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;

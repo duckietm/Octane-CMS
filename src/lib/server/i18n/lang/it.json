@@ -1893,5 +1893,22 @@
     "Reply in the hotel, from the group forum.": "Rispondi nell'hotel, dal forum del gruppo.",
     "Search groups": "Cerca gruppi",
     "This message has been hidden.": "Questo messaggio è stato nascosto.",
-    "Visit the group room: :room": "Visita la stanza del gruppo: :room"
+    "Visit the group room: :room": "Visita la stanza del gruppo: :room",
+    "Confirm your email address": "Conferma il tuo indirizzo email",
+    "Is this your email address?": "È tuo questo indirizzo email?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Apri il link qui sotto per confermare che questo indirizzo è tuo. Funziona una volta sola, per 24 ore.",
+    "Confirm my email address": "Conferma il mio indirizzo email",
+    "The hotel cannot send mail right now.": "L'hotel non può inviare email in questo momento.",
+    "Add an email address first.": "Aggiungi prima un indirizzo email.",
+    "Your email address is already confirmed.": "Il tuo indirizzo email è già confermato.",
+    "You asked for several links already. Please wait an hour and try again.": "Hai già chiesto diversi link. Aspetta un'ora e riprova.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Ti abbiamo inviato un link. Controlla la posta, anche nella cartella spam.",
+    "Email address confirmed": "Indirizzo email confermato",
+    "Thank you! Your email address is confirmed.": "Grazie! Il tuo indirizzo email è confermato.",
+    "This link does not work": "Questo link non funziona",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "È già stato usato o ha più di 24 ore. Chiedine uno nuovo nelle impostazioni dell'account.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Il tuo indirizzo email è cambiato dopo l'invio del link. Chiedine uno nuovo nelle impostazioni dell'account.",
+    "Your email address is confirmed.": "Il tuo indirizzo email è confermato.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Il tuo indirizzo email non è ancora confermato. Confermarlo dimostra che è tuo, così può servire a recuperare l'account.",
+    "Send me a link": "Inviami un link"
 }

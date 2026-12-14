@@ -1893,5 +1893,22 @@
     "Reply in the hotel, from the group forum.": "Svara i hotellet, från gruppforumet.",
     "Search groups": "Sök grupper",
     "This message has been hidden.": "Det här meddelandet har dolts.",
-    "Visit the group room: :room": "Besök grupprummet: :room"
+    "Visit the group room: :room": "Besök grupprummet: :room",
+    "Confirm your email address": "Bekräfta din e-postadress",
+    "Is this your email address?": "Är det här din e-postadress?",
+    "Open the link below to confirm that this address is yours. It works once, for 24 hours.": "Öppna länken nedan för att bekräfta att adressen är din. Den fungerar en gång, i 24 timmar.",
+    "Confirm my email address": "Bekräfta min e-postadress",
+    "The hotel cannot send mail right now.": "Hotellet kan inte skicka e-post just nu.",
+    "Add an email address first.": "Lägg till en e-postadress först.",
+    "Your email address is already confirmed.": "Din e-postadress är redan bekräftad.",
+    "You asked for several links already. Please wait an hour and try again.": "Du har redan bett om flera länkar. Vänta en timme och försök igen.",
+    "We sent you a link. Check your mailbox, and your spam folder too.": "Vi har skickat en länk till dig. Kolla inkorgen och skräpposten också.",
+    "Email address confirmed": "E-postadress bekräftad",
+    "Thank you! Your email address is confirmed.": "Tack! Din e-postadress är bekräftad.",
+    "This link does not work": "Den här länken fungerar inte",
+    "It was used already or is older than 24 hours. Ask for a new one in your account settings.": "Den har redan använts eller är äldre än 24 timmar. Be om en ny i dina kontoinställningar.",
+    "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Din e-postadress ändrades efter att länken skickades. Be om en ny i dina kontoinställningar.",
+    "Your email address is confirmed.": "Din e-postadress är bekräftad.",
+    "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Din e-postadress är inte bekräftad än. Att bekräfta den visar att den är din, så att den kan litas på för att få tillbaka ditt konto.",
+    "Send me a link": "Skicka en länk till mig"
 }
