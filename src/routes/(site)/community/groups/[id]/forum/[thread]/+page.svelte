@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Page from '#theme/pages/GroupThread.svelte';
+	import Page from '#theme/pages/HotelGroupThread.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

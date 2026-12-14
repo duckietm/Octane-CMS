@@ -1873,5 +1873,21 @@
     "Replies are written in the game.": "Antworten werden im Spiel geschrieben.",
     "No posts yet.": "Noch keine Beiträge.",
     "This group does not exist.": "Diese Gruppe gibt es nicht.",
-    "This thread does not exist.": "Dieses Thema gibt es nicht."
+    "This thread does not exist.": "Dieses Thema gibt es nicht.",
+    ":count member|:count members": ":count Mitglied|:count Mitglieder",
+    ":count post|:count posts": ":count Beitrag|:count Beiträge",
+    "Anyone can join": "Jeder kann beitreten",
+    "Find a group to join": "Finde eine Gruppe zum Beitreten",
+    "Groups made by players. Find one and join it in the hotel!": "Von Spielern gegründete Gruppen. Finde eine und tritt ihr im Hotel bei!",
+    "Log in to see more.": "Melde dich an, um mehr zu sehen.",
+    "Members are let in by an admin": "Mitglieder werden von einem Admin aufgenommen",
+    "No group matches your search.": "Keine Gruppe passt zu deiner Suche.",
+    "No messages yet.": "Noch keine Nachrichten.",
+    "No threads yet.": "Noch keine Themen.",
+    "Only members can read this forum.": "Nur Mitglieder können dieses Forum lesen.",
+    "Only the group admins can read this forum.": "Nur die Gruppen-Admins können dieses Forum lesen.",
+    "Reply in the hotel, from the group forum.": "Antworte im Hotel, im Gruppenforum.",
+    "Search groups": "Gruppen suchen",
+    "This message has been hidden.": "Diese Nachricht wurde ausgeblendet.",
+    "Visit the group room: :room": "Besuche den Gruppenraum: :room"
 }

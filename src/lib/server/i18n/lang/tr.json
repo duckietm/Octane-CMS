@@ -1873,5 +1873,21 @@
     "Replies are written in the game.": "Yanıtlar oyunda yazılır.",
     "No posts yet.": "Henüz mesaj yok.",
     "This group does not exist.": "Bu grup yok.",
-    "This thread does not exist.": "Bu konu yok."
+    "This thread does not exist.": "Bu konu yok.",
+    ":count member|:count members": ":count üye|:count üye",
+    ":count post|:count posts": ":count mesaj|:count mesaj",
+    "Anyone can join": "Herkes katılabilir",
+    "Find a group to join": "Katılacak bir grup bul",
+    "Groups made by players. Find one and join it in the hotel!": "Oyuncuların kurduğu gruplar. Birini bul ve otelde katıl!",
+    "Log in to see more.": "Daha fazlasını görmek için giriş yap.",
+    "Members are let in by an admin": "Üyeleri bir yönetici kabul eder",
+    "No group matches your search.": "Aramanla eşleşen grup yok.",
+    "No messages yet.": "Henüz mesaj yok.",
+    "No threads yet.": "Henüz konu yok.",
+    "Only members can read this forum.": "Bu forumu yalnızca üyeler okuyabilir.",
+    "Only the group admins can read this forum.": "Bu forumu yalnızca grup yöneticileri okuyabilir.",
+    "Reply in the hotel, from the group forum.": "Otelde, grup forumundan yanıtla.",
+    "Search groups": "Grup ara",
+    "This message has been hidden.": "Bu mesaj gizlendi.",
+    "Visit the group room: :room": "Grup odasını ziyaret et: :room"
 }

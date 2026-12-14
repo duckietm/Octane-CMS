@@ -1062,6 +1062,15 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_event_prizes', '6', 'Lowest rank that sets event prizes and hands them to winners', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 64,
+		name: 'groups in the housekeeping',
+		// Housekeeping → Groups (groups.ts): every group, its members and its whole forum, hidden posts included.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_groups', '5', 'Lowest rank that reads every group, its members and its forum (hidden posts too)', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

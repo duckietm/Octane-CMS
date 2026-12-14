@@ -39,6 +39,7 @@ export const SECTIONS = {
 	rooms: 'housekeeping_rooms',
 	navigator: 'housekeeping_navigator',
 	prizes: 'housekeeping_event_prizes',
+	groups: 'housekeeping_groups',
 	system: 'housekeeping_system'
 } as const;
 

@@ -2053,5 +2053,21 @@
     "Replies are written in the game.": "Antwoorden schrijf je in het spel.",
     "No posts yet.": "Nog geen berichten.",
     "This group does not exist.": "Deze groep bestaat niet.",
-    "This thread does not exist.": "Dit onderwerp bestaat niet."
+    "This thread does not exist.": "Dit onderwerp bestaat niet.",
+    ":count member|:count members": ":count lid|:count leden",
+    ":count post|:count posts": ":count bericht|:count berichten",
+    "Anyone can join": "Iedereen kan lid worden",
+    "Find a group to join": "Vind een groep om lid van te worden",
+    "Groups made by players. Find one and join it in the hotel!": "Groepen gemaakt door spelers. Vind er een en word lid in het hotel!",
+    "Log in to see more.": "Log in om meer te zien.",
+    "Members are let in by an admin": "Leden worden toegelaten door een beheerder",
+    "No group matches your search.": "Geen groep past bij je zoekopdracht.",
+    "No messages yet.": "Nog geen berichten.",
+    "No threads yet.": "Nog geen topics.",
+    "Only members can read this forum.": "Alleen leden kunnen dit forum lezen.",
+    "Only the group admins can read this forum.": "Alleen de groepsbeheerders kunnen dit forum lezen.",
+    "Reply in the hotel, from the group forum.": "Reageer in het hotel, via het groepsforum.",
+    "Search groups": "Groepen zoeken",
+    "This message has been hidden.": "Dit bericht is verborgen.",
+    "Visit the group room: :room": "Bezoek de groepskamer: :room"
 }

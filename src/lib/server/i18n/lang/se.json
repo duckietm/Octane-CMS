@@ -1877,5 +1877,21 @@
     "Replies are written in the game.": "Svar skrivs i spelet.",
     "No posts yet.": "Inga inlägg ännu.",
     "This group does not exist.": "Den här gruppen finns inte.",
-    "This thread does not exist.": "Den här tråden finns inte."
+    "This thread does not exist.": "Den här tråden finns inte.",
+    ":count member|:count members": ":count medlem|:count medlemmar",
+    ":count post|:count posts": ":count inlägg|:count inlägg",
+    "Anyone can join": "Alla kan gå med",
+    "Find a group to join": "Hitta en grupp att gå med i",
+    "Groups made by players. Find one and join it in the hotel!": "Grupper skapade av spelare. Hitta en och gå med i hotellet!",
+    "Log in to see more.": "Logga in för att se mer.",
+    "Members are let in by an admin": "Medlemmar släpps in av en administratör",
+    "No group matches your search.": "Inga grupper matchar din sökning.",
+    "No messages yet.": "Inga meddelanden än.",
+    "No threads yet.": "Inga trådar än.",
+    "Only members can read this forum.": "Bara medlemmar kan läsa det här forumet.",
+    "Only the group admins can read this forum.": "Bara gruppens administratörer kan läsa det här forumet.",
+    "Reply in the hotel, from the group forum.": "Svara i hotellet, från gruppforumet.",
+    "Search groups": "Sök grupper",
+    "This message has been hidden.": "Det här meddelandet har dolts.",
+    "Visit the group room: :room": "Besök grupprummet: :room"
 }

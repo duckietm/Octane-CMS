@@ -1830,5 +1830,21 @@
     "Replies are written in the game.": "Replies are written in the game.",
     "No posts yet.": "No posts yet.",
     "This group does not exist.": "This group does not exist.",
-    "This thread does not exist.": "This thread does not exist."
+    "This thread does not exist.": "This thread does not exist.",
+    ":count member|:count members": ":count member|:count members",
+    ":count post|:count posts": ":count post|:count posts",
+    "Anyone can join": "Anyone can join",
+    "Find a group to join": "Find a group to join",
+    "Groups made by players. Find one and join it in the hotel!": "Groups made by players. Find one and join it in the hotel!",
+    "Log in to see more.": "Log in to see more.",
+    "Members are let in by an admin": "Members are let in by an admin",
+    "No group matches your search.": "No group matches your search.",
+    "No messages yet.": "No messages yet.",
+    "No threads yet.": "No threads yet.",
+    "Only members can read this forum.": "Only members can read this forum.",
+    "Only the group admins can read this forum.": "Only the group admins can read this forum.",
+    "Reply in the hotel, from the group forum.": "Reply in the hotel, from the group forum.",
+    "Search groups": "Search groups",
+    "This message has been hidden.": "This message has been hidden.",
+    "Visit the group room: :room": "Visit the group room: :room"
 }

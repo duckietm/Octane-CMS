@@ -1873,5 +1873,21 @@
     "Replies are written in the game.": "Svar skrives i spillet.",
     "No posts yet.": "Ingen indlæg endnu.",
     "This group does not exist.": "Denne gruppe findes ikke.",
-    "This thread does not exist.": "Denne tråd findes ikke."
+    "This thread does not exist.": "Denne tråd findes ikke.",
+    ":count member|:count members": ":count medlem|:count medlemmer",
+    ":count post|:count posts": ":count indlæg|:count indlæg",
+    "Anyone can join": "Alle kan blive medlem",
+    "Find a group to join": "Find en gruppe at blive medlem af",
+    "Groups made by players. Find one and join it in the hotel!": "Grupper lavet af spillere. Find en og bliv medlem i hotellet!",
+    "Log in to see more.": "Log ind for at se mere.",
+    "Members are let in by an admin": "Medlemmer bliver lukket ind af en administrator",
+    "No group matches your search.": "Ingen grupper matcher din søgning.",
+    "No messages yet.": "Ingen beskeder endnu.",
+    "No threads yet.": "Ingen tråde endnu.",
+    "Only members can read this forum.": "Kun medlemmer kan læse dette forum.",
+    "Only the group admins can read this forum.": "Kun gruppens administratorer kan læse dette forum.",
+    "Reply in the hotel, from the group forum.": "Svar i hotellet, fra gruppens forum.",
+    "Search groups": "Søg efter grupper",
+    "This message has been hidden.": "Denne besked er blevet skjult.",
+    "Visit the group room: :room": "Besøg gruppens rum: :room"
 }

@@ -1873,5 +1873,21 @@
     "Replies are written in the game.": "As respostas são escritas no jogo.",
     "No posts yet.": "Ainda não há mensagens.",
     "This group does not exist.": "Este grupo não existe.",
-    "This thread does not exist.": "Este tópico não existe."
+    "This thread does not exist.": "Este tópico não existe.",
+    ":count member|:count members": ":count membro|:count membros",
+    ":count post|:count posts": ":count mensagem|:count mensagens",
+    "Anyone can join": "Qualquer um pode entrar",
+    "Find a group to join": "Encontre um grupo para entrar",
+    "Groups made by players. Find one and join it in the hotel!": "Grupos criados pelos jogadores. Encontre um e entre no hotel!",
+    "Log in to see more.": "Entre para ver mais.",
+    "Members are let in by an admin": "Os membros são aceitos por um administrador",
+    "No group matches your search.": "Nenhum grupo corresponde à sua busca.",
+    "No messages yet.": "Ainda não há mensagens.",
+    "No threads yet.": "Ainda não há tópicos.",
+    "Only members can read this forum.": "Só os membros podem ler este fórum.",
+    "Only the group admins can read this forum.": "Só os administradores do grupo podem ler este fórum.",
+    "Reply in the hotel, from the group forum.": "Responda no hotel, pelo fórum do grupo.",
+    "Search groups": "Buscar grupos",
+    "This message has been hidden.": "Esta mensagem foi ocultada.",
+    "Visit the group room: :room": "Visite o quarto do grupo: :room"
 }
