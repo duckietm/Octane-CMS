@@ -5,7 +5,9 @@ import { ensureSchema } from '#lib/server/database.ts';
 import { appKeyBytes } from '#lib/server/laravelCrypt.ts';
 import { accessFor } from '#lib/server/access.ts';
 import { canUse, sectionOf } from '#lib/server/housekeeping/access.ts';
-import { isLocale, LOCALE_COOKIE } from '#lib/server/i18n/messages.ts';
+import { LOCALE_COOKIE, locales } from '#lib/server/i18n/messages.ts';
+import { siteLanguages } from '#lib/server/i18n/siteLanguages.ts';
+import { parseSiteLanguages, pickLocale } from '#lib/siteLanguages.ts';
 import { serveAsset } from '#lib/server/assets.ts';
 import { clearSessionCookie, endSession, resolveSession, SESSION_COOKIE } from '#lib/server/auth/session.ts';
 import { playerHome } from '#lib/server/themeSettings.ts';
@@ -188,13 +190,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 		});
 	}
 
-	// Language: ?lang=xx (remembered for a year), else the cookie, else APP_LOCALE.
+	// Language, among those staff offer (Housekeeping → Languages): ?lang=xx (remembered for a year), else the cookie,
+	// else the first the browser asks for, else the default.
+	const languages = await siteLanguages().catch(() => parseSiteLanguages(null, locales(), env.defaultLocale));
 	const requested = event.url.searchParams.get('lang');
-	if (isLocale(requested)) {
+	if (requested && languages.offered.includes(requested)) {
 		event.cookies.set(LOCALE_COOKIE, requested, { path: '/', sameSite: 'lax', httpOnly: false, maxAge: 365 * 24 * 3600 });
 	}
-	const stored = event.cookies.get(LOCALE_COOKIE);
-	event.locals.locale = isLocale(requested) ? requested : isLocale(stored) ? stored : env.defaultLocale;
+	event.locals.locale = pickLocale(languages, requested, event.cookies.get(LOCALE_COOKIE), event.request.headers.get('accept-language'));
+	event.locals.languages = languages.offered;
 
 	// The signed-in user (null for visitors, an expired session clears its cookie).
 	event.locals.user = null;

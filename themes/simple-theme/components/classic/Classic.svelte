@@ -54,6 +54,7 @@
 				{ href: '/community/photos', label: 'Photos' },
 				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
+				{ href: '/community/groups', label: 'Groups' },
 				{ href: '/community/staff', label: 'Staff', also: ['/community/staff-applications', '/community/vacancies'] },
 				{ href: '/community/teams', label: 'Teams', also: ['/community/team-applications'] },
 				{ href: '/community/tags', label: 'Tags' },

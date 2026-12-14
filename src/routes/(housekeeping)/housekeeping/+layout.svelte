@@ -62,6 +62,7 @@
 			label: 'Players',
 			items: [
 				{ section: 'users', label: 'Players', icon: 'users' },
+				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
 				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
 			]
@@ -88,6 +89,7 @@
 		{
 			label: 'Hotel',
 			items: [
+				{ section: 'rooms', label: 'Rooms', icon: 'door' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },
 				{ section: 'wordfilter', label: 'Hotel chat filter', icon: 'filter' },
@@ -100,6 +102,7 @@
 			items: [
 				{ section: 'settings', label: 'Website settings', icon: 'settings' },
 				{ section: 'themes', label: 'Theme settings', icon: 'image' },
+				{ section: 'languages', label: 'Languages', icon: 'settings' },
 				{ section: 'security', label: 'Word filter & beta codes', icon: 'security' },
 				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' },
 				{ section: 'system', label: 'Status & errors', icon: 'server' }

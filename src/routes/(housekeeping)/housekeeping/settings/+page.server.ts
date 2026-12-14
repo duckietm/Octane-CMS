@@ -4,16 +4,17 @@ import { allPermissions, allSettings, choicesOf, CLEAR, isFlag, isMultiline, sav
 import { reloadEmulator } from '#lib/server/housekeeping/hotel.ts';
 import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
+import { SITE_LANGUAGES_SETTING } from '#lib/siteLanguages.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const settings = await allSettings();
 
 	return {
-		// Theme settings have a page of their own (Theme settings).
+		// Theme settings and the languages have a page of their own (Theme settings, Languages).
 		// A secret (captcha secret keys) never goes to the page: only whether one is saved.
 		settings: settings
-			.filter((row) => !row.key.startsWith('theme:'))
+			.filter((row) => !row.key.startsWith('theme:') && row.key !== SITE_LANGUAGES_SETTING)
 			.map((row) => {
 				const secret = SECRET_SETTINGS.has(row.key);
 				return { key: row.key, value: secret ? '' : (row.value ?? ''), emulator: row.emulator, comment: row.comment, flag: isFlag(row.key), multiline: isMultiline(row.key), choices: choicesOf(row.key), secret, saved: secret && !!row.value };

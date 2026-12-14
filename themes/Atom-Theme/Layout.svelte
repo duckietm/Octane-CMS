@@ -179,6 +179,7 @@
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
 						<NavLink href="/community/polls">{t('Polls')}</NavLink>
+						<NavLink href="/community/groups">{t('Groups')}</NavLink>
 						{#if events}<NavLink href="/community/events">{t('Event calendar')}</NavLink>{/if}
 						{#if achievements}<NavLink href="/community/achievements">{t('Achievements')}</NavLink>{/if}
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}

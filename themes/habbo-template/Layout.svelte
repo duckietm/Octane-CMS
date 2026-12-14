@@ -36,7 +36,7 @@
 	/** Today's site design for this visitor (housekeeping: Themes → Designs), or null. */
 	const design = $derived(data.design);
 	const logo = $derived(design?.logo || data.site.logo);
-	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path));
+	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/groups', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path) || path.startsWith('/community/groups'));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
