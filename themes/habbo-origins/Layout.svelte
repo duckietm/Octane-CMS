@@ -81,6 +81,7 @@
 			links: [
 				{ href: '/shop', label: 'Shop' },
 				{ href: '/shop/prepaid', label: 'Vouchers' },
+				...(data.user && data.exchange ? [{ href: '/shop/exchange', label: 'Exchange' }] : []),
 				...(data.user ? [{ href: '/shop/history', label: 'Purchase history' }] : []),
 				{ href: '/values', label: 'Rare values' }
 			]

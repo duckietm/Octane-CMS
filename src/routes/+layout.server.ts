@@ -1,4 +1,5 @@
 import { enabledProviders } from '#lib/server/auth/social.ts';
+import { exchangeOpen } from '#lib/server/exchange.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
 import { clientPreload } from '#lib/server/clientPreload.ts';
 import { activeDesign, designChoice, designFor } from '#lib/server/designs.ts';
@@ -17,7 +18,7 @@ import type { LayoutServerLoad } from './$types';
 const BASE_THEME = 'Atom-Theme';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
-	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice, unread] = await Promise.all([
+	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice, unread, exchange] = await Promise.all([
 		site(),
 		onlineCount(),
 		locals.user ? balances(locals.user.id, locals.user.credits) : Promise.resolve(null),
@@ -27,7 +28,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		activeDesign(),
 		locals.user ? designChoice(locals.user.id) : Promise.resolve(null),
 		// A failing source or table must not take the whole site down with it: the bell then shows no number.
-		locals.user ? unreadCount(locals.user).catch(() => 0) : Promise.resolve(0)
+		locals.user ? unreadCount(locals.user).catch(() => 0) : Promise.resolve(0),
+		exchangeOpen()
 	]);
 	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
 	const { design, offer } = designFor(live, choice);
@@ -41,6 +43,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		housekeeping,
 		/** Whether the menu offers the logo creator (in the housekeeping, generate_logo). */
 		logoGenerator,
+		/** Whether the shop offers the points ↔ diamonds exchange (open in Housekeeping → Shop → Exchange). */
+		exchange,
 		/** The social sign-ins this hotel has keys for (Google, Facebook, Apple). */
 		socialProviders: enabledProviders(),
 		/** The bot checks the login and register forms show (keys in .env). */

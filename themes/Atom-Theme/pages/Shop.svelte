@@ -48,6 +48,9 @@
 			{/each}
 		</nav>
 	{/if}
+	{#if data.user && data.exchange}
+		<a href="/shop/exchange" class="block rounded-lg bg-white p-3 font-semibold shadow-sm hover:underline dark:bg-gray-800 dark:text-gray-200">{t()('Exchange points and diamonds')} &rarr;</a>
+	{/if}
 </div>
 
 <div class="col-span-12 space-y-4 md:col-span-8 lg:col-span-9">

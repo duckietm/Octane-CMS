@@ -1106,7 +1106,43 @@ export interface WordfilterTable {
 	mute: number;
 }
 
+/** The exchange's one pool (id 1) and its rules; see exchangeMarket.ts. */
+export interface OctaneCmsExchangeTable {
+	id: number;
+	enabled: number;
+	reserve_points: number;
+	reserve_diamonds: number;
+	fee_bps: number;
+	target_rate: number;
+	floor_rate: number;
+	ceiling_rate: number;
+	drift_bps: number;
+	daily_limit: number;
+	drifted_at: Date;
+}
+
+/** One trade on the exchange: buy is points in and diamonds out, sell the other way. */
+export interface OctaneCmsExchangeTradesTable {
+	id: Generated<number>;
+	user_id: number;
+	side: 'buy' | 'sell';
+	amount_in: number;
+	amount_out: number;
+	fee: number;
+	rate_after: number;
+	created_at: Date;
+}
+
+/** The exchange rate at the start of each hour (UTC). */
+export interface OctaneCmsExchangeRatesTable {
+	hour: Date;
+	rate: number;
+}
+
 export interface Database {
+	octane_cms_exchange: OctaneCmsExchangeTable;
+	octane_cms_exchange_trades: OctaneCmsExchangeTradesTable;
+	octane_cms_exchange_rates: OctaneCmsExchangeRatesTable;
 	users: UsersTable;
 	website_settings: WebsiteSettingsTable;
 	permissions: PermissionsTable;
