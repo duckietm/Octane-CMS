@@ -1036,6 +1036,15 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_rooms', '5', 'Lowest rank that changes, empties and deletes rooms', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 62,
+		name: 'navigator in the housekeeping',
+		// Housekeeping → Navigator (housekeeping/navigator.ts): room categories and featured room lists.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

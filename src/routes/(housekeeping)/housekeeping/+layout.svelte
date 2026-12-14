@@ -90,6 +90,7 @@
 			label: 'Hotel',
 			items: [
 				{ section: 'rooms', label: 'Rooms', icon: 'door' },
+				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },
 				{ section: 'wordfilter', label: 'Hotel chat filter', icon: 'filter' },

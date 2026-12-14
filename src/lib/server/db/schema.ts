@@ -600,6 +600,37 @@ export interface MessengerFriendrequestsTable {
 	user_from_id: number;
 }
 
+/** The emulator's room categories; caption_save is the key the client keeps each player's list mode under. */
+export interface NavigatorFlatcatsTable {
+	id: Generated<number>;
+	min_rank: number;
+	caption_save: string;
+	caption: string;
+	can_trade: '0' | '1';
+	max_user_count: number;
+	/** '1': an official category. */
+	public: '0' | '1';
+	/** 1: rooms shown as thumbnails. */
+	list_type: number;
+	order_num: number;
+}
+
+/** The emulator's featured room lists. */
+export interface NavigatorPubliccatsTable {
+	id: Generated<number>;
+	name: string;
+	image: ColumnType<'0' | '1', '0' | '1' | undefined, '0' | '1'>;
+	visible: '0' | '1';
+	order_num: number;
+}
+
+/** The rooms of a featured list. */
+export interface NavigatorPublicsTable {
+	public_cat_id: number;
+	room_id: number;
+	visible: '0' | '1';
+}
+
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
@@ -1058,6 +1089,9 @@ export interface Database {
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;
+	navigator_flatcats: NavigatorFlatcatsTable;
+	navigator_publiccats: NavigatorPubliccatsTable;
+	navigator_publics: NavigatorPublicsTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
