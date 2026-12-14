@@ -1045,6 +1045,23 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 63,
+		name: 'event prizes',
+		// Housekeeping → Event prizes (housekeeping/eventPrizes.ts): what each finishing position wins, and the winners with
+		// what reached them. A winner row is written before anything is handed over (one per position and one per player),
+		// so a second click cannot pay twice; what the emulator refused stays in `missed` to be handed over again.
+		up: async (db) => {
+			await create(db, 'octane_cms_event_prizes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				currency_type SMALLINT NULL, amount INT UNSIGNED NOT NULL DEFAULT 0, badge_code VARCHAR(32) NULL, INDEX octane_cms_event_prizes_event (event_id, position)`);
+			await create(db, 'octane_cms_event_winners', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				user_id INT UNSIGNED NOT NULL, prize VARCHAR(1000) NOT NULL, missed VARCHAR(1000) NOT NULL DEFAULT '[]', awarded_by INT UNSIGNED NOT NULL,
+				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY octane_cms_event_winners_position (event_id, position),
+				UNIQUE KEY octane_cms_event_winners_user (event_id, user_id), INDEX octane_cms_event_winners_player (user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_event_prizes', '6', 'Lowest rank that sets event prizes and hands them to winners', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

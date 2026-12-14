@@ -38,6 +38,7 @@ export const SECTIONS = {
 	polls: 'housekeeping_polls',
 	rooms: 'housekeeping_rooms',
 	navigator: 'housekeeping_navigator',
+	prizes: 'housekeeping_event_prizes',
 	system: 'housekeeping_system'
 } as const;
 

@@ -631,6 +631,28 @@ export interface NavigatorPublicsTable {
 	visible: '0' | '1';
 }
 
+/** One part of what a finishing position of an event wins: an amount of a currency (-1 credits) or a badge. */
+export interface OctaneCmsEventPrizesTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	currency_type: number | null;
+	amount: Generated<number>;
+	badge_code: string | null;
+}
+
+/** A winner of an event: the prize as it was then (JSON) and the parts the emulator did not hand over (JSON). */
+export interface OctaneCmsEventWinnersTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	user_id: number;
+	prize: string;
+	missed: Generated<string>;
+	awarded_by: number;
+	created_at: Generated<Date>;
+}
+
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
@@ -1092,6 +1114,8 @@ export interface Database {
 	navigator_flatcats: NavigatorFlatcatsTable;
 	navigator_publiccats: NavigatorPubliccatsTable;
 	navigator_publics: NavigatorPublicsTable;
+	octane_cms_event_prizes: OctaneCmsEventPrizesTable;
+	octane_cms_event_winners: OctaneCmsEventWinnersTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
