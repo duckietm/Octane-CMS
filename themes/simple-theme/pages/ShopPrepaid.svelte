@@ -41,6 +41,7 @@
 			{:else if !data.paypal.enabled}
 				<p class="classic-empty">{t('Please setup the paypal credentials to allow for top ups')}</p>
 			{/if}
+			{#if data.user && data.moreTopUps}<p><a href="/shop/topup">{t('More ways to top up')} &rarr;</a></p>{/if}
 		</div>
 	</section>
 </div>

@@ -1906,5 +1906,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Tu dirección de correo cambió después de enviar el enlace. Pide uno nuevo en los ajustes de tu cuenta.",
     "Your email address is confirmed.": "Tu dirección de correo está confirmada.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Tu dirección de correo aún no está confirmada. Confirmarla demuestra que es tuya, para poder confiar en ella al recuperar tu cuenta.",
-    "Send me a link": "Envíame un enlace"
+    "Send me a link": "Envíame un enlace",
+    "More ways to top up": "Más formas de recargar",
+    "Pay by card": "Pagar con tarjeta",
+    "+ :bonus bonus": "+ :bonus de bonificación",
+    "You get :total on your balance": "Recibes :total en tu saldo",
+    "Another amount (1 to :max)": "Otra cantidad (de 1 a :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Los pagos con tarjeta los gestiona Stripe; el hotel nunca ve el número de tu tarjeta.",
+    "Top-ups are not available right now.": "Las recargas no están disponibles ahora mismo.",
+    "This way of paying is not available right now.": "Este método de pago no está disponible ahora mismo."
 }

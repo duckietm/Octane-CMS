@@ -1906,5 +1906,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Din e-mailadresse blev ændret, efter linket blev sendt. Bed om et nyt i dine kontoindstillinger.",
     "Your email address is confirmed.": "Din e-mailadresse er bekræftet.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Din e-mailadresse er ikke bekræftet endnu. At bekræfte den viser, at den er din, så den kan bruges til at få din konto tilbage.",
-    "Send me a link": "Send mig et link"
+    "Send me a link": "Send mig et link",
+    "More ways to top up": "Flere måder at fylde op på",
+    "Pay by card": "Betal med kort",
+    "+ :bonus bonus": "+ :bonus i bonus",
+    "You get :total on your balance": "Du får :total på din saldo",
+    "Another amount (1 to :max)": "Andet beløb (1 til :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kortbetalinger håndteres af Stripe; hotellet ser aldrig dit kortnummer.",
+    "Top-ups are not available right now.": "Optankning er ikke tilgængelig lige nu.",
+    "This way of paying is not available right now.": "Denne betalingsmetode er ikke tilgængelig lige nu."
 }

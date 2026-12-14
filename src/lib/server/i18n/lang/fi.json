@@ -1906,5 +1906,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Sähköpostiosoitteesi muuttui linkin lähettämisen jälkeen. Pyydä uusi tilisi asetuksista.",
     "Your email address is confirmed.": "Sähköpostiosoitteesi on vahvistettu.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Sähköpostiosoitettasi ei ole vielä vahvistettu. Vahvistus osoittaa, että se on sinun, joten siihen voi luottaa tilin palauttamisessa.",
-    "Send me a link": "Lähetä minulle linkki"
+    "Send me a link": "Lähetä minulle linkki",
+    "More ways to top up": "Lisää tapoja ladata saldoa",
+    "Pay by card": "Maksa kortilla",
+    "+ :bonus bonus": "+ :bonus bonusta",
+    "You get :total on your balance": "Saat :total saldollesi",
+    "Another amount (1 to :max)": "Muu summa (1–:max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Korttimaksut hoitaa Stripe; hotelli ei koskaan näe korttisi numeroa.",
+    "Top-ups are not available right now.": "Saldon lataus ei ole juuri nyt käytettävissä.",
+    "This way of paying is not available right now.": "Tämä maksutapa ei ole juuri nyt käytettävissä."
 }

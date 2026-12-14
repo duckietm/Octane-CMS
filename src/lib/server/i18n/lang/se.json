@@ -1910,5 +1910,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Din e-postadress ändrades efter att länken skickades. Be om en ny i dina kontoinställningar.",
     "Your email address is confirmed.": "Din e-postadress är bekräftad.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Din e-postadress är inte bekräftad än. Att bekräfta den visar att den är din, så att den kan litas på för att få tillbaka ditt konto.",
-    "Send me a link": "Skicka en länk till mig"
+    "Send me a link": "Skicka en länk till mig",
+    "More ways to top up": "Fler sätt att fylla på",
+    "Pay by card": "Betala med kort",
+    "+ :bonus bonus": "+ :bonus i bonus",
+    "You get :total on your balance": "Du får :total på ditt saldo",
+    "Another amount (1 to :max)": "Annat belopp (1 till :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kortbetalningar hanteras av Stripe; hotellet ser aldrig ditt kortnummer.",
+    "Top-ups are not available right now.": "Påfyllning är inte tillgänglig just nu.",
+    "This way of paying is not available right now.": "Det här betalsättet är inte tillgängligt just nu."
 }

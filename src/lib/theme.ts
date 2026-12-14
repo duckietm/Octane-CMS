@@ -234,10 +234,12 @@ export type FansitesData = LayoutData & Loaded<typeof fansitesLoad>;
 
 import type { actions as prepaidActions, load as prepaidLoad } from '../routes/(site)/shop/prepaid/+page.server';
 import type { load as shopHistoryLoad } from '../routes/(site)/shop/history/+page.server';
+import type { load as shopTopupLoad } from '../routes/(site)/shop/topup/+page.server';
 
 export type ShopPrepaidData = LayoutData & Loaded<typeof prepaidLoad>;
 export type ShopPrepaidForm = ActionResult<typeof prepaidActions.voucher> | null;
 export type ShopHistoryData = LayoutData & Loaded<typeof shopHistoryLoad>;
+export type ShopTopupData = LayoutData & Loaded<typeof shopTopupLoad>;
 
 import type { load as collectiblesLoad } from '../routes/(site)/collectibles/[[slug]]/+page.server';
 

@@ -125,6 +125,7 @@
 				</div>
 
 				<div id="commerce-paypal">
+					{#if data.user && data.moreTopUps}<a class="hp-commerce-button" href="/shop/topup">{t('More ways to top up')}</a>{/if}
 					{#if data.paypal.enabled}
 						<!-- A plain form (no enhance): the answer sends the browser on to PayPal. -->
 						<form class="hp-commerce-topup" action="/paypal/start" method="POST" data-sveltekit-reload>

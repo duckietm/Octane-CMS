@@ -1863,5 +1863,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Your email address changed after the link was sent. Ask for a new one in your account settings.",
     "Your email address is confirmed.": "Your email address is confirmed.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.",
-    "Send me a link": "Send me a link"
+    "Send me a link": "Send me a link",
+    "More ways to top up": "More ways to top up",
+    "Pay by card": "Pay by card",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "You get :total on your balance",
+    "Another amount (1 to :max)": "Another amount (1 to :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Card payments are handled by Stripe; the hotel never sees your card number.",
+    "Top-ups are not available right now.": "Top-ups are not available right now.",
+    "This way of paying is not available right now.": "This way of paying is not available right now."
 }

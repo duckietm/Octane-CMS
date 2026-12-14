@@ -2086,5 +2086,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Je e-mailadres is veranderd nadat de link werd verstuurd. Vraag een nieuwe aan in je accountinstellingen.",
     "Your email address is confirmed.": "Je e-mailadres is bevestigd.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "Je e-mailadres is nog niet bevestigd. Bevestigen laat zien dat het van jou is, zodat het vertrouwd kan worden om je account terug te krijgen.",
-    "Send me a link": "Stuur me een link"
+    "Send me a link": "Stuur me een link",
+    "More ways to top up": "Meer manieren om op te waarderen",
+    "Pay by card": "Betalen met kaart",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "Je krijgt :total op je saldo",
+    "Another amount (1 to :max)": "Ander bedrag (1 tot :max)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kaartbetalingen worden door Stripe afgehandeld; het hotel ziet je kaartnummer nooit.",
+    "Top-ups are not available right now.": "Opwaarderen is nu niet beschikbaar.",
+    "This way of paying is not available right now.": "Deze betaalmethode is nu niet beschikbaar."
 }

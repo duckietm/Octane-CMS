@@ -1906,5 +1906,13 @@
     "Your email address changed after the link was sent. Ask for a new one in your account settings.": "Bağlantı gönderildikten sonra e-posta adresin değişti. Hesap ayarlarından yeni bir tane iste.",
     "Your email address is confirmed.": "E-posta adresin onaylı.",
     "Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.": "E-posta adresin henüz onaylanmadı. Onaylamak adresin sana ait olduğunu gösterir, böylece hesabını geri almak için ona güvenilebilir.",
-    "Send me a link": "Bana bir bağlantı gönder"
+    "Send me a link": "Bana bir bağlantı gönder",
+    "More ways to top up": "Bakiye yüklemenin başka yolları",
+    "Pay by card": "Kartla öde",
+    "+ :bonus bonus": "+ :bonus bonus",
+    "You get :total on your balance": "Bakiyene :total eklenir",
+    "Another amount (1 to :max)": "Başka bir tutar (1 ile :max arası)",
+    "Card payments are handled by Stripe; the hotel never sees your card number.": "Kart ödemeleri Stripe tarafından işlenir; otel kart numaranı asla görmez.",
+    "Top-ups are not available right now.": "Bakiye yükleme şu anda kullanılamıyor.",
+    "This way of paying is not available right now.": "Bu ödeme yöntemi şu anda kullanılamıyor."
 }
