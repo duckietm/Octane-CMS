@@ -654,6 +654,15 @@ export interface OctaneCmsEventWinnersTable {
 }
 
 /** Players online, every five minutes (UTC), for the housekeeping's charts. */
+/** Each currency's supply at the start of a UTC day (type -1 is credits); see housekeeping/economy.ts. */
+export interface OctaneCmsEconomyDaysTable {
+	day: Date;
+	type: number;
+	holders: number;
+	total: number;
+	staff: number;
+}
+
 export interface OctaneCmsOnlineSamplesTable {
 	sampled_at: Date;
 	online: number;
@@ -1117,6 +1126,7 @@ export interface Database {
 	octane_cms_event_prizes: OctaneCmsEventPrizesTable;
 	octane_cms_event_winners: OctaneCmsEventWinnersTable;
 	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
+	octane_cms_economy_days: OctaneCmsEconomyDaysTable;
 	octane_cms_polls: OctaneCmsPollsTable;
 	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
 	octane_cms_poll_votes: OctaneCmsPollVotesTable;

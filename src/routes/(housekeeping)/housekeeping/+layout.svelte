@@ -81,6 +81,7 @@
 		{
 			label: 'Economy',
 			items: [
+				{ section: 'economy', label: 'Currencies', icon: 'dashboard' },
 				{ section: 'shop', label: 'Shop', icon: 'shop' },
 				{ section: 'homes', label: 'Home shop', icon: 'homes' },
 				{ section: 'battlepass', label: 'Battle pass', icon: 'ticket' },
