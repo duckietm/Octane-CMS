@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { normalizePath } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { activeTheme, themeResolver } from './theme.ts';
 
@@ -23,8 +24,9 @@ const resolve = (root: string, theme: string, id: string) =>
 describe('themes', () => {
 	it('takes a file from the active theme, else from Atom-Theme', () => {
 		const root = project();
-		expect(resolve(root, 'My-Theme', '#theme/pages/Home.svelte')).toBe(join(root, 'themes/My-Theme/pages/Home.svelte'));
-		expect(resolve(root, 'My-Theme', '#theme/Layout.svelte')).toBe(join(root, 'themes/Atom-Theme/Layout.svelte'));
+		expect(resolve(root, 'My-Theme', '#theme/pages/Home.svelte')).toBe(normalizePath(join(root, 'themes/My-Theme/pages/Home.svelte')));
+		expect(resolve(root, 'My-Theme', '#theme/Layout.svelte')).toBe(normalizePath(join(root, 'themes/Atom-Theme/Layout.svelte')));
+		expect(resolve(root, 'My-Theme', '#theme/Layout.svelte')).not.toContain('\\');
 		expect(resolve(root, 'My-Theme', './other.svelte')).toBeNull();
 	});
 

@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Plugin } from 'vite';
+import { normalizePath, type Plugin } from 'vite';
 
 /** The theme every other theme builds on: whatever a theme leaves out comes from here. */
 export const BASE_THEME = 'Atom-Theme';
@@ -52,7 +52,9 @@ export const themeResolver = (root: string, theme: string): Plugin => {
 
 			const own = join(active, relative);
 
-			return existsSync(own) ? own : join(base, relative);
+			// Forward slashes, as Vite writes module ids: on Windows join() gives backslashes, and vite-plugin-svelte then
+			// misses the component's style ("failed to load virtual css module").
+			return normalizePath(existsSync(own) ? own : join(base, relative));
 		}
 	};
 };
