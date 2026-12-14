@@ -64,6 +64,7 @@
 			items: [
 				{ section: 'users', label: 'Players', icon: 'users' },
 				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
+				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
 				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
 			]
