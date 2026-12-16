@@ -4,7 +4,7 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
-	 * penguin sledding next to it, a snow globe on its hill, an ice rink with a skater and a snowball fight, a snowman, a
+	 * penguin sledding next to it, a snow globe on its hill, an ice rink with a skater and a snowball fight (Habbo-style avatars), a snowman, a
 	 * Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn
 	 * by the root layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor
 	 * answered the cookie banner they wait, so they never cover its buttons.
@@ -15,7 +15,7 @@
 	 * twinkles, the house smokes, snow falls in the globe (which gets a shake now and then), the skater glides round the
 	 * rink and two kids throw snowballs at each other's forts. A part that turns plays frames from its picture, the way
 	 * Habbo animates. Visitors who asked their system for less motion get it all standing still (no snowball in the air).
-	 * A phone shows the penguin, the globe, the rink and the snowball fight.
+	 * A phone shows the rink and the snowball fight.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -28,9 +28,9 @@
 		return () => window.removeEventListener('octane:consent', answer);
 	});
 
-	/** Where the scene's area starts, in scene units: x -300, y -8. */
+	/** Where the scene's area starts, in scene units: x -300, y -40 (room for the avatars' heads over the rink). */
 	const LEFT = 300;
-	const TOP = 8;
+	const TOP = 40;
 	/** Back to front. The smoke rises three times, one puff after the other. */
 	const ORDER: { name: XmasSprite; delay?: number }[] = [
 		{ name: 'sleighBack' },
@@ -94,18 +94,18 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 860px;
-		height: 120px;
+		width: 962px;
+		height: 152px;
 		overflow: hidden;
 		pointer-events: none;
 		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
 		z-index: 2147482997;
 	}
 
-	/* A phone shows the right part of the scene: the penguin, the snow globe, the ice rink and the snowball fight. */
+	/* A phone shows the right part of the scene: the ice rink and the snowball fight. */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 300px;
+			width: 310px;
 			right: 6px;
 		}
 	}
@@ -114,8 +114,8 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 860px;
-		height: 120px;
+		width: 962px;
+		height: 152px;
 	}
 
 	.octane-xmas-sprite {
@@ -309,12 +309,10 @@
 		}
 	}
 
-	/* The skater glides across the rink and back, turning round at each end, striding with every push. */
+	/* The skater glides across the rink and back, turning round at each end. */
 	.octane-xmas-skater {
 		transform-origin: center;
-		animation:
-			octane-skate 9s ease-in-out infinite,
-			octane-stride 0.8s steps(2) infinite;
+		animation: octane-skate 9s ease-in-out infinite;
 	}
 
 	@keyframes octane-skate {
@@ -324,28 +322,19 @@
 			transform: translateX(0) scaleX(1);
 		}
 		46% {
-			transform: translateX(40px) scaleX(1);
+			transform: translateX(60px) scaleX(1);
 		}
-		48% {
-			transform: translateX(40px) scaleX(-1);
+		46.1% {
+			transform: translateX(60px) scaleX(-1);
 		}
-		94% {
+		95.9% {
 			transform: translateX(0) scaleX(-1);
 		}
 	}
 
-	@keyframes octane-stride {
-		from {
-			background-position-x: 0;
-		}
-		to {
-			background-position-x: calc(var(--w) * -2);
-		}
-	}
-
 	/*
-	 * The snowball fight, every 6 seconds: the left kid winds up and throws, the snowball flies over and bursts on the
-	 * right fort; then the right kid throws back. The snowball's path is drawn from the left kid's hand.
+	 * The snowball fight, every 6 seconds: the left avatar raises its arm and throws, the snowball flies over and bursts
+	 * on the right fort; then the right one throws back. The snowball's path is drawn from the left avatar's raised hand.
 	 */
 	.octane-xmas-fighterLeft {
 		animation: octane-throw-left 6s step-end infinite;
@@ -357,27 +346,21 @@
 
 	@keyframes octane-throw-left {
 		0%,
-		24% {
+		22% {
 			background-position-x: 0;
 		}
 		10% {
 			background-position-x: calc(var(--w) * -1);
 		}
-		16% {
-			background-position-x: calc(var(--w) * -2);
-		}
 	}
 
 	@keyframes octane-throw-right {
 		0%,
-		74% {
+		72% {
 			background-position-x: 0;
 		}
 		60% {
 			background-position-x: calc(var(--w) * -1);
-		}
-		66% {
-			background-position-x: calc(var(--w) * -2);
 		}
 	}
 
@@ -388,50 +371,52 @@
 
 	@keyframes octane-snowball {
 		0%,
-		15.9% {
+		9.9% {
 			transform: translate(0, 0);
 			opacity: 0;
 		}
-		16% {
+		10%,
+		14% {
 			transform: translate(0, 0);
 			opacity: 1;
 		}
-		19% {
-			transform: translate(15px, -8px);
+		17% {
+			transform: translate(21px, -8px);
 		}
-		22% {
-			transform: translate(31px, -10px);
+		20% {
+			transform: translate(43px, -4px);
 		}
-		25% {
-			transform: translate(47px, -3px);
+		23% {
+			transform: translate(64px, 24px);
 		}
-		28% {
-			transform: translate(62px, 14px);
+		26% {
+			transform: translate(85px, 71px);
 			opacity: 1;
 		}
-		28.1%,
-		65.9% {
-			transform: translate(52px, 2px);
+		26.1%,
+		59.9% {
+			transform: translate(74px, 0);
 			opacity: 0;
 		}
-		66% {
-			transform: translate(52px, 2px);
+		60%,
+		64% {
+			transform: translate(74px, 0);
 			opacity: 1;
 		}
-		69% {
-			transform: translate(37px, -8px);
+		67% {
+			transform: translate(53px, -8px);
 		}
-		72% {
-			transform: translate(21px, -10px);
+		70% {
+			transform: translate(31px, -4px);
 		}
-		75% {
-			transform: translate(6px, -3px);
+		73% {
+			transform: translate(10px, 24px);
 		}
-		78% {
-			transform: translate(-10px, 14px);
+		76% {
+			transform: translate(-12px, 71px);
 			opacity: 1;
 		}
-		78.1%,
+		76.1%,
 		100% {
 			transform: translate(0, 0);
 			opacity: 0;
@@ -450,20 +435,20 @@
 
 	@keyframes octane-splat-right {
 		0%,
-		34% {
+		32% {
 			opacity: 0;
 		}
-		28% {
+		26% {
 			opacity: 1;
 		}
 	}
 
 	@keyframes octane-splat-left {
 		0%,
-		84% {
+		82% {
 			opacity: 0;
 		}
-		78% {
+		76% {
 			opacity: 1;
 		}
 	}

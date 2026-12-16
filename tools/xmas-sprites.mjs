@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 560 and y -8 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 662 and y -40 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -200,82 +200,97 @@ const globe = (frame) => {
 };
 
 /**
- * An ice rink right of the snow globe, isometric the way Habbo's floors are (lines two pixels across for one down): a
- * diamond of ice on a slab, white boards with a red rail all round (the back ones drawn behind the skater, the front ones
- * in front), shine and skate marks on the ice.
+ * An ice rink right of the snow globe: two by two Habbo floor tiles (each 64 by 32), isometric the way Habbo's floors are
+ * (lines two pixels across for one down). A diamond of ice on a slab, white boards with a red rail all round (the back
+ * ones drawn behind the skater, the front ones in front), shine and skate marks on the ice.
  */
-const RINK = { left: [356, 84], top: [398, 63], right: [440, 84], bottom: [398, 105] };
+const RINK = { left: [358, 78], top: [422, 46], right: [486, 78], bottom: [422, 110] };
 const corners = (...points) => points.map(([x, y]) => `${x},${y}`).join(' ');
 /** A board along an edge: a wall `height` pixels tall over the line from a to b, with a red rail on top. */
 const board = ([ax, ay], [bx, by], height) =>
 	part(`<polygon points="${corners([ax, ay], [bx, by], [bx, by - height], [ax, ay - height])}" fill="#f4f7fa" /><polygon points="${corners([ax, ay - height + 2], [bx, by - height + 2], [bx, by - height], [ax, ay - height])}" fill="#d72631" />`);
 const rinkBack = [
-	part(`<polygon points="${corners(RINK.left, RINK.bottom, RINK.right, [440, 89], [398, 110], [356, 89])}" fill="#7fa6c2" />`),
+	part(`<polygon points="${corners(RINK.left, RINK.bottom, RINK.right, [486, 84], [422, 116], [358, 84])}" fill="#7fa6c2" />`),
 	part(`<polygon points="${corners(RINK.left, RINK.top, RINK.right, RINK.bottom)}" fill="#cdeefc" />`, { shade: false }),
-	detail(`<path d="M374 92 q10 -6 22 -4 q10 2 16 -3 M384 80 q8 4 18 0" stroke="#a9d8ef" stroke-width="1" fill="none" /><path d="M370 86 l8 -4 M392 98 l10 -5 M410 78 l6 -3 M418 90 l6 -3" stroke="#ffffff" stroke-width="1" />`),
-	board(RINK.left, RINK.top, 6),
-	board(RINK.top, RINK.right, 6)
+	detail(`<path d="M384 86 q16 -8 34 -5 q16 3 26 -5 M398 66 q14 6 30 0 M392 96 q20 4 40 -6" stroke="#a9d8ef" stroke-width="1" fill="none" /><path d="M376 80 l12 -6 M410 100 l16 -8 M440 62 l10 -5 M456 86 l10 -5" stroke="#ffffff" stroke-width="1" />`),
+	board(RINK.left, RINK.top, 8),
+	board(RINK.top, RINK.right, 8)
 ];
-const rinkFront = [board(RINK.left, RINK.bottom, 4), board(RINK.bottom, RINK.right, 4)];
+const rinkFront = [board(RINK.left, RINK.bottom, 5), board(RINK.bottom, RINK.right, 5)];
 
 /**
- * A skater on the rink, facing right (the page turns it round to skate back): a blue coat, a red scarf flying back, a
- * green bobble hat. Two frames, striding with one leg and then the other.
+ * A Habbo-style avatar at Habbo's own size (about 95 pixels with its hat), turned to the front right the way Habbo's
+ * direction 2 is: a big rounded head with an ear, dash eyes and a little mouth, a beanie with a fold and a pom-pom, a
+ * hoodie with its hood and strings, arms hanging at its sides, straight legs and sneakers (or skates). Drawn around its
+ * feet at (0, 0); every part outlined in a darker shade of its own colour, as Habbo draws them.
+ *
+ * pose: 'stand', 'skate' (a leg back, arms out for balance), 'hold' (a snowball in the front hand) or 'throw' (the
+ * front arm up, as Habbo's wave).
  */
-const skater = (stride) => {
-	const [front, back] = stride ? [[382, 84], [373, 80]] : [[376, 84], [385, 80]];
-	const skate = ([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="7" height="3" fill="#ffffff" /><rect x="${x - 3}" y="${y}" width="8" height="1" fill="#9aa8b5" />`;
+const SKIN = '#f6c7a0';
+const habbo = ({ hoodie, beanie, band, pom, pants, shoes, pose, scarf }) => {
+	const skates = shoes === 'skate';
+	const shoe = (x, y, w) =>
+		skates
+			? `<rect x="${x}" y="${y - 5}" width="${w}" height="5" fill="#ffffff" /><rect x="${x - 1}" y="${y}" width="${w + 3}" height="1.5" fill="#9aa8b5" />`
+			: `<rect x="${x}" y="${y - 5}" width="${w}" height="5" rx="2" fill="${shoes}" /><rect x="${x}" y="${y - 1.5}" width="${w}" height="1.5" fill="#d9dee4" />`;
+	const backLeg = pose === 'skate' ? `<path d="M-3 -32 L-10 -9" stroke="${pants}" stroke-width="7" fill="none" />` : `<rect x="-7" y="-33" width="7" height="28" fill="${pants}" />`;
+	const backShoe = pose === 'skate' ? shoe(-15, -5, 9) : shoe(-8, -1, 9);
+	const sleeve = (x, top, bottom) => `<rect x="${x}" y="${top}" width="5" height="${bottom - top}" rx="2" fill="${hoodie}" />`;
+	const hand = (x, y) => `<rect x="${x}" y="${y}" width="5" height="4" rx="1.5" fill="${SKIN}" />`;
+	const backArm = pose === 'skate' ? `<path d="M-6 -54 L-16 -42" stroke="${hoodie}" stroke-width="5" stroke-linecap="round" fill="none" />${hand(-19, -42)}` : `${sleeve(-12, -56, -34)}${hand(-12, -35)}`;
+	const frontArm = {
+		stand: `${sleeve(8, -56, -34)}${hand(8, -35)}`,
+		skate: `<path d="M9 -54 L19 -46" stroke="${hoodie}" stroke-width="5" stroke-linecap="round" fill="none" />${hand(18, -47)}`,
+		hold: `${sleeve(8, -56, -36)}${hand(8, -37)}`,
+		throw: `${sleeve(10, -84, -52)}${hand(10, -88)}`
+	}[pose];
 	return [
-		part(`<path d="M380 70 L${back[0]} ${back[1] - 3}" stroke="#2a3447" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
-		part(skate(back), { shade: false }),
-		part(`<path d="M380 70 L${front[0]} ${front[1] - 3}" stroke="#34405a" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
-		part(skate(front), { shade: false }),
-		part(`<path d="M378 60 L371 ${stride ? 66 : 64}" stroke="#2a74c4" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="${stride ? 369 : 369}" y="${stride ? 65 : 63}" width="3" height="3" fill="#d72631" />`, { shade: false }),
-		part(`<rect x="375" y="56" width="11" height="16" rx="3" fill="#2f86e0" />`),
-		part(`<path d="M383 60 L389 ${stride ? 64 : 66}" stroke="#2f86e0" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="388" y="${stride ? 63 : 65}" width="3" height="3" fill="#d72631" />`, { shade: false }),
-		part(`<circle cx="381" cy="50" r="5.5" fill="#f6c9a4" />`, { shade: false }),
-		detail(`<rect x="384" y="48" width="1" height="2" fill="#2b2b2b" /><rect x="383" y="52" width="2" height="1" fill="#e88a7a" /><rect x="379" y="51" width="2" height="1" fill="#f2a6a0" />`),
-		part(`<rect x="376" y="55.5" width="11" height="2.5" fill="#d72631" /><path d="M377 56 L370 ${stride ? 56 : 58} L370 ${stride ? 59 : 61} L377 58 Z" fill="#d72631" />`, { shade: false }),
-		part(`<path d="M375.5 46.5 Q376 39.5 381 39.5 Q386.5 39.5 386.5 46.5 Z" fill="#23ad59" />`),
-		part(`<rect x="375" y="45" width="12" height="2" fill="#ffffff" /><circle cx="378" cy="38.5" r="2" fill="#ffffff" />`, { shade: false })
+		part(backArm, { shade: false }),
+		part(backLeg),
+		part(backShoe, { shade: false }),
+		part(`<rect x="0" y="-33" width="7" height="28" fill="${pants}" />`),
+		part(shoe(0, 0, 11), { shade: false }),
+		part(`<ellipse cx="-5" cy="-56" rx="6" ry="3.5" fill="${hoodie}" />`),
+		part(`<path d="M-9 -51 Q-9 -58 -3 -58 L6 -58 Q11 -58 11 -51 L11 -31 L-9 -31 Z" fill="${hoodie}" />`),
+		detail(`<rect x="2" y="-56" width="1" height="6" fill="#ffffff" /><rect x="6" y="-56" width="1" height="5" fill="#ffffff" />`),
+		...(scarf ? [part(`<rect x="-8" y="-60" width="19" height="4" fill="${scarf}" /><rect x="-9" y="-58" width="4" height="10" fill="${scarf}" />`, { shade: false })] : []),
+		...(pose === 'throw' ? [] : [part(frontArm, { shade: false })]),
+		...(pose === 'hold' ? [part(`<circle cx="10.5" cy="-31" r="3.2" fill="#ffffff" />`, { shade: false })] : []),
+		part(`<rect x="-12" y="-71" width="5" height="7" rx="2" fill="${SKIN}" />`, { shade: false }),
+		part(`<path d="M-10 -74 Q-10 -85 2 -85 Q14 -85 14 -74 L14 -65 Q14 -57 6 -57 L-4 -57 Q-10 -57 -10 -64 Z" fill="${SKIN}" />`),
+		detail(`<rect x="4" y="-71" width="1" height="3" fill="#2b2b2b" /><rect x="9" y="-71" width="1" height="3" fill="#2b2b2b" /><rect x="12" y="-67" width="2" height="1" fill="#e0a884" /><rect x="6" y="-62" width="4" height="1" fill="#b5695a" />`),
+		part(`<path d="M-12 -72 Q-13 -91 2 -91 Q16 -91 15 -73 Z" fill="${beanie}" />`),
+		part(`<rect x="-12" y="-77" width="27" height="5" fill="${band}" />`, { shade: false }),
+		part(`<circle cx="-2" cy="-92" r="5" fill="${pom}" />`),
+		// The thrown snowball is its own sprite, leaving this hand.
+		...(pose === 'throw' ? [part(frontArm, { shade: false })] : [])
 	];
 };
+/** An avatar's parts moved to stand at (x, y), turned round when `mirror`. */
+const standing = (parts, x, y, mirror = false) =>
+	parts.map((each) => ({ ...each, svg: `<g transform="translate(${x} ${y})${mirror ? ' scale(-1 1)' : ''}">${each.svg}</g>` }));
+
+/** The skater, facing right (the page turns it round to skate back): a blue hoodie, a red scarf, a white beanie. */
+const skater = standing(habbo({ hoodie: '#3d8bd6', beanie: '#f4f7fa', band: '#d9e2ea', pom: '#d72631', pants: '#2f3a52', shoes: 'skate', pose: 'skate', scarf: '#d72631' }), 392, 82);
 
 /**
- * A snowball fight right of the rink: two kids, each behind a little fort of snow blocks, throwing in turn. The left kid
- * faces right; the right one is the same drawing turned round, in other colours. Their frames: ready with a snowball,
- * winding up, thrown. The snowball flies on its own sprite, and bursts into a splat by the other kid.
+ * A snowball fight right of the rink: two Habbo avatars, each behind a low fort of snow blocks, throwing in turn. The
+ * left one faces right; the right one is turned round (MIRROR is twice the middle between them), in other clothes. Their
+ * frames: holding a snowball, then the arm up to throw (the snowball leaves the raised hand at x 533, y 13). The snowball flies
+ * on its own sprite, and bursts into a splat on the other fort.
  */
-const MIRROR = 1010;
+const MIRROR = 1140;
 const mirrored = (parts) => parts.map((each) => ({ ...each, svg: `<g transform="translate(${MIRROR} 0) scale(-1 1)">${each.svg}</g>` }));
-const fighter = (pose, coat, hat) => {
-	const arm = [
-		{ to: [461, 82], ball: [460, 84] },
-		{ to: [460, 64], ball: [459, 61] },
-		{ to: [479, 68], ball: null }
-	][pose];
-	return [
-		part(`<path d="M466 88 L464 97 M471 88 L473 97" stroke="#34405a" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
-		part(`<path d="M466 74 L${arm.to[0]} ${arm.to[1]}" stroke="${coat}" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="${arm.to[0] - 1.5}" y="${arm.to[1] - 1.5}" width="3" height="3" fill="#d72631" />`, { shade: false }),
-		...(arm.ball ? [part(`<circle cx="${arm.ball[0]}" cy="${arm.ball[1]}" r="2.6" fill="#ffffff" />`, { shade: false })] : []),
-		part(`<rect x="462" y="70" width="12" height="20" rx="3" fill="${coat}" />`),
-		part(`<circle cx="468" cy="64" r="5.5" fill="#f6c9a4" />`, { shade: false }),
-		detail(`<rect x="471" y="62" width="1" height="2" fill="#2b2b2b" /><rect x="470" y="66" width="2" height="1" fill="#e88a7a" /><rect x="466" y="65" width="2" height="1" fill="#f2a6a0" />`),
-		part(`<path d="M462.5 60.5 Q463 53.5 468 53.5 Q473.5 53.5 473.5 60.5 Z" fill="${hat}" />`),
-		part(`<rect x="462" y="59" width="12" height="2" fill="#ffffff" /><circle cx="465" cy="52.5" r="2" fill="#ffffff" />`, { shade: false }),
-		// The arm that rests on the fort.
-		part(`<path d="M471 75 L477 80" stroke="${coat}" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="476" y="78.5" width="3" height="3" fill="#d72631" />`, { shade: false })
-	];
-};
-/** A fort: two rows of snow blocks, each outlined, the top row set back half a block. */
-const fort = [
-	...[459, 466, 473].map((x) => part(`<rect x="${x}" y="89" width="7" height="8" fill="#f4f8fb" />`)),
-	...[462.5, 469.5].map((x) => part(`<rect x="${x}" y="82" width="7" height="7" fill="#f4f8fb" />`))
-];
-const snowball = [part(`<circle cx="479" cy="66" r="2.6" fill="#ffffff" />`, { shade: false })];
+const fighter = (pose, clothes) => standing(habbo({ ...clothes, pose }), 521, 100);
+const LEFT_KID = { hoodie: '#f0b429', beanie: '#2b2b2b', band: '#3a3a3a', pom: '#2b2b2b', pants: '#2b2b2b', shoes: '#f4f7fa' };
+const RIGHT_KID = { hoodie: '#d72631', beanie: '#23ad59', band: '#1e9b4f', pom: '#ffffff', pants: '#34405a', shoes: '#3a3a3a' };
+/** A fort: a low row of snow blocks, each outlined, up to the fighter's shins. */
+const fort = [...[505, 516, 527].map((x) => part(`<rect x="${x}" y="86" width="11" height="14" fill="#f4f8fb" />`))];
+const snowball = [part(`<circle cx="533.5" cy="13" r="3.2" fill="#ffffff" />`, { shade: false })];
 /** Where a snowball bursts: on top of the other kid's fort, a blob with drops flying off. */
 const splat = (x) => [
-	part(`<ellipse cx="${x}" cy="80" rx="4" ry="3" fill="#ffffff" />${[[-6, -3], [6, -3], [0, -6], [-7, 1], [7, 1]].map(([dx, dy]) => `<rect x="${x + dx - 1}" y="${80 + dy - 1}" width="2" height="2" fill="#ffffff" />`).join('')}`, { shade: false })
+	part(`<ellipse cx="${x}" cy="84" rx="5" ry="3" fill="#ffffff" />${[[-7, -3], [7, -3], [0, -6], [-8, 1], [8, 1]].map(([dx, dy]) => `<rect x="${x + dx - 1}" y="${84 + dy - 1}" width="2" height="2" fill="#ffffff" />`).join('')}`, { shade: false })
 ];
 
 const smoke = [part(`<circle cx="213" cy="30" r="3.5" fill="#eef2f5" />`, { shade: false })];
@@ -307,7 +322,7 @@ const ground = [
 			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
 			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
 			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L446 76 Q452 76 456 82 L560 82 L560 113 Z'
+			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L490 76 Q496 76 500 82 L662 82 L662 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -334,15 +349,15 @@ const SPRITES = {
 	penguin: [penguin],
 	globe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(globe),
 	rinkBack: [rinkBack],
-	skater: [skater(false), skater(true)],
+	skater: [skater],
 	rinkFront: [rinkFront],
-	fighterLeft: [0, 1, 2].map((pose) => fighter(pose, '#23ad59', '#f28a1d')),
-	fighterRight: [0, 1, 2].map((pose) => mirrored(fighter(pose, '#8e5bd6', '#ffcf3f'))),
+	fighterLeft: ['hold', 'throw'].map((pose) => fighter(pose, LEFT_KID)),
+	fighterRight: ['hold', 'throw'].map((pose) => mirrored(fighter(pose, RIGHT_KID))),
 	fortLeft: [fort],
 	fortRight: [mirrored(fort)],
 	snowball: [snowball],
-	splatLeft: [splat(469)],
-	splatRight: [splat(MIRROR - 469)]
+	splatLeft: [splat(521.5)],
+	splatRight: [splat(MIRROR - 521.5)]
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -350,7 +365,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -20, width: 880, height: 140 };
+const AREA = { x: -310, y: -50, width: 985, height: 170 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -478,5 +493,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 560 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 662 and y -40 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );
