@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 742 and y -40 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -320 to 742 and y -40 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -343,13 +343,11 @@ const penguin = [
 const ground = [
 	part(
 		[
-			'M-300 113 L-300 101 q12 -6 24 -3 q14 -5 28 0 q12 -4 24 2 L-216 113 Z',
-			'M-216 113 L-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4 L-144 113 Z',
-			'M-144 113 L-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4 L-78 113 Z',
-			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
-			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
-			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L490 76 Q496 76 500 82 L742 82 L742 113 Z'
+			// One drift from end to end, sloping in at the left; the penguin's hill rises out of it.
+			'M-320 113 Q-314 113 -309 107 Q-304 101 -296 100 q10 -4 20 -2 q14 -5 28 0 q12 -4 24 2 L-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4 ' +
+				'L-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 100 q10 -8 24 -4 q14 -6 30 -1 ' +
+				'q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 96 q12 -5 24 -1 q14 -5 28 1 q10 -4 20 6 ' +
+				'L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L490 76 Q496 76 500 82 L742 82 L742 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -394,7 +392,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -50, width: 1067, height: 170 };
+const AREA = { x: -330, y: -50, width: 1087, height: 170 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -522,5 +520,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 742 and y -40 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -320 to 742 and y -40 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );

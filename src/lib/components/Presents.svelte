@@ -29,8 +29,8 @@
 		return () => window.removeEventListener('octane:consent', answer);
 	});
 
-	/** Where the scene's area starts, in scene units: x -300, y -40 (room for the avatars' heads over the rink). */
-	const LEFT = 300;
+	/** Where the scene's area starts, in scene units: x -320, y -40 (room for the avatars' heads over the rink). */
+	const LEFT = 320;
 	const TOP = 40;
 	/** Back to front. The smoke rises three times, one puff after the other. */
 	const ORDER: { name: XmasSprite; delay?: number }[] = [
@@ -95,9 +95,9 @@
 <style>
 	.octane-presents {
 		position: fixed;
-		right: 10px;
+		right: 0;
 		bottom: 0;
-		width: 1042px;
+		width: 1062px;
 		height: 152px;
 		overflow: hidden;
 		pointer-events: none;
@@ -108,8 +108,7 @@
 	/* A phone shows the right part of the scene: the snowball fight and the snowman builder (and, if it fits, the rink). */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: min(378px, calc(100vw - 12px));
-			right: 6px;
+			width: min(384px, 100vw);
 		}
 	}
 
@@ -117,7 +116,7 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 1042px;
+		width: 1062px;
 		height: 152px;
 	}
 
