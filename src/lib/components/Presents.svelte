@@ -2,12 +2,13 @@
 	import { onMount } from 'svelte';
 
 	/**
-	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house, a
-	 * snowman, a Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the
-	 * window, drawn by the root layout under the falling snow, so every theme has them. Clicks go through them. Until the
-	 * visitor answered the cookie banner they wait, so they never cover its buttons. Now and then the small present hops,
-	 * the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree twinkles and the
-	 * house smokes. Visitors who asked their system for less motion get it all standing still.
+	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
+	 * penguin sledding next to it, a snowman, a Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in
+	 * the bottom right corner of the window, drawn by the root layout under the falling snow, so every theme has them.
+	 * Clicks go through them. Until the visitor answered the cookie banner they wait, so they never cover its buttons.
+	 * Now and then the small present hops, the penguin slides down its hill, the snowman waves and the reindeer nods (the
+	 * sleigh's bell jingles and Santa bounces); the tree twinkles and the house smokes. Visitors who asked their system
+	 * for less motion get it all standing still.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -40,7 +41,7 @@
 </script>
 
 {#if ready && (consented || answered)}
-	<svg class="octane-presents" viewBox="-300 -8 534 120" aria-hidden="true">
+	<svg class="octane-presents" viewBox="-300 -8 606 120" aria-hidden="true">
 		<defs>
 			<linearGradient id="octane-present-shade" x1="0" x2="1">
 				<stop offset="0" stop-color="#000" stop-opacity="0" />
@@ -289,6 +290,34 @@
 		<path d="M0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M160 112 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 112 Z" fill="#ffffff" />
 		<path d="M160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+
+		<!-- A penguin on a sled, right of the gingerbread house, on a little snow hill it slides down now and then. -->
+		<path d="M232 112 L232 104 Q238 101 246 101 L302 74 Q305 72.5 306 74 L306 112 Z" fill="#ffffff" />
+		<path d="M232 104 Q238 101 246 101 L302 74 Q305 72.5 306 74" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+		<!-- The slide is the CSS transform of the outer group; the inner one puts the sled on the slope. -->
+		<g class="octane-penguin-slide">
+			<g transform="translate(288 80.5) rotate(-25.7)">
+				<!-- The sled: a red deck on runners that curl up at the front. -->
+				<path d="M-11 -2 L-11 0 M0 -2 L0 0 M10 -2 L10 0" stroke="#8a5a32" stroke-width="1.6" />
+				<path d="M14 0 L-14 0 Q-20 0 -20 -5 Q-20 -8 -17 -7.5" stroke="#8a5a32" stroke-width="2" stroke-linecap="round" fill="none" />
+				<rect x="-15" y="-5.5" width="28" height="4" rx="1.5" fill="#d72631" />
+				<!-- The penguin, sitting with its feet forward and a flipper up. -->
+				<ellipse cx="-9" cy="-6.5" rx="3.5" ry="1.8" fill="#f28a1d" />
+				<ellipse cx="1" cy="-15" rx="8.5" ry="10" fill="#23303d" />
+				<ellipse cx="-1.5" cy="-13.5" rx="5.5" ry="7.5" fill="#ffffff" />
+				<ellipse cx="8" cy="-24" rx="2.4" ry="6" transform="rotate(35 8 -24)" fill="#23303d" />
+				<circle cx="0" cy="-27" r="6.5" fill="#23303d" />
+				<ellipse cx="-2.5" cy="-26" rx="3.8" ry="3.6" fill="#ffffff" />
+				<circle cx="-3.5" cy="-27" r="1.1" fill="#2b2b2b" />
+				<path d="M-6 -25.5 L-10.5 -24.2 L-6 -23 Z" fill="#f28a1d" />
+				<!-- A scarf, its end flying back, and a bobble hat. -->
+				<rect x="-6" y="-22" width="13" height="3.4" rx="1.7" fill="#d72631" />
+				<path d="M6 -21 q5 -1 9 -4 q-1 3 -8 6.5 Z" fill="#d72631" />
+				<path d="M-6.5 -30 Q0 -41 6.5 -30 Z" fill="#2f86e0" />
+				<rect x="-7" y="-31.5" width="14" height="3" rx="1.5" fill="#ffffff" />
+				<circle cx="1.5" cy="-37.5" r="2.4" fill="#ffffff" />
+			</g>
+		</g>
 	</svg>
 {/if}
 
@@ -297,7 +326,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 499px;
+		width: 566px;
 		height: auto;
 		pointer-events: none;
 		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
@@ -307,7 +336,7 @@
 
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 280px;
+			width: 300px;
 			right: 6px;
 		}
 	}
@@ -366,6 +395,38 @@
 	}
 
 	/* The gingerbread house: smoke rising from its chimney and windows glowing like a fire inside. */
+	/* The penguin waits at the top, slides down the hill, then is back at the top for the next go. */
+	.octane-penguin-slide {
+		animation: octane-penguin-slide 10s ease-in-out 3s infinite;
+	}
+
+	@keyframes octane-penguin-slide {
+		0%,
+		55% {
+			transform: translate(0, 0);
+			opacity: 1;
+			animation-timing-function: ease-in;
+		}
+		72%,
+		80% {
+			transform: translate(-32px, 15.4px);
+			opacity: 1;
+		}
+		85% {
+			transform: translate(-32px, 15.4px);
+			opacity: 0;
+		}
+		88% {
+			transform: translate(0, 0);
+			opacity: 0;
+		}
+		94%,
+		100% {
+			transform: translate(0, 0);
+			opacity: 1;
+		}
+	}
+
 	.octane-smoke {
 		transform-box: fill-box;
 		transform-origin: center;
@@ -521,6 +582,7 @@
 		.octane-sleigh-bell,
 		.octane-santa,
 		.octane-gingerbread-window,
+		.octane-penguin-slide,
 		.octane-tree-star path,
 		.octane-tree-bauble,
 		.octane-present-hop,
