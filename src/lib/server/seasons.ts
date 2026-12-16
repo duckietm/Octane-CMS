@@ -23,7 +23,7 @@ const COMMENTS: Record<SeasonPart, string> = {
 	snow: 'X-Mas: snow on the website (housekeeping: Theme settings)',
 	lights: 'X-Mas: Christmas lights along the top of the website (housekeeping: Theme settings)',
 	hat: 'X-Mas: a Santa hat on the logo (housekeeping: Theme settings)',
-	presents: 'X-Mas: presents, a snowman and a Christmas tree in the corner, under the snow (housekeeping: Theme settings)'
+	presents: 'X-Mas: presents, a snowman, a Christmas tree and a reindeer in the corner, under the snow (housekeeping: Theme settings)'
 };
 
 /** What the housekeeping form shows: each switch as it is set. */
@@ -40,7 +40,7 @@ export interface Seasons {
 	lights: boolean;
 	/** X-Mas: a Santa hat on the hotel's logo. */
 	hat: boolean;
-	/** X-Mas: a pile of presents, a snowman and a Christmas tree in the bottom corner, under the snow. */
+	/** X-Mas: a pile of presents, a snowman, a Christmas tree and a reindeer in the bottom corner, under the snow. */
 	presents: boolean;
 }
 
