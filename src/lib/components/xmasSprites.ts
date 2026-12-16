@@ -1,6 +1,6 @@
 /**
  * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one
- * pixel; the scene runs from x -300 to 352 and y -8 to 112), and how many frames its picture holds side by side.
+ * pixel; the scene runs from x -300 to 446 and y -8 to 112), and how many frames its picture holds side by side.
  * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.
  */
 export const XMAS_SPRITES = {
@@ -17,9 +17,12 @@ export const XMAS_SPRITES = {
 	presentBlue: { src: '/assets/xmas/present-blue.png', x: 107, y: 49, w: 46, h: 52, frames: 1 },
 	smoke: { src: '/assets/xmas/smoke.png', x: 209, y: 26, w: 8, h: 8, frames: 1 },
 	house: { src: '/assets/xmas/house.png', x: 160, y: 30, w: 72, h: 71, frames: 2 },
-	ground: { src: '/assets/xmas/ground.png', x: -301, y: 71, w: 654, h: 43, frames: 1 },
+	ground: { src: '/assets/xmas/ground.png', x: -301, y: 71, w: 748, h: 43, frames: 1 },
 	penguin: { src: '/assets/xmas/penguin.png', x: 265, y: 43, w: 37, h: 46, frames: 1 },
-	globe: { src: '/assets/xmas/globe.png', x: 313, y: 27, w: 38, h: 46, frames: 10 }
+	globe: { src: '/assets/xmas/globe.png', x: 313, y: 27, w: 38, h: 46, frames: 10 },
+	rinkBack: { src: '/assets/xmas/rink-back.png', x: 355, y: 56, w: 86, h: 55, frames: 1 },
+	skater: { src: '/assets/xmas/skater.png', x: 368, y: 36, w: 24, h: 50, frames: 2 },
+	rinkFront: { src: '/assets/xmas/rink-front.png', x: 355, y: 79, w: 86, h: 27, frames: 1 }
 } as const;
 
 export type XmasSprite = keyof typeof XMAS_SPRITES;

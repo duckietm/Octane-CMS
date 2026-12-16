@@ -4,17 +4,17 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
-	 * penguin sledding next to it and a snow globe on its hill, a snowman, a Christmas tree and a reindeer pulling Santa's
-	 * sleigh, on a snow drift in the bottom right corner of the window, drawn by the root layout under the falling snow, so
-	 * every theme has them. Clicks go through them. Until the visitor answered the cookie banner they wait, so they never
-	 * cover its buttons.
+	 * penguin sledding next to it, a snow globe on its hill and an ice rink with a skater, a snowman, a Christmas tree and
+	 * a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn by the root
+	 * layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor answered the
+	 * cookie banner they wait, so they never cover its buttons.
 	 *
 	 * They are pixel art in the Habbo style, one pixel of art one pixel on screen: the sprites come from
 	 * tools/xmas-sprites.mjs (xmasSprites.ts says where each goes). Now and then the small present hops, the penguin
 	 * slides down its hill, the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree
-	 * twinkles, the house smokes and snow falls in the globe, which gets a shake now and then. A part that turns plays
-	 * frames from its picture, the way Habbo animates. Visitors who asked their system for less motion get it all standing
-	 * still. A phone shows the presents, the house, the penguin and the globe.
+	 * twinkles, the house smokes, snow falls in the globe (which gets a shake now and then) and the skater glides round
+	 * the rink. A part that turns plays frames from its picture, the way Habbo animates. Visitors who asked their system
+	 * for less motion get it all standing still. A phone shows the house, the penguin, the globe and the rink.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -49,7 +49,10 @@
 		{ name: 'house' },
 		{ name: 'ground' },
 		{ name: 'penguin' },
-		{ name: 'globe' }
+		{ name: 'globe' },
+		{ name: 'rinkBack' },
+		{ name: 'skater' },
+		{ name: 'rinkFront' }
 	];
 	const style = (name: XmasSprite, delay?: number) => {
 		const sprite = XMAS_SPRITES[name];
@@ -83,7 +86,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 652px;
+		width: 746px;
 		height: 120px;
 		overflow: hidden;
 		pointer-events: none;
@@ -91,10 +94,10 @@
 		z-index: 2147482997;
 	}
 
-	/* A phone shows the right part of the scene: the presents, the gingerbread house, the penguin and the snow globe. */
+	/* A phone shows the right part of the scene: the gingerbread house, the penguin, the snow globe and the ice rink. */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 352px;
+			width: 292px;
 			right: 6px;
 		}
 	}
@@ -103,7 +106,7 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 652px;
+		width: 746px;
 		height: 120px;
 	}
 
@@ -295,6 +298,40 @@
 		92%,
 		96% {
 			transform: translateX(1px);
+		}
+	}
+
+	/* The skater glides across the rink and back, turning round at each end, striding with every push. */
+	.octane-xmas-skater {
+		transform-origin: center;
+		animation:
+			octane-skate 9s ease-in-out infinite,
+			octane-stride 0.8s steps(2) infinite;
+	}
+
+	@keyframes octane-skate {
+		0%,
+		96%,
+		100% {
+			transform: translateX(0) scaleX(1);
+		}
+		46% {
+			transform: translateX(40px) scaleX(1);
+		}
+		48% {
+			transform: translateX(40px) scaleX(-1);
+		}
+		94% {
+			transform: translateX(0) scaleX(-1);
+		}
+	}
+
+	@keyframes octane-stride {
+		from {
+			background-position-x: 0;
+		}
+		to {
+			background-position-x: calc(var(--w) * -2);
 		}
 	}
 

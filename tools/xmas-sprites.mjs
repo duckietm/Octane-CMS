@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 352 and y -8 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 446 and y -8 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -199,6 +199,48 @@ const globe = (frame) => {
 	];
 };
 
+/**
+ * An ice rink right of the snow globe, isometric the way Habbo's floors are (lines two pixels across for one down): a
+ * diamond of ice on a slab, white boards with a red rail all round (the back ones drawn behind the skater, the front ones
+ * in front), shine and skate marks on the ice.
+ */
+const RINK = { left: [356, 84], top: [398, 63], right: [440, 84], bottom: [398, 105] };
+const corners = (...points) => points.map(([x, y]) => `${x},${y}`).join(' ');
+/** A board along an edge: a wall `height` pixels tall over the line from a to b, with a red rail on top. */
+const board = ([ax, ay], [bx, by], height) =>
+	part(`<polygon points="${corners([ax, ay], [bx, by], [bx, by - height], [ax, ay - height])}" fill="#f4f7fa" /><polygon points="${corners([ax, ay - height + 2], [bx, by - height + 2], [bx, by - height], [ax, ay - height])}" fill="#d72631" />`);
+const rinkBack = [
+	part(`<polygon points="${corners(RINK.left, RINK.bottom, RINK.right, [440, 89], [398, 110], [356, 89])}" fill="#7fa6c2" />`),
+	part(`<polygon points="${corners(RINK.left, RINK.top, RINK.right, RINK.bottom)}" fill="#cdeefc" />`, { shade: false }),
+	detail(`<path d="M374 92 q10 -6 22 -4 q10 2 16 -3 M384 80 q8 4 18 0" stroke="#a9d8ef" stroke-width="1" fill="none" /><path d="M370 86 l8 -4 M392 98 l10 -5 M410 78 l6 -3 M418 90 l6 -3" stroke="#ffffff" stroke-width="1" />`),
+	board(RINK.left, RINK.top, 6),
+	board(RINK.top, RINK.right, 6)
+];
+const rinkFront = [board(RINK.left, RINK.bottom, 4), board(RINK.bottom, RINK.right, 4)];
+
+/**
+ * A skater on the rink, facing right (the page turns it round to skate back): a blue coat, a red scarf flying back, a
+ * green bobble hat. Two frames, striding with one leg and then the other.
+ */
+const skater = (stride) => {
+	const [front, back] = stride ? [[382, 84], [373, 80]] : [[376, 84], [385, 80]];
+	const skate = ([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="7" height="3" fill="#ffffff" /><rect x="${x - 3}" y="${y}" width="8" height="1" fill="#9aa8b5" />`;
+	return [
+		part(`<path d="M380 70 L${back[0]} ${back[1] - 3}" stroke="#2a3447" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
+		part(skate(back), { shade: false }),
+		part(`<path d="M380 70 L${front[0]} ${front[1] - 3}" stroke="#34405a" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
+		part(skate(front), { shade: false }),
+		part(`<path d="M378 60 L371 ${stride ? 66 : 64}" stroke="#2a74c4" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="${stride ? 369 : 369}" y="${stride ? 65 : 63}" width="3" height="3" fill="#d72631" />`, { shade: false }),
+		part(`<rect x="375" y="56" width="11" height="16" rx="3" fill="#2f86e0" />`),
+		part(`<path d="M383 60 L389 ${stride ? 64 : 66}" stroke="#2f86e0" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="388" y="${stride ? 63 : 65}" width="3" height="3" fill="#d72631" />`, { shade: false }),
+		part(`<circle cx="381" cy="50" r="5.5" fill="#f6c9a4" />`, { shade: false }),
+		detail(`<rect x="384" y="48" width="1" height="2" fill="#2b2b2b" /><rect x="383" y="52" width="2" height="1" fill="#e88a7a" /><rect x="379" y="51" width="2" height="1" fill="#f2a6a0" />`),
+		part(`<rect x="376" y="55.5" width="11" height="2.5" fill="#d72631" /><path d="M377 56 L370 ${stride ? 56 : 58} L370 ${stride ? 59 : 61} L377 58 Z" fill="#d72631" />`, { shade: false }),
+		part(`<path d="M375.5 46.5 Q376 39.5 381 39.5 Q386.5 39.5 386.5 46.5 Z" fill="#23ad59" />`),
+		part(`<rect x="375" y="45" width="12" height="2" fill="#ffffff" /><circle cx="378" cy="38.5" r="2" fill="#ffffff" />`, { shade: false })
+	];
+};
+
 const smoke = [part(`<circle cx="213" cy="30" r="3.5" fill="#eef2f5" />`, { shade: false })];
 
 /** The penguin on its sled, drawn on the slope of its hill. */
@@ -228,7 +270,7 @@ const ground = [
 			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
 			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
 			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 352 78 L352 113 Z'
+			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L446 76 L446 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -253,7 +295,10 @@ const SPRITES = {
 	house: [house(false), house(true)],
 	ground: [ground],
 	penguin: [penguin],
-	globe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(globe)
+	globe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(globe),
+	rinkBack: [rinkBack],
+	skater: [skater(false), skater(true)],
+	rinkFront: [rinkFront]
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -261,7 +306,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -20, width: 676, height: 140 };
+const AREA = { x: -310, y: -20, width: 766, height: 140 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -389,5 +434,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 352 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 446 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );
