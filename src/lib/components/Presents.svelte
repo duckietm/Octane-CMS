@@ -4,17 +4,18 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
-	 * penguin sledding next to it, a snow globe on its hill and an ice rink with a skater, a snowman, a Christmas tree and
-	 * a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn by the root
-	 * layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor answered the
-	 * cookie banner they wait, so they never cover its buttons.
+	 * penguin sledding next to it, a snow globe on its hill, an ice rink with a skater and a snowball fight, a snowman, a
+	 * Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn
+	 * by the root layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor
+	 * answered the cookie banner they wait, so they never cover its buttons.
 	 *
 	 * They are pixel art in the Habbo style, one pixel of art one pixel on screen: the sprites come from
 	 * tools/xmas-sprites.mjs (xmasSprites.ts says where each goes). Now and then the small present hops, the penguin
 	 * slides down its hill, the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree
-	 * twinkles, the house smokes, snow falls in the globe (which gets a shake now and then) and the skater glides round
-	 * the rink. A part that turns plays frames from its picture, the way Habbo animates. Visitors who asked their system
-	 * for less motion get it all standing still. A phone shows the house, the penguin, the globe and the rink.
+	 * twinkles, the house smokes, snow falls in the globe (which gets a shake now and then), the skater glides round the
+	 * rink and two kids throw snowballs at each other's forts. A part that turns plays frames from its picture, the way
+	 * Habbo animates. Visitors who asked their system for less motion get it all standing still (no snowball in the air).
+	 * A phone shows the penguin, the globe, the rink and the snowball fight.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -52,7 +53,14 @@
 		{ name: 'globe' },
 		{ name: 'rinkBack' },
 		{ name: 'skater' },
-		{ name: 'rinkFront' }
+		{ name: 'rinkFront' },
+		{ name: 'fighterLeft' },
+		{ name: 'fortLeft' },
+		{ name: 'fighterRight' },
+		{ name: 'fortRight' },
+		{ name: 'snowball' },
+		{ name: 'splatLeft' },
+		{ name: 'splatRight' }
 	];
 	const style = (name: XmasSprite, delay?: number) => {
 		const sprite = XMAS_SPRITES[name];
@@ -86,7 +94,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 746px;
+		width: 860px;
 		height: 120px;
 		overflow: hidden;
 		pointer-events: none;
@@ -94,10 +102,10 @@
 		z-index: 2147482997;
 	}
 
-	/* A phone shows the right part of the scene: the gingerbread house, the penguin, the snow globe and the ice rink. */
+	/* A phone shows the right part of the scene: the penguin, the snow globe, the ice rink and the snowball fight. */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 292px;
+			width: 300px;
 			right: 6px;
 		}
 	}
@@ -106,7 +114,7 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 746px;
+		width: 860px;
 		height: 120px;
 	}
 
@@ -332,6 +340,131 @@
 		}
 		to {
 			background-position-x: calc(var(--w) * -2);
+		}
+	}
+
+	/*
+	 * The snowball fight, every 6 seconds: the left kid winds up and throws, the snowball flies over and bursts on the
+	 * right fort; then the right kid throws back. The snowball's path is drawn from the left kid's hand.
+	 */
+	.octane-xmas-fighterLeft {
+		animation: octane-throw-left 6s step-end infinite;
+	}
+
+	.octane-xmas-fighterRight {
+		animation: octane-throw-right 6s step-end infinite;
+	}
+
+	@keyframes octane-throw-left {
+		0%,
+		24% {
+			background-position-x: 0;
+		}
+		10% {
+			background-position-x: calc(var(--w) * -1);
+		}
+		16% {
+			background-position-x: calc(var(--w) * -2);
+		}
+	}
+
+	@keyframes octane-throw-right {
+		0%,
+		74% {
+			background-position-x: 0;
+		}
+		60% {
+			background-position-x: calc(var(--w) * -1);
+		}
+		66% {
+			background-position-x: calc(var(--w) * -2);
+		}
+	}
+
+	.octane-xmas-snowball {
+		opacity: 0;
+		animation: octane-snowball 6s linear infinite;
+	}
+
+	@keyframes octane-snowball {
+		0%,
+		15.9% {
+			transform: translate(0, 0);
+			opacity: 0;
+		}
+		16% {
+			transform: translate(0, 0);
+			opacity: 1;
+		}
+		19% {
+			transform: translate(15px, -8px);
+		}
+		22% {
+			transform: translate(31px, -10px);
+		}
+		25% {
+			transform: translate(47px, -3px);
+		}
+		28% {
+			transform: translate(62px, 14px);
+			opacity: 1;
+		}
+		28.1%,
+		65.9% {
+			transform: translate(52px, 2px);
+			opacity: 0;
+		}
+		66% {
+			transform: translate(52px, 2px);
+			opacity: 1;
+		}
+		69% {
+			transform: translate(37px, -8px);
+		}
+		72% {
+			transform: translate(21px, -10px);
+		}
+		75% {
+			transform: translate(6px, -3px);
+		}
+		78% {
+			transform: translate(-10px, 14px);
+			opacity: 1;
+		}
+		78.1%,
+		100% {
+			transform: translate(0, 0);
+			opacity: 0;
+		}
+	}
+
+	.octane-xmas-splatRight {
+		opacity: 0;
+		animation: octane-splat-right 6s step-end infinite;
+	}
+
+	.octane-xmas-splatLeft {
+		opacity: 0;
+		animation: octane-splat-left 6s step-end infinite;
+	}
+
+	@keyframes octane-splat-right {
+		0%,
+		34% {
+			opacity: 0;
+		}
+		28% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes octane-splat-left {
+		0%,
+		84% {
+			opacity: 0;
+		}
+		78% {
+			opacity: 1;
 		}
 	}
 

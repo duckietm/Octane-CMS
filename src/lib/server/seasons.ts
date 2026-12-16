@@ -21,7 +21,7 @@ const COMMENTS: Record<SeasonPart, string> = {
 	xmas: 'X-Mas on every theme (housekeeping: Theme settings)',
 	snow: 'X-Mas: snow on the website (housekeeping: Theme settings)',
 	lights: 'X-Mas: Christmas lights along the top of the website (housekeeping: Theme settings)',
-	presents: 'X-Mas: presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the corner, under the snow (housekeeping: Theme settings)'
+	presents: 'X-Mas: presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowball fight, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the corner, under the snow (housekeeping: Theme settings)'
 };
 
 /** What the housekeeping form shows: each switch as it is set. */
@@ -36,7 +36,7 @@ export interface Seasons {
 	snow: boolean;
 	/** X-Mas: a string of Christmas lights along the top of the pages. */
 	lights: boolean;
-	/** X-Mas: a pile of presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the bottom corner, under the snow. */
+	/** X-Mas: a pile of presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowball fight, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the bottom corner, under the snow. */
 	presents: boolean;
 }
 

@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 446 and y -8 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 560 and y -8 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -241,6 +241,43 @@ const skater = (stride) => {
 	];
 };
 
+/**
+ * A snowball fight right of the rink: two kids, each behind a little fort of snow blocks, throwing in turn. The left kid
+ * faces right; the right one is the same drawing turned round, in other colours. Their frames: ready with a snowball,
+ * winding up, thrown. The snowball flies on its own sprite, and bursts into a splat by the other kid.
+ */
+const MIRROR = 1010;
+const mirrored = (parts) => parts.map((each) => ({ ...each, svg: `<g transform="translate(${MIRROR} 0) scale(-1 1)">${each.svg}</g>` }));
+const fighter = (pose, coat, hat) => {
+	const arm = [
+		{ to: [461, 82], ball: [460, 84] },
+		{ to: [460, 64], ball: [459, 61] },
+		{ to: [479, 68], ball: null }
+	][pose];
+	return [
+		part(`<path d="M466 88 L464 97 M471 88 L473 97" stroke="#34405a" stroke-width="4" stroke-linecap="round" fill="none" />`, { shade: false }),
+		part(`<path d="M466 74 L${arm.to[0]} ${arm.to[1]}" stroke="${coat}" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="${arm.to[0] - 1.5}" y="${arm.to[1] - 1.5}" width="3" height="3" fill="#d72631" />`, { shade: false }),
+		...(arm.ball ? [part(`<circle cx="${arm.ball[0]}" cy="${arm.ball[1]}" r="2.6" fill="#ffffff" />`, { shade: false })] : []),
+		part(`<rect x="462" y="70" width="12" height="20" rx="3" fill="${coat}" />`),
+		part(`<circle cx="468" cy="64" r="5.5" fill="#f6c9a4" />`, { shade: false }),
+		detail(`<rect x="471" y="62" width="1" height="2" fill="#2b2b2b" /><rect x="470" y="66" width="2" height="1" fill="#e88a7a" /><rect x="466" y="65" width="2" height="1" fill="#f2a6a0" />`),
+		part(`<path d="M462.5 60.5 Q463 53.5 468 53.5 Q473.5 53.5 473.5 60.5 Z" fill="${hat}" />`),
+		part(`<rect x="462" y="59" width="12" height="2" fill="#ffffff" /><circle cx="465" cy="52.5" r="2" fill="#ffffff" />`, { shade: false }),
+		// The arm that rests on the fort.
+		part(`<path d="M471 75 L477 80" stroke="${coat}" stroke-width="3.4" stroke-linecap="round" fill="none" /><rect x="476" y="78.5" width="3" height="3" fill="#d72631" />`, { shade: false })
+	];
+};
+/** A fort: two rows of snow blocks, each outlined, the top row set back half a block. */
+const fort = [
+	...[459, 466, 473].map((x) => part(`<rect x="${x}" y="89" width="7" height="8" fill="#f4f8fb" />`)),
+	...[462.5, 469.5].map((x) => part(`<rect x="${x}" y="82" width="7" height="7" fill="#f4f8fb" />`))
+];
+const snowball = [part(`<circle cx="479" cy="66" r="2.6" fill="#ffffff" />`, { shade: false })];
+/** Where a snowball bursts: on top of the other kid's fort, a blob with drops flying off. */
+const splat = (x) => [
+	part(`<ellipse cx="${x}" cy="80" rx="4" ry="3" fill="#ffffff" />${[[-6, -3], [6, -3], [0, -6], [-7, 1], [7, 1]].map(([dx, dy]) => `<rect x="${x + dx - 1}" y="${80 + dy - 1}" width="2" height="2" fill="#ffffff" />`).join('')}`, { shade: false })
+];
+
 const smoke = [part(`<circle cx="213" cy="30" r="3.5" fill="#eef2f5" />`, { shade: false })];
 
 /** The penguin on its sled, drawn on the slope of its hill. */
@@ -270,7 +307,7 @@ const ground = [
 			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
 			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
 			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L446 76 L446 113 Z'
+			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L446 76 Q452 76 456 82 L560 82 L560 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -298,7 +335,14 @@ const SPRITES = {
 	globe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(globe),
 	rinkBack: [rinkBack],
 	skater: [skater(false), skater(true)],
-	rinkFront: [rinkFront]
+	rinkFront: [rinkFront],
+	fighterLeft: [0, 1, 2].map((pose) => fighter(pose, '#23ad59', '#f28a1d')),
+	fighterRight: [0, 1, 2].map((pose) => mirrored(fighter(pose, '#8e5bd6', '#ffcf3f'))),
+	fortLeft: [fort],
+	fortRight: [mirrored(fort)],
+	snowball: [snowball],
+	splatLeft: [splat(469)],
+	splatRight: [splat(MIRROR - 469)]
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -306,7 +350,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -20, width: 766, height: 140 };
+const AREA = { x: -310, y: -20, width: 880, height: 140 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -434,5 +478,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 446 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 560 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );
