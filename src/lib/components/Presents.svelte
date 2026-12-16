@@ -2,10 +2,11 @@
 	import { onMount } from 'svelte';
 
 	/**
-	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents and a snowman on a snow drift in the bottom
-	 * right corner of the window, drawn by the root layout under the falling snow, so every theme has them. Clicks go
-	 * through them. Until the visitor answered the cookie banner they wait, so they never cover its buttons; the small
-	 * present hops and the snowman waves now and then, except for visitors who asked their system for less motion.
+	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a snowman and a Christmas tree
+	 * on a snow drift in the bottom right corner of the window, drawn by the root layout under the falling snow, so every
+	 * theme has them. Clicks go through them. Until the visitor answered the cookie banner they wait, so they never cover
+	 * its buttons. The small present hops, the snowman waves now and then and the tree twinkles, except for visitors who
+	 * asked their system for less motion.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -24,10 +25,21 @@
 		{ x: 96, y: 23 },
 		{ x: 130, y: 59 }
 	];
+	// The tree's baubles, top to bottom.
+	const baubles = [
+		{ x: -116, y: 24, r: 2.6, fill: '#e23b3b' },
+		{ x: -104, y: 33, r: 2.6, fill: '#2f86e0' },
+		{ x: -122, y: 49, r: 3, fill: '#ffcf3f' },
+		{ x: -106, y: 58, r: 3, fill: '#e23b3b' },
+		{ x: -97, y: 47, r: 2.6, fill: '#ffffff' },
+		{ x: -129, y: 76, r: 3.2, fill: '#2f86e0' },
+		{ x: -114, y: 84, r: 3.2, fill: '#ffcf3f' },
+		{ x: -98, y: 74, r: 3.2, fill: '#e23b3b' }
+	];
 </script>
 
 {#if ready && (consented || answered)}
-	<svg class="octane-presents" viewBox="-78 -8 238 120" aria-hidden="true">
+	<svg class="octane-presents" viewBox="-144 -8 304 120" aria-hidden="true">
 		<defs>
 			<linearGradient id="octane-present-shade" x1="0" x2="1">
 				<stop offset="0" stop-color="#000" stop-opacity="0" />
@@ -38,6 +50,28 @@
 				<stop offset="1" stop-color="#d6e3ee" />
 			</radialGradient>
 		</defs>
+
+		<!-- The Christmas tree, to the left of the snowman. -->
+		<g class="octane-tree">
+			<rect x="-117" y="88" width="10" height="14" rx="1" fill="#7a4a24" />
+			<path d="M-112 36 L-84 92 Q-112 97 -140 92 Z" fill="#1f7a3a" />
+			<path d="M-112 18 L-89 66 Q-112 71 -135 66 Z" fill="#23893f" />
+			<path d="M-112 2 L-94 40 Q-112 44 -130 40 Z" fill="#299647" />
+			<!-- Snow on the branch tips. -->
+			<path d="M-140 92 q5 -4 10 -1 q6 -3 11 0 q6 -3 12 0 q6 -3 11 0 q6 -3 12 1 q-28 5 -56 0z" fill="#ffffff" />
+			<path d="M-135 66 q5 -4 10 -1 q6 -3 11 0 q6 -3 11 0 q6 -3 11 1 q-22 4 -43 0z" fill="#ffffff" />
+			<path d="M-130 40 q4 -3 9 -1 q5 -3 9 0 q5 -3 9 0 q5 -2 9 1 q-18 4 -36 0z" fill="#ffffff" />
+			<!-- A garland and baubles. -->
+			<path d="M-124 30 Q-112 38 -100 28 M-128 56 Q-112 64 -95 52 M-133 82 Q-112 92 -91 78" stroke="#ffcf3f" stroke-width="1.6" fill="none" stroke-dasharray="2 2.5" />
+			{#each baubles as each, i (i)}
+				<circle class="octane-tree-bauble" style="animation-delay: {i * 0.45}s" cx={each.x} cy={each.y} r={each.r} fill={each.fill} />
+				<circle cx={each.x - each.r * 0.35} cy={each.y - each.r * 0.35} r={each.r * 0.3} fill="#ffffff" opacity="0.6" />
+			{/each}
+			<!-- The star on top. -->
+			<g class="octane-tree-star" transform="translate(-112 1)">
+				<path d="M0.0 -7.0 L1.8 -2.4 L6.7 -2.2 L2.9 0.9 L4.1 5.7 L0.0 3.0 L-4.1 5.7 L-2.9 0.9 L-6.7 -2.2 L-1.8 -2.4 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="0.8" stroke-linejoin="round" />
+			</g>
+		</g>
 
 		<!-- The snowman, to the left of the presents. -->
 		<g class="octane-snowman">
@@ -112,7 +146,9 @@
 			</g>
 		{/each}
 
-		<!-- The snow drift they stand in (the snowman's part, then the presents'). -->
+		<!-- The snow drift they stand in (the tree's part, the snowman's, then the presents'). -->
+		<path d="M-144 112 L-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4 L-78 112 Z" fill="#ffffff" />
+		<path d="M-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M-78 112 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 112 Z" fill="#ffffff" />
 		<path d="M-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M0 112 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 112 Z" fill="#ffffff" />
@@ -125,7 +161,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 222px;
+		width: 284px;
 		height: auto;
 		pointer-events: none;
 		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
@@ -135,7 +171,7 @@
 
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 142px;
+			width: 180px;
 			right: 6px;
 		}
 	}
@@ -193,7 +229,44 @@
 		}
 	}
 
+	/* The star glows softly and the baubles twinkle one after another. */
+	.octane-tree-star {
+		filter: drop-shadow(0 0 3px rgba(255, 214, 80, 0.9));
+	}
+
+	.octane-tree-star path {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: octane-tree-star 3s ease-in-out infinite;
+	}
+
+	@keyframes octane-tree-star {
+		0%,
+		100% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.15);
+		}
+	}
+
+	.octane-tree-bauble {
+		animation: octane-tree-bauble 3.6s ease-in-out infinite;
+	}
+
+	@keyframes octane-tree-bauble {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.55;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
+		.octane-tree-star path,
+		.octane-tree-bauble,
 		.octane-present-hop,
 		.octane-snowman-wave {
 			animation: none;
