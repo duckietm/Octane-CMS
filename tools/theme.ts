@@ -75,12 +75,14 @@ export const syncThemeStatic = (root: string): string[] => {
 		const source = join(themesDir(root), name, 'static');
 		if (!existsSync(source)) continue;
 		const copy = join(target, name);
-		// A folder someone made by hand (no mark) is left alone.
-		if (existsSync(copy) && !existsSync(join(copy, COPY_MARK))) continue;
+		// A folder someone made by hand (no mark, but files) is left alone. An empty one holds nothing to keep.
+		if (existsSync(copy) && !existsSync(join(copy, COPY_MARK)) && readdirSync(copy).length > 0) continue;
 		rmSync(copy, { recursive: true, force: true });
 		mkdirSync(copy, { recursive: true });
-		cpSync(source, copy, { recursive: true });
+		// Marked before the files are copied: a copy that stops halfway (a file locked on Windows, the start
+		// interrupted) is still ours, and the next start copies it again instead of leaving the theme without pictures.
 		writeFileSync(join(copy, COPY_MARK), `Copied from themes/${name}/static: change the files there.\n`);
+		cpSync(source, copy, { recursive: true });
 		synced.push(name);
 	}
 

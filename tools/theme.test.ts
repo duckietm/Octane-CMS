@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalizePath } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { activeTheme, themeResolver } from './theme.ts';
+import { activeTheme, syncThemeStatic, themeResolver } from './theme.ts';
 
 const project = () => {
 	const root = mkdtempSync(join(tmpdir(), 'octane-theme-'));
@@ -43,5 +43,32 @@ describe('themes', () => {
 		expect(activeTheme(root, 'My-Theme')).toBe('My-Theme');
 		expect(() => activeTheme(root, 'Nope')).toThrow('not found');
 		expect(() => activeTheme(root, '../x')).toThrow();
+	});
+
+	it("copies each theme's static folder, and keeps a folder made by hand", () => {
+		const root = project();
+		mkdirSync(join(root, 'themes/My-Theme/static/icons'), { recursive: true });
+		writeFileSync(join(root, 'themes/My-Theme/static/icons/credits.png'), 'png');
+		mkdirSync(join(root, 'themes/Atom-Theme/static'), { recursive: true });
+		writeFileSync(join(root, 'themes/Atom-Theme/static/logo.png'), 'theme');
+		mkdirSync(join(root, 'static/themes/Atom-Theme'), { recursive: true });
+		writeFileSync(join(root, 'static/themes/Atom-Theme/logo.png'), 'by hand');
+
+		syncThemeStatic(root);
+
+		expect(readFileSync(join(root, 'static/themes/My-Theme/icons/credits.png'), 'utf8')).toBe('png');
+		expect(readFileSync(join(root, 'static/themes/Atom-Theme/logo.png'), 'utf8')).toBe('by hand');
+	});
+
+	it('fills an empty copy left behind by a copy that did not finish', () => {
+		const root = project();
+		mkdirSync(join(root, 'themes/My-Theme/static'), { recursive: true });
+		writeFileSync(join(root, 'themes/My-Theme/static/price-tag.png'), 'png');
+		// What an interrupted start leaves: the folder, without its files and without the mark.
+		mkdirSync(join(root, 'static/themes/My-Theme'), { recursive: true });
+
+		syncThemeStatic(root);
+
+		expect(existsSync(join(root, 'static/themes/My-Theme/price-tag.png'))).toBe(true);
 	});
 });
