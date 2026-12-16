@@ -9,6 +9,7 @@
 	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
 	import ChristmasLights from '#lib/components/ChristmasLights.svelte';
+	import Presents from '#lib/components/Presents.svelte';
 	import SantaHat from '#lib/components/SantaHat.svelte';
 	import Snow from '#lib/components/Snow.svelte';
 	import { setDateStyle } from '#lib/datetime.ts';
@@ -51,4 +52,5 @@
 <!-- X-Mas (housekeeping: Theme settings → Seasons): here, so every theme has it, a new one too. -->
 {#if banner && data.seasons.lights}<ChristmasLights />{/if}
 {#if banner && data.seasons.hat}<SantaHat {logos} />{/if}
+{#if banner && data.seasons.presents}<Presents consented={data.consent !== null} />{/if}
 {#if banner && data.seasons.snow}<Snow consented={data.consent !== null} />{/if}
