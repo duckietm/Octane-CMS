@@ -3,10 +3,11 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a snowman, a Christmas tree
-	 * and a reindeer on a snow drift in the bottom right corner of the window, drawn by the root layout under the falling
-	 * snow, so every theme has them. Clicks go through them. Until the visitor answered the cookie banner they wait, so
-	 * they never cover its buttons. Now and then the small present hops, the snowman waves and the reindeer nods, and the
-	 * tree twinkles, except for visitors who asked their system for less motion.
+	 * and a reindeer pulling a sleigh, on a snow drift in the bottom right corner of the window, drawn by the root layout
+	 * under the falling snow, so every theme has them. Clicks go through them. Until the visitor answered the cookie
+	 * banner they wait, so they never cover its buttons. Now and then the small present hops, the snowman waves and the
+	 * reindeer nods (and the sleigh's bell jingles), and the tree twinkles, except for visitors who asked their system for
+	 * less motion.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -39,7 +40,7 @@
 </script>
 
 {#if ready && (consented || answered)}
-	<svg class="octane-presents" viewBox="-216 -8 376 120" aria-hidden="true">
+	<svg class="octane-presents" viewBox="-300 -8 460 120" aria-hidden="true">
 		<defs>
 			<linearGradient id="octane-present-shade" x1="0" x2="1">
 				<stop offset="0" stop-color="#000" stop-opacity="0" />
@@ -50,6 +51,35 @@
 				<stop offset="1" stop-color="#d6e3ee" />
 			</radialGradient>
 		</defs>
+
+		<!-- A sleigh, to the left of the reindeer that pulls it, with a sack and a present on board. -->
+		<g class="octane-sleigh">
+			<!-- The traces to the reindeer's harness; they run under its body. -->
+			<path d="M-226 70 Q-214 76 -196 67" stroke="#5a2a10" stroke-width="1.8" fill="none" />
+			<!-- Runners on struts, curling up at the front. -->
+			<path d="M-282 88 L-282 98 M-263 88 L-263 98 M-244 88 L-244 98" stroke="#c89300" stroke-width="2.5" />
+			<path d="M-294 98 L-236 98 Q-220 98 -219 87 Q-218 78 -226 79 Q-231 81 -228 85" stroke="#e0a800" stroke-width="3" stroke-linecap="round" fill="none" />
+			<!-- What it carries: a full sack and a green present, sticking out of the body. -->
+			<ellipse cx="-266" cy="55" rx="13" ry="15" fill="#a5703c" />
+			<path d="M-271 41 q5 -7 10 0" stroke="#7a4d29" stroke-width="2.5" stroke-linecap="round" fill="none" />
+			<path d="M-276 46 q6 -4 13 -3 q6 1 10 6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" />
+			<rect x="-252" y="52" width="14" height="14" rx="1.5" fill="#23ad59" />
+			<rect x="-246.5" y="52" width="3" height="14" fill="#ffcf3f" />
+			<path d="M-245 52 q-5 -5 -7 -1 q3 2 7 1 q5 -5 7 -1 q-3 2 -7 1" fill="#ffcf3f" />
+			<!-- The body: a high curled back, dipping to a low front. -->
+			<path d="M-290 46 L-290 80 Q-290 90 -279 90 L-240 90 Q-225 90 -223 72 L-223 66 Q-238 72 -254 69 L-270 65 L-279 47 Q-284 40 -290 46 Z" fill="#c8202b" />
+			<path d="M-290 80 Q-290 90 -279 90 L-240 90 Q-225 90 -223 72" fill="none" stroke="#000" stroke-opacity="0.15" stroke-width="3" />
+			<path d="M-290 46 Q-284 40 -279 47 L-270 65 L-254 69 Q-238 72 -223 66" fill="none" stroke="#ffcf3f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+			<circle cx="-289" cy="45" r="3.5" fill="#ffcf3f" />
+			<path d="M-272 80 q4 -8 10 -3 q4 4 -1 6 q-3 0 -2 -3 M-252 80 q4 -8 10 -3 q4 4 -1 6 q-3 0 -2 -3" stroke="#ffcf3f" stroke-width="1.6" stroke-linecap="round" fill="none" />
+			<!-- Snow on the back and the sack. -->
+			<path d="M-293 46 q3 -6 8 -4 q4 0 6 5 q-7 -2 -14 -1z" fill="#ffffff" />
+			<!-- A bell at the front, that jingles now and then. -->
+			<g class="octane-sleigh-bell">
+				<path d="M-223 66 L-223 70" stroke="#7a4d29" stroke-width="1.2" />
+				<circle cx="-223" cy="72.5" r="3" fill="#ffcf3f" stroke="#e0a800" stroke-width="0.8" />
+			</g>
+		</g>
 
 		<!-- A reindeer, to the left of the tree, looking at it. -->
 		<g class="octane-reindeer">
@@ -66,6 +96,8 @@
 			<ellipse cx="-205" cy="58" rx="4" ry="3" fill="#f3e6d4" transform="rotate(-30 -205 58)" />
 			<ellipse cx="-182" cy="65" rx="23" ry="13" fill="#9a6a3f" />
 			<ellipse cx="-181" cy="71" rx="15" ry="5.5" fill="#c99d6e" />
+			<!-- The harness band that pulls the sleigh. -->
+			<path d="M-196 53.5 Q-199 65 -196 76.5" stroke="#d72631" stroke-width="3.2" fill="none" />
 			<!-- Neck with a red collar and a gold bell. -->
 			<path d="M-171 62 L-163 38 L-153 41 L-158 66 Z" fill="#9a6a3f" />
 			<path d="M-169.5 55 L-157.5 58" stroke="#d72631" stroke-width="4" stroke-linecap="round" />
@@ -178,6 +210,8 @@
 		{/each}
 
 		<!-- The snow drift they stand in (the reindeer's part, the tree's, the snowman's, then the presents'). -->
+		<path d="M-300 112 L-300 101 q12 -6 24 -3 q14 -5 28 0 q12 -4 24 2 L-216 112 Z" fill="#ffffff" />
+		<path d="M-300 101 q12 -6 24 -3 q14 -5 28 0 q12 -4 24 2" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M-216 112 L-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4 L-144 112 Z" fill="#ffffff" />
 		<path d="M-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M-144 112 L-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4 L-78 112 Z" fill="#ffffff" />
@@ -194,7 +228,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 351px;
+		width: 430px;
 		height: auto;
 		pointer-events: none;
 		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
@@ -204,7 +238,7 @@
 
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 222px;
+			width: 250px;
 			right: 6px;
 		}
 	}
@@ -256,6 +290,33 @@
 		}
 		90% {
 			transform: rotate(-22deg);
+		}
+		94% {
+			transform: rotate(0deg);
+		}
+	}
+
+	/* The sleigh's bell swings when the reindeer nods. */
+	.octane-sleigh-bell {
+		transform-box: view-box;
+		transform-origin: -223px 66px;
+		animation: octane-sleigh-bell 11s ease-in-out 4s infinite;
+	}
+
+	@keyframes octane-sleigh-bell {
+		0%,
+		82%,
+		100% {
+			transform: rotate(0deg);
+		}
+		85% {
+			transform: rotate(-24deg);
+		}
+		88% {
+			transform: rotate(20deg);
+		}
+		91% {
+			transform: rotate(-12deg);
 		}
 		94% {
 			transform: rotate(0deg);
@@ -325,6 +386,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.octane-reindeer-nod,
+		.octane-sleigh-bell,
 		.octane-tree-star path,
 		.octane-tree-bauble,
 		.octane-present-hop,
