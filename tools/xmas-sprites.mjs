@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 662 and y -40 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 742 and y -40 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -224,8 +224,8 @@ const rinkFront = [board(RINK.left, RINK.bottom, 5), board(RINK.bottom, RINK.rig
  * hoodie with its hood and strings, arms hanging at its sides, straight legs and sneakers (or skates). Drawn around its
  * feet at (0, 0); every part outlined in a darker shade of its own colour, as Habbo draws them.
  *
- * pose: 'stand', 'skate' (a leg back, arms out for balance), 'hold' (a snowball in the front hand) or 'throw' (the
- * front arm up, as Habbo's wave).
+ * pose: 'stand', 'skate' (a leg back, arms out for balance), 'hold' (a snowball in the front hand), 'throw' (the
+ * front arm up, as Habbo's wave), 'patLow' or 'patHigh' (the front arm reaching forward, down or up, to pat snow).
  */
 const SKIN = '#f6c7a0';
 const habbo = ({ hoodie, beanie, band, pom, pants, shoes, pose, scarf }) => {
@@ -243,7 +243,9 @@ const habbo = ({ hoodie, beanie, band, pom, pants, shoes, pose, scarf }) => {
 		stand: `${sleeve(8, -56, -34)}${hand(8, -35)}`,
 		skate: `<path d="M9 -54 L19 -46" stroke="${hoodie}" stroke-width="5" stroke-linecap="round" fill="none" />${hand(18, -47)}`,
 		hold: `${sleeve(8, -56, -36)}${hand(8, -37)}`,
-		throw: `${sleeve(10, -84, -52)}${hand(10, -88)}`
+		throw: `${sleeve(10, -84, -52)}${hand(10, -88)}`,
+		patLow: `<path d="M9 -53 L19 -38" stroke="${hoodie}" stroke-width="5" stroke-linecap="round" fill="none" />${hand(18, -38)}`,
+		patHigh: `<path d="M9 -53 L21 -50" stroke="${hoodie}" stroke-width="5" stroke-linecap="round" fill="none" />${hand(21, -53)}`
 	}[pose];
 	return [
 		part(backArm, { shade: false }),
@@ -293,6 +295,31 @@ const splat = (x) => [
 	part(`<ellipse cx="${x}" cy="84" rx="5" ry="3" fill="#ffffff" />${[[-7, -3], [7, -3], [0, -6], [-8, 1], [8, 1]].map(([dx, dy]) => `<rect x="${x + dx - 1}" y="${84 + dy - 1}" width="2" height="2" fill="#ffffff" />`).join('')}`, { shade: false })
 ];
 
+/**
+ * Right of the fight, a Habbo avatar builds a snowman, patting it into shape as it grows: the bottom ball, then the
+ * middle, then the head, and at last its face, buttons, scarf and a bucket for a hat. The snowman's frames: done (first,
+ * so a page without motion shows it finished), then the three stages; the builder's: standing, patting low, patting high.
+ */
+const BUILDER_X = 680;
+const BUILDER = { hoodie: '#7c4dcc', beanie: '#f28a1d', band: '#d9761a', pom: '#ffffff', pants: '#3a4a6b', shoes: '#f4f7fa' };
+const builder = (pose) => standing(habbo({ ...BUILDER, pose }), BUILDER_X, 100);
+const SNOWMAN_X = 712;
+const snowBall = (y, r) => part(`<circle cx="${SNOWMAN_X}" cy="${y}" r="${r}" fill="#ffffff" />`);
+const snowmanStage = (stage) => [
+	snowBall(86, 14),
+	...(stage >= 2 ? [snowBall(64, 10)] : []),
+	...(stage >= 3 ? [snowBall(48, 7.5)] : []),
+	...(stage >= 4
+		? [
+				detail(`<rect x="${SNOWMAN_X - 4}" y="46" width="2" height="2" fill="#2b2b2b" /><rect x="${SNOWMAN_X + 1}" y="46" width="2" height="2" fill="#2b2b2b" /><rect x="${SNOWMAN_X - 1}" y="60" width="2" height="2" fill="#2b2b2b" /><rect x="${SNOWMAN_X - 1}" y="66" width="2" height="2" fill="#2b2b2b" /><rect x="${SNOWMAN_X - 1}" y="80" width="2" height="2" fill="#2b2b2b" /><rect x="${SNOWMAN_X - 1}" y="87" width="2" height="2" fill="#2b2b2b" />`),
+				part(`<path d="M${SNOWMAN_X - 1} 49 L${SNOWMAN_X - 9} 51.5 L${SNOWMAN_X - 1} 52 Z" fill="#f28a1d" />`, { shade: false }),
+				part(`<rect x="${SNOWMAN_X - 9}" y="54" width="18" height="4" fill="#23ad59" /><rect x="${SNOWMAN_X + 3}" y="56" width="4" height="9" fill="#1e9b4f" />`, { shade: false }),
+				part(`<path d="M${SNOWMAN_X - 7} 42 L${SNOWMAN_X - 5} 33 L${SNOWMAN_X + 5} 33 L${SNOWMAN_X + 7} 42 Z" fill="#d72631" />`),
+				part(`<path d="M${SNOWMAN_X - 11} 63 L${SNOWMAN_X - 17} 58 M${SNOWMAN_X + 9} 63 L${SNOWMAN_X + 18} 56 M${SNOWMAN_X + 15} 58 L${SNOWMAN_X + 17} 52" stroke="#6b4423" stroke-width="2" stroke-linecap="round" fill="none" />`, { shade: false })
+			]
+		: [])
+];
+
 const smoke = [part(`<circle cx="213" cy="30" r="3.5" fill="#eef2f5" />`, { shade: false })];
 
 /** The penguin on its sled, drawn on the slope of its hill. */
@@ -322,7 +349,7 @@ const ground = [
 			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
 			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
 			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L490 76 Q496 76 500 82 L662 82 L662 113 Z'
+			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 354 76 L490 76 Q496 76 500 82 L742 82 L742 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -357,7 +384,9 @@ const SPRITES = {
 	fortRight: [mirrored(fort)],
 	snowball: [snowball],
 	splatLeft: [splat(521.5)],
-	splatRight: [splat(MIRROR - 521.5)]
+	splatRight: [splat(MIRROR - 521.5)],
+	builtSnowman: [4, 1, 2, 3].map(snowmanStage),
+	builder: ['stand', 'patLow', 'patHigh'].map(builder)
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -365,7 +394,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -50, width: 985, height: 170 };
+const AREA = { x: -310, y: -50, width: 1067, height: 170 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -493,5 +522,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 662 and y -40 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 742 and y -40 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );

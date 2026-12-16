@@ -4,7 +4,7 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
-	 * penguin sledding next to it, a snow globe on its hill, an ice rink with a skater and a snowball fight (Habbo-style avatars), a snowman, a
+	 * penguin sledding next to it, a snow globe on its hill, an ice rink with a skater, a snowball fight and a snowman builder (Habbo-style avatars), a snowman, a
 	 * Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn
 	 * by the root layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor
 	 * answered the cookie banner they wait, so they never cover its buttons.
@@ -13,9 +13,10 @@
 	 * tools/xmas-sprites.mjs (xmasSprites.ts says where each goes). Now and then the small present hops, the penguin
 	 * slides down its hill, the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree
 	 * twinkles, the house smokes, snow falls in the globe (which gets a shake now and then), the skater glides round the
-	 * rink and two kids throw snowballs at each other's forts. A part that turns plays frames from its picture, the way
+	 * rink, two kids throw snowballs at each other's forts and
+	 * another builds a snowman. A part that turns plays frames from its picture, the way
 	 * Habbo animates. Visitors who asked their system for less motion get it all standing still (no snowball in the air).
-	 * A phone shows the rink and the snowball fight.
+	 * A phone shows the snowball fight and the snowman builder, and the rink if there is room.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -60,7 +61,9 @@
 		{ name: 'fortRight' },
 		{ name: 'snowball' },
 		{ name: 'splatLeft' },
-		{ name: 'splatRight' }
+		{ name: 'splatRight' },
+		{ name: 'builder' },
+		{ name: 'builtSnowman' }
 	];
 	const style = (name: XmasSprite, delay?: number) => {
 		const sprite = XMAS_SPRITES[name];
@@ -94,7 +97,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 962px;
+		width: 1042px;
 		height: 152px;
 		overflow: hidden;
 		pointer-events: none;
@@ -102,10 +105,10 @@
 		z-index: 2147482997;
 	}
 
-	/* A phone shows the right part of the scene: the ice rink and the snowball fight. */
+	/* A phone shows the right part of the scene: the snowball fight and the snowman builder (and, if it fits, the rink). */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 310px;
+			width: min(378px, calc(100vw - 12px));
 			right: 6px;
 		}
 	}
@@ -114,7 +117,7 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 962px;
+		width: 1042px;
 		height: 152px;
 	}
 
@@ -450,6 +453,57 @@
 		}
 		76% {
 			opacity: 1;
+		}
+	}
+
+	/*
+	 * The snowman builder, every 12 seconds: the bottom ball, the middle and the head, each patted into shape (low for
+	 * the body, high for the head), then the finished snowman stands a while before a new one is started.
+	 */
+	.octane-xmas-builder {
+		animation: octane-builder 12s step-end infinite;
+	}
+
+	@keyframes octane-builder {
+		0%,
+		12%,
+		24%,
+		36% {
+			background-position-x: calc(var(--w) * -1);
+		}
+		48%,
+		60% {
+			background-position-x: calc(var(--w) * -2);
+		}
+		6%,
+		18%,
+		30%,
+		42%,
+		54%,
+		66%,
+		72%,
+		100% {
+			background-position-x: 0;
+		}
+	}
+
+	.octane-xmas-builtSnowman {
+		animation: octane-built-snowman 12s step-end infinite;
+	}
+
+	@keyframes octane-built-snowman {
+		0% {
+			background-position-x: calc(var(--w) * -1);
+		}
+		24% {
+			background-position-x: calc(var(--w) * -2);
+		}
+		48% {
+			background-position-x: calc(var(--w) * -3);
+		}
+		72%,
+		100% {
+			background-position-x: 0;
 		}
 	}
 
