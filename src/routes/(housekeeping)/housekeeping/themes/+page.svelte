@@ -58,6 +58,13 @@
 			</label>
 			<label class="hk-check-row"><input id="season-lights" type="checkbox" name="lights" value="1" checked={data.seasons.lights} class="hk-check" />{t()('On')}</label>
 		</div>
+		<div class="hk-settings-row">
+			<label for="season-hat">
+				<span class="hk-settings-key">{t()('Santa hat on the logo')}</span>
+				<span class="hk-help block">{t()("A Santa hat on the hotel's logo, in any theme that shows the logo as a picture (the site logo, a theme's own or a site design's).")}</span>
+			</label>
+			<label class="hk-check-row"><input id="season-hat" type="checkbox" name="hat" value="1" checked={data.seasons.hat} class="hk-check" />{t()('On')}</label>
+		</div>
 		{#snippet footer()}<button class="hk-btn hk-btn-primary">{t()('Save seasons')}</button>{/snippet}
 	</Panel>
 </form>

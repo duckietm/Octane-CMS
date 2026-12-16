@@ -55,8 +55,8 @@
 		display: flex;
 		overflow: hidden;
 		pointer-events: none;
-		/* Over the header and anything a theme puts on top (it lets every click through); under the snow. */
-		z-index: 2147482999;
+		/* Over the header and anything a theme puts on top (it lets every click through); under the Santa hat and the snow. */
+		z-index: 2147482998;
 	}
 
 	.octane-lights-defs {
