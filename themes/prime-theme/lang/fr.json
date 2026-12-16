@@ -784,5 +784,12 @@
     "your@email.com": "votre@email.fr",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count joueurs invités doivent encore jouer :minutes minutes dans l'hôtel avant d'être comptés.",
     "Check your mail": "Consultez vos e-mails",
-    "Your account was not created.": "Votre compte n'a pas été créé."
+    "Your account was not created.": "Votre compte n'a pas été créé.",
+    "Notifications": "Notifications",
+    "Answers, messages and friend requests": "Réponses, messages et demandes d'amis",
+    "Polls": "Sondages",
+    "Share your opinion": "Donne ton avis",
+    "Players who team up": "Des joueurs qui font équipe",
+    "More ways to top up": "Autres façons de recharger",
+    "Exchange": "Échange"
 }

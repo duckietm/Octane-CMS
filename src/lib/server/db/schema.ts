@@ -334,7 +334,7 @@ export interface OctaneCmsEventRemindersTable {
 }
 
 export interface OctaneCmsGameScoresTable {
-	/** The game's key (fastfood, lostmonkey). */
+	/** The game's key (fastfood, lostmonkey, splashduel). */
 	game: string;
 	user_id: number;
 	played: Generated<number>;
@@ -580,6 +580,166 @@ export interface ItemsTable {
 	item_id: number;
 }
 
+/** What a player has read of their notifications (notifications.ts), by the item's stable key. */
+export interface OctaneCmsNotificationReadsTable {
+	user_id: number;
+	item_key: string;
+	read_at: Generated<Date>;
+}
+
+/** The notification kinds a player switched off, comma separated. */
+export interface OctaneCmsNotificationSettingsTable {
+	user_id: number;
+	muted: Generated<string>;
+}
+
+/** Friend requests waiting for an answer (Polaris'). */
+export interface MessengerFriendrequestsTable {
+	id: Generated<number>;
+	user_to_id: number;
+	user_from_id: number;
+}
+
+/** The emulator's room categories; caption_save is the key the client keeps each player's list mode under. */
+export interface NavigatorFlatcatsTable {
+	id: Generated<number>;
+	min_rank: number;
+	caption_save: string;
+	caption: string;
+	can_trade: '0' | '1';
+	max_user_count: number;
+	/** '1': an official category. */
+	public: '0' | '1';
+	/** 1: rooms shown as thumbnails. */
+	list_type: number;
+	order_num: number;
+}
+
+/** The emulator's featured room lists. */
+export interface NavigatorPubliccatsTable {
+	id: Generated<number>;
+	name: string;
+	image: ColumnType<'0' | '1', '0' | '1' | undefined, '0' | '1'>;
+	visible: '0' | '1';
+	order_num: number;
+}
+
+/** The rooms of a featured list. */
+export interface NavigatorPublicsTable {
+	public_cat_id: number;
+	room_id: number;
+	visible: '0' | '1';
+}
+
+/** One part of what a finishing position of an event wins: an amount of a currency (-1 credits) or a badge. */
+export interface OctaneCmsEventPrizesTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	currency_type: number | null;
+	amount: Generated<number>;
+	badge_code: string | null;
+}
+
+/** A winner of an event: the prize as it was then (JSON) and the parts the emulator did not hand over (JSON). */
+export interface OctaneCmsEventWinnersTable {
+	id: Generated<number>;
+	event_id: number;
+	position: number;
+	user_id: number;
+	prize: string;
+	missed: Generated<string>;
+	awarded_by: number;
+	created_at: Generated<Date>;
+}
+
+/** Each currency's supply at the start of a UTC day (type -1 is credits); see housekeeping/economy.ts. */
+export interface OctaneCmsEconomyDaysTable {
+	day: Date;
+	type: number;
+	holders: number;
+	total: number;
+	staff: number;
+}
+
+/** A mail verification link per player (only its hash); see auth/mailVerification.ts. */
+export interface OctaneCmsMailVerificationsTable {
+	user_id: number;
+	mail: string;
+	token: string;
+	created_at: number;
+}
+
+/** A top-up package: a price and a bonus on top, both cents of SHOP_CURRENCY. */
+export interface OctaneCmsTopupPackagesTable {
+	id: Generated<number>;
+	price: number;
+	bonus: Generated<number>;
+	position: Generated<number>;
+	active: Generated<number>;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+/** A Stripe Checkout top-up; reference is ours (client_reference_id), session_id and payment_intent are Stripe's. */
+export interface OctaneCmsStripePaymentsTable {
+	id: Generated<number>;
+	user_id: number;
+	reference: string;
+	session_id: string | null;
+	payment_intent: ColumnType<string | null, string | null | undefined, string | null>;
+	package_id: number | null;
+	/** Cents of `currency` paid. */
+	amount: number;
+	/** Cents of balance given on top. */
+	bonus: Generated<number>;
+	currency: string;
+	status: string;
+	description: ColumnType<string | null, string | null | undefined, string | null>;
+	credited_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	created_at: Date | null;
+	updated_at: Date | null;
+}
+
+/** Players online, every five minutes (UTC), for the housekeeping's charts. */
+export interface OctaneCmsOnlineSamplesTable {
+	sampled_at: Date;
+	online: number;
+}
+
+/** A poll: a draft is unseen, an open one takes votes between its dates, a closed one shows its results. */
+export interface OctaneCmsPollsTable {
+	id: Generated<number>;
+	title: string;
+	description: string | null;
+	status: 'draft' | 'active' | 'closed';
+	show_results: number;
+	starts_at: Date | null;
+	ends_at: Date | null;
+	created_by: number | null;
+	created_at: ColumnType<Date, never, never>;
+	updated_at: Date | null;
+}
+
+export interface OctaneCmsPollQuestionsTable {
+	id: Generated<number>;
+	poll_id: number;
+	question: string;
+	type: 'single' | 'multiple' | 'text';
+	/** The choices, one per line (empty for a free-text question). */
+	options: string;
+	sort_order: number;
+}
+
+/** One player's answer to one question: a choice, the choices one per line, or what they wrote. */
+export interface OctaneCmsPollVotesTable {
+	id: Generated<number>;
+	question_id: number;
+	user_id: number;
+	answer: string;
+	created_at: ColumnType<Date, never, never>;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -816,6 +976,9 @@ export interface WebsitePaypalTransactionsTable {
 	credited_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
+	/** Cents of balance given on top (a top-up package's bonus). */
+	bonus: Generated<number>;
+	package_id: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 export interface WebsiteUserTagsTable {
@@ -855,6 +1018,29 @@ export interface TaggablesTable {
 	tag_id: number;
 	taggable_type: string;
 	taggable_id: number;
+}
+
+/** Calls for help from the game (Polaris keeps open ones in memory and writes them back: the website only reads). */
+export interface SupportTicketsTable {
+	id: Generated<number>;
+	/** 0 closed, 1 open, 2 picked by a moderator (Polaris' ModToolTicketState). */
+	state: number;
+	type: number;
+	timestamp: number;
+	score: number;
+	sender_id: number;
+	reported_id: number;
+	room_id: number;
+	mod_id: number;
+	issue: string;
+	category: number;
+}
+
+export interface SupportCfhTopicsTable {
+	id: Generated<number>;
+	category_id: number | null;
+	name_internal: string | null;
+	name_external: string | null;
 }
 
 export interface ChatlogsRoomTable {
@@ -920,7 +1106,43 @@ export interface WordfilterTable {
 	mute: number;
 }
 
+/** The exchange's one pool (id 1) and its rules; see exchangeMarket.ts. */
+export interface OctaneCmsExchangeTable {
+	id: number;
+	enabled: number;
+	reserve_points: number;
+	reserve_diamonds: number;
+	fee_bps: number;
+	target_rate: number;
+	floor_rate: number;
+	ceiling_rate: number;
+	drift_bps: number;
+	daily_limit: number;
+	drifted_at: Date;
+}
+
+/** One trade on the exchange: buy is points in and diamonds out, sell the other way. */
+export interface OctaneCmsExchangeTradesTable {
+	id: Generated<number>;
+	user_id: number;
+	side: 'buy' | 'sell';
+	amount_in: number;
+	amount_out: number;
+	fee: number;
+	rate_after: number;
+	created_at: Date;
+}
+
+/** The exchange rate at the start of each hour (UTC). */
+export interface OctaneCmsExchangeRatesTable {
+	hour: Date;
+	rate: number;
+}
+
 export interface Database {
+	octane_cms_exchange: OctaneCmsExchangeTable;
+	octane_cms_exchange_trades: OctaneCmsExchangeTradesTable;
+	octane_cms_exchange_rates: OctaneCmsExchangeRatesTable;
 	users: UsersTable;
 	website_settings: WebsiteSettingsTable;
 	permissions: PermissionsTable;
@@ -973,6 +1195,22 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
+	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
+	messenger_friendrequests: MessengerFriendrequestsTable;
+	navigator_flatcats: NavigatorFlatcatsTable;
+	navigator_publiccats: NavigatorPubliccatsTable;
+	navigator_publics: NavigatorPublicsTable;
+	octane_cms_event_prizes: OctaneCmsEventPrizesTable;
+	octane_cms_event_winners: OctaneCmsEventWinnersTable;
+	octane_cms_topup_packages: OctaneCmsTopupPackagesTable;
+	octane_cms_stripe_payments: OctaneCmsStripePaymentsTable;
+	octane_cms_online_samples: OctaneCmsOnlineSamplesTable;
+	octane_cms_economy_days: OctaneCmsEconomyDaysTable;
+	octane_cms_mail_verifications: OctaneCmsMailVerificationsTable;
+	octane_cms_polls: OctaneCmsPollsTable;
+	octane_cms_poll_questions: OctaneCmsPollQuestionsTable;
+	octane_cms_poll_votes: OctaneCmsPollVotesTable;
 	website_help_center_categories: WebsiteHelpCenterCategoriesTable;
 	octane_cms_help_sections: OctaneCmsHelpSectionsTable;
 	octane_cms_help_section_texts: OctaneCmsHelpSectionTextsTable;
@@ -1001,6 +1239,8 @@ export interface Database {
 	tags: TagsTable;
 	taggables: TaggablesTable;
 	chatlogs_room: ChatlogsRoomTable;
+	support_tickets: SupportTicketsTable;
+	support_cfh_topics: SupportCfhTopicsTable;
 	chatlogs_private: ChatlogsPrivateTable;
 	commandlogs: CommandlogsTable;
 	emulator_settings: EmulatorSettingsTable;

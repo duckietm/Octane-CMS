@@ -784,5 +784,12 @@
     "your@email.com": "din@email.dk",
     ":count invited players still have to play :minutes minutes in the hotel before they count.": ":count inviterede spillere skal stadig spille :minutes minutter på hotellet, før de tæller med.",
     "Check your mail": "Tjek din mail",
-    "Your account was not created.": "Din konto blev ikke oprettet."
+    "Your account was not created.": "Din konto blev ikke oprettet.",
+    "Notifications": "Notifikationer",
+    "Answers, messages and friend requests": "Svar, beskeder og venneanmodninger",
+    "Polls": "Afstemninger",
+    "Share your opinion": "Sig din mening",
+    "Players who team up": "Spillere, der går sammen",
+    "More ways to top up": "Flere måder at fylde op på",
+    "Exchange": "Børs"
 }

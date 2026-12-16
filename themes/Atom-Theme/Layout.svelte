@@ -90,6 +90,10 @@
 				{#if data.housekeeping}
 					<a href="/housekeeping" data-sveltekit-reload class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Housekeeping')}</a>
 				{/if}
+				<a href="/user/notifications" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300"
+					>{t('Notifications')}{#if data.unread > 0}
+						<span class="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs text-white">{data.unread}</span>{/if}</a
+				>
 				<a href="/user/settings/account" class="text-sm font-semibold text-gray-700 hover:underline dark:text-gray-300">{t('Settings')}</a>
 				<form method="POST" action="/logout">
 					<button class="text-sm font-semibold text-red-700 hover:underline dark:text-red-400">{t('Logout')}</button>
@@ -174,18 +178,23 @@
 						<NavLink href="/community/team-applications">{t('Team applications')}</NavLink>
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
+						<NavLink href="/community/polls">{t('Polls')}</NavLink>
+						<NavLink href="/community/groups">{t('Groups')}</NavLink>
 						{#if events}<NavLink href="/community/events">{t('Event calendar')}</NavLink>{/if}
 						{#if achievements}<NavLink href="/community/achievements">{t('Achievements')}</NavLink>{/if}
 						{#if changelog}<NavLink href="/changelog">{t('Changelog')}</NavLink>{/if}
 					</Dropdown>
-					{#if battlePass}
+					{#if games}
+						<!-- Play: the games, their highscores and the battle pass. The battle pass stands on its own while the games are off. -->
+						<Dropdown active={path.startsWith('/games') || (battlePass && path.startsWith('/battle-pass'))} uppercase>
+							{#snippet label()}<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Play')}{/snippet}
+							<NavLink href="/games">{t('Games')}</NavLink>
+							<NavLink href="/games/highscores">{t('Highscores')}</NavLink>
+							{#if battlePass}<NavLink href="/battle-pass">{t('Battle pass')}</NavLink>{/if}
+						</Dropdown>
+					{:else if battlePass}
 						<a href="/battle-pass" class={['nav-item dark:text-gray-200', path.startsWith('/battle-pass') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
 							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎟️</span>{t('Battle pass')}
-						</a>
-					{/if}
-					{#if games}
-						<a href="/games" class={['nav-item dark:text-gray-200', path.startsWith('/games') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>
-							<span class="mr-1 hidden lg:inline-flex" aria-hidden="true">🎮</span>{t('Games')}
 						</a>
 					{/if}
 					<a href="/leaderboard" class={['nav-item dark:text-gray-200', path.startsWith('/leaderboard') && 'md:border-b-4! md:border-b-[var(--atom-accent,#eeb425)]!']}>

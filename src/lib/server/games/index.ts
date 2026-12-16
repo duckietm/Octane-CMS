@@ -1,9 +1,13 @@
 import { sql } from 'kysely';
+import { deliverReward } from '../battlePass';
 import { db } from '../database';
+import { RconOutcomeUnknownError, RconUnreachableError, sendCommand } from '../rcon';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
 import { LostMonkeyIslands } from './lostMonkey';
+import { SplashDuelTables } from './splashDuel';
+import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
 
 /** The games of the Games page. A game's key is its address (/games/<key>) and its name in the scores. */
 export const GAMES = [
@@ -18,6 +22,12 @@ export const GAMES = [
 		name: 'Lost Monkey',
 		players: '1',
 		text: "A little monkey is lost on a desert island! Feed him, wash him, let him sleep, win coins in the island's games and build a rocket to fly him home."
+	},
+	{
+		key: 'splashduel',
+		name: 'Splash Duel',
+		players: '2',
+		text: 'A pillow fight on a plank over the pool! Swing, block and keep your balance: the first to knock the other into the water wins the round.'
 	}
 ] as const;
 
@@ -66,6 +76,23 @@ export const topPlayers = async (game: GameKey, limit = 10) =>
 			WHERE s.game = ${game} ORDER BY s.wins DESC, s.points DESC, s.played ASC LIMIT ${limit}`.execute(db())
 	).rows.map((row) => ({ username: row.username, look: row.look, played: Number(row.played), wins: Number(row.wins), points: Number(row.points) }));
 
+/** How many have played a game (counted on the scores). */
+export const scoredPlayers = async (game: GameKey): Promise<number> =>
+	Number((await sql<{ total: number }>`SELECT COUNT(*) AS total FROM octane_cms_game_scores WHERE game = ${game} AND played > 0`.execute(db())).rows[0]?.total ?? 0);
+
+/** A player's place in a game's scores, ranked as topPlayers ranks them (null: never played it). */
+export const ownRank = async (game: GameKey, userId: number): Promise<number | null> => {
+	const row = (
+		await sql<{ place: number }>`
+			SELECT COUNT(*) + 1 AS place FROM octane_cms_game_scores s
+			JOIN octane_cms_game_scores me ON me.game = s.game AND me.user_id = ${userId} AND me.played > 0
+			WHERE s.game = ${game} AND s.user_id <> me.user_id
+				AND (s.wins > me.wins OR (s.wins = me.wins AND (s.points > me.points OR (s.points = me.points AND s.played < me.played))))`.execute(db())
+	).rows[0];
+	const played = await db().selectFrom('octane_cms_game_scores').select('played').where('game', '=', game).where('user_id', '=', userId).executeTakeFirst();
+	return played && Number(played.played) > 0 ? Number(row?.place ?? 1) : null;
+};
+
 /** A player's own line of a game's scores. */
 export const ownScore = async (game: GameKey, userId: number) => {
 	const row = await db().selectFrom('octane_cms_game_scores').select(['played', 'wins', 'points']).where('game', '=', game).where('user_id', '=', userId).executeTakeFirst();
@@ -76,6 +103,12 @@ export const ownScore = async (game: GameKey, userId: number) => {
 export const fastFoodTables = new FastFoodTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('fastfood', winners, result.players.map((player) => ({ id: player.id, points: player.stars }))).catch((cause) => console.error('[games] could not save a Fast Food result:', (cause as Error).message));
+});
+
+/** The Splash Duel games of this server; a match played to the end is counted (its rounds won are the points). */
+export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
+	const winners = result.players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('splashduel', winners, result.players.map((player) => ({ id: player.id, points: player.rounds }))).catch((cause) => console.error('[games] could not save a Splash Duel result:', (cause as Error).message));
 });
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */
@@ -90,3 +123,55 @@ export const lostMonkeyIslands = new LostMonkeyIslands(
 		void recordResult('lostmonkey', score.won ? score.userId : [], [{ id: score.userId, points: score.score }]).catch((cause) => console.error('[games] could not save a Lost Monkey score:', (cause as Error).message));
 	}
 );
+
+/** The level badges of Lost Monkey, given in the hotel as the monkey levels up (as a battle pass badge: never twice). */
+lostMonkeyIslands.giveBadge = (userId, code) => deliverReward(userId, { type: 'badge', value: code, amount: 1, label: '' }, '');
+
+/**
+ * Runs a reward command in the hotel. True when the hotel gave it; false when the hotel can not be reached or does
+ * not know the command (an emulator without givefurni / givepet): the caller then gives it through the database.
+ * An answer that never came may still have given it: counted as given (and logged), so a retry can not give it twice.
+ */
+const hotelGives = async (command: string, data: Record<string, unknown>): Promise<boolean> => {
+	try {
+		const answer = await sendCommand(command, data);
+		if (answer.status === 0) return true;
+		if (answer.message.trim().toLowerCase() === 'unknown command') return false;
+		throw new Error(`the hotel refused ${command}: ${answer.message}`);
+	} catch (cause) {
+		if (cause instanceof RconUnreachableError) return false;
+		if (cause instanceof RconOutcomeUnknownError) {
+			console.warn(`[games] ${command} for user ${String(data.user_id)} got no answer from the hotel; counted as given:`, cause.message);
+			return true;
+		}
+		throw cause;
+	}
+};
+
+/** A pet name the hotel takes: letters and digits only, 3 to 15 of them. */
+export const lostMonkeyPetName = (name: string): string => {
+	const letters = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 15);
+	return letters.length >= 3 ? letters : 'Monkey';
+};
+
+/**
+ * The monkey itself as a pet, in the player's pet inventory: through the hotel's givepet (a player in the hotel sees it
+ * at once), else as the emulator writes a pet bought in the catalogue (seen the next time they enter the hotel).
+ */
+lostMonkeyIslands.givePet = async (userId, name, colour) => {
+	const petName = lostMonkeyPetName(name);
+	if (await hotelGives('givepet', { user_id: userId, type: LOSTMONKEY_PET_TYPE, race: colour, color: 'FFFFFF', name: petName })) return;
+	await sql`INSERT INTO users_pets (user_id, room_id, name, race, type, color, experience, energy, respect, created)
+		VALUES (${userId}, 0, ${petName}, ${colour}, ${LOSTMONKEY_PET_TYPE}, 'FFFFFF', 0, 100, 0, ${Math.floor(Date.now() / 1000)})`.execute(db());
+};
+
+/**
+ * The furni of Lost Monkey, by their item name (each hotel has its own ids): straight into the inventory through the
+ * hotel's givefurni, else as a battle pass furni (a gift for a player in the hotel, the inventory otherwise).
+ */
+lostMonkeyIslands.giveFurni = async (userId, item) => {
+	if (await hotelGives('givefurni', { user_id: userId, item_name: item, amount: 1 })) return;
+	const found = (await sql<{ id: number }>`SELECT id FROM items_base WHERE item_name = ${item} LIMIT 1`.execute(db())).rows[0];
+	if (!found) throw new Error(`${item} is not in items_base`);
+	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');
+};

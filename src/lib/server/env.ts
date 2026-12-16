@@ -88,6 +88,12 @@ export const env = {
 	get paypalWebhookId() { return read('PAYPAL_WEBHOOK_ID'); },
 	get paypalMaxAmount() { return number('PAYPAL_MAX_AMOUNT', 250); },
 	/** Only for tests against a local stand-in; empty = PayPal's own API for PAYPAL_MODE. */
+	/** Stripe Checkout top-ups: test or live; a key of the other kind is refused. */
+	get stripeMode() { return read('STRIPE_MODE', 'test').toLowerCase(); },
+	get stripeSecretKey() { return read('STRIPE_SECRET_KEY'); },
+	get stripeWebhookSecret() { return read('STRIPE_WEBHOOK_SECRET'); },
+	/** A stand-in for api.stripe.com in local tests; ignored unless STRIPE_MODE=test. */
+	get stripeApiUrl() { return read('STRIPE_API_URL').replace(/\/+$/, ''); },
 	get paypalApiUrl() { return read('PAYPAL_API_URL').replace(/\/+$/, ''); },
 	get production() { return process.env.NODE_ENV === 'production'; }
 };

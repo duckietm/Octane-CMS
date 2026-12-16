@@ -7,6 +7,7 @@ import { enabledProviders, isProvider, linksOf, unlink } from '#lib/server/auth/
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
+import { mailCheck, sendVerification } from '#lib/server/auth/mailVerification.ts';
 
 /** What the browser comes back with after connecting a sign-in (`?social=`); only these fixed texts are shown. */
 const SOCIAL_RESULTS = {
@@ -23,6 +24,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	return {
 		account: await accountState(locals.user!.id),
+		mailCheck: await mailCheck(locals.user!.id),
 		social: {
 			providers: enabledProviders(),
 			links: (await linksOf(locals.user!.id)).map((row) => ({ provider: row.provider, email: row.email, since: row.created_at.toISOString() })),
@@ -64,6 +66,24 @@ export const actions: Actions = {
 		await unlink(user.id, provider);
 
 		return { action: 'unlinkSocial', success: translate(event.locals.locale, 'The sign-in has been disconnected from your account.') };
+	},
+	/** Mails a link that checks the player's address (account settings → Email). */
+	verifyMail: async (event) => {
+		const t = (text: string) => translate(event.locals.locale, text);
+		const result = await sendVerification(me(event).id, {
+			subject: t('Confirm your email address'),
+			heading: t('Is this your email address?'),
+			body: t('Open the link below to confirm that this address is yours. It works once, for 24 hours.'),
+			button: t('Confirm my email address')
+		});
+		const refusals: Record<string, string> = {
+			unavailable: 'The hotel cannot send mail right now.',
+			noMail: 'Add an email address first.',
+			verified: 'Your email address is already confirmed.',
+			limit: 'You asked for several links already. Please wait an hour and try again.'
+		};
+		if (result !== 'sent') return fail(result === 'limit' ? 429 : 409, { action: 'verifyMail', errors: { verifyMail: t(refusals[result]!) } });
+		return { action: 'verifyMail', success: t('We sent you a link. Check your mailbox, and your spam folder too.') };
 	},
 	update: async (event) => {
 		const t = (text: string) => translate(event.locals.locale, text);

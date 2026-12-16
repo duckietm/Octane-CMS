@@ -53,6 +53,8 @@
 			items: [
 				{ section: 'articles', label: 'News', icon: 'articles' },
 				{ section: 'community', label: 'Community', icon: 'community' },
+				{ section: 'prizes', label: 'Event prizes', icon: 'trophy' },
+				{ section: 'polls', label: 'Polls', icon: 'check' },
 				{ section: 'badges', label: 'Badges', icon: 'badges' },
 				{ section: 'logo', label: 'Logo creator', icon: 'logo' }
 			]
@@ -61,6 +63,8 @@
 			label: 'Players',
 			items: [
 				{ section: 'users', label: 'Players', icon: 'users' },
+				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
+				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
 				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
 			]
@@ -68,6 +72,7 @@
 		{
 			label: 'Moderation',
 			items: [
+				{ section: 'reports', label: 'Reports', icon: 'alert' },
 				{ section: 'bans', label: 'Bans', icon: 'bans' },
 				{ section: 'chatlogs', label: 'Chat logs', icon: 'chat' },
 				{ section: 'commands', label: 'Command log', icon: 'terminal' },
@@ -77,6 +82,7 @@
 		{
 			label: 'Economy',
 			items: [
+				{ section: 'economy', label: 'Currencies', icon: 'dashboard' },
 				{ section: 'shop', label: 'Shop', icon: 'shop' },
 				{ section: 'homes', label: 'Home shop', icon: 'homes' },
 				{ section: 'battlepass', label: 'Battle pass', icon: 'ticket' },
@@ -86,6 +92,9 @@
 		{
 			label: 'Hotel',
 			items: [
+				{ section: 'rooms', label: 'Rooms', icon: 'door' },
+				{ section: 'navigator', label: 'Navigator', icon: 'compass' },
+				{ section: 'groups', label: 'Groups', icon: 'users' },
 				{ section: 'ranks', label: 'Ranks', icon: 'ranks' },
 				{ section: 'achievements', label: 'Achievements', icon: 'trophy' },
 				{ section: 'wordfilter', label: 'Hotel chat filter', icon: 'filter' },
@@ -98,8 +107,11 @@
 			items: [
 				{ section: 'settings', label: 'Website settings', icon: 'settings' },
 				{ section: 'themes', label: 'Theme settings', icon: 'image' },
+				{ section: 'languages', label: 'Languages', icon: 'settings' },
+				{ section: 'permissions', label: 'Permissions', icon: 'security' },
 				{ section: 'security', label: 'Word filter & beta codes', icon: 'security' },
-				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' }
+				{ section: 'audit', label: 'Housekeeping log', icon: 'audit' },
+				{ section: 'system', label: 'Status & errors', icon: 'server' }
 			]
 		}
 	];

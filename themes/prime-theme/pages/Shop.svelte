@@ -257,6 +257,7 @@
 				<a class="hp-commerce-button hp-commerce-button--primary" href="#commerce-packages">{t('Discover packages')}</a>
 				{#if data.user}
 					<a class="hp-commerce-button" href="#commerce-balance">{t('Top up balance')}</a>
+					{#if data.exchange}<a class="hp-commerce-button" href="/shop/exchange">{t('Exchange')}</a>{/if}
 					<a class="hp-commerce-button" href="/shop/history">{t('My history')}</a>
 				{:else}
 					<a class="hp-commerce-button" href="#commerce-login" onclick={openLogin}>{t('Log in')}</a>

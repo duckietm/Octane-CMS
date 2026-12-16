@@ -570,6 +570,7 @@
 
 .hb-nav ul {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	gap: 6px;
 }
@@ -588,11 +589,22 @@
 	transition: color 0.15s, border-color 0.15s;
 }
 
-/* A full menu (a logged-in player has seven items) in longer languages: smaller, still on one line. */
+/*
+ * A full menu (a logged-in player has up to ten items with games and the battle pass, eleven with the Discord link):
+ * smaller, so ten fit on one line of the page's 1180 px, and centred, so that what still does not fit (a narrower
+ * window, longer words in other languages) goes to a second row instead of running off the side of the page.
+ */
+.hb-nav-many ul {
+	justify-content: center;
+	column-gap: 10px;
+	row-gap: 0;
+}
+
 .hb-nav-many a {
 	gap: 6px;
+	min-height: 56px;
 	padding: 0 4px;
-	font-size: clamp(15px, 1.25vw, 18px);
+	font-size: clamp(14px, 1.1vw, 16px);
 }
 
 .hb-nav a:hover,

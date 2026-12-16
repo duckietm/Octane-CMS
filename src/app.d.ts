@@ -6,6 +6,8 @@ declare global {
 			user: SessionUser | null;
 			sessionId: string | null;
 			locale: string;
+			/** The languages staff offer visitors (Housekeeping → Languages). */
+			languages: string[];
 		}
 		interface PageData {
 			user?: SessionUser | null;

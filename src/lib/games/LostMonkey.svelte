@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
+	import { enterFull, exitFull, type FullMode } from './fullscreen';
+	import { LOSTMONKEY_FURNI, LOSTMONKEY_LEVELS, LOSTMONKEY_PET, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
 	import CopyWriter from './lostmonkey/CopyWriter.svelte';
 	import JungleJam from './lostmonkey/JungleJam.svelte';
@@ -36,7 +37,7 @@
 	const NEED_LOW = 30;
 	const NEED_GESTURES = { hunger: 'hng', energy: 'trd', hygiene: 'thr', fun: 'plf' } as const;
 
-	type Place = 'tree0' | 'tree1' | 'tree2' | 'tv' | 'toilet' | 'shower' | 'hammock' | 'vending' | 'rocket' | 'copywriter' | 'junglejam' | 'bananadrama';
+	type Place = 'tree0' | 'tree1' | 'tree2' | 'tv' | 'toilet' | 'shower' | 'hammock' | 'vending' | 'rocket' | 'copywriter' | 'junglejam' | 'bananadrama' | 'chest';
 
 	const PLACES: Record<Place, { x: number; y: number }> = {
 		tree0: { x: 330, y: 500 },
@@ -50,13 +51,13 @@
 		rocket: { x: 850, y: 770 },
 		copywriter: { x: 560, y: 800 },
 		junglejam: { x: 420, y: 930 },
-		bananadrama: { x: 300, y: 790 }
+		bananadrama: { x: 300, y: 790 },
+		/** On the beach, clear of the palms and of the rocket's top. */
+		chest: { x: 800, y: 560 }
 	};
 
 	const DECOR = [
 		{ name: 'parasol', x: 690, y: 960 },
-		{ name: 'chest', x: 930, y: 430 },
-		{ name: 'coconuts', x: 110, y: 720 },
 		{ name: 'totem', x: 640, y: 440 },
 		{ name: 'palm2', x: 40, y: 560 },
 		{ name: 'crates', x: 260, y: 470 }
@@ -90,7 +91,10 @@
 	/** A second count, for the gestures that come and go. */
 	let seconds = $state(0);
 	let bubble = $state('');
-	let panel = $state<'shop' | 'rocket' | null>(null);
+	let panel = $state<'shop' | 'rocket' | 'badges' | null>(null);
+	/** The levels just reached and the furni just given, whose badges and furni the hotel just gave (a window says so). */
+	let levelUp = $state<number[]>([]);
+	let newFurni = $state<string[]>([]);
 	let screen = $state<'island' | LostMonkeyGame>('island');
 	let result = $state<{ game: LostMonkeyGame; score: number; coins: number; note?: LostMonkeyScoreNote } | null>(null);
 	let story = $state(-1);
@@ -98,6 +102,10 @@
 	let width = $state(0);
 	let islandWidth = $state(0);
 	let innerHeight = $state(800);
+	let topHeight = $state(40);
+	let root = $state<HTMLDivElement>();
+	/** Full screen: the browser's own, or (an iPhone has none for a page) fixed over the page. */
+	let fullMode = $state<FullMode | null>(null);
 	/** The colour picked in the first window; until one is picked, the one the island came with. */
 	let draftColour = $state<number | null>(null);
 	let draftName = $state(NAMES[Math.floor(Math.random() * NAMES.length)]);
@@ -105,11 +113,34 @@
 	let walk: { x: number; y: number; then: (() => void) | null } | null = null;
 	let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
 
-	const zoom = $derived(Math.max(0.3, Math.min(1.1, (islandWidth || MAP) / MAP, (innerHeight - 90) / MAP)));
-	const gameZoom = $derived(Math.max(0.3, Math.min(1.5, (width || 960) / 960, (innerHeight - 90) / 640)));
+	/** The height left for the island or a game: in full screen all but the top bar, on the page some room for the site too. */
+	const room = $derived(fullMode ? innerHeight - topHeight - 30 : innerHeight - 90);
+	const zoom = $derived(Math.max(0.3, Math.min(1.1, (islandWidth || MAP) / MAP, room / MAP)));
+	const gameZoom = $derived(Math.max(0.3, Math.min(1.5, (width || 960) / 960, room / 640)));
 	const asleep = $derived(!!island?.asleep);
 	const nameValid = $derived(LOSTMONKEY_NAME.test(draftName.trim()));
 	const colourShown = $derived(draftColour ?? island?.colour ?? 0);
+	/** The level's progress: from its start to the next level's (a full bar at the last level). */
+	const levelFrom = $derived(LOSTMONKEY_LEVELS[Math.max(0, (island?.level ?? 1) - 1)] ?? 0);
+	const levelTo = $derived(LOSTMONKEY_LEVELS[island?.level ?? 1] ?? null);
+	const badgeImage = (level: number) => `${island?.badgesPath ?? '/c_images/album1584/'}${lostMonkeyBadge(level)}.gif`;
+	const furniImage = (item: string) => (island?.furniIcons?.includes('%name%') ? island.furniIcons.replace('%name%', encodeURIComponent(item)) : '');
+	const furniName = (item: string) => t(LOSTMONKEY_FURNI.find((each) => each.item === item)?.name ?? item);
+	/** When the seasonal furni come (the months of LOSTMONKEY_FURNI). */
+	const GIFT_MONTHS: Record<number, string> = { 10: 'Gift in October', 12: 'Gift in December' };
+	const closeGifts = () => {
+		levelUp = [];
+		newFurni = [];
+	};
+	/** A badge picture the hotel's album does not have: hidden rather than shown broken. */
+	const noBadge = (event: Event) => ((event.currentTarget as HTMLImageElement).style.visibility = 'hidden');
+
+	const toggleFull = async () => {
+		if (fullMode) {
+			exitFull(fullMode);
+			fullMode = null;
+		} else if (root) fullMode = await enterFull(root);
+	};
 
 	const say = (text: string) => {
 		bubble = text;
@@ -131,6 +162,8 @@
 		const answer = await response.json().catch(() => null);
 		if (response.ok && answer) {
 			island = answer;
+			if (answer.newBadges?.length) levelUp = answer.newBadges;
+			if (answer.newFurni?.length) newFurni = answer.newFurni;
 			return answer;
 		}
 		if (response.status === 401) problem = 'Your session has expired. Reload the page and try again.';
@@ -205,6 +238,10 @@
 				});
 			else if (place === 'vending') panel = 'shop';
 			else if (place === 'rocket') panel = 'rocket';
+			else if (place === 'chest') {
+				if (island && !island.chestFull) say(t('The chest is empty: come back tomorrow for more coins!'));
+				else void run('chest', {}, t('+:n coins!', { n: island?.chestCoins ?? 15 })).then((next) => next && perform('jmp'));
+			}
 			else void startGame(place);
 		});
 	};
@@ -278,9 +315,25 @@
 			if (seconds % 6 === 0 && !act && !walk && !island?.asleep) perform('eyb');
 		}, 1000);
 
+		// The browser's full screen left with its own key or gesture; over the page, Escape leaves it.
+		const fullscreen = () => {
+			if (fullMode === 'browser' && document.fullscreenElement !== root) {
+				exitFull(fullMode);
+				fullMode = null;
+			}
+		};
+		const key = (event: KeyboardEvent) => {
+			if (event.key === 'Escape' && fullMode === 'page') {
+				exitFull(fullMode);
+				fullMode = null;
+			}
+		};
+
 		void load();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('message', message);
+		window.addEventListener('keydown', key);
+		document.addEventListener('fullscreenchange', fullscreen);
 		return () => {
 			stopped = true;
 			clearTimeout(timer);
@@ -289,6 +342,9 @@
 			clearInterval(second);
 			cancelAnimationFrame(raf);
 			window.removeEventListener('message', message);
+			window.removeEventListener('keydown', key);
+			document.removeEventListener('fullscreenchange', fullscreen);
+			exitFull(fullMode);
 		};
 	});
 
@@ -319,14 +375,15 @@
 		{ key: 'copywriter', name: 'start_copywriter', ...PLACES.copywriter, place: 'copywriter' as Place, label: 'Copy Writer' },
 		{ key: 'junglejam', name: 'start_junglejam', ...PLACES.junglejam, place: 'junglejam' as Place, label: 'Jungle Jam' },
 		{ key: 'bananadrama', name: 'start_bananadrama', ...PLACES.bananadrama, place: 'bananadrama' as Place, label: 'Banana Drama' },
+		{ key: 'chest', name: 'chest', ...PLACES.chest, place: 'chest' as Place, label: island && !island.chestFull ? t('Treasure chest: full again tomorrow') : t('Treasure chest: :n coins a day', { n: island?.chestCoins ?? 15 }) },
 		...DECOR.map((item) => ({ key: item.name, ...item, place: null, label: '' }))
 	]);
 </script>
 
 <svelte:window bind:innerHeight />
 
-<div class="lm" bind:clientWidth={width}>
-	<div class="lm-top">
+<div class={['lm', fullMode && 'is-full']} bind:this={root} bind:clientWidth={width}>
+	<div class="lm-top" bind:clientHeight={topHeight}>
 		<img class="lm-top__logo" src="{assets}/lm-logo.png" alt="Lost Monkey" />
 		{#if island?.created}
 			<span class="lm-top__info">{t('Coins won today: :n / :max', { n: island.coinsToday, max: island.dailyCoins })}</span>
@@ -334,6 +391,7 @@
 		{#if screen !== 'island'}
 			<button type="button" class="lm-button is-stop" onclick={() => (playing ? playing.finish() : endGame(0))}>{t('Stop the game')}</button>
 		{/if}
+		<button type="button" class="lm-button lm-top__full" onclick={toggleFull}>{fullMode ? t('Exit full screen') : t('Full screen')}</button>
 	</div>
 
 	{#if screen === 'island'}
@@ -359,6 +417,14 @@
 						<span title={t('Bananas')}><span class="lm-sprite" style={sheet.piece('bananas', 0, 0, 0.6, 'none')}></span><b>{island.bananas}</b></span>
 						<span title={t('Coins')}><span class="lm-sprite" style={sheet.piece('chest_small', 0, 0, 0.6, 'none')}></span><b>{island.coins}</b></span>
 					</div>
+					<button type="button" class="lm-level" title={t('Badges')} onclick={() => (panel = 'badges')}>
+						<img src={badgeImage(Math.max(1, island.level))} alt="" width="40" height="40" onerror={noBadge} />
+						<span class="lm-level__text">
+							<strong>{t('Level :n', { n: island.level })}</strong>
+							<span class="lm-level__bar"><span style="width: {levelTo === null ? 100 : Math.round(((island.xp - levelFrom) / (levelTo - levelFrom)) * 100)}%"></span></span>
+							<small>{levelTo === null ? t('Highest level!') : t(':xp / :next XP', { xp: island.xp, next: levelTo })}</small>
+						</span>
+					</button>
 					<button type="button" class="lm-button is-go" disabled={busy || (!asleep && island.bananas <= 0)} onclick={feed}>{asleep ? t('Wake him up') : t('Give a banana')}</button>
 					<div class="lm-hud__colours">
 						{#each Array.from({ length: 9 }, (_, colour) => colour) as colour (colour)}
@@ -378,7 +444,7 @@
 						<img class="lm-island__map" src="{assets}/lm-island-map.jpg" alt="" width={MAP} height={MAP} draggable="false" />
 						{#each things as thing (thing.key)}
 							{#if thing.place}
-								<button type="button" class="lm-thing is-usable" style="left: {thing.x}px; top: {thing.y}px; z-index: {Math.round(thing.y)}" aria-label={thing.label} onclick={(event) => (event.stopPropagation(), use(thing.place!))}>
+								<button type="button" class={['lm-thing', 'is-usable', thing.key === 'chest' && (island?.chestFull ? 'is-full' : 'is-empty')]} style="left: {thing.x}px; top: {thing.y}px; z-index: {Math.round(thing.y)}" aria-label={thing.label} onclick={(event) => (event.stopPropagation(), use(thing.place!))}>
 									<span class="lm-sprite" style={sheet.piece(thing.name)}></span>
 									<span class="lm-thing__label">{thing.label}</span>
 								</button>
@@ -471,6 +537,72 @@
 					{:else}
 						<button type="button" class="lm-button is-go" disabled={busy} onclick={launch}>{t('Launch!')}</button>
 					{/if}
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	{#if panel === 'badges' && island}
+		<div class="lm-layer">
+			<div class="lm-window" role="dialog" aria-label={t('Badges')}>
+				<h3>{t('Badges')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={() => (panel = null)}>×</button></h3>
+				<p>{t('Every coin your monkey earns is one XP. Each new level gives a badge in the hotel, and some levels give furni too.')}</p>
+				<ul class="lm-badges">
+					{#each LOSTMONKEY_LEVELS as from, index (index)}
+						<li class={index + 1 <= island.level ? 'is-won' : ''}>
+							<img src={badgeImage(index + 1)} alt="" width="40" height="40" onerror={noBadge} />
+							<strong>{t('Level :n', { n: index + 1 })}</strong>
+							<small>{index + 1 <= island.badgeLevel ? t('Badge received') : index + 1 <= island.level ? t('On its way…') : t(':xp XP', { xp: from })}</small>
+						</li>
+					{/each}
+				</ul>
+				<h4 class="lm-window__sub">{t('Furni for your room')}</h4>
+				<ul class="lm-badges">
+					{#each LOSTMONKEY_FURNI as furni (furni.item)}
+						<li class={island.furni.includes(furni.item) ? 'is-won' : ''}>
+							{#if furni.pet}
+								<span class="lm-portrait lm-badges__pet"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} colour={island.colour} posture="std" direction={2} scale={1} still /></span></span>
+							{:else}
+								<img src={furniImage(furni.item)} alt="" width="40" height="40" onerror={noBadge} />
+							{/if}
+							<strong>{furniName(furni.item)}</strong>
+							<small>{island.furni.includes(furni.item) ? t('Received') : furni.level !== undefined ? t('Level :n', { n: furni.level }) : t(GIFT_MONTHS[furni.month ?? 0] ?? 'Gift')}</small>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+	{/if}
+
+	{#if (levelUp.length > 0 || newFurni.length > 0) && island}
+		<div class="lm-layer">
+			<div class="lm-window" role="dialog" aria-label={levelUp.length > 0 ? t('Level up!') : t('A gift!')}>
+				<h3>{levelUp.length > 0 ? t('Level up!') : t('A gift!')}<button type="button" class="lm-window__close" aria-label={t('Close')} onclick={closeGifts}>×</button></h3>
+				{#if levelUp.length > 0}
+					<div class="lm-window__row">
+						<img class="lm-levelup__badge" src={badgeImage(levelUp[levelUp.length - 1])} alt="" width="40" height="40" onerror={noBadge} />
+						<span>
+							{t(':name reached level :n!', { name: island.name, n: levelUp[levelUp.length - 1] })}
+							<em class="lm-window__note">{levelUp.length === 1 ? t('A new badge is waiting for you in the hotel.') : t(':n new badges are waiting for you in the hotel.', { n: levelUp.length })}</em>
+						</span>
+					</div>
+				{/if}
+				{#each newFurni as item (item)}
+					<div class="lm-window__row">
+						{#if item === LOSTMONKEY_PET}
+							<span class="lm-portrait lm-badges__pet"><span class="lm-portrait__feet" style="top: 58px"><MonkeyPet {assets} colour={island.colour} posture="std" direction={2} scale={1} still /></span></span>
+							<span>
+								{t(':name can come home: he is now your pet in the hotel!', { name: island.name })}
+								<em class="lm-window__note">{t('Find him in your inventory, under pets.')}</em>
+							</span>
+						{:else}
+							<img class="lm-levelup__badge" src={furniImage(item)} alt="" width="40" height="40" onerror={noBadge} />
+							<span>{t(':furni is waiting for you in your hotel inventory.', { furni: furniName(item) })}</span>
+						{/if}
+					</div>
+				{/each}
+				<div class="lm-window__buttons">
+					<button type="button" class="lm-button is-go" onclick={closeGifts}>{t('Great!')}</button>
 				</div>
 			</div>
 		</div>

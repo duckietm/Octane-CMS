@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Translate } from '#lib/i18n.ts';
+	import { touchScreen } from '../fullscreen';
 	import { JUNGLEJAM, JungleJamGame, jungleJamFallMs, jungleJamLanes, type JungleJamEffect } from './rules';
 	import { MoveLog, type IslandPlay } from './replay';
 	import type { LostMonkeySheet } from './sheet';
@@ -14,6 +15,10 @@
 
 	const W = 960;
 	const H = 640;
+	/** Played with a finger (only shown once the game is opened, so never on the server). */
+	const touch = touchScreen();
+	/** The help grows with the game shrunk (a phone), never under 12 pixels on the screen. */
+	const helpScale = $derived(Math.max(1, 12 / (13 * zoom)));
 	/** The bongos' middles, for two, three and four bongos. */
 	const LANES: Record<number, number[]> = { 2: [370, 590], 3: [260, 480, 700], 4: [150, 370, 590, 810] };
 	const KEY_NAMES: Record<number, string[]> = { 2: ['F', 'J'], 3: ['D', 'F', 'J'], 4: ['D', 'F', 'J', 'K'] };
@@ -168,7 +173,7 @@
 		{:else if now < START_MS}
 			<span class="lm-game__count">{Math.ceil((START_MS - now) / 1000)}</span>
 		{/if}
-		{#if now < START_MS + 5000}<span class="lm-game__help">{t('Hit the bongos when the fruits land on them (keys or click). Perfect hits raise your multiplier! Do not miss too many fruits.')}</span>{/if}
+		{#if now < START_MS + 5000}<span class="lm-game__help" style="font-size: {13 * helpScale}px; width: {Math.min(880, 500 * helpScale)}px">{touch ? t('Tap the bongos when the fruits land on them. Perfect hits raise your multiplier! Do not miss too many fruits.') : t('Hit the bongos when the fruits land on them (keys or click). Perfect hits raise your multiplier! Do not miss too many fruits.')}</span>{/if}
 		{#each [1, 2] as phase (phase)}
 			{@const since = now - START_MS - JUNGLEJAM.phasesMs[phase - 1]}
 			{#if since >= 0 && since < 2000}<span class="lm-jam__ready is-more" style="opacity: {1 - since / 2000}">{t('One more bongo!')}</span>{/if}

@@ -3,6 +3,8 @@ import { translate } from './i18n/translate';
 import { hit, hitsOf, ipBucket } from './ratelimit';
 import { clientIp } from './auth/login';
 import { maxTopUp, paypalConfigured } from './paypal';
+import { stripeConfigured } from './stripe';
+import { topupPackages } from './topup';
 import { money, purchasePackage, redeemVoucher, shopBalance, ShopError } from './shop';
 
 /** The shop's form actions and its wallet data, shared by the Buy and Get prepaid pages. */
@@ -15,7 +17,24 @@ export const shopWallet = async (event: Pick<RequestEvent, 'locals' | 'url'>) =>
 
 	return {
 		balance: event.locals.user ? money(await shopBalance(event.locals.user.id), event.locals.locale) : null,
-		paypal: { enabled: paypalConfigured(), max: maxTopUp(), result: (PAYPAL_RESULTS as readonly string[]).includes(result ?? '') ? (result as (typeof PAYPAL_RESULTS)[number]) : null }
+		paypal: { enabled: paypalConfigured(), max: maxTopUp(), result: (PAYPAL_RESULTS as readonly string[]).includes(result ?? '') ? (result as (typeof PAYPAL_RESULTS)[number]) : null },
+		/** Whether the top-up page has more to offer than the PayPal amount above: Stripe, or packages with a bonus. */
+		moreTopUps: stripeConfigured() || (paypalConfigured() && (await topupPackages(true)).length > 0)
+	};
+};
+
+const STRIPE_RESULTS = ['completed', 'pending', 'failed', 'cancelled', 'amount', 'busy', 'unavailable'] as const;
+
+/** The top-up page: packages (price and bonus as money), which providers are on, and where the player came back from. */
+export const topupPage = async (event: Pick<RequestEvent, 'locals' | 'url'>) => {
+	const result = event.url.searchParams.get('stripe');
+	const packages = await topupPackages(true);
+	const locale = event.locals.locale;
+
+	return {
+		...(await shopWallet(event)),
+		stripe: { enabled: stripeConfigured(), result: (STRIPE_RESULTS as readonly string[]).includes(result ?? '') ? (result as (typeof STRIPE_RESULTS)[number]) : null },
+		packages: packages.map((pack) => ({ id: pack.id, price: money(pack.price, locale), bonus: pack.bonus > 0 ? money(pack.bonus, locale) : null, total: money(pack.price + pack.bonus, locale) }))
 	};
 };
 

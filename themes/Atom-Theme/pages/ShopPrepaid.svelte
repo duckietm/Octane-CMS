@@ -36,5 +36,6 @@
 		{:else if !data.paypal.enabled}
 			<p class="text-xs dark:text-gray-100">{t()('Please setup the paypal credentials to allow for top ups')}</p>
 		{/if}
+		{#if data.user && data.moreTopUps}<a href="/shop/topup" class="mt-2 inline-block text-sm font-semibold hover:underline dark:text-gray-100">{t()('More ways to top up')} &rarr;</a>{/if}
 	</ContentCard>
 </div>

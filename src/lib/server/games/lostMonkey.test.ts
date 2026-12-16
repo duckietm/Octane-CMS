@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import drama from '#lib/games/lostmonkey/drama.json';
 import island from '#lib/games/lostmonkey/island.json';
+import { LOSTMONKEY_PET } from '#lib/games/lostMonkey.ts';
 import { PET, petDirection, petFrame, petPostureMs } from '#lib/games/lostmonkey/pet.ts';
 import { BANANADRAMA, BANANADRAMA_BEST, BananaDramaGame, bananaDramaPack, COPYWRITER, COPYWRITER_BEST, CopyWriterGame, JUNGLEJAM, JUNGLEJAM_BEST, jungleJamBeats, JungleJamGame, type BananaDramaKind } from '#lib/games/lostmonkey/rules.ts';
 import { DRAMA_PACK, DRAMA_PICK, DRAMA_SWIPE, MoveLog, replayScore, seededRandom } from '#lib/games/lostmonkey/replay.ts';
-import { DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
+import { CHEST_COINS, DAILY_COINS, mostScore, LostMonkeyIsland, LostMonkeyIslands, LostMonkeyRefusal, ROCKET_READY, type LostMonkeyScore } from './lostMonkey';
 
 const NOW = 1_000_000_000;
 
@@ -121,6 +122,118 @@ describe('Lost Monkey islands', () => {
 		// Another server process (or a restart) reads it back.
 		const again = new LostMonkeyIslands(kept);
 		expect((await again.view(5, NOW + 2000)).trees).toEqual([3, 0, 3]);
+	});
+
+	it('the treasure chest gives its coins once a day, and is full again the next day', async () => {
+		const islands = new LostMonkeyIslands(store());
+		const day = Math.floor(NOW / 86_400_000);
+		const before = await islands.act(6, 'create', { colour: 1, name: 'Kiki' }, NOW);
+		expect(before).toMatchObject({ chestFull: true, chestCoins: CHEST_COINS, chestIn: 0 });
+
+		const opened = await islands.act(6, 'chest', {}, NOW + 1000);
+		expect(opened.coins).toBe(before.coins + CHEST_COINS);
+		expect(opened.coinsToday).toBe(0);
+		expect(opened).toMatchObject({ chestFull: false, chestIn: (day + 1) * 86_400_000 - NOW - 1000 });
+		await expect(islands.act(6, 'chest', {}, NOW + 2000)).rejects.toMatchObject({ code: 'chest_empty' });
+
+		const tomorrow = (day + 1) * 86_400_000 + 1;
+		expect((await islands.view(6, tomorrow)).chestFull).toBe(true);
+		expect((await islands.act(6, 'chest', {}, tomorrow)).coins).toBe(opened.coins + CHEST_COINS);
+
+		// The day the chest was opened is saved with the island.
+		const island = LostMonkeyIsland.fromJson({ ...LostMonkeyIsland.fresh(NOW, 0).toJson(), chestDay: day }, NOW);
+		expect(island.view(NOW).chestFull).toBe(false);
+	});
+
+	it('the coins earned are its XP: each level reached gives its badge, in order, once, and one the hotel refused is given at the next action', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const given: string[] = [];
+		let hotelDown = false;
+		islands.giveBadge = async (userId, code) => {
+			if (hotelDown) throw new Error('down');
+			given.push(`${userId}:${code}`);
+		};
+
+		const created = await islands.act(8, 'create', { colour: 2, name: 'Bobo' }, NOW);
+		expect(created).toMatchObject({ level: 1, xp: 0, badgeLevel: 1, newBadges: [1] });
+		expect(given).toEqual(['8:ACH_BadMonkeyLevelUp1']);
+		expect((await islands.act(8, 'wash', {}, NOW + 1000)).newBadges).toBeUndefined();
+
+		// Three days of chests: 45 XP, still level 1; the fourth reaches level 2 (50) while the hotel is down.
+		const day = (n: number) => (Math.floor(NOW / 86_400_000) + n) * 86_400_000 + 1;
+		for (const n of [1, 2, 3]) await islands.act(8, 'chest', {}, day(n));
+		hotelDown = true;
+		const reached = await islands.act(8, 'chest', {}, day(4));
+		expect(reached).toMatchObject({ level: 2, xp: 4 * CHEST_COINS, badgeLevel: 1 });
+		expect(reached.newBadges).toBeUndefined();
+
+		hotelDown = false;
+		expect(await islands.act(8, 'wash', {}, day(4) + 1000)).toMatchObject({ badgeLevel: 2, newBadges: [2] });
+		expect(given).toEqual(['8:ACH_BadMonkeyLevelUp1', '8:ACH_BadMonkeyLevelUp2']);
+
+		// Kept with the island.
+		const again = new LostMonkeyIslands(saved);
+		expect(await again.view(8, day(4) + 2000)).toMatchObject({ level: 2, xp: 4 * CHEST_COINS, badgeLevel: 2 });
+	});
+
+	it('the furni come at their level and in their month, each once, and one the hotel refused does not hold back the others', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const given: string[] = [];
+		const missing = new Set(['lm_bananadrink']);
+		islands.giveFurni = async (userId, item) => {
+			if (missing.has(item)) throw new Error(`${item} is not in items_base`);
+			given.push(`${userId}:${item}`);
+		};
+
+		// In May: nothing for a level 1 monkey.
+		const may = Date.UTC(2026, 4, 3);
+		expect((await islands.act(9, 'create', { colour: 0, name: 'Momo' }, may)).newFurni).toBeUndefined();
+
+		// Level 6 (800 XP): the skull; the drink machine the hotel does not have waits.
+		saved.saved.set(9, JSON.stringify({ ...JSON.parse(saved.saved.get(9)!), xp: 800 }));
+		const later = new LostMonkeyIslands(saved);
+		later.giveFurni = islands.giveFurni;
+		const six = await later.act(9, 'wash', {}, may + 1000);
+		expect(six).toMatchObject({ level: 6, newFurni: ['lm_crystal_skull'], furni: ['lm_crystal_skull'] });
+		expect((await later.act(9, 'wash', {}, may + 2000)).newFurni).toBeUndefined();
+
+		missing.clear();
+		expect((await later.act(9, 'wash', {}, may + 3000)).newFurni).toEqual(['lm_bananadrink']);
+
+		// December: the Christmas Penguin, once.
+		const december = Date.UTC(2026, 11, 12);
+		expect((await later.act(9, 'wash', {}, december)).newFurni).toEqual(['penguin_elf']);
+		expect((await later.act(9, 'wash', {}, december + 1000)).newFurni).toBeUndefined();
+		expect(given).toEqual(['9:lm_crystal_skull', '9:lm_bananadrink', '9:penguin_elf']);
+	});
+
+	it('at level 10 the monkey itself becomes a hotel pet, with its name and colour, once', async () => {
+		const saved = store();
+		const islands = new LostMonkeyIslands(saved);
+		const pets: string[] = [];
+		islands.givePet = async (userId, name, colour) => void pets.push(`${userId}:${name}:${colour}`);
+		islands.giveFurni = async () => undefined;
+
+		await islands.act(10, 'create', { colour: 5, name: 'Coco' }, NOW);
+		expect(pets).toEqual([]);
+		saved.saved.set(10, JSON.stringify({ ...JSON.parse(saved.saved.get(10)!), xp: 3000 }));
+		const later = new LostMonkeyIslands(saved);
+		later.givePet = islands.givePet;
+		later.giveFurni = islands.giveFurni;
+		const ten = await later.act(10, 'wash', {}, NOW + 1000);
+		expect(ten.level).toBe(10);
+		expect(ten.newFurni).toEqual(expect.arrayContaining(['nest_with_statue', LOSTMONKEY_PET]));
+		await later.act(10, 'wash', {}, NOW + 2000);
+		expect(pets).toEqual(['10:Coco:5']);
+	});
+
+	it('an island from before the levels gets the XP of its rockets', () => {
+		const old = LostMonkeyIsland.fromJson({ ...LostMonkeyIsland.fresh(NOW, 0).toJson(), launches: 1, rocket: 2, created: true, xp: undefined, badgeLevel: undefined }, NOW);
+		expect(old.xp).toBe(25 + 40 + 60 + 80 + 110 + 150 + 200 + 100 + 25 + 40);
+		expect(old.level()).toBe(6);
+		expect(old.badgeLevel).toBe(0);
 	});
 
 	it('scores a game no faster than it could be played, and only a game of a sensible length', async () => {

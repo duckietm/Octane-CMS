@@ -61,6 +61,7 @@
 				<p class="hb-com-lead">{t()('Add money to your website balance with PayPal, then spend it on packages in the shop.')}</p>
 				<button type="button" class="hb-btn hb-btn-green" onclick={() => (login = true)}>{t()('Login')}</button>
 			{/if}
+			{#if data.user && data.moreTopUps}<p class="hb-com-lead mt-3"><a href="/shop/topup">{t()('More ways to top up')} &rarr;</a></p>{/if}
 		</section>
 	</div>
 

@@ -50,6 +50,7 @@
 				{:else}
 					<a href="/login?next=/shop/prepaid" class="ho-button ho-button-green">{t('Log in to buy')}</a>
 				{/if}
+				{#if data.user && data.moreTopUps}<p class="ho-signin-text"><a href="/shop/topup">{t('More ways to top up')} &rarr;</a></p>{/if}
 			</div>
 		</section>
 	</div>

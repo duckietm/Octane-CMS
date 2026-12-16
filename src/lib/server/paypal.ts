@@ -104,9 +104,11 @@ export const approvalUrl = (links: unknown): string | null => {
 };
 
 /** Creates the order and its transaction row; returns where to send the player. */
-export const createTopUp = async (userId: number, amount: number): Promise<string> => {
+export const createTopUp = async (userId: number, amount: number, pack: { id: number; price: number; bonus: number } | null = null): Promise<string> => {
 	if (!paypalConfigured()) throw new PaypalError('PayPal is not configured.');
-	if (!Number.isInteger(amount) || amount < 1 || amount > maxTopUp()) throw new PaypalError('Invalid amount.');
+	// A free amount is whole units up to PAYPAL_MAX_AMOUNT; a package carries its own price (cents) and bonus.
+	if (!pack && (!Number.isInteger(amount) || amount < 1 || amount > maxTopUp())) throw new PaypalError('Invalid amount.');
+	const cents = pack ? pack.price : amount * 100;
 
 	const currency = env.shopCurrency;
 	const order = await api(
@@ -114,7 +116,7 @@ export const createTopUp = async (userId: number, amount: number): Promise<strin
 		'/v2/checkout/orders',
 		{
 			intent: 'CAPTURE',
-			purchase_units: [{ amount: { currency_code: currency, value: `${amount}.00` }, custom_id: String(userId) }],
+			purchase_units: [{ amount: { currency_code: currency, value: (cents / 100).toFixed(2) }, custom_id: String(userId) }],
 			application_context: {
 				brand_name: ((await settings()).get('hotel_name') ?? 'Hotel').slice(0, 127),
 				shipping_preference: 'NO_SHIPPING',
@@ -133,7 +135,7 @@ export const createTopUp = async (userId: number, amount: number): Promise<strin
 	const stamp = new Date();
 	await db()
 		.insertInto('website_paypal_transactions')
-		.values({ user_id: userId, transaction_id: orderId, status: 'CREATED', amount: amount * 100, currency, created_at: stamp, updated_at: stamp })
+		.values({ user_id: userId, transaction_id: orderId, status: 'CREATED', amount: cents, bonus: pack?.bonus ?? 0, package_id: pack?.id ?? null, currency, created_at: stamp, updated_at: stamp })
 		.execute();
 
 	return url;
@@ -178,7 +180,7 @@ export const creditCapture = async (orderId: string, capture: unknown): Promise<
 			const user = await trx.selectFrom('users').select('id').where('id', '=', row.user_id).forUpdate().executeTakeFirst();
 			if (!user) return review('The transaction owner no longer exists.');
 
-			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '+', cents) })).where('id', '=', user.id).execute();
+			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '+', cents + row.bonus) })).where('id', '=', user.id).execute();
 			await trx.updateTable('website_paypal_transactions').set({ capture_id: captureId, status: 'COMPLETED', description: null, credited_at: new Date(), updated_at: new Date() }).where('id', '=', row.id).execute();
 
 			return 'credited' as const;
@@ -301,13 +303,14 @@ const takeBack = async (captureId: string, how: 'refunded' | 'reversed'): Promis
 			const row = await trx.selectFrom('website_paypal_transactions').selectAll().where('capture_id', '=', captureId).forUpdate().executeTakeFirst();
 			if (!row || row.credited_at === null || row.status === 'REFUNDED') return;
 
-			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '-', row.amount) })).where('id', '=', row.user_id).execute();
+			const total = row.amount + row.bonus;
+			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '-', total) })).where('id', '=', row.user_id).execute();
 			await trx
 				.updateTable('website_paypal_transactions')
-				.set({ status: 'REFUNDED', description: `The payment was ${how} at PayPal; ${row.amount} cents were taken back from the balance.`, updated_at: new Date() })
+				.set({ status: 'REFUNDED', description: `The payment was ${how} at PayPal; ${total} cents were taken back from the balance.`, updated_at: new Date() })
 				.where('id', '=', row.id)
 				.execute();
-			console.warn(`[octane-cms] PayPal capture ${captureId} was ${how}: ${row.amount} cents taken back from user ${row.user_id}.`);
+			console.warn(`[octane-cms] PayPal capture ${captureId} was ${how}: ${total} cents taken back from user ${row.user_id}.`);
 		});
 };
 

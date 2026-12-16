@@ -50,7 +50,9 @@
 	const communityLinks = $derived([
 		{ href: '/community', title: t('Community overview'), text: t('Everything in one place'), icon: '⌂' },
 		{ href: '/community/rooms', title: t('Explore rooms'), text: t('The public hotel navigator'), icon: '▦' },
+		{ href: '/community/groups', title: t('Groups'), text: t('Players who team up'), icon: '◈' },
 		{ href: '/community/photos', title: t('Photos'), text: t('Moments from the hotel'), icon: '▧' },
+		{ href: '/community/polls', title: t('Polls'), text: t('Share your opinion'), icon: '☑' },
 		// Only while the event calendar is switched on (housekeeping: Theme settings).
 		...(look.events === '1' ? [{ href: '/community/events', title: t('Event calendar'), text: t('Parties, competitions and more'), icon: '◷' }] : []),
 		{ href: '/community/staff', title: t('Our team'), text: t('The people behind :hotel', { hotel }), icon: '♟' },
@@ -65,7 +67,7 @@
 		// Only while the changelog is switched on (housekeeping: Theme settings).
 		...(look.changelog === '1' ? [{ href: '/changelog', title: t('Changelog'), text: t("What's new on the website"), icon: '↻' }] : [])
 	]);
-	const communityActive = $derived(['/community', '/community/rooms', '/community/photos', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
+	const communityActive = $derived(['/community', '/community/rooms', '/community/groups', '/community/photos', '/community/polls', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
 	const extrasActive = $derived(['/values', '/collectibles', '/draw-badge', '/community/tags', '/changelog'].some(is));
 	const helpHref = $derived(data.user ? '/help-center' : '/help-center/rules');
 
@@ -253,6 +255,11 @@
 									<a class="hp-account-item" href={`/home/${encodeURIComponent(data.user.username)}`} role="menuitem">
 										<span class="hp-account-item__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4V3Zm3 3v5h5V6H7Zm7 1v2h3V7h-3Zm0 4v2h3v-2h-3Zm-7 3v4h10v-4H7Z" /></svg></span>
 										<span><strong>{t('My profile')}</strong><small>{t('See your public page')}</small></span>
+										<i>›</i>
+									</a>
+									<a class="hp-account-item" href="/user/notifications" role="menuitem">
+										<span class="hp-account-item__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 10.5v4.8L3.3 18v1h17.4v-1l-2.2-2.7v-4.8a6.5 6.5 0 0 0-5-6.3v-.7A1.5 1.5 0 0 0 12 2Zm-2.6 18.5a2.6 2.6 0 0 0 5.2 0Z" /></svg></span>
+										<span><strong>{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</strong><small>{t('Answers, messages and friend requests')}</small></span>
 										<i>›</i>
 									</a>
 									<a class="hp-account-item" href="/user/settings/account" role="menuitem">

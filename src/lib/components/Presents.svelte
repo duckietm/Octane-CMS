@@ -1,0 +1,335 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+
+	/**
+	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a snowman, a Christmas tree
+	 * and a reindeer on a snow drift in the bottom right corner of the window, drawn by the root layout under the falling
+	 * snow, so every theme has them. Clicks go through them. Until the visitor answered the cookie banner they wait, so
+	 * they never cover its buttons. Now and then the small present hops, the snowman waves and the reindeer nods, and the
+	 * tree twinkles, except for visitors who asked their system for less motion.
+	 */
+	let { consented }: { consented: boolean } = $props();
+	let answered = $state(false);
+	let ready = $state(false);
+
+	onMount(() => {
+		ready = true;
+		const answer = () => (answered = true);
+		window.addEventListener('octane:consent', answer);
+		return () => window.removeEventListener('octane:consent', answer);
+	});
+
+	/** Where each present's bow sits (two loops and a knot): the red one, the green one, the blue one. */
+	const bows = [
+		{ x: 48, y: 41 },
+		{ x: 96, y: 23 },
+		{ x: 130, y: 59 }
+	];
+	// The tree's baubles, top to bottom.
+	const baubles = [
+		{ x: -116, y: 24, r: 2.6, fill: '#e23b3b' },
+		{ x: -104, y: 33, r: 2.6, fill: '#2f86e0' },
+		{ x: -122, y: 49, r: 3, fill: '#ffcf3f' },
+		{ x: -106, y: 58, r: 3, fill: '#e23b3b' },
+		{ x: -97, y: 47, r: 2.6, fill: '#ffffff' },
+		{ x: -129, y: 76, r: 3.2, fill: '#2f86e0' },
+		{ x: -114, y: 84, r: 3.2, fill: '#ffcf3f' },
+		{ x: -98, y: 74, r: 3.2, fill: '#e23b3b' }
+	];
+</script>
+
+{#if ready && (consented || answered)}
+	<svg class="octane-presents" viewBox="-216 -8 376 120" aria-hidden="true">
+		<defs>
+			<linearGradient id="octane-present-shade" x1="0" x2="1">
+				<stop offset="0" stop-color="#000" stop-opacity="0" />
+				<stop offset="1" stop-color="#000" stop-opacity="0.18" />
+			</linearGradient>
+			<radialGradient id="octane-snowball" cx="0.4" cy="0.35" r="0.7">
+				<stop offset="0.55" stop-color="#ffffff" />
+				<stop offset="1" stop-color="#d6e3ee" />
+			</radialGradient>
+		</defs>
+
+		<!-- A reindeer, to the left of the tree, looking at it. -->
+		<g class="octane-reindeer">
+			<!-- Legs and hooves, the far ones a little darker. -->
+			<rect x="-191" y="72" width="4.5" height="28" rx="2" fill="#7a4d29" />
+			<rect x="-169" y="72" width="4.5" height="28" rx="2" fill="#7a4d29" />
+			<rect x="-198" y="72" width="5" height="28" rx="2" fill="#8f5d34" />
+			<rect x="-176" y="72" width="5" height="28" rx="2" fill="#8f5d34" />
+			<rect x="-198.5" y="97" width="6" height="4" rx="1" fill="#3a2414" />
+			<rect x="-176.5" y="97" width="6" height="4" rx="1" fill="#3a2414" />
+			<rect x="-191.5" y="97" width="5.5" height="4" rx="1" fill="#3a2414" />
+			<rect x="-169.5" y="97" width="5.5" height="4" rx="1" fill="#3a2414" />
+			<!-- Tail, body and belly. -->
+			<ellipse cx="-205" cy="58" rx="4" ry="3" fill="#f3e6d4" transform="rotate(-30 -205 58)" />
+			<ellipse cx="-182" cy="65" rx="23" ry="13" fill="#9a6a3f" />
+			<ellipse cx="-181" cy="71" rx="15" ry="5.5" fill="#c99d6e" />
+			<!-- Neck with a red collar and a gold bell. -->
+			<path d="M-171 62 L-163 38 L-153 41 L-158 66 Z" fill="#9a6a3f" />
+			<path d="M-169.5 55 L-157.5 58" stroke="#d72631" stroke-width="4" stroke-linecap="round" />
+			<circle cx="-163" cy="60.5" r="2.6" fill="#ffcf3f" stroke="#e0a800" stroke-width="0.8" />
+			<!-- The head nods now and then. -->
+			<g class="octane-reindeer-nod">
+				<path d="M-157 31 L-161 18 L-167 12 M-161 18 L-157 11 M-163.5 15 L-169 17.5 M-152 31 L-150 17 L-145 11 M-150 17 L-154 10.5 M-148.5 14 L-143 15.5" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+				<ellipse cx="-162" cy="32" rx="4.5" ry="2" fill="#8a5a32" transform="rotate(-25 -162 32)" />
+				<ellipse cx="-155" cy="38" rx="9" ry="7.5" fill="#a8744a" />
+				<ellipse cx="-146.5" cy="42" rx="6.5" ry="4.8" fill="#c99d6e" />
+				<circle cx="-155" cy="35.5" r="1.5" fill="#2b2b2b" />
+				<circle cx="-154.5" cy="35" r="0.5" fill="#ffffff" />
+				<circle class="octane-reindeer-nose" cx="-141" cy="41" r="3" fill="#e0262f" />
+			</g>
+		</g>
+
+		<!-- The Christmas tree, to the left of the snowman. -->
+		<g class="octane-tree">
+			<rect x="-117" y="88" width="10" height="14" rx="1" fill="#7a4a24" />
+			<path d="M-112 36 L-84 92 Q-112 97 -140 92 Z" fill="#1f7a3a" />
+			<path d="M-112 18 L-89 66 Q-112 71 -135 66 Z" fill="#23893f" />
+			<path d="M-112 2 L-94 40 Q-112 44 -130 40 Z" fill="#299647" />
+			<!-- Snow on the branch tips. -->
+			<path d="M-140 92 q5 -4 10 -1 q6 -3 11 0 q6 -3 12 0 q6 -3 11 0 q6 -3 12 1 q-28 5 -56 0z" fill="#ffffff" />
+			<path d="M-135 66 q5 -4 10 -1 q6 -3 11 0 q6 -3 11 0 q6 -3 11 1 q-22 4 -43 0z" fill="#ffffff" />
+			<path d="M-130 40 q4 -3 9 -1 q5 -3 9 0 q5 -3 9 0 q5 -2 9 1 q-18 4 -36 0z" fill="#ffffff" />
+			<!-- A garland and baubles. -->
+			<path d="M-124 30 Q-112 38 -100 28 M-128 56 Q-112 64 -95 52 M-133 82 Q-112 92 -91 78" stroke="#ffcf3f" stroke-width="1.6" fill="none" stroke-dasharray="2 2.5" />
+			{#each baubles as each, i (i)}
+				<circle class="octane-tree-bauble" style="animation-delay: {i * 0.45}s" cx={each.x} cy={each.y} r={each.r} fill={each.fill} />
+				<circle cx={each.x - each.r * 0.35} cy={each.y - each.r * 0.35} r={each.r * 0.3} fill="#ffffff" opacity="0.6" />
+			{/each}
+			<!-- The star on top. -->
+			<g class="octane-tree-star" transform="translate(-112 1)">
+				<path d="M0.0 -7.0 L1.8 -2.4 L6.7 -2.2 L2.9 0.9 L4.1 5.7 L0.0 3.0 L-4.1 5.7 L-2.9 0.9 L-6.7 -2.2 L-1.8 -2.4 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="0.8" stroke-linejoin="round" />
+			</g>
+		</g>
+
+		<!-- The snowman, to the left of the presents. -->
+		<g class="octane-snowman">
+			<!-- Twig arms: the left one still, the right one waves now and then. -->
+			<path d="M-53 52 L-72 40 M-66 44 L-70 36 M-66 44 L-75 45" stroke="#6b4423" stroke-width="2.4" stroke-linecap="round" fill="none" />
+			<g class="octane-snowman-wave">
+				<path d="M-23 52 L-5 38 M-11 43 L-9 34 M-11 43 L-2 45" stroke="#6b4423" stroke-width="2.4" stroke-linecap="round" fill="none" />
+			</g>
+			<circle cx="-38" cy="86" r="22" fill="url(#octane-snowball)" stroke="#cfdbe6" stroke-width="1" />
+			<circle cx="-38" cy="52" r="16" fill="url(#octane-snowball)" stroke="#cfdbe6" stroke-width="1" />
+			<circle cx="-38" cy="25" r="12" fill="url(#octane-snowball)" stroke="#cfdbe6" stroke-width="1" />
+			<!-- Coal buttons, eyes and smile, and a carrot nose. -->
+			<circle cx="-38" cy="47" r="1.9" fill="#2b2b2b" />
+			<circle cx="-38" cy="55" r="1.9" fill="#2b2b2b" />
+			<circle cx="-38" cy="63" r="1.9" fill="#2b2b2b" />
+			<circle cx="-42.5" cy="22" r="1.7" fill="#2b2b2b" />
+			<circle cx="-33.5" cy="22" r="1.7" fill="#2b2b2b" />
+			<path d="M-38 25.5 L-26 28 L-38 29.5 Z" fill="#f28a1d" />
+			<circle cx="-43" cy="30.5" r="0.9" fill="#2b2b2b" />
+			<circle cx="-40.5" cy="32" r="0.9" fill="#2b2b2b" />
+			<circle cx="-37.5" cy="32.6" r="0.9" fill="#2b2b2b" />
+			<circle cx="-34.5" cy="32" r="0.9" fill="#2b2b2b" />
+			<!-- A red scarf with a hanging end, and a little black hat. -->
+			<rect x="-51" y="34" width="26" height="6" rx="3" fill="#d72631" />
+			<rect x="-33" y="37" width="6" height="17" rx="2" fill="#c11f2a" transform="rotate(-10 -30 37)" />
+			<rect x="-33" y="47" width="6" height="2.5" fill="#ffffff" opacity="0.8" transform="rotate(-10 -30 37)" />
+			<rect x="-51" y="12" width="26" height="4" rx="1.5" fill="#222" />
+			<rect x="-46" y="-4" width="16" height="17" rx="1.5" fill="#2a2a2a" />
+			<rect x="-46" y="8" width="16" height="3.5" fill="#d72631" />
+		</g>
+
+		<!-- The tall green one, at the back. -->
+		<rect x="76" y="32" width="40" height="68" rx="2" fill="#1e9b4f" />
+		<rect x="76" y="32" width="40" height="68" rx="2" fill="url(#octane-present-shade)" />
+		<rect x="92" y="32" width="8" height="68" fill="#e23b3b" />
+		<rect x="72" y="23" width="48" height="12" rx="2" fill="#23ad59" />
+		<rect x="92" y="23" width="8" height="12" fill="#f04848" />
+
+		<!-- The big red one, in front. -->
+		<rect x="18" y="50" width="60" height="50" rx="2" fill="#d72631" />
+		<rect x="18" y="50" width="60" height="50" rx="2" fill="url(#octane-present-shade)" />
+		<rect x="44" y="50" width="8" height="50" fill="#ffcf3f" />
+		<rect x="18" y="70" width="60" height="7" fill="#ffcf3f" />
+		<rect x="14" y="41" width="68" height="12" rx="2" fill="#e8343f" />
+		<rect x="44" y="41" width="8" height="12" fill="#ffd95e" />
+
+		<!-- The small blue one, which hops. -->
+		<g class="octane-present-hop">
+			<rect x="112" y="68" width="36" height="32" rx="2" fill="#2f86e0" />
+			<rect x="112" y="68" width="36" height="32" rx="2" fill="url(#octane-present-shade)" />
+			<rect x="126" y="68" width="8" height="32" fill="#ffffff" />
+			<rect x="108" y="59" width="44" height="11" rx="2" fill="#3b95f0" />
+			<rect x="126" y="59" width="8" height="11" fill="#ffffff" />
+		</g>
+
+		<!-- Snow settled on the lids. -->
+		<path d="M14 43 q4 -5 9 -2 q5 -4 10 -1 q6 -4 11 0 q3 -3 8 0 q5 -4 11 -1 q5 -3 9 1 q4 -2 6 2 l0 2 q-34 3 -68 0z" fill="#ffffff" />
+		<path d="M72 25 q4 -5 9 -1 q4 -4 8 -1 q6 -3 10 0 q5 -4 10 -1 q4 -2 7 2 q2 0 4 2 l0 1 q-24 3 -48 0z" fill="#ffffff" />
+		<g class="octane-present-hop">
+			<path d="M108 61 q4 -5 9 -1 q5 -4 10 -1 q5 -3 9 0 q5 -3 9 0 q4 -1 7 2 l0 1 q-22 3 -44 0z" fill="#ffffff" />
+		</g>
+
+		<!-- The bows. -->
+		{#each bows as each, i (i)}
+			<!-- The hop's CSS transform would replace a transform attribute, so it goes on an outer group. -->
+			<g class={i === 2 ? 'octane-present-hop' : undefined}>
+				<g transform="translate({each.x} {each.y})">
+					<ellipse cx="-6" cy="-4" rx="7" ry="4.5" transform="rotate(-28 -6 -4)" fill={i === 0 ? '#ffcf3f' : i === 1 ? '#e23b3b' : '#ffffff'} stroke="rgba(0,0,0,0.15)" stroke-width="1" />
+					<ellipse cx="6" cy="-4" rx="7" ry="4.5" transform="rotate(28 6 -4)" fill={i === 0 ? '#ffcf3f' : i === 1 ? '#e23b3b' : '#ffffff'} stroke="rgba(0,0,0,0.15)" stroke-width="1" />
+					<circle cx="0" cy="-1.5" r="3.2" fill={i === 0 ? '#f2b705' : i === 1 ? '#c32121' : '#e3e9ef'} />
+				</g>
+			</g>
+		{/each}
+
+		<!-- The snow drift they stand in (the reindeer's part, the tree's, the snowman's, then the presents'). -->
+		<path d="M-216 112 L-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4 L-144 112 Z" fill="#ffffff" />
+		<path d="M-216 101 q12 -6 24 -3 q12 -5 26 0 q12 -3 22 4" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+		<path d="M-144 112 L-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4 L-78 112 Z" fill="#ffffff" />
+		<path d="M-144 102 q10 -7 22 -4 q12 -5 24 0 q10 -3 20 4" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+		<path d="M-78 112 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 112 Z" fill="#ffffff" />
+		<path d="M-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+		<path d="M0 112 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 112 Z" fill="#ffffff" />
+		<path d="M0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+	</svg>
+{/if}
+
+<style>
+	.octane-presents {
+		position: fixed;
+		right: 10px;
+		bottom: 0;
+		width: 351px;
+		height: auto;
+		pointer-events: none;
+		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
+		z-index: 2147482997;
+		filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+	}
+
+	@media (max-width: 640px) {
+		.octane-presents {
+			width: 222px;
+			right: 6px;
+		}
+	}
+
+	.octane-present-hop {
+		transform-box: view-box;
+		animation: octane-present-hop 7s ease-in-out infinite;
+	}
+
+	/* Still most of the time, then two small hops. */
+	@keyframes octane-present-hop {
+		0%,
+		82%,
+		100% {
+			transform: translateY(0);
+		}
+		86% {
+			transform: translateY(-6px);
+		}
+		90% {
+			transform: translateY(0);
+		}
+		93% {
+			transform: translateY(-3px);
+		}
+		96% {
+			transform: translateY(0);
+		}
+	}
+
+	/* The snowman's right arm, from the shoulder: still most of the time, then a little wave. */
+	.octane-snowman-wave {
+		transform-box: view-box;
+		transform-origin: -23px 52px;
+		animation: octane-snowman-wave 9s ease-in-out 2s infinite;
+	}
+
+	@keyframes octane-snowman-wave {
+		0%,
+		78%,
+		100% {
+			transform: rotate(0deg);
+		}
+		82% {
+			transform: rotate(-22deg);
+		}
+		86% {
+			transform: rotate(6deg);
+		}
+		90% {
+			transform: rotate(-22deg);
+		}
+		94% {
+			transform: rotate(0deg);
+		}
+	}
+
+	/* The reindeer lowers its head to the tree now and then; its red nose glows. */
+	.octane-reindeer-nod {
+		transform-box: view-box;
+		transform-origin: -160px 46px;
+		animation: octane-reindeer-nod 11s ease-in-out 4s infinite;
+	}
+
+	@keyframes octane-reindeer-nod {
+		0%,
+		80%,
+		100% {
+			transform: rotate(0deg);
+		}
+		85%,
+		91% {
+			transform: rotate(14deg);
+		}
+		96% {
+			transform: rotate(0deg);
+		}
+	}
+
+	.octane-reindeer-nose {
+		filter: drop-shadow(0 0 2.5px rgba(255, 60, 60, 0.95));
+	}
+
+	/* The star glows softly and the baubles twinkle one after another. */
+	.octane-tree-star {
+		filter: drop-shadow(0 0 3px rgba(255, 214, 80, 0.9));
+	}
+
+	.octane-tree-star path {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: octane-tree-star 3s ease-in-out infinite;
+	}
+
+	@keyframes octane-tree-star {
+		0%,
+		100% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.15);
+		}
+	}
+
+	.octane-tree-bauble {
+		animation: octane-tree-bauble 3.6s ease-in-out infinite;
+	}
+
+	@keyframes octane-tree-bauble {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.55;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.octane-reindeer-nod,
+		.octane-tree-star path,
+		.octane-tree-bauble,
+		.octane-present-hop,
+		.octane-snowman-wave {
+			animation: none;
+		}
+	}
+</style>

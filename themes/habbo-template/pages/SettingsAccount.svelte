@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MailVerification from '#theme/components/MailVerification.svelte';
 	import { enhance } from '$app/forms';
 	import Input from '#theme/components/form/Input.svelte';
 	import Label from '#theme/components/form/Label.svelte';
@@ -74,6 +75,7 @@
 
 			<PrimaryButton>{t()('Save')}</PrimaryButton>
 		</form>
+		<MailVerification check={data.mailCheck} />
 	</SettingsBox>
 
 	<SettingsBox title={t()('Preferences')}>

@@ -982,6 +982,154 @@ export const MIGRATIONS: Migration[] = [
 				beta_code VARCHAR(255) NOT NULL DEFAULT '', referral_code VARCHAR(255) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL,
 				created_at INT UNSIGNED NOT NULL, INDEX octane_cms_pending_registrations_mail (mail)`);
 		}
+	},
+	{
+		id: 58,
+		name: 'online history and the system section',
+		// How many players were online, every five minutes (the emulator keeps no history): the housekeeping dashboard
+		// charts it. Every process samples; the row for a five minutes is shared, so two do not double it. Old rows go
+		// after 90 days (onlineHistory.ts). The system section (status, error log) gets its own permission.
+		up: async (db) => {
+			await create(db, 'octane_cms_online_samples', 'sampled_at DATETIME NOT NULL PRIMARY KEY, online INT UNSIGNED NOT NULL');
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_system', '7', 'Lowest rank that sees the system status and the error log', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 59,
+		name: 'notifications',
+		// Notifications (notifications.ts) are things that already exist, seen from the player's side: nothing is written
+		// when something happens. Only what a player has read (one row per item, by its stable key) and the kinds they
+		// switched off are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_notification_reads', `user_id INT UNSIGNED NOT NULL, item_key VARCHAR(100) NOT NULL,
+				read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, item_key)`);
+			await create(db, 'octane_cms_notification_settings', `user_id INT UNSIGNED NOT NULL PRIMARY KEY, muted VARCHAR(255) NOT NULL DEFAULT ''`);
+		}
+	},
+	{
+		id: 60,
+		name: 'polls',
+		// Polls (housekeeping: Polls; the site: Community → Polls): a draft is unseen, an open poll takes votes between
+		// its optional dates, a closed one shows its results. Questions are one choice, several choices or free text,
+		// the choices one per line. A player answers each question once (the unique key, not only the code).
+		up: async (db) => {
+			await create(db, 'octane_cms_polls', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NULL,
+				status VARCHAR(10) NOT NULL DEFAULT 'draft', show_results TINYINT(1) NOT NULL DEFAULT 1, starts_at DATETIME NULL, ends_at DATETIME NULL,
+				created_by INT UNSIGNED NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NULL DEFAULT NULL,
+				INDEX octane_cms_polls_status (status, id)`);
+			await create(db, 'octane_cms_poll_questions', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, poll_id INT UNSIGNED NOT NULL,
+				question VARCHAR(500) NOT NULL, type VARCHAR(10) NOT NULL DEFAULT 'single', options TEXT NOT NULL, sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+				INDEX octane_cms_poll_questions_poll (poll_id, sort_order)`);
+			await create(db, 'octane_cms_poll_votes', `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, question_id INT UNSIGNED NOT NULL,
+				user_id INT UNSIGNED NOT NULL, answer VARCHAR(500) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				UNIQUE INDEX octane_cms_poll_votes_once (question_id, user_id), INDEX octane_cms_poll_votes_user (user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_polls', '6', 'Lowest rank that writes, opens and closes polls and reads their answers', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 61,
+		name: 'rooms in the housekeeping',
+		// Housekeeping → Rooms (housekeeping/rooms.ts): search every room and change one through the running emulator.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_rooms', '5', 'Lowest rank that changes, empties and deletes rooms', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 62,
+		name: 'navigator in the housekeeping',
+		// Housekeeping → Navigator (housekeeping/navigator.ts): room categories and featured room lists.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_navigator', '6', 'Lowest rank that edits the navigator categories and featured rooms', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 63,
+		name: 'event prizes',
+		// Housekeeping → Event prizes (housekeeping/eventPrizes.ts): what each finishing position wins, and the winners with
+		// what reached them. A winner row is written before anything is handed over (one per position and one per player),
+		// so a second click cannot pay twice; what the emulator refused stays in `missed` to be handed over again.
+		up: async (db) => {
+			await create(db, 'octane_cms_event_prizes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				currency_type SMALLINT NULL, amount INT UNSIGNED NOT NULL DEFAULT 0, badge_code VARCHAR(32) NULL, INDEX octane_cms_event_prizes_event (event_id, position)`);
+			await create(db, 'octane_cms_event_winners', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL,
+				user_id INT UNSIGNED NOT NULL, prize VARCHAR(1000) NOT NULL, missed VARCHAR(1000) NOT NULL DEFAULT '[]', awarded_by INT UNSIGNED NOT NULL,
+				created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY octane_cms_event_winners_position (event_id, position),
+				UNIQUE KEY octane_cms_event_winners_user (event_id, user_id), INDEX octane_cms_event_winners_player (user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_event_prizes', '6', 'Lowest rank that sets event prizes and hands them to winners', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 64,
+		name: 'groups in the housekeeping',
+		// Housekeeping → Groups (groups.ts): every group, its members and its whole forum, hidden posts included.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_groups', '5', 'Lowest rank that reads every group, its members and its forum (hidden posts too)', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 65,
+		name: 'economy overview',
+		// Housekeeping → Economy (housekeeping/economy.ts): each currency's supply at the start of every UTC day, written by
+		// the online sampler, since the emulator keeps no history. Type -1 is credits (on users).
+		up: async (db) => {
+			await create(db, 'octane_cms_economy_days', `day DATE NOT NULL, type SMALLINT NOT NULL, holders INT UNSIGNED NOT NULL DEFAULT 0,
+				total BIGINT NOT NULL DEFAULT 0, staff BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (day, type)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_economy', '6', 'Lowest rank that reads how much of each currency exists and who holds it', NOW(), NOW())`.execute(db);
+		}
+	},
+	{
+		id: 66,
+		name: 'mail verification links',
+		// A player checks their mail address from their account settings (auth/mailVerification.ts): one link per player,
+		// only its hash stored, for the address it was sent to.
+		up: async (db) => {
+			await create(db, 'octane_cms_mail_verifications', `user_id INT NOT NULL PRIMARY KEY, mail VARCHAR(255) NOT NULL, token CHAR(64) NOT NULL,
+				created_at INT UNSIGNED NOT NULL, UNIQUE KEY octane_cms_mail_verifications_token (token)`);
+		}
+	},
+	{
+		id: 67,
+		name: 'stripe and top-up packages',
+		// Stripe top-ups (stripe.ts) next to PayPal's, and top-up packages (topup.ts): fixed prices with a bonus on top, paid
+		// with either. A payment copies its package's price and bonus, so a package can change without changing payments.
+		up: async (db) => {
+			await create(db, 'octane_cms_topup_packages', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, price INT UNSIGNED NOT NULL, bonus INT UNSIGNED NOT NULL DEFAULT 0,
+				position INT UNSIGNED NOT NULL DEFAULT 0, active TINYINT(1) NOT NULL DEFAULT 1, ${stamps}`);
+			await create(db, 'octane_cms_stripe_payments', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, reference CHAR(36) NOT NULL,
+				session_id VARCHAR(255) NULL, payment_intent VARCHAR(255) NULL, package_id INT UNSIGNED NULL, amount INT UNSIGNED NOT NULL,
+				bonus INT UNSIGNED NOT NULL DEFAULT 0, currency CHAR(3) NOT NULL, status VARCHAR(16) NOT NULL, description VARCHAR(500) NULL,
+				credited_at DATETIME NULL, ${stamps}, UNIQUE KEY octane_cms_stripe_payments_reference (reference),
+				UNIQUE KEY octane_cms_stripe_payments_session (session_id), UNIQUE KEY octane_cms_stripe_payments_intent (payment_intent),
+				KEY octane_cms_stripe_payments_user (user_id), KEY octane_cms_stripe_payments_status (status)`);
+			// A PayPal top-up from a package carries the package's bonus too.
+			await addColumn(db, 'website_paypal_transactions', 'bonus', 'INT UNSIGNED NOT NULL DEFAULT 0');
+			await addColumn(db, 'website_paypal_transactions', 'package_id', 'INT UNSIGNED NULL');
+		}
+	},
+	{
+		id: 68,
+		name: 'points and diamonds exchange',
+		// The exchange (exchange.ts, exchangeMarket.ts): one pool of points and diamonds whose ratio is the rate, every trade,
+		// and the rate each hour for the charts. It starts closed; staff open it in Housekeeping → Shop → Exchange.
+		up: async (db) => {
+			await create(db, 'octane_cms_exchange', `id TINYINT UNSIGNED PRIMARY KEY, enabled TINYINT(1) NOT NULL DEFAULT 0, reserve_points DOUBLE NOT NULL,
+				reserve_diamonds DOUBLE NOT NULL, fee_bps SMALLINT UNSIGNED NOT NULL, target_rate DOUBLE NOT NULL, floor_rate DOUBLE NOT NULL,
+				ceiling_rate DOUBLE NOT NULL, drift_bps SMALLINT UNSIGNED NOT NULL, daily_limit INT UNSIGNED NOT NULL, drifted_at DATETIME(3) NOT NULL`);
+			await create(db, 'octane_cms_exchange_trades', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, side ENUM('buy', 'sell') NOT NULL,
+				amount_in INT UNSIGNED NOT NULL, amount_out INT UNSIGNED NOT NULL, fee INT UNSIGNED NOT NULL, rate_after DOUBLE NOT NULL,
+				created_at DATETIME(3) NOT NULL, KEY octane_cms_exchange_trades_user (user_id, created_at), KEY octane_cms_exchange_trades_time (created_at)`);
+			await create(db, 'octane_cms_exchange_rates', 'hour DATETIME NOT NULL PRIMARY KEY, rate DOUBLE NOT NULL');
+			// 100 points a diamond, 1% fee, between 50 and 200, a tenth of the way back each day, 1 000 diamonds a player a day.
+			await sql`INSERT IGNORE INTO octane_cms_exchange (id, enabled, reserve_points, reserve_diamonds, fee_bps, target_rate, floor_rate, ceiling_rate, drift_bps, daily_limit, drifted_at)
+				VALUES (1, 0, 1000000, 10000, 100, 100, 50, 200, 1000, 1000, UTC_TIMESTAMP(3))`.execute(db);
+		}
 	}
 ];
 

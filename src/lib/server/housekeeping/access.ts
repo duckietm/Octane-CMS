@@ -9,13 +9,18 @@ export const SECTIONS = {
 	dashboard: null,
 	settings: 'housekeeping_settings',
 	themes: 'housekeeping_settings',
+	languages: 'housekeeping_settings',
+	permissions: 'housekeeping_settings',
 	articles: 'housekeeping_articles',
 	users: 'housekeeping_users',
+	addresses: 'housekeeping_users',
+	online: 'housekeeping_users',
 	bans: 'housekeeping_bans',
 	community: 'housekeeping_community',
 	applications: 'housekeeping_applications',
 	security: 'housekeeping_security',
 	payments: 'housekeeping_payments',
+	economy: 'housekeeping_economy',
 	shop: 'housekeeping_shop',
 	homes: 'housekeeping_homes',
 	battlepass: 'housekeeping_battlepass',
@@ -23,6 +28,8 @@ export const SECTIONS = {
 	logo: 'generate_logo',
 	tickets: 'manage_website_tickets',
 	chatlogs: 'housekeeping_chatlogs',
+	// A report is judged on the chat around it: who may not read chat logs may not read reports either.
+	reports: 'housekeeping_chatlogs',
 	commands: 'housekeeping_commandlogs',
 	photos: 'housekeeping_photos',
 	ranks: 'housekeeping_ranks',
@@ -30,7 +37,13 @@ export const SECTIONS = {
 	achievements: 'housekeeping_achievements',
 	wordfilter: 'housekeeping_wordfilter',
 	ads: 'housekeeping_ads',
-	audit: 'housekeeping_audit'
+	audit: 'housekeeping_audit',
+	polls: 'housekeeping_polls',
+	rooms: 'housekeeping_rooms',
+	navigator: 'housekeeping_navigator',
+	prizes: 'housekeeping_event_prizes',
+	groups: 'housekeeping_groups',
+	system: 'housekeeping_system'
 } as const;
 
 export type Section = keyof typeof SECTIONS;

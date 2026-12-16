@@ -546,6 +546,26 @@
 	cursor: pointer;
 }
 
+/* The unread notifications on the bell. */
+.ho .ho-bell {
+	position: relative;
+}
+
+.ho .ho-bell-count {
+	position: absolute;
+	top: -6px;
+	right: -8px;
+	min-width: 16px;
+	padding: 0 4px;
+	border-radius: 8px;
+	background: #c62828;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 16px;
+	text-align: center;
+}
+
 .ho .ho-round-button:hover {
 	background: #ffe4b7;
 }

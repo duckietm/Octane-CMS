@@ -32,8 +32,13 @@
 						{ href: '/user/me', label: 'My page' },
 						{ href: `/home/${encodeURIComponent(data.user.username)}`, label: 'My home' },
 						{ href: '/draw-badge', label: 'Badge Drawer' },
+						...(gamesOn(data.themeSettings)
+							? [
+									{ href: '/games', label: 'Games' },
+									{ href: '/games/highscores', label: 'Highscores' }
+								]
+							: []),
 						...(battlePassOn(data.themeSettings) ? [{ href: '/battle-pass', label: 'Battle pass' }] : []),
-						...(gamesOn(data.themeSettings) ? [{ href: '/games', label: 'Games' }] : []),
 						{ href: '/user/settings/account', label: 'Settings', also: ['/user/settings', '/user/design'] }
 					]
 				: []
@@ -47,7 +52,9 @@
 				...(data.user ? [{ href: '/community', label: 'Community' }] : []),
 				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
 				{ href: '/community/photos', label: 'Photos' },
+				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
+				{ href: '/community/groups', label: 'Groups' },
 				{ href: '/community/staff', label: 'Staff', also: ['/community/staff-applications', '/community/vacancies'] },
 				{ href: '/community/teams', label: 'Teams', also: ['/community/team-applications'] },
 				{ href: '/community/tags', label: 'Tags' },
@@ -64,6 +71,7 @@
 			links: [
 				{ href: '/shop', label: 'Shop' },
 				{ href: '/shop/prepaid', label: 'Vouchers' },
+				...(data.user && data.exchange ? [{ href: '/shop/exchange', label: 'Exchange' }] : []),
 				...(data.user ? [{ href: '/shop/history', label: 'Purchase history' }] : []),
 				{ href: '/values', label: 'Rare values' }
 			]
@@ -129,6 +137,7 @@
 					<div class="classic-topbar-links">
 						<span>{data.user.username}</span>
 						{#if data.housekeeping}<a href="/housekeeping" data-sveltekit-reload class="classic-topbar-staff">{t('Housekeeping')}</a>{/if}
+						<a href="/user/notifications">{t('Notifications')}{data.unread > 0 ? ` (${data.unread})` : ''}</a>
 						<a href="/user/settings/account">{t('Settings')}</a>
 						<form method="POST" action="/logout" class="classic-inline"><button class="classic-topbar-button">{t('Logout')}</button></form>
 					</div>

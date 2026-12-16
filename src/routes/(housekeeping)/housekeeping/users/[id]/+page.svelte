@@ -13,6 +13,11 @@
 	const player = $derived(data.player);
 	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
+	const VIA: Record<string, string> = { current: 'Same IP now', registered: 'Same sign-up IP', session: 'Same website IP' };
+	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', shop: 'Shop', sessions: 'Website sign-ins' };
+	const KIND: Record<string, string> = { purchase: 'Purchase', 'gift-sent': 'Gift sent', 'gift-received': 'Gift received', voucher: 'Voucher', topup: 'Top-up' };
+	const cents = (n: number | null) => (n === null ? '–' : (n / 100).toLocaleString(data.locale, { minimumFractionDigits: 2 }));
+	const date = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '–');
 </script>
 
 <PageHead title={player.username} subtitle={`#${player.id} · ${player.motto}`}>
@@ -135,3 +140,107 @@
 		{/if}
 	</div>
 </div>
+
+<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
+	{#if data.live !== null}
+		<Panel title={t()('In the hotel now')} subtitle={data.live ? t()('Acts on the player in the game at once, through the emulator.') : t()('The emulator cannot be reached right now.')}>
+			<div class="flex flex-col gap-4">
+				<form method="POST" action="?/kick" use:enhance={({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); }}>
+					<button class="hk-btn" disabled={!data.live}>{t()('Kick out of the hotel')}</button>
+				</form>
+				<form method="POST" action="?/alert" use:enhance={keep} class="flex flex-col gap-2">
+					<label class="hk-field"><span class="hk-label">{t()('Alert')}</span><textarea name="message" required maxlength="500" class="hk-input" placeholder={t()('Shown to the player in a pop-up')}></textarea></label>
+					<button class="hk-btn self-start" disabled={!data.live}>{t()('Send the alert')}</button>
+				</form>
+				<form method="POST" action="?/mute" use:enhance class="flex flex-wrap items-end gap-2">
+					<label class="hk-field"><span class="hk-label">{t()('Mute for (minutes)')}</span><input name="minutes" type="number" min="1" max={data.muteMax} value="10" class="hk-input w-32" /></label>
+					<button class="hk-btn" disabled={!data.live}>{t()('Mute')}</button>
+				</form>
+			</div>
+		</Panel>
+	{/if}
+	<Panel title={t()('Accounts on the same addresses')} subtitle={t()('Sharing an address is not proof: families, schools and mobile networks share one too.')} flush>
+		{#if data.shared.length === 0}
+			<p class="hk-muted p-4 text-sm">{t()('No other account on these addresses.')}</p>
+		{:else}
+			<ul class="hk-feed">
+				{#each data.shared as other (other.id)}
+					<li>
+						<a href={`/housekeeping/users/${other.id}`} class="font-semibold">{other.username}</a>
+						<span class="flex flex-wrap gap-1">{#each other.via as via (via)}<span class="hk-badge">{t()(VIA[via] ?? via)}</span>{/each}{#if other.online}<span class="hk-badge hk-badge-green">{t()('Online')}</span>{/if}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</Panel>
+</div>
+
+{#if data.tabs.length > 0}
+	<div class="mt-5">
+		<Panel title={t()('Activity')} flush>
+			{#snippet actions()}
+				<nav class="hk-tabs" aria-label={t()('Activity')}>
+					{#each data.tabs as tab (tab)}
+						<a href={`?tab=${tab}`} class="hk-tab" aria-current={data.activity?.tab === tab ? 'page' : undefined} data-sveltekit-noscroll>{t()(TAB_LABEL[tab])}</a>
+					{/each}
+				</nav>
+			{/snippet}
+			{#if !data.activity}
+				<p class="hk-muted p-4 text-sm">{t()('Choose what to look at.')}</p>
+			{:else if data.activity.tab === 'rooms'}
+				{#if data.activity.rooms.length === 0}<p class="hk-muted p-4 text-sm">{t()('No rooms.')}</p>{:else}
+					<div class="hk-table-wrap"><table class="hk-table">
+						<thead><tr><th>{t()('Room')}</th><th>{t()('Door')}</th><th class="hk-num">{t()('Score')}</th><th class="hk-num">{t()('Players')}</th></tr></thead>
+						<tbody>{#each data.activity.rooms as room (room.id)}<tr>
+							<td>{room.name} <span class="hk-muted text-xs">#{room.id}</span></td>
+							<td>{room.state}</td><td class="hk-num">{room.score}</td><td class="hk-num">{room.users} / {room.usersMax}</td>
+						</tr>{/each}</tbody>
+					</table></div>
+				{/if}
+			{:else if data.activity.tab === 'tickets'}
+				{#if data.activity.tickets.length === 0}<p class="hk-muted p-4 text-sm">{t()('No help tickets.')}</p>{:else}
+					<ul class="hk-feed">{#each data.activity.tickets as ticket (ticket.id)}<li>
+						<a href={`/housekeeping/tickets/${ticket.id}`} class="font-semibold">{ticket.title}</a>
+						<span class="flex flex-wrap items-center gap-1"><span class={['hk-badge', ticket.open && 'hk-badge-amber']}>{ticket.open ? t()('Open') : t()('Closed')}</span><span class="hk-muted text-xs">{t()(':n replies', { n: ticket.replies })} · {date(ticket.at)}</span></span>
+					</li>{/each}</ul>
+				{/if}
+			{:else if data.activity.tab === 'reports'}
+				{#if data.activity.reports.length === 0}<p class="hk-muted p-4 text-sm">{t()('No reports.')}</p>{:else}
+					<ul class="hk-feed">{#each data.activity.reports as report (report.id)}<li>
+						<a href={`/housekeeping/reports/${report.id}`} class="font-semibold">#{report.id} {report.topic ?? report.kind}</a>
+						<span class="flex flex-wrap items-center gap-1">
+							<span class={['hk-badge', report.role === 'against' && 'hk-badge-red']}>{report.role === 'filed' ? t()('Filed by this player') : t()('About this player')}</span>
+							<span class="hk-badge">{t()(report.state)}</span>
+							<span class="hk-muted text-xs">{report.role === 'filed' ? (report.reported?.name ?? '–') : (report.sender.name ?? '–')} · {date(report.at)}</span>
+						</span>
+					</li>{/each}</ul>
+				{/if}
+			{:else if data.activity.tab === 'shop'}
+				{#if data.activity.shop.length === 0}<p class="hk-muted p-4 text-sm">{t()('Nothing bought or topped up.')}</p>{:else}
+					<div class="hk-table-wrap"><table class="hk-table">
+						<thead><tr><th>{t()('What')}</th><th class="hk-num">{t()('Amount')}</th><th>{t()('Status')}</th><th>{t()('When')}</th></tr></thead>
+						<tbody>{#each data.activity.shop as entry, i (i)}<tr>
+							<td>{t()(KIND[entry.kind] ?? entry.kind)}{entry.provider ? ` · ${entry.provider}` : ''}{entry.name ? ` · ${entry.name}` : ''}{entry.other ? ` · ${entry.other}` : ''}</td>
+							<td class="hk-num">{cents(entry.amount)}{entry.bonus ? ` + ${cents(entry.bonus)}` : ''}</td>
+							<td>{entry.status ?? ''}</td><td class="text-xs whitespace-nowrap">{date(entry.at)}</td>
+						</tr>{/each}</tbody>
+					</table></div>
+				{/if}
+			{:else if data.activity.tab === 'sessions'}
+				{#if data.activity.sessions.length === 0}<p class="hk-muted p-4 text-sm">{t()('Not signed in to the website anywhere.')}</p>{:else}
+					<div class="hk-table-wrap"><table class="hk-table">
+						<thead><tr><th>{t()('Device')}</th><th>{t()('IP address')}</th><th>{t()('Signed in')}</th><th>{t()('Last seen')}</th></tr></thead>
+						<tbody>{#each data.activity.sessions as session, i (i)}<tr>
+							<td>{session.device}{session.twoFactor ? ' · 2FA' : ''}</td><td class="hk-mono">{session.ip}</td><td class="text-xs whitespace-nowrap">{when(session.since)}</td><td class="text-xs whitespace-nowrap">{when(session.seen)}</td>
+						</tr>{/each}</tbody>
+					</table></div>
+				{/if}
+				{#if data.activity.sessions.length > 0 && data.canEdit && player.id !== data.user?.id}
+					<form method="POST" action="?/endSessions" use:enhance={({ cancel }) => { if (!confirm(t()('Sign this player out of the website everywhere?'))) cancel(); }} class="p-4">
+						<button class="hk-btn hk-btn-danger hk-btn-sm">{t()('Sign out everywhere')}</button>
+					</form>
+				{/if}
+			{/if}
+		</Panel>
+	</div>
+{/if}

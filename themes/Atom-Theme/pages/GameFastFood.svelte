@@ -45,7 +45,7 @@
 				<li>{t('Wait for the plate to be ready, then press the space bar (or the big button) to drop it.')}</li>
 				<li>{t('Press again to open the parachute: too late and the plate hits the table too hard.')}</li>
 				<li>{t('The later you open it, the faster the plate is served. The diners show you how close it is!')}</li>
-				<li>{t('A plate served may bring a power-up: press E to use it.')}</li>
+				<li>{t('A plate served may bring a power-up: press E (or the small button) to use it.')}</li>
 				<li>{t('The first to fill their stars wins; after five minutes, whoever has the most.')}</li>
 			</ol>
 		</section>
@@ -70,6 +70,7 @@
 				</table>
 			{/if}
 			{#if data.score && data.score.played > 0}<p>{data.user?.username}: {t('Wins')} {data.score.wins} · {t('Played')} {data.score.played}</p>{/if}
+			<p><a class="gm-link" href={`${embedded ? '/game/games' : '/games'}/highscores?game=fastfood`}>🏆 {t('All highscores')}</a></p>
 		</section>
 	</div>
 </div>
