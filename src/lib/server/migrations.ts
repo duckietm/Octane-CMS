@@ -1150,11 +1150,6 @@ export const MIGRATIONS: Migration[] = [
 				const change = rankChangeFromAudit(row);
 				if (change) await db.insertInto('octane_cms_rank_changes').values({ user_id: change.userId, from_rank: change.from, to_rank: change.to, actor_id: change.actorId, reason: null, created_at: row.created_at }).execute();
 			}
-		name: 'staff ticket replies',
-		// Whether a reply's writer managed tickets when they wrote it (tickets.ts isStaffReply): a staff member's reply on
-		// a ticket of their own is marked as staff. NULL for older replies, which keep the old rule.
-		up: async (db) => {
-			await addColumn(db, 'website_help_center_ticket_replies', 'staff', 'TINYINT(1) NULL');
 		}
 	},
 	{
@@ -1168,6 +1163,15 @@ export const MIGRATIONS: Migration[] = [
 				created_at DATETIME(3) NOT NULL, ended_at DATETIME(3) NULL, ended_how VARCHAR(20) NULL,
 				KEY octane_cms_timed_ranks_due (ended_at, expires_at), KEY octane_cms_timed_ranks_user (user_id, ended_at)`);
 			await addColumn(db, 'octane_cms_rank_changes', 'until_at', 'DATETIME(3) NULL');
+		}
+	},
+	{
+		id: 71,
+		name: 'staff ticket replies',
+		// Whether a reply's writer managed tickets when they wrote it (tickets.ts isStaffReply): a staff member's reply on
+		// a ticket of their own is marked as staff. NULL for older replies, which keep the old rule.
+		up: async (db) => {
+			await addColumn(db, 'website_help_center_ticket_replies', 'staff', 'TINYINT(1) NULL');
 		}
 	}
 ];

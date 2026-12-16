@@ -834,7 +834,7 @@ export interface WebsiteHelpCenterTicketRepliesTable {
 	ticket_id: number;
 	user_id: number;
 	content: string;
-	/** Whether the writer managed tickets when they wrote it (migration 69); NULL for older replies. */
+	/** Whether the writer managed tickets when they wrote it (migration 71); NULL for older replies. */
 	staff: ColumnType<number | null, number | null | undefined, number | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
