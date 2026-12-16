@@ -2,12 +2,12 @@
 	import { onMount } from 'svelte';
 
 	/**
-	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a snowman, a Christmas tree
-	 * and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the window, drawn by the root
-	 * layout under the falling snow, so every theme has them. Clicks go through them. Until the visitor answered the
-	 * cookie banner they wait, so they never cover its buttons. Now and then the small present hops, the snowman waves
-	 * and the reindeer nods (the sleigh's bell jingles and Santa bounces), and the tree twinkles, except for visitors who
-	 * asked their system for less motion.
+	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house, a
+	 * snowman, a Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in the bottom right corner of the
+	 * window, drawn by the root layout under the falling snow, so every theme has them. Clicks go through them. Until the
+	 * visitor answered the cookie banner they wait, so they never cover its buttons. Now and then the small present hops,
+	 * the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree twinkles and the
+	 * house smokes. Visitors who asked their system for less motion get it all standing still.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -40,7 +40,7 @@
 </script>
 
 {#if ready && (consented || answered)}
-	<svg class="octane-presents" viewBox="-300 -8 460 120" aria-hidden="true">
+	<svg class="octane-presents" viewBox="-300 -8 534 120" aria-hidden="true">
 		<defs>
 			<linearGradient id="octane-present-shade" x1="0" x2="1">
 				<stop offset="0" stop-color="#000" stop-opacity="0" />
@@ -224,6 +224,46 @@
 			<path d="M108 61 q4 -5 9 -1 q5 -4 10 -1 q5 -3 9 0 q5 -3 9 0 q4 -1 7 2 l0 1 q-22 3 -44 0z" fill="#ffffff" />
 		</g>
 
+		<!-- A gingerbread house, to the right of the presents, with warm lit windows and smoke from its chimney. -->
+		<g class="octane-gingerbread">
+			<!-- Smoke puffs rise from the chimney, one after the other. -->
+			<circle class="octane-smoke" cx="213" cy="30" r="3.5" fill="#e9eef2" />
+			<circle class="octane-smoke" style="animation-delay: -1.5s" cx="213" cy="30" r="3.5" fill="#e9eef2" />
+			<circle class="octane-smoke" style="animation-delay: -3s" cx="213" cy="30" r="3.5" fill="#e9eef2" />
+			<rect x="208" y="34" width="10" height="20" fill="#b8733a" />
+			<rect x="206.5" y="32" width="13" height="4.5" rx="2" fill="#ffffff" />
+			<!-- Walls and the gable. -->
+			<rect x="170" y="62" width="52" height="38" rx="1" fill="#b8733a" />
+			<path d="M171 63 L196 41 L221 63 Z" fill="#c4803f" />
+			<path d="M170 92 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0 q3.25 4 6.5 0" stroke="#ffffff" stroke-width="1.6" fill="none" />
+			<!-- A round gable window with a peppermint. -->
+			<circle cx="196" cy="53" r="4.5" fill="#ffffff" />
+			<path d="M196 48.5 L196 57.5 M191.5 53 L200.5 53 M192.8 49.8 L199.2 56.2 M199.2 49.8 L192.8 56.2" stroke="#e23b3b" stroke-width="1.4" />
+			<!-- The roof: chocolate slabs with icing drips, sweets and snow on top. -->
+			<path d="M162 66 L196 32 L230 66 L224 70 L196 42 L168 70 Z" fill="#6e3815" />
+			<path d="M168 70 L196 42 L224 70" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" fill="none" />
+			<path d="M172 66 l0 3 M178 60 l0 4 M184 54 l0 3 M190 48 l0 4 M202 48 l0 4 M208 54 l0 3 M214 60 l0 4 M220 66 l0 3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+			<path d="M162.5 65.5 L196 32.5 L229.5 65.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+			<circle cx="175" cy="60" r="2" fill="#e23b3b" />
+			<circle cx="185" cy="50" r="2" fill="#23ad59" />
+			<circle cx="196" cy="39" r="2" fill="#ffcf3f" />
+			<circle cx="207" cy="50" r="2" fill="#2f86e0" />
+			<circle cx="217" cy="60" r="2" fill="#e23b3b" />
+			<!-- Two lit windows with icing frames. -->
+			{#each [175, 207] as x (x)}
+				<rect class="octane-gingerbread-window" {x} y="70" width="10" height="10" rx="1" fill="#ffd76a" />
+				<rect {x} y="70" width="10" height="10" rx="1" fill="none" stroke="#ffffff" stroke-width="1.8" />
+				<path d="M{x + 5} 70 L{x + 5} 80 M{x} 75 L{x + 10} 75" stroke="#ffffff" stroke-width="1" />
+			{/each}
+			<!-- The door, with a gold knob, between two candy canes. -->
+			<path d="M190 100 L190 84 Q196 76 202 84 L202 100 Z" fill="#6b3414" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+			<circle cx="199.5" cy="92" r="1.1" fill="#ffcf3f" />
+			{#each [{ x: 186, hook: -1 }, { x: 206, hook: 1 }] as cane (cane.x)}
+				<path d="M{cane.x} 100 L{cane.x} 86 q0 -4 {cane.hook * 3.5} -4 q{cane.hook * 3.5} 0 {cane.hook * 3.5} 3.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+				<path d="M{cane.x} 100 L{cane.x} 86 q0 -4 {cane.hook * 3.5} -4 q{cane.hook * 3.5} 0 {cane.hook * 3.5} 3.5" stroke="#e23b3b" stroke-width="2.6" stroke-dasharray="2 2" fill="none" />
+			{/each}
+		</g>
+
 		<!-- The bows. -->
 		{#each bows as each, i (i)}
 			<!-- The hop's CSS transform would replace a transform attribute, so it goes on an outer group. -->
@@ -247,6 +287,8 @@
 		<path d="M-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 		<path d="M0 112 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 112 Z" fill="#ffffff" />
 		<path d="M0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
+		<path d="M160 112 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 112 Z" fill="#ffffff" />
+		<path d="M160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3" fill="none" stroke="#cfdbe6" stroke-width="1.5" />
 	</svg>
 {/if}
 
@@ -255,7 +297,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 430px;
+		width: 499px;
 		height: auto;
 		pointer-events: none;
 		/* Over anything a theme puts in the corner, under the falling snow (it falls in front of them). */
@@ -265,7 +307,7 @@
 
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 250px;
+			width: 280px;
 			right: 6px;
 		}
 	}
@@ -320,6 +362,42 @@
 		}
 		94% {
 			transform: rotate(0deg);
+		}
+	}
+
+	/* The gingerbread house: smoke rising from its chimney and windows glowing like a fire inside. */
+	.octane-smoke {
+		transform-box: fill-box;
+		transform-origin: center;
+		opacity: 0;
+		animation: octane-smoke 4.5s ease-out infinite;
+	}
+
+	@keyframes octane-smoke {
+		0% {
+			transform: translate(0, 0) scale(0.6);
+			opacity: 0;
+		}
+		20% {
+			opacity: 0.85;
+		}
+		100% {
+			transform: translate(-7px, -26px) scale(1.6);
+			opacity: 0;
+		}
+	}
+
+	.octane-gingerbread-window {
+		animation: octane-hearth 2.8s ease-in-out infinite;
+	}
+
+	@keyframes octane-hearth {
+		0%,
+		100% {
+			fill: #ffd76a;
+		}
+		50% {
+			fill: #ffb347;
 		}
 	}
 
@@ -433,9 +511,16 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.octane-smoke {
+			animation: none;
+			opacity: 0.6;
+			transform: translate(-3px, -10px);
+		}
+
 		.octane-reindeer-nod,
 		.octane-sleigh-bell,
 		.octane-santa,
+		.octane-gingerbread-window,
 		.octane-tree-star path,
 		.octane-tree-bauble,
 		.octane-present-hop,
