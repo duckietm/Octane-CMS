@@ -12,11 +12,12 @@ import { liveAction, MUTE_MAX_MINUTES, sharedAccounts, type LiveAction, type Liv
 import { rconReachable } from '#lib/server/rcon.ts';
 import { activityTab, readTab, TABS, type Tab } from '#lib/server/housekeeping/playerActivity.ts';
 import { endOtherSessions } from '#lib/server/auth/session.ts';
+import { activeTimedRank, endTimedRank, RANK_DAYS, setRank } from '#lib/server/housekeeping/rankChanges.ts';
 import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The housekeeping section an activity tab belongs to: who cannot open that section does not get the tab. */
-const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users' };
+const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users', ranks: 'users' };
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const user = await userForEdit(Number(params.id) || 0);
@@ -31,6 +32,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	return {
 		player: { ...user, two_factor_confirmed_at: undefined },
 		ranks: await ranks(),
+		rankDays: RANK_DAYS,
+		timedRank: await activeTimedRank(user.id).then((timed) => timed && { rank: timed.rank, returnRank: timed.returnRank, expiresAt: timed.expiresAt.toISOString() }),
 		banTypes: BAN_TYPES,
 		canBan: await canUse(locals.user, 'bans'),
 		canShop: await canUse(locals.user, 'shop'),
@@ -185,7 +188,6 @@ export const actions: Actions = {
 
 		try {
 			const change = await updateUser(actor(event), id(event), {
-				rank: Number(form.get('rank')) || 0,
 				motto: String(form.get('motto') ?? '').trim(),
 				mail: String(form.get('mail') ?? '').trim()
 			});
@@ -195,6 +197,29 @@ export const actions: Actions = {
 		}
 
 		return { action: 'update', success: translate(event.locals.locale, 'The player has been saved.') };
+	},
+	rank: async (event) => {
+		const form = await event.request.formData();
+		const days = Number(form.get('days')) || null;
+
+		try {
+			const change = await setRank(actor(event), id(event), { rank: Number(form.get('rank')) || 0, days, reason: String(form.get('reason') ?? '').trim() });
+			await audit(event, 'user.rank', id(event), change);
+		} catch (problem) {
+			return failed(event, 'rank', problem);
+		}
+
+		return { action: 'rank', success: translate(event.locals.locale, days ? 'The rank has been given for :days days.' : 'The rank has been saved.', { days: days ?? 0 }) };
+	},
+	endTimedRank: async (event) => {
+		try {
+			const change = await endTimedRank(actor(event), id(event));
+			await audit(event, 'user.rank.timed_end', id(event), change);
+		} catch (problem) {
+			return failed(event, 'endTimedRank', problem);
+		}
+
+		return { action: 'endTimedRank', success: translate(event.locals.locale, 'The timed rank has ended; the player is back on their earlier rank.') };
 	},
 	resetTwoFactor: async (event) => {
 		const target = await userForEdit(id(event));

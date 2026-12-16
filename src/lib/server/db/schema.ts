@@ -740,6 +740,29 @@ export interface OctaneCmsPollVotesTable {
 	created_at: ColumnType<Date, never, never>;
 }
 
+export interface OctaneCmsRankChangesTable {
+	id: Generated<number>;
+	user_id: number;
+	from_rank: number;
+	to_rank: number;
+	actor_id: number | null;
+	reason: string | null;
+	until_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	created_at: Date;
+}
+
+export interface OctaneCmsTimedRanksTable {
+	id: Generated<number>;
+	user_id: number;
+	rank_id: number;
+	return_rank: number;
+	expires_at: Date;
+	actor_id: number | null;
+	created_at: Date;
+	ended_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	ended_how: ColumnType<string | null, string | null | undefined, string | null>;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -811,6 +834,8 @@ export interface WebsiteHelpCenterTicketRepliesTable {
 	ticket_id: number;
 	user_id: number;
 	content: string;
+	/** Whether the writer managed tickets when they wrote it (migration 69); NULL for older replies. */
+	staff: ColumnType<number | null, number | null | undefined, number | null>;
 	created_at: Date | null;
 	updated_at: Date | null;
 }
@@ -1195,6 +1220,8 @@ export interface Database {
 	website_rare_values: WebsiteRareValuesTable;
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
+	octane_cms_rank_changes: OctaneCmsRankChangesTable;
+	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;

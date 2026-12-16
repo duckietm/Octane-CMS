@@ -4,6 +4,7 @@ import { translate } from './i18n/translate';
 import { announceSeasons, awardSeasonPrizes } from './battlePass';
 import { announceEvents } from './discordEvents';
 import { alertUser } from './rcon';
+import { expireTimedRanks } from './housekeeping/rankChanges';
 
 /**
  * "Remind me" on an event (the event calendar): when the event starts, the player gets an alert in the game (RCON
@@ -77,7 +78,7 @@ export const pruneReminders = async (now = new Date()): Promise<void> => {
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
-/** Checks every minute for due reminders, Discord announcements and battle pass prizes (started once, from the server's init). */
+/** Checks every minute for due reminders, Discord announcements, battle pass prizes and timed ranks that ran out (started once, from the server's init). */
 export const startReminderTimer = (): void => {
 	if (timer) return;
 	let ticks = 0;
@@ -87,6 +88,7 @@ export const startReminderTimer = (): void => {
 			.catch((error) => console.error('[octane-cms] event reminders failed:', (error as Error).message));
 		announceEvents().catch((error) => console.error('[octane-cms] Discord event announcements failed:', (error as Error).message));
 		awardSeasonPrizes().catch((error) => console.error('[octane-cms] battle pass prizes failed:', (error as Error).message));
+		expireTimedRanks().catch((error) => console.error('[octane-cms] timed ranks failed:', (error as Error).message));
 	}, 60_000);
 	timer.unref?.();
 };

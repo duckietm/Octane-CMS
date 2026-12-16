@@ -6,10 +6,16 @@
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	/**
+	 * The page's own <svelte:head> title wins; this one is only a fallback. Read once: Svelte writes document.title
+	 * again whenever a title's value is re-read, and the layout's data is re-read after every form action, so a
+	 * reactive fallback here replaced the page's title with the bare hotel name (a voucher redeemed, a purchase).
+	 */
+	const fallbackTitle = untrack(() => data.site.hotelName);
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -64,7 +70,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.site.hotelName}</title>
+	<title>{fallbackTitle}</title>
 </svelte:head>
 
 <div

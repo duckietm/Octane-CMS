@@ -8,7 +8,7 @@
 	import { page } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { LayoutData } from '#lib/theme.ts';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { accentVariables, designClasses, designVariables } from './components/accent';
 
 	/**
@@ -21,6 +21,12 @@
 	 * for the next page.
 	 */
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	/**
+	 * The page's own <svelte:head> title wins; this one is only a fallback. Read once: Svelte writes document.title
+	 * again whenever a title's value is re-read, and the layout's data is re-read after every form action, so a
+	 * reactive fallback here replaced the page's title with the bare hotel name (a voucher redeemed, a purchase).
+	 */
+	const fallbackTitle = untrack(() => data.site.hotelName);
 
 	const translate = useTranslator();
 	const t = $derived(translate());
@@ -97,7 +103,7 @@
 />
 
 <svelte:head>
-	<title>{hotel}</title>
+	<title>{fallbackTitle}</title>
 	<meta name="theme-color" content="#010403" />
 </svelte:head>
 

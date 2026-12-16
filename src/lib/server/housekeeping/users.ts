@@ -47,34 +47,20 @@ export const ensureBelow = (actorRank: number, targetRank: number): void => {
 	if (targetRank >= actorRank) throw new StaffActionError('You can only change players of a lower rank than your own.');
 };
 
-export const updateUser = async (actor: { id: number; rank: number }, id: number, input: { rank: number; motto: string; mail: string }) => {
+/** Mail and motto; the rank has its own form (rankChanges.ts setRank). */
+export const updateUser = async (actor: { id: number; rank: number }, id: number, input: { motto: string; mail: string }) => {
 	const target = await userForEdit(id);
 
 	if (!target) throw new StaffActionError('This player does not exist.');
 	if (target.id !== actor.id) ensureBelow(actor.rank, target.rank);
-	// A rank below one's own (the owner may also make co-owners): a rank equal to one's own would make a peer that
-	// can no longer be changed or banned.
-	if (input.rank !== target.rank && (input.rank > actor.rank || (input.rank === actor.rank && !(await isTopRank(actor.rank))) || target.id === actor.id)) throw new StaffActionError('You cannot give a rank above your own, or change your own rank.');
 	if (input.motto.length > 127) throw new StaffActionError('The motto may be at most 127 characters.');
 	// One's own address is changed in the account settings, which ask for the password: here a stolen staff session
 	// could set its own address and then reset the password.
 	if (target.id === actor.id && input.mail !== (target.mail ?? '')) throw new StaffActionError('Change your own mail address in your account settings.');
 	if (input.mail.length > 255 || (input.mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.mail))) throw new StaffActionError('The mail address is not valid.');
-	if (!(await db().selectFrom('permissions').select('id').where('id', '=', input.rank).executeTakeFirst())) throw new StaffActionError('This rank does not exist.');
 
+	// An online player's motto lives in the emulator: change it there too, or it writes the old one back.
 	const live = target.online && (await rconReachable());
-
-	// An online player's rank and motto live in the emulator: change them there, or it writes the old ones back.
-	if (input.rank !== target.rank) {
-		if (live) {
-			const response = await sendCommand('setrank', { user_id: id, rank: input.rank });
-			if (response.status !== 0) throw new StaffActionError(`The hotel refused the rank change: ${response.message}`);
-		} else if (target.online) {
-			throw new StaffActionError('This player is online and the hotel cannot be reached; try again later.');
-		} else {
-			await db().updateTable('users').set({ rank: input.rank }).where('id', '=', id).execute();
-		}
-	}
 
 	if (input.motto !== target.motto) {
 		if (live) await dispatchCommand('setmotto', { user_id: id, motto: input.motto });
@@ -86,7 +72,7 @@ export const updateUser = async (actor: { id: number; rank: number }, id: number
 		await mailChanged(id);
 	}
 
-	return { from: { rank: target.rank, motto: target.motto, mail: target.mail }, to: input };
+	return { from: { motto: target.motto, mail: target.mail }, to: input };
 };
 
 export const resetTwoFactor = async (id: number) => {

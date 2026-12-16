@@ -37,7 +37,7 @@ export const actions: Actions = {
 
 		if ((await replyCount(ticket.id)) >= MAX_REPLIES) return fail(422, { error: t('This ticket has reached the maximum number of replies. Please open a new ticket.'), content });
 
-		await addReply(ticket.id, user.id, content);
+		await addReply(ticket.id, { id: user.id, rank: user.rank }, content);
 
 		return { success: t('The reply has been submitted!') };
 	},
