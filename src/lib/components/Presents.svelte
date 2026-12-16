@@ -4,15 +4,17 @@
 
 	/**
 	 * X-Mas presents (housekeeping: Theme settings → Seasons): a pile of wrapped presents, a gingerbread house with a
-	 * penguin sledding next to it, a snowman, a Christmas tree and a reindeer pulling Santa's sleigh, on a snow drift in
-	 * the bottom right corner of the window, drawn by the root layout under the falling snow, so every theme has them.
-	 * Clicks go through them. Until the visitor answered the cookie banner they wait, so they never cover its buttons.
+	 * penguin sledding next to it and a snow globe on its hill, a snowman, a Christmas tree and a reindeer pulling Santa's
+	 * sleigh, on a snow drift in the bottom right corner of the window, drawn by the root layout under the falling snow, so
+	 * every theme has them. Clicks go through them. Until the visitor answered the cookie banner they wait, so they never
+	 * cover its buttons.
 	 *
 	 * They are pixel art in the Habbo style, one pixel of art one pixel on screen: the sprites come from
 	 * tools/xmas-sprites.mjs (xmasSprites.ts says where each goes). Now and then the small present hops, the penguin
 	 * slides down its hill, the snowman waves and the reindeer nods (the sleigh's bell jingles and Santa bounces); the tree
-	 * twinkles and the house smokes. A part that turns plays frames from its picture, the way Habbo animates. Visitors who
-	 * asked their system for less motion get it all standing still. A phone shows the presents, the house and the penguin.
+	 * twinkles, the house smokes and snow falls in the globe, which gets a shake now and then. A part that turns plays
+	 * frames from its picture, the way Habbo animates. Visitors who asked their system for less motion get it all standing
+	 * still. A phone shows the presents, the house, the penguin and the globe.
 	 */
 	let { consented }: { consented: boolean } = $props();
 	let answered = $state(false);
@@ -46,7 +48,8 @@
 		{ name: 'smoke', delay: -3 },
 		{ name: 'house' },
 		{ name: 'ground' },
-		{ name: 'penguin' }
+		{ name: 'penguin' },
+		{ name: 'globe' }
 	];
 	const style = (name: XmasSprite, delay?: number) => {
 		const sprite = XMAS_SPRITES[name];
@@ -80,7 +83,7 @@
 		position: fixed;
 		right: 10px;
 		bottom: 0;
-		width: 606px;
+		width: 652px;
 		height: 120px;
 		overflow: hidden;
 		pointer-events: none;
@@ -88,10 +91,10 @@
 		z-index: 2147482997;
 	}
 
-	/* A phone shows the right part of the scene: the presents, the gingerbread house and the penguin. */
+	/* A phone shows the right part of the scene: the presents, the gingerbread house, the penguin and the snow globe. */
 	@media (max-width: 640px) {
 		.octane-presents {
-			width: 306px;
+			width: 352px;
 			right: 6px;
 		}
 	}
@@ -100,7 +103,7 @@
 		position: absolute;
 		right: 0;
 		bottom: 0;
-		width: 606px;
+		width: 652px;
 		height: 120px;
 	}
 
@@ -261,6 +264,37 @@
 		}
 		86% {
 			background-position-x: calc(var(--w) * -3);
+		}
+	}
+
+	/* Snow falls in the globe all the time (its ten frames loop); now and then the globe gets a little shake. */
+	.octane-xmas-globe {
+		animation:
+			octane-globe-snow 2s steps(10) infinite,
+			octane-globe-shake 12s step-end 6s infinite;
+	}
+
+	@keyframes octane-globe-snow {
+		from {
+			background-position-x: 0;
+		}
+		to {
+			background-position-x: calc(var(--w) * -10);
+		}
+	}
+
+	@keyframes octane-globe-shake {
+		0%,
+		98% {
+			transform: translateX(0);
+		}
+		90%,
+		94% {
+			transform: translateX(-1px);
+		}
+		92%,
+		96% {
+			transform: translateX(1px);
 		}
 	}
 

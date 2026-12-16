@@ -10,7 +10,7 @@
  * writes static/assets/xmas/<sprite>.png and src/lib/components/xmasSprites.ts (where each sprite goes); both are
  * committed, so the website itself needs nothing of this.
  *
- * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 306 and y -8 to 112 (the ground).
+ * Coordinates are scene units, one unit one pixel: the scene runs from x -300 to 352 and y -8 to 112 (the ground).
  */
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -172,6 +172,33 @@ const house = (glow) => [
 	)
 ];
 
+/**
+ * A snow globe on the penguin's hill: a little pine and a snow mound under glass on a red base. Inside, the snow falls
+ * through its frames (each flake a few pixels lower than in the frame before, coming back in at the top).
+ */
+const GLOBE = { x: 332, y: 46, r: 18 };
+const GLOBE_FLAKES = [
+	[324, 32], [337, 30], [344, 40], [320, 44], [330, 40], [340, 50], [326, 52], [335, 36], [347, 47], [318, 37], [331, 48], [342, 34]
+];
+const globe = (frame) => {
+	const clip = `<clipPath id="inside"><circle cx="${GLOBE.x}" cy="${GLOBE.y}" r="${GLOBE.r - 1}" /></clipPath>`;
+	const flakes = GLOBE_FLAKES.map(([x, y]) => [x, 28 + ((y - 28 + frame * 3) % 30)])
+		.filter(([x, y]) => (x - GLOBE.x) ** 2 + (y - GLOBE.y) ** 2 < (GLOBE.r - 3) ** 2 && y < 56)
+		.map(([x, y]) => `<rect x="${x}" y="${y}" width="2" height="2" fill="#ffffff" />`)
+		.join('');
+	return [
+		part(`<path d="M317 72 L347 72 L344 61 L320 61 Z" fill="#a3202c" />`),
+		detail(`<rect x="320" y="64" width="24" height="2" fill="#ffcf3f" /><rect x="331" y="66" width="2" height="2" fill="#ffcf3f" />`),
+		part(`<circle cx="${GLOBE.x}" cy="${GLOBE.y}" r="${GLOBE.r}" fill="#b9e0f5" />`, { shade: false }),
+		detail(`${clip}<g clip-path="url(#inside)"><rect x="310" y="26" width="44" height="12" fill="#a6d5f0" /><ellipse cx="${GLOBE.x}" cy="62" rx="20" ry="8" fill="#ffffff" /></g>`),
+		part(`<path d="M332 33 L340 53 L324 53 Z" fill="#2e8b47" /><rect x="331" y="53" width="3" height="4" fill="#7a4a24" />`, { shade: false }),
+		detail(`<rect x="331" y="31" width="2" height="2" fill="#ffd23f" /><rect x="328" y="45" width="2" height="2" fill="#e23b3b" /><rect x="335" y="48" width="2" height="2" fill="#2f86e0" /><rect x="333" y="40" width="1" height="1" fill="#ffcf3f" />`),
+		detail(flakes),
+		// The glass's shine: a curve of white pixels at the top left.
+		detail(`<path d="M318 44 Q318 34 327 30" stroke="#ffffff" stroke-width="2" fill="none" /><rect x="320" y="49" width="2" height="2" fill="#ffffff" />`)
+	];
+};
+
 const smoke = [part(`<circle cx="213" cy="30" r="3.5" fill="#eef2f5" />`, { shade: false })];
 
 /** The penguin on its sled, drawn on the slope of its hill. */
@@ -201,7 +228,7 @@ const ground = [
 			'M-78 113 L-78 102 q12 -8 26 -5 q14 -5 28 0 q12 -3 24 3 L0 113 Z',
 			'M0 113 L0 100 q10 -8 24 -4 q14 -6 30 -1 q16 -6 32 -1 q16 -5 30 0 q14 -5 26 0 q10 -3 18 2 L160 113 Z',
 			'M160 113 L160 102 q12 -6 24 -3 q14 -5 28 0 q12 -4 22 3 L234 113 Z',
-			'M232 113 L232 104 Q238 101 246 101 L302 74 Q305 72.5 306 74 L306 113 Z'
+			'M232 113 L232 104 Q238 101 246 101 L302 74 Q306 72 312 72 L346 72 Q352 72 352 78 L352 113 Z'
 		]
 			.map((d) => `<path d="${d}" fill="#ffffff" />`)
 			.join(''),
@@ -225,7 +252,8 @@ const SPRITES = {
 	smoke: [smoke],
 	house: [house(false), house(true)],
 	ground: [ground],
-	penguin: [penguin]
+	penguin: [penguin],
+	globe: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(globe)
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -233,7 +261,7 @@ const SPRITES = {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The drawing area: the scene and a margin for outlines. */
-const AREA = { x: -310, y: -20, width: 630, height: 140 };
+const AREA = { x: -310, y: -20, width: 676, height: 140 };
 
 const draw = async (page) =>
 	page.evaluate(
@@ -361,5 +389,5 @@ for (const [name, sprite] of Object.entries(sprites)) {
 }
 writeFileSync(
 	join(ROOT, 'src/lib/components/xmasSprites.ts'),
-	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 306 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
+	`/**\n * The X-Mas corner scene's pixel sprites (lib/components/Presents.svelte): where each goes, in scene units (one unit one\n * pixel; the scene runs from x -300 to 352 and y -8 to 112), and how many frames its picture holds side by side.\n * Written by tools/xmas-sprites.mjs: change the drawing there and run it again, not this file.\n */\nexport const XMAS_SPRITES = {\n${entries.join(',\n')}\n} as const;\n\nexport type XmasSprite = keyof typeof XMAS_SPRITES;\n`
 );

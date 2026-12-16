@@ -60,8 +60,8 @@
 		</div>
 		<div class="hk-settings-row">
 			<label for="season-presents">
-				<span class="hk-settings-key">{t()('Presents, gingerbread house, penguin, snowman, tree, reindeer and Santa')}</span>
-				<span class="hk-help block">{t()('A pile of wrapped presents, a gingerbread house, a sledding penguin, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the bottom corner of the window, under the snow. They show once a visitor has answered the cookie banner, so they never cover it.')}</span>
+				<span class="hk-settings-key">{t()('Christmas scene')}</span>
+				<span class="hk-help block">{t()('Habbo-style pixel art in the bottom corner of the window, under the snow: presents, a gingerbread house, a sledding penguin, a snow globe, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh (a phone shows the presents, the house, the penguin and the globe). It shows once a visitor has answered the cookie banner, so it never covers it.')}</span>
 			</label>
 			<label class="hk-check-row"><input id="season-presents" type="checkbox" name="presents" value="1" checked={data.seasons.presents} class="hk-check" />{t()('On')}</label>
 		</div>
