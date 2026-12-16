@@ -67,8 +67,8 @@
 		</div>
 		<div class="hk-settings-row">
 			<label for="season-presents">
-				<span class="hk-settings-key">{t()('Presents')}</span>
-				<span class="hk-help block">{t()('A pile of wrapped presents in the bottom corner of the window, under the snow. They show once a visitor has answered the cookie banner, so they never cover it.')}</span>
+				<span class="hk-settings-key">{t()('Presents and snowman')}</span>
+				<span class="hk-help block">{t()('A pile of wrapped presents and a snowman in the bottom corner of the window, under the snow. They show once a visitor has answered the cookie banner, so they never cover it.')}</span>
 			</label>
 			<label class="hk-check-row"><input id="season-presents" type="checkbox" name="presents" value="1" checked={data.seasons.presents} class="hk-check" />{t()('On')}</label>
 		</div>
