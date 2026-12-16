@@ -1952,5 +1952,7 @@
     "No trades yet.": "Ei vielä vaihtoja.",
     ":in points → :out diamonds": ":in pistettä → :out timanttia",
     ":in diamonds → :out points": ":in timanttia → :out pistettä",
-    "Exchange points and diamonds": "Vaihda pisteitä ja timantteja"
+    "Exchange points and diamonds": "Vaihda pisteitä ja timantteja",
+    "Let it snow": "Anna sataa lunta",
+    "Stop the snow": "Pysäytä lumisade"
 }

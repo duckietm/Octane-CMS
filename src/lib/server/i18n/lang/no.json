@@ -1952,5 +1952,7 @@
     "No trades yet.": "Ingen handler ennå.",
     ":in points → :out diamonds": ":in poeng → :out diamanter",
     ":in diamonds → :out points": ":in diamanter → :out poeng",
-    "Exchange points and diamonds": "Bytt poeng og diamanter"
+    "Exchange points and diamonds": "Bytt poeng og diamanter",
+    "Let it snow": "La det snø",
+    "Stop the snow": "Stopp snøen"
 }

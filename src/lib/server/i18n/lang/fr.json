@@ -1955,5 +1955,7 @@
     "No trades yet.": "Pas encore d'échanges.",
     ":in points → :out diamonds": ":in points → :out diamants",
     ":in diamonds → :out points": ":in diamants → :out points",
-    "Exchange points and diamonds": "Échanger des points et des diamants"
+    "Exchange points and diamonds": "Échanger des points et des diamants",
+    "Let it snow": "Qu’il neige",
+    "Stop the snow": "Arrêter la neige"
 }

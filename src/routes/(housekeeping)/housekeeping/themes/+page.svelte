@@ -34,8 +34,22 @@
 	</div>
 </Panel>
 
+<form method="POST" action="?/seasons" use:enhance={keep}>
+	<Panel title={t()('Seasons')} subtitle={t()('For the whole website, in every theme (a new one too), whichever is in use.')}>
+		<Flash success={form && 'seasonsSaved' in form ? form.seasonsSaved : null} />
+		<div class="hk-settings-row">
+			<label for="season-xmas">
+				<span class="hk-settings-key">{t()('X-Mas')}</span>
+				<span class="hk-help block">{t()('Snow falls on the pages of the website (not in the game or the housekeeping). Visitors can stop it with the snowflake button in the corner; it does not fall for those who asked their device for less motion.')}</span>
+			</label>
+			<label class="hk-check-row"><input id="season-xmas" type="checkbox" name="xmas" value="1" checked={data.seasons.xmas} class="hk-check" />{t()('On')}</label>
+		</div>
+		{#snippet footer()}<button class="hk-btn hk-btn-primary">{t()('Save seasons')}</button>{/snippet}
+	</Panel>
+</form>
+
 {#if data.theme}
-	<form method="POST" enctype="multipart/form-data" use:enhance={keep}>
+	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={keep}>
 		<input type="hidden" name="theme" value={data.theme.name} />
 		<Flash success={form && 'success' in form ? form.success : null} error={Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
 		<Panel

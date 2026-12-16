@@ -1909,5 +1909,7 @@
     "No trades yet.": "No trades yet.",
     ":in points → :out diamonds": ":in points → :out diamonds",
     ":in diamonds → :out points": ":in diamonds → :out points",
-    "Exchange points and diamonds": "Exchange points and diamonds"
+    "Exchange points and diamonds": "Exchange points and diamonds",
+    "Let it snow": "Let it snow",
+    "Stop the snow": "Stop the snow"
 }

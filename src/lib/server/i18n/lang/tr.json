@@ -1952,5 +1952,7 @@
     "No trades yet.": "Henüz takas yok.",
     ":in points → :out diamonds": ":in puan → :out elmas",
     ":in diamonds → :out points": ":in elmas → :out puan",
-    "Exchange points and diamonds": "Puan ve elmas takası"
+    "Exchange points and diamonds": "Puan ve elmas takası",
+    "Let it snow": "Kar yağsın",
+    "Stop the snow": "Karı durdur"
 }
