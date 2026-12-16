@@ -54,21 +54,14 @@
 		<div class="hk-settings-row">
 			<label for="season-lights">
 				<span class="hk-settings-key">{t()('Christmas lights')}</span>
-				<span class="hk-help block">{t()('A string of twinkling lights along the top of every page, over the header of any theme. They glow without twinkling for those who asked their device for less motion.')}</span>
+				<span class="hk-help block">{t()('A string of lights along the top of every page, over the header of any theme, that change colour. They keep one colour for those who asked their device for less motion.')}</span>
 			</label>
 			<label class="hk-check-row"><input id="season-lights" type="checkbox" name="lights" value="1" checked={data.seasons.lights} class="hk-check" />{t()('On')}</label>
 		</div>
 		<div class="hk-settings-row">
-			<label for="season-hat">
-				<span class="hk-settings-key">{t()('Santa hat on the logo')}</span>
-				<span class="hk-help block">{t()("A Santa hat on the hotel's logo, in any theme that shows the logo as a picture (the site logo, a theme's own or a site design's).")}</span>
-			</label>
-			<label class="hk-check-row"><input id="season-hat" type="checkbox" name="hat" value="1" checked={data.seasons.hat} class="hk-check" />{t()('On')}</label>
-		</div>
-		<div class="hk-settings-row">
 			<label for="season-presents">
-				<span class="hk-settings-key">{t()('Presents, snowman, tree and reindeer')}</span>
-				<span class="hk-help block">{t()('A pile of wrapped presents, a snowman, a Christmas tree and a reindeer in the bottom corner of the window, under the snow. They show once a visitor has answered the cookie banner, so they never cover it.')}</span>
+				<span class="hk-settings-key">{t()('Christmas scene')}</span>
+				<span class="hk-help block">{t()('Habbo-style pixel art in the bottom corner of the window, under the snow: presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowball fight, an avatar building a snowman, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh (a phone shows the snowball fight and the snowman builder, and the ice rink if there is room). It shows once a visitor has answered the cookie banner, so it never covers it.')}</span>
 			</label>
 			<label class="hk-check-row"><input id="season-presents" type="checkbox" name="presents" value="1" checked={data.seasons.presents} class="hk-check" />{t()('On')}</label>
 		</div>

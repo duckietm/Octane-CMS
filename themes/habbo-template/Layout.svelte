@@ -11,7 +11,7 @@
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	/**
 	 * habbo-template's frame: a sticky top bar (logo, tagline, join or enter-hotel button), on the guest front page
@@ -19,6 +19,12 @@
 	 * page; the footer. Pages from Atom-Theme render inside `.hb-content` on a light background.
 	 */
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	/**
+	 * The page's own <svelte:head> title wins; this one is only a fallback. Read once: Svelte writes document.title
+	 * again whenever a title's value is re-read, and the layout's data is re-read after every form action, so a
+	 * reactive fallback here replaced the page's title with the bare hotel name (a voucher redeemed, a purchase).
+	 */
+	const fallbackTitle = untrack(() => data.site.hotelName);
 
 	// This theme has no dark look: drop the dark class a dark housekeeping leaves on <html> (housekeeping puts it back).
 	$effect(() => {
@@ -86,7 +92,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.site.hotelName}</title>
+	<title>{fallbackTitle}</title>
 </svelte:head>
 
 <!-- Colours from the housekeeping's Theme settings (each falls back to theme.css when not set). -->

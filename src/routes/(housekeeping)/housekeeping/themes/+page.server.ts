@@ -22,10 +22,10 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
-	/** Seasons: X-Mas and its parts (snow, Christmas lights, Santa hat, presents), for the whole website and every theme. */
+	/** Seasons: X-Mas and its parts (snow, Christmas lights, presents), for the whole website and every theme. */
 	seasons: async (event) => {
 		const form = await event.request.formData();
-		const changed = await saveSeasons({ xmas: form.has('xmas'), snow: form.has('snow'), lights: form.has('lights'), hat: form.has('hat'), presents: form.has('presents') });
+		const changed = await saveSeasons({ xmas: form.has('xmas'), snow: form.has('snow'), lights: form.has('lights'), presents: form.has('presents') });
 		for (const change of changed) await audit(event, 'theme_setting.update', change.key, { from: change.from, to: change.to });
 		return { seasonsSaved: translate(event.locals.locale, changed.length ? ':count settings saved.' : 'Nothing changed.', { count: changed.length }) };
 	},

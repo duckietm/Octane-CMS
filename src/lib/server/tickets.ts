@@ -14,6 +14,15 @@ export interface Viewer {
 
 export const canManage = (viewer: Viewer) => hasPermission(viewer.rank, 'manage_website_tickets');
 
+/**
+ * Whether a reply is marked as staff. A reply stores whether its writer managed tickets when they wrote it (a staff
+ * member answering a ticket of their own is staff; a player promoted later does not turn their old replies into
+ * staff ones). Replies from before that was stored (NULL): staff when someone other than the ticket's author wrote
+ * them, as only staff can answer someone else's ticket.
+ */
+export const isStaffReply = (stored: number | null, replyUserId: number, ticketUserId: number | null): boolean =>
+	stored === null ? replyUserId !== ticketUserId : stored === 1;
+
 export const categories = async () =>
 	(await db().selectFrom('website_help_center_categories').selectAll().orderBy('position').execute()).map((row) => ({
 		id: row.id,
@@ -70,7 +79,7 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 		db()
 			.selectFrom('website_help_center_ticket_replies as r')
 			.leftJoin('users as u', 'u.id', 'r.user_id')
-			.select(['r.id', 'r.user_id', 'r.content', 'r.created_at', 'u.username', 'u.look', 'u.rank'])
+			.select(['r.id', 'r.user_id', 'r.content', 'r.created_at', 'r.staff', 'u.username', 'u.look'])
 			.where('r.ticket_id', '=', id)
 			.orderBy('r.id')
 			.limit(MAX_REPLIES)
@@ -95,7 +104,7 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 			content: reply.content,
 			createdAt: reply.created_at?.toISOString() ?? null,
 			author: { username: reply.username, look: reply.look },
-			staff: reply.user_id !== ticket.user_id,
+			staff: isStaffReply(reply.staff, reply.user_id, ticket.user_id),
 			canDelete: reply.user_id === viewer.id || deleteReplies
 		}))
 	};
@@ -153,9 +162,10 @@ export const deleteTicket = async (id: number) => {
 	await db().deleteFrom('website_help_center_tickets').where('id', '=', id).execute();
 };
 
-export const addReply = async (ticketId: number, userId: number, content: string) => {
+export const addReply = async (ticketId: number, writer: Viewer, content: string) => {
 	const stamp = new Date();
-	await db().insertInto('website_help_center_ticket_replies').values({ ticket_id: ticketId, user_id: userId, content, created_at: stamp, updated_at: stamp }).execute();
+	const staff = (await canManage(writer)) ? 1 : 0;
+	await db().insertInto('website_help_center_ticket_replies').values({ ticket_id: ticketId, user_id: writer.id, content, staff, created_at: stamp, updated_at: stamp }).execute();
 	await db().updateTable('website_help_center_tickets').set({ updated_at: stamp }).where('id', '=', ticketId).execute();
 };
 

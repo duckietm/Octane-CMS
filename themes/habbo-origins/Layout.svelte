@@ -7,7 +7,7 @@
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	/**
 	 * habbo-origins: every page in one classic hotel frame. On top the logo and the login (or the player's buttons);
@@ -15,6 +15,12 @@
 	 * middle the tabs and the page; on the right a banner. Pictures and colours: housekeeping, Theme settings.
 	 */
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+	/**
+	 * The page's own <svelte:head> title wins; this one is only a fallback. Read once: Svelte writes document.title
+	 * again whenever a title's value is re-read, and the layout's data is re-read after every form action, so a
+	 * reactive fallback here replaced the page's title with the bare hotel name (a voucher redeemed, a purchase).
+	 */
+	const fallbackTitle = untrack(() => data.site.hotelName);
 
 	// This theme has no dark look: drop the dark class a dark housekeeping leaves on <html> (housekeeping puts it back).
 	$effect(() => {
@@ -139,7 +145,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.site.hotelName}</title>
+	<title>{fallbackTitle}</title>
 </svelte:head>
 
 <div class={['ho', design?.background && 'ho-has-design-bg']} style:--ho-design-bg={design?.background ? `url("${design.background}")` : undefined} style:--ho-page={design?.surfaceDeep ?? look.background_colour} style:--ho-orange={design?.secondary ?? look.container_colour} style:--ho-accent={design?.accent ?? look.accent_colour} data-design={design?.slug}>
