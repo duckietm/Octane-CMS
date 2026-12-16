@@ -7,8 +7,12 @@
 	 * over the page that clicks go through. A visitor can stop it with the button in the corner (kept in this browser),
 	 * and nothing falls for visitors who asked their system for less motion.
 	 */
+	/** Whether the visitor answered the cookie banner: until then the button waits, so it never covers the banner's. */
+	let { consented }: { consented: boolean } = $props();
 	const t = useTranslator();
 	const STORE = 'octane-snow';
+	let answered = $state(false);
+	const waiting = $derived(!consented && !answered);
 
 	let canvas = $state<HTMLCanvasElement>();
 	/** Starts false: the server cannot know the visitor's choice, so the snow starts once the page runs. */
@@ -54,13 +58,17 @@
 	};
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const answer = () => (answered = true);
+		window.addEventListener('octane:consent', answer);
+		const forget = () => window.removeEventListener('octane:consent', answer);
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return forget;
 		try {
 			stopped = localStorage.getItem(STORE) === 'off';
 		} catch {
 			stopped = false;
 		}
 		ready = true;
+		return forget;
 	});
 
 	$effect(() => {
@@ -122,9 +130,9 @@
 
 {#if ready}
 	{#if !stopped}<canvas bind:this={canvas} class="octane-snow" aria-hidden="true"></canvas>{/if}
-	<button type="button" class="octane-snow-toggle" onclick={toggle} aria-pressed={!stopped} title={stopped ? t()('Let it snow') : t()('Stop the snow')}>
+	{#if !waiting}<button type="button" class="octane-snow-toggle" onclick={toggle} aria-pressed={!stopped} title={stopped ? t()('Let it snow') : t()('Stop the snow')}>
 		<span aria-hidden="true">❄</span><span class="octane-snow-label">{stopped ? t()('Let it snow') : t()('Stop the snow')}</span>
-	</button>
+	</button>{/if}
 {/if}
 
 <style>
@@ -134,15 +142,16 @@
 		width: 100vw;
 		height: 100vh;
 		pointer-events: none;
-		z-index: 60;
+		/* Over anything a theme puts on top (a full-screen login, a menu): it lets every click through. */
+		z-index: 2147483000;
 	}
 
-	/* Its own look, so it reads the same in every theme. Under the cookie banner (z-index 70). */
+	/* Its own look, so it reads the same in every theme; over what a theme puts on top, once the cookie banner is answered. */
 	.octane-snow-toggle {
 		position: fixed;
 		left: 12px;
 		bottom: 12px;
-		z-index: 65;
+		z-index: 2147483001;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;

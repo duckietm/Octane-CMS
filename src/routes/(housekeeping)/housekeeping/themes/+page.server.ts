@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
-import { saveXmas, seasons } from '#lib/server/seasons.ts';
+import { saveSeasons, seasonSwitches } from '#lib/server/seasons.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { saveThemeValues, storedThemeValues, themeManifests, validThemeValue } from '#lib/server/themeSettings.ts';
 import { storeImage, UploadError } from '#lib/server/uploads.ts';
@@ -16,18 +16,18 @@ export const load: PageServerLoad = async ({ url }) => {
 		themes: themes.map((theme) => ({ name: theme.name, description: theme.description, count: theme.settings.length })),
 		active: themeName,
 		/** Seasons every theme wears, whichever is in use (not a theme's own setting). */
-		seasons: await seasons(),
+		seasons: await seasonSwitches(),
 		theme: selected ? { ...selected, values: await storedThemeValues(selected.name) } : null
 	};
 };
 
 export const actions: Actions = {
-	/** Seasons: X-Mas on or off, for the whole website and every theme. */
+	/** Seasons: X-Mas and its parts (snow, Christmas lights), for the whole website and every theme. */
 	seasons: async (event) => {
 		const form = await event.request.formData();
-		const change = await saveXmas(form.has('xmas'));
-		if (change) await audit(event, 'theme_setting.update', change.key, { from: change.from, to: change.to });
-		return { seasonsSaved: translate(event.locals.locale, change ? (change.to === '1' ? 'X-Mas is on: it snows on the website.' : 'X-Mas is off.') : 'Nothing changed.') };
+		const changed = await saveSeasons({ xmas: form.has('xmas'), snow: form.has('snow'), lights: form.has('lights') });
+		for (const change of changed) await audit(event, 'theme_setting.update', change.key, { from: change.from, to: change.to });
+		return { seasonsSaved: translate(event.locals.locale, changed.length ? ':count settings saved.' : 'Nothing changed.', { count: changed.length }) };
 	},
 	save: async (event) => {
 		const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);

@@ -62,7 +62,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		themeSettings: Object.fromEntries([BASE_THEME, themeName].filter((name) => name in themeSettings).map((name) => [name, themeSettings[name]])),
 		/** The site design this visitor sees now (housekeeping: Themes → Designs), or null: seasons and events for themes that wear them. */
 		design,
-		/** Seasons every theme wears (housekeeping: Theme settings → Seasons): X-Mas lets it snow. */
+		/** Seasons every theme wears (housekeeping: Theme settings → Seasons): X-Mas snow and Christmas lights. */
 		seasons: season,
 		/** The live design the player is asked about (accept or decline), or null. */
 		designOffer: offer

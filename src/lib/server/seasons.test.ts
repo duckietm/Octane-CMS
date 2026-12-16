@@ -23,7 +23,7 @@ vi.mock('./database', () => ({
 	})
 }));
 
-const { saveXmas, seasons, XMAS_KEY } = await import('./seasons');
+const { saveSeasons, seasonSwitches, seasons, SEASON_KEYS } = await import('./seasons');
 
 describe('seasons', () => {
 	beforeEach(() => {
@@ -31,21 +31,35 @@ describe('seasons', () => {
 		written.length = 0;
 	});
 
-	it('is off until switched on, and reads the ways AtomCMS stores a flag', async () => {
-		expect(await seasons()).toEqual({ xmas: false });
+	it('is off until X-Mas is switched on; then snow and lights both show unless switched off', async () => {
+		expect(await seasons()).toEqual({ snow: false, lights: false });
+		stored = new Map([[SEASON_KEYS.xmas, '1']]);
+		expect(await seasons()).toEqual({ snow: true, lights: true });
+		stored.set(SEASON_KEYS.lights, '0');
+		expect(await seasons()).toEqual({ snow: true, lights: false });
+		// Off wins over its parts.
+		stored = new Map([
+			[SEASON_KEYS.xmas, '0'],
+			[SEASON_KEYS.snow, '1']
+		]);
+		expect(await seasons()).toEqual({ snow: false, lights: false });
+	});
+
+	it('reads the ways AtomCMS stores a flag', async () => {
 		for (const on of ['1', 'true', 'on']) {
-			stored = new Map([[XMAS_KEY, on]]);
-			expect((await seasons()).xmas, on).toBe(true);
+			stored = new Map([[SEASON_KEYS.xmas, on]]);
+			expect((await seasons()).snow, on).toBe(true);
 		}
 	});
 
-	it('writes only a change, and says what it was', async () => {
-		expect(await saveXmas(true)).toEqual({ key: XMAS_KEY, from: '', to: '1' });
-		expect(await saveXmas(true)).toBeNull();
-		expect(await saveXmas(false)).toEqual({ key: XMAS_KEY, from: '1', to: '0' });
+	it('writes only what changed, and says what it was', async () => {
+		expect(await saveSeasons({ xmas: true, snow: true, lights: true })).toEqual([{ key: SEASON_KEYS.xmas, from: '', to: '1' }]);
+		expect(await saveSeasons({ xmas: true, snow: true, lights: true })).toEqual([]);
+		expect(await saveSeasons({ xmas: true, snow: true, lights: false })).toEqual([{ key: SEASON_KEYS.lights, from: '', to: '0' }]);
+		expect(await seasonSwitches()).toEqual({ xmas: true, snow: true, lights: false });
 		expect(written).toEqual([
-			{ key: XMAS_KEY, value: '1' },
-			{ key: XMAS_KEY, value: '0' }
+			{ key: SEASON_KEYS.xmas, value: '1' },
+			{ key: SEASON_KEYS.lights, value: '0' }
 		]);
 	});
 });

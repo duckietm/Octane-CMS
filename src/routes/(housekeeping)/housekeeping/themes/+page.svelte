@@ -40,9 +40,23 @@
 		<div class="hk-settings-row">
 			<label for="season-xmas">
 				<span class="hk-settings-key">{t()('X-Mas')}</span>
-				<span class="hk-help block">{t()('Snow falls on the pages of the website (not in the game or the housekeeping). Visitors can stop it with the snowflake button in the corner; it does not fall for those who asked their device for less motion.')}</span>
+				<span class="hk-help block">{t()('Christmas on the website (not in the game or the housekeeping), with the parts below that are on.')}</span>
 			</label>
 			<label class="hk-check-row"><input id="season-xmas" type="checkbox" name="xmas" value="1" checked={data.seasons.xmas} class="hk-check" />{t()('On')}</label>
+		</div>
+		<div class="hk-settings-row">
+			<label for="season-snow">
+				<span class="hk-settings-key">{t()('Snow')}</span>
+				<span class="hk-help block">{t()('Snow falls over the pages. Visitors can stop it with the snowflake button in the corner; it does not fall for those who asked their device for less motion.')}</span>
+			</label>
+			<label class="hk-check-row"><input id="season-snow" type="checkbox" name="snow" value="1" checked={data.seasons.snow} class="hk-check" />{t()('On')}</label>
+		</div>
+		<div class="hk-settings-row">
+			<label for="season-lights">
+				<span class="hk-settings-key">{t()('Christmas lights')}</span>
+				<span class="hk-help block">{t()('A string of twinkling lights along the top of every page, over the header of any theme. They glow without twinkling for those who asked their device for less motion.')}</span>
+			</label>
+			<label class="hk-check-row"><input id="season-lights" type="checkbox" name="lights" value="1" checked={data.seasons.lights} class="hk-check" />{t()('On')}</label>
 		</div>
 		{#snippet footer()}<button class="hk-btn hk-btn-primary">{t()('Save seasons')}</button>{/snippet}
 	</Panel>
