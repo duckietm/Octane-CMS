@@ -1,6 +1,7 @@
 import { db } from '../database';
 import { forgetRoleGrants, hasPermission } from '../permissions';
 import { isTopRank, StaffActionError } from './users';
+import { storedUserName } from '../userNames';
 
 /**
  * Website roles: a named set of website permissions given to players apart from their rank ("News writer" opens
@@ -184,5 +185,6 @@ export const changeMember = async (actor: Actor, roleId: number, target: { id: n
 	forgetRoleGrants(target.id);
 };
 
-export const playerByName = (username: string) => db().selectFrom('users').select(['id', 'rank']).where('username', '=', username.trim()).executeTakeFirst();
+export const playerByName = async (username: string) =>
+	db().selectFrom('users').select(['id', 'rank']).where('username', '=', await storedUserName(username.trim())).executeTakeFirst();
 export const playerById = (id: number) => db().selectFrom('users').select(['id', 'rank']).where('id', '=', id).executeTakeFirst();
