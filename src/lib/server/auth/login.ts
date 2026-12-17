@@ -7,6 +7,7 @@ import { sign, unsign } from '../signed';
 import { checkPassword, hashPassword } from './password';
 import { startSession } from './session';
 import { playerHome } from '../themeSettings';
+import { storedUserName } from '../userNames';
 
 export const TWO_FACTOR_COOKIE = 'octane_cms_two_factor';
 /** How long a password-checked login may wait for its two-factor code. */
@@ -123,7 +124,7 @@ export const login = async (event: RequestEvent, username: string, password: str
 	const found = await db()
 		.selectFrom('users')
 		.select(['id', 'username', 'password', 'two_factor_secret', 'two_factor_confirmed_at', 'ip_current', 'ip_register'])
-		.where('username', '=', username)
+		.where('username', '=', await storedUserName(username))
 		.executeTakeFirst();
 	// The database compares names loosely (accents, some special characters): "àdmin" finds "admin". Only the name as
 	// it is written counts, so the limits above (kept per typed name) cannot be dodged with look-alike spellings.

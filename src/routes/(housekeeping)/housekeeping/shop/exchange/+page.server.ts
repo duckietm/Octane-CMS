@@ -5,11 +5,12 @@ import { audit } from '#lib/server/housekeeping/audit.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { storedUserName } from '#lib/server/userNames.ts';
 
 /** Shop → Exchange: the market's rules, the last day on it, its rate over 30 days, and the latest trades (?player= for one player's). */
 export const load: PageServerLoad = async ({ url }) => {
 	const player = (url.searchParams.get('player') ?? '').trim().slice(0, 50);
-	const found = player ? await db().selectFrom('users').select(['id', 'username']).where('username', '=', player).executeTakeFirst() : undefined;
+	const found = player ? await db().selectFrom('users').select(['id', 'username']).where('username', '=', await storedUserName(player)).executeTakeFirst() : undefined;
 	return {
 		player,
 		playerFound: player === '' || !!found,

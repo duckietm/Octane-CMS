@@ -5,6 +5,7 @@ import { dispatchCommand, rconReachable } from './rcon';
 import { setting } from './settings';
 import { loginUnderway } from './client';
 import { mailChanged } from './auth/mailVerification';
+import { nameTaken } from './userNames';
 
 /**
  * Account settings as AtomCMS' UpdateAccountSettings: mail, motto and (when the emulator granted a rename)
@@ -84,7 +85,7 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 
 		if (input.username.length < 3 || input.username.length > LIMITS.username || !pattern.test(input.username)) errors.username = 'The username field format is invalid.';
 		else if (await containsFilteredWord(input.username)) errors.username = filtered;
-		else if (await db().selectFrom('users').select('id').where('username', '=', input.username).where('id', '!=', userId).executeTakeFirst()) errors.username = 'The username has already been taken.';
+		else if (await db().selectFrom('users').select('id').where(nameTaken(input.username)).where('id', '!=', userId).executeTakeFirst()) errors.username = 'The username has already been taken.';
 	}
 
 	if (Object.keys(errors).length > 0) return errors;

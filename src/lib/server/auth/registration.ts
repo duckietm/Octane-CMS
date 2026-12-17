@@ -52,6 +52,7 @@ export const phpRegex = (value: string | undefined, fallback = /^[a-zA-Z0-9_.-]+
 
 export { passwordProblems } from '../../passwordStrength';
 import { passwordProblems } from '../../passwordStrength';
+import { nameTaken } from '../userNames';
 
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -118,7 +119,7 @@ export const usernameProblem = async (username: string): Promise<string | null> 
 	const format = usernameFormatError(username, phpRegex(await setting('username_regex')));
 	if (format) return format;
 	if (await containsFilteredWord(username)) return 'You entered something that is not allowed on :hotel';
-	const taken = await db().selectFrom('users').select('id').where('username', '=', username).executeTakeFirst();
+	const taken = await db().selectFrom('users').select('id').where(nameTaken(username)).executeTakeFirst();
 	return taken ? 'The username has already been taken.' : null;
 };
 
@@ -174,7 +175,7 @@ export const checkRegistration = async (input: RegistrationInput, ip: string): P
 	if ((await accountsAtAddress(executor, ip)) >= (Number(values.get('max_accounts_per_ip')) || 99)) {
 		throw new RegistrationError({ registration: 'You have reached the max amount of allowed account' });
 	}
-	if (await executor.selectFrom('users').select('id').where('username', '=', input.username).executeTakeFirst()) {
+	if (await executor.selectFrom('users').select('id').where(nameTaken(input.username)).executeTakeFirst()) {
 		throw new RegistrationError({ username: 'The username has already been taken.' });
 	}
 	if (values.get('requires_beta_code') === '1') {
@@ -210,7 +211,7 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 				throw new RegistrationError({ registration: 'You have reached the max amount of allowed account' });
 			}
 
-			if (await connection.selectFrom('users').select('id').where('username', '=', input.username).executeTakeFirst()) {
+			if (await connection.selectFrom('users').select('id').where(nameTaken(input.username)).executeTakeFirst()) {
 				throw new RegistrationError({ username: 'The username has already been taken.' });
 			}
 

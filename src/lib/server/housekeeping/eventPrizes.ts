@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import { db } from '../database';
 import { BADGE_CODE, giveBadge } from './hotelBadges';
 import { changeCurrency, hotelCurrencies, MAX_CHANGE, WalletError } from './wallet';
+import { storedUserName } from '../userNames';
 
 /**
  * Housekeeping → Event prizes: what each finishing position of an event wins, and handing it to the winners.
@@ -137,7 +138,7 @@ export const deliver = async (userId: number, parts: PrizePart[]): Promise<{ mis
 export type AwardResult = { result: 'done'; missed: PrizePart[]; reasons: string[] } | { result: 'noPrize' | 'positionTaken' | 'alreadyWon' | 'noPlayer' };
 
 export const awardWinner = async (eventId: number, position: number, username: string, staffId: number): Promise<AwardResult> => {
-	const player = await db().selectFrom('users').select('id').where('username', '=', username).executeTakeFirst();
+	const player = await db().selectFrom('users').select('id').where('username', '=', await storedUserName(username)).executeTakeFirst();
 	if (!player) return { result: 'noPlayer' };
 	const data = await eventPrizes(eventId);
 	const parts = data?.prizes.find((p) => p.position === position)?.parts;

@@ -9,6 +9,7 @@ import { hit, hitsOf, ipBucket } from '#lib/server/ratelimit.ts';
 import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { playerHome } from '#lib/server/themeSettings.ts';
+import { storedUserName } from '#lib/server/userNames.ts';
 
 export const load: PageServerLoad = async () => {
 	const tasks = await db()
@@ -65,7 +66,7 @@ export const actions: Actions = {
 		if (!result.ok) return fail(result.status, { action: 'login', loginError: result.message, username });
 
 		if (code) {
-			const account = await db().selectFrom('users').select('id').where('username', '=', username).executeTakeFirst();
+			const account = await db().selectFrom('users').select('id').where('username', '=', await storedUserName(username)).executeTakeFirst();
 			if (!account || !(await claimBetaCode(account.id, code))) {
 				wrongCode(address);
 				// Logged in all the same: the page now offers the code field again.
