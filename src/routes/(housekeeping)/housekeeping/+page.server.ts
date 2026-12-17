@@ -14,7 +14,7 @@ const safe = (work: Promise<number>) => work.catch(() => 0);
 export const load: PageServerLoad = async ({ locals }) => {
 	const sections = await allowedSections(locals.user);
 	const may = (section: string) => sections.includes(section as never);
-	const manageTickets = locals.user ? await hasPermission(locals.user.rank, 'manage_website_tickets') : false;
+	const manageTickets = locals.user ? await hasPermission(locals.user, 'manage_website_tickets') : false;
 
 	const [players, online, articles, newPlayers, tickets, applications, badges, payments, paypal, recent, reports] = await Promise.all([
 		count(db().selectFrom('users').select((eb) => eb.fn.countAll<number>().as('count')).executeTakeFirst()),

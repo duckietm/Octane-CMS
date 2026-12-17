@@ -12,6 +12,7 @@ import { liveAction, MUTE_MAX_MINUTES, sharedAccounts, type LiveAction, type Liv
 import { rconReachable } from '#lib/server/rcon.ts';
 import { activityTab, readTab, TABS, type Tab } from '#lib/server/housekeeping/playerActivity.ts';
 import { endOtherSessions } from '#lib/server/auth/session.ts';
+import { changeMember, listRoles, playerById, rolesOf } from '#lib/server/housekeeping/roles.ts';
 import { activeTimedRank, endTimedRank, RANK_DAYS, setRank } from '#lib/server/housekeeping/rankChanges.ts';
 import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -27,7 +28,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const tabs: Tab[] = [];
 	for (const tab of TABS) if (await canUse(locals.user, TAB_SECTION[tab])) tabs.push(tab);
 	const requested = readTab(url.searchParams.get('tab'));
-	const tab = requested && tabs.includes(requested) ? requested : null;
+	// Without ?tab= the first tab opens, so the page never ends on an empty panel.
+	const tab = requested && tabs.includes(requested) ? requested : (tabs[0] ?? null);
 
 	return {
 		player: { ...user, two_factor_confirmed_at: undefined },
@@ -38,11 +40,15 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		canBan: await canUse(locals.user, 'bans'),
 		canShop: await canUse(locals.user, 'shop'),
 		canBadges: await canUse(locals.user, 'badges'),
+		// Website roles: who may open Housekeeping → Website roles sees them here and gives or takes them.
+		roles: (await canUse(locals.user, 'roles')) ? { has: await rolesOf(user.id), all: (await listRoles()).map((role) => ({ id: role.id, name: role.name })) } : null,
 		badges: (await canUse(locals.user, 'badges')) ? await badgesOf(user.id) : [],
-		wallet: (await canChangeCurrencies(locals.user!.rank)) ? await walletOf(user.id) : null,
+		wallet: (await canChangeCurrencies(locals.user!)) ? await walletOf(user.id) : null,
 		maxChange: MAX_CHANGE,
 		balance: money(await shopBalance(user.id), locals.locale),
 		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank,
+		// Shop balance and hotel currencies: one's own only for the owner (as the actions check).
+		mayMoney: user.id === locals.user!.id ? await isTopRank(locals.user!.rank) : user.rank < locals.user!.rank,
 		shared: await sharedAccounts(user),
 		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
 		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
@@ -89,7 +95,7 @@ const live = (kind: LiveAction['kind']) => async (event: RequestEvent) => {
 	return { action: 'live', success: t(LIVE_DONE[kind]) };
 };
 
-const canChangeCurrencies = (rank: number) => hasPermission(rank, 'housekeeping_currencies');
+const canChangeCurrencies = (user: { id: number; rank: number }) => hasPermission(user, 'housekeeping_currencies');
 
 /**
  * Gifts (badges, currency, shop balance): only to players below one's own rank. Giving to oneself is for the
@@ -105,6 +111,21 @@ const id = (event: RequestEvent) => Number(event.params.id) || 0;
 const failed = (event: RequestEvent, action: string, problem: unknown) => {
 	if (problem instanceof StaffActionError) return fail(422, { action, error: translate(event.locals.locale, problem.message) });
 	throw problem;
+};
+
+/** Giving or taking a website role, by the roles' rules (housekeeping/roles.ts). */
+const roleChange = async (event: RequestEvent, add: boolean) => {
+	if (!(await canUse(event.locals.user, 'roles'))) error(403);
+	const role = Number((await event.request.formData()).get('role_id')) || 0;
+
+	try {
+		await changeMember(actor(event), role, await playerById(id(event)), add);
+		await audit(event, add ? 'role.member.add' : 'role.member.remove', role, { user: id(event) });
+	} catch (problem) {
+		return failed(event, 'roles', problem);
+	}
+
+	return { action: 'roles', success: translate(event.locals.locale, add ? 'The role has been given.' : 'The role has been taken away.') };
 };
 
 /** Giving or taking a badge: badge rights, and (as every change here) only for players below one's own rank. */
@@ -140,7 +161,7 @@ export const actions: Actions = {
 	currency: async (event) => {
 		const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);
 
-		if (!(await canChangeCurrencies(event.locals.user!.rank))) error(403);
+		if (!(await canChangeCurrencies(event.locals.user!))) error(403);
 
 		const target = await userForEdit(id(event));
 		if (!target) error(404, 'Player not found');
@@ -211,6 +232,8 @@ export const actions: Actions = {
 
 		return { action: 'rank', success: translate(event.locals.locale, days ? 'The rank has been given for :days days.' : 'The rank has been saved.', { days: days ?? 0 }) };
 	},
+	roleAdd: (event) => roleChange(event, true),
+	roleRemove: (event) => roleChange(event, false),
 	endTimedRank: async (event) => {
 		try {
 			const change = await endTimedRank(actor(event), id(event));

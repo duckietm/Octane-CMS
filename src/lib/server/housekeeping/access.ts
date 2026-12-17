@@ -3,7 +3,8 @@ import { hasPermission } from '../permissions';
 
 /**
  * The housekeeping's sections and the website permission each needs (on top of housekeeping_access, which opens the
- * housekeeping at all). Ranks come from website_permissions, so the hotel decides who may do what.
+ * housekeeping at all). Ranks come from website_permissions, so the hotel decides who may do what; a website role
+ * (housekeeping/roles.ts) can open a section to a player apart from their rank.
  */
 export const SECTIONS = {
 	dashboard: null,
@@ -43,20 +44,21 @@ export const SECTIONS = {
 	navigator: 'housekeeping_navigator',
 	prizes: 'housekeeping_event_prizes',
 	groups: 'housekeeping_groups',
-	system: 'housekeeping_system'
+	system: 'housekeeping_system',
+	roles: 'housekeeping_roles'
 } as const;
 
 export type Section = keyof typeof SECTIONS;
 
 export const canEnterHousekeeping = async (user: SessionUser | null): Promise<boolean> =>
-	user !== null && (await hasPermission(user.rank, 'housekeeping_access'));
+	user !== null && (await hasPermission(user, 'housekeeping_access'));
 
 export const canUse = async (user: SessionUser | null, section: Section): Promise<boolean> => {
 	if (!(await canEnterHousekeeping(user))) return false;
 
 	const permission = SECTIONS[section];
 
-	return permission === null || (await hasPermission(user!.rank, permission));
+	return permission === null || (await hasPermission(user!, permission));
 };
 
 export const allowedSections = async (user: SessionUser | null): Promise<Section[]> => {

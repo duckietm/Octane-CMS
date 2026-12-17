@@ -1173,6 +1173,21 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			await addColumn(db, 'website_help_center_ticket_replies', 'staff', 'TINYINT(1) NULL');
 		}
+	},
+	{
+		id: 72,
+		name: 'website roles',
+		// Website roles (housekeeping/roles.ts): named sets of website permissions given to players apart from their
+		// rank. housekeeping_roles opens Housekeeping → Website roles, from the owner's rank like the permissions grid.
+		up: async (db) => {
+			await create(db, 'octane_cms_roles', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50) NOT NULL, description VARCHAR(255) NULL,
+				color VARCHAR(7) NULL, created_at DATETIME(3) NOT NULL, UNIQUE KEY octane_cms_roles_name (name)`);
+			await create(db, 'octane_cms_role_permissions', `role_id INT UNSIGNED NOT NULL, permission VARCHAR(100) NOT NULL, PRIMARY KEY (role_id, permission)`);
+			await create(db, 'octane_cms_user_roles', `user_id INT UNSIGNED NOT NULL, role_id INT UNSIGNED NOT NULL, granted_by INT UNSIGNED NULL,
+				created_at DATETIME(3) NOT NULL, PRIMARY KEY (user_id, role_id), KEY octane_cms_user_roles_role (role_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('housekeeping_roles', '7', 'Lowest rank that makes website roles and gives them to players', NOW(), NOW())`.execute(db);
+		}
 	}
 ];
 

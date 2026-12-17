@@ -12,7 +12,7 @@ export interface Viewer {
 	rank: number;
 }
 
-export const canManage = (viewer: Viewer) => hasPermission(viewer.rank, 'manage_website_tickets');
+export const canManage = (viewer: Viewer) => hasPermission(viewer, 'manage_website_tickets');
 
 /**
  * Whether a reply is marked as staff. A reply stores whether its writer managed tickets when they wrote it (a staff
@@ -84,8 +84,8 @@ export const ticketFor = async (viewer: Viewer, id: number) => {
 			.orderBy('r.id')
 			.limit(MAX_REPLIES)
 			.execute(),
-		hasPermission(viewer.rank, 'delete_website_tickets'),
-		hasPermission(viewer.rank, 'delete_website_ticket_replies')
+		hasPermission(viewer, 'delete_website_tickets'),
+		hasPermission(viewer, 'delete_website_ticket_replies')
 	]);
 
 	return {

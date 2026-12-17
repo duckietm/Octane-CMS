@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from '../database';
+import { setRank } from './rankChanges.ts';
 
 export const STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -16,6 +17,8 @@ export const applicationList = async (status: Status | 'all') => {
 
 	return (await query.orderBy('a.id', 'desc').limit(200).execute()).map((row) => ({
 		id: row.id,
+		userId: row.user_id,
+		rankId: row.team_id === null ? row.rank_id : null,
 		username: row.username,
 		userRank: row.rank,
 		kind: row.team_id !== null ? ('team' as const) : ('rank' as const),
@@ -64,4 +67,37 @@ export const reviewApplication = async (reviewerId: number, id: number, decision
 		.execute();
 
 	return row;
+};
+
+/**
+ * Whether the reviewer may approve a rank application and give the rank in one step: the same rules as the rank form
+ * on the player's page (a player below one's own rank, a rank above theirs and below one's own; the owner may also
+ * make co-owners). The server checks again when it acts.
+ */
+export const mayPromote = (input: { actorId: number; actorRank: number; actorTop: boolean; userId: number; userRank: number | null; rankId: number | null }) =>
+	input.rankId !== null &&
+	input.userRank !== null &&
+	input.userId !== input.actorId &&
+	input.userRank < input.actorRank &&
+	input.rankId > input.userRank &&
+	(input.rankId < input.actorRank || (input.rankId === input.actorRank && input.actorTop));
+
+/** Gives the rank a player applied for (through the rank rules, kept in the rank history) and approves the application. */
+export const promoteFromApplication = async (actor: { id: number; rank: number }, id: number) => {
+	const row = await db().selectFrom('website_staff_applications').select(['id', 'user_id', 'rank_id', 'team_id', 'status']).where('id', '=', id).executeTakeFirst();
+
+	if (!row) throw new ApplicationReviewError('This application does not exist.');
+	if (row.team_id !== null || row.rank_id === null) throw new ApplicationReviewError('Only a rank application can give a rank.');
+	if (row.status === 'rejected') throw new ApplicationReviewError('This application has been rejected.');
+
+	const player = await db().selectFrom('users').select(['rank']).where('id', '=', row.user_id).executeTakeFirst();
+
+	if (!player) throw new ApplicationReviewError('The player no longer exists.');
+	// An application only ever raises a rank; lowering one is a decision for the player's page.
+	if (player.rank >= row.rank_id) throw new ApplicationReviewError('The player already has this rank or a higher one.');
+
+	const change = await setRank(actor, row.user_id, { rank: row.rank_id, days: null, reason: `Staff application #${row.id}` });
+	if (row.status !== 'approved') await reviewApplication(actor.id, id, 'approved');
+
+	return { user_id: row.user_id, ...change };
 };

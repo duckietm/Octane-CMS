@@ -29,12 +29,15 @@
 		{#snippet actions()}<span class={['hk-badge', tone[application.status]]}>{t()(application.status)}</span>{/snippet}
 		<p class="whitespace-pre-line">{application.content}</p>
 		{#snippet footer()}
-			{#if application.kind === 'rank' && application.status === 'approved'}<span class="hk-help mr-auto self-center">{t()('Give the rank on the player page.')}</span>{/if}
+			{#if application.kind === 'rank' && application.status === 'approved' && !application.mayPromote && application.userRank !== application.rankId}<span class="hk-help mr-auto self-center">{t()('Give the rank on the player page.')}</span>{/if}
 			{#if application.status !== 'rejected'}
 				<form method="POST" action="?/reject" use:enhance><input type="hidden" name="id" value={application.id} /><button class="hk-btn">{t()('Reject')}</button></form>
 			{/if}
 			{#if application.status !== 'approved'}
-				<form method="POST" action="?/approve" use:enhance><input type="hidden" name="id" value={application.id} /><button class="hk-btn hk-btn-success">{t()('Approve')}</button></form>
+				<form method="POST" action="?/approve" use:enhance><input type="hidden" name="id" value={application.id} /><button class={['hk-btn', !application.mayPromote && 'hk-btn-success']}>{t()(application.mayPromote ? 'Approve only' : 'Approve')}</button></form>
+			{/if}
+			{#if application.mayPromote}
+				<form method="POST" action="?/promote" use:enhance><input type="hidden" name="id" value={application.id} /><button class="hk-btn hk-btn-success">{t()(application.status === 'approved' ? 'Give the rank: :rank' : 'Approve and give the rank: :rank', { rank: application.target ?? '' })}</button></form>
 			{/if}
 		{/snippet}
 	</Panel>

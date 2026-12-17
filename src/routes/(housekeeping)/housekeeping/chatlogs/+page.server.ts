@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	return {
 		filter: { player: filter.player, room: filter.room, text: filter.text, from: url.searchParams.get('from') ?? '', to: url.searchParams.get('to') ?? '' },
 		page,
-		mayReadPrivate: await hasPermission(locals.user?.rank, 'housekeeping_chatlogs_private'),
+		mayReadPrivate: await hasPermission(locals.user, 'housekeeping_chatlogs_private'),
 		...(await roomChat(filter, page))
 	};
 };
@@ -23,7 +23,7 @@ export const actions: Actions = {
 	private: async (event) => {
 		const t = (text: string) => translate(event.locals.locale, text);
 
-		if (!(await hasPermission(event.locals.user?.rank, 'housekeeping_chatlogs_private'))) return fail(403, { error: t('You do not have permission to do this.') });
+		if (!(await hasPermission(event.locals.user, 'housekeeping_chatlogs_private'))) return fail(403, { error: t('You do not have permission to do this.') });
 
 		const form = await event.request.formData();
 		const filter = {

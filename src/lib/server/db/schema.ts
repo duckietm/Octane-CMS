@@ -763,6 +763,26 @@ export interface OctaneCmsTimedRanksTable {
 	ended_how: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
+export interface OctaneCmsRolesTable {
+	id: Generated<number>;
+	name: string;
+	description: string | null;
+	color: string | null;
+	created_at: Date;
+}
+
+export interface OctaneCmsRolePermissionsTable {
+	role_id: number;
+	permission: string;
+}
+
+export interface OctaneCmsUserRolesTable {
+	user_id: number;
+	role_id: number;
+	granted_by: number | null;
+	created_at: Date;
+}
+
 export interface OctaneCmsAuditTable {
 	id: Generated<number>;
 	user_id: number;
@@ -1222,6 +1242,9 @@ export interface Database {
 	octane_cms_audit: OctaneCmsAuditTable;
 	octane_cms_rank_changes: OctaneCmsRankChangesTable;
 	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
+	octane_cms_roles: OctaneCmsRolesTable;
+	octane_cms_role_permissions: OctaneCmsRolePermissionsTable;
+	octane_cms_user_roles: OctaneCmsUserRolesTable;
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;

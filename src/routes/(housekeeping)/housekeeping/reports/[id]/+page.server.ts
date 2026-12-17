@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const id = reportId(params.id);
 	const detail = id ? await reportDetail(id) : null;
 	if (!detail) error(404, 'Not found');
-	const [live, mayReadPrivate, mayBan] = await Promise.all([rconReachable(), hasPermission(locals.user?.rank, 'housekeeping_chatlogs_private'), hasPermission(locals.user?.rank, 'housekeeping_bans')]);
+	const [live, mayReadPrivate, mayBan] = await Promise.all([rconReachable(), hasPermission(locals.user, 'housekeeping_chatlogs_private'), hasPermission(locals.user, 'housekeeping_bans')]);
 	return { ...detail, live, mayReadPrivate, mayBan };
 };
 
@@ -62,7 +62,7 @@ export const actions: Actions = {
 	conversation: async (event) => {
 		const t = (text: string) => translate(event.locals.locale, text);
 		const rank = event.locals.user!.rank;
-		if (!(await hasPermission(rank, 'housekeeping_chatlogs_private'))) return fail(403, { error: t('You do not have permission to do this.') });
+		if (!(await hasPermission(event.locals.user, 'housekeeping_chatlogs_private'))) return fail(403, { error: t('You do not have permission to do this.') });
 		const id = reportId(event.params.id);
 		if (!id) return fail(404, { error: t('Not found') });
 		const result = await readConversation(id, (await isTopRank(rank)) ? null : rank);
