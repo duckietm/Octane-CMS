@@ -114,6 +114,7 @@
 .hk-nav-label { padding: 0 10px 6px; color: var(--hk-nav-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .hk-nav-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding-top: 2px; border: 0; border-radius: 6px; background: none; font-family: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 .hk-nav-toggle:hover { color: var(--hk-nav-text); }
+.hk-nav-count { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--hk-danger); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
 .hk-nav-toggle:focus-visible { outline: 2px solid var(--hk-accent); outline-offset: 2px; }
 .hk-nav-toggle svg { width: 14px; height: 14px; flex-shrink: 0; transform: rotate(90deg); transition: transform 0.15s ease; }
 .hk-nav-toggle[aria-expanded='false'] svg { transform: none; }

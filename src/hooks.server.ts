@@ -5,6 +5,7 @@ import { ensureSchema } from '#lib/server/database.ts';
 import { appKeyBytes } from '#lib/server/laravelCrypt.ts';
 import { accessFor } from '#lib/server/access.ts';
 import { canUse, sectionOf } from '#lib/server/housekeeping/access.ts';
+import { forgetNavCounts } from '#lib/server/housekeeping/navCounts.ts';
 import { LOCALE_COOKIE, locales } from '#lib/server/i18n/messages.ts';
 import { siteLanguages } from '#lib/server/i18n/siteLanguages.ts';
 import { parseSiteLanguages, pickLocale } from '#lib/siteLanguages.ts';
@@ -248,6 +249,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (!section || !(await canUse(event.locals.user, section))) {
 			return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 		}
+
+		// A form sent in the housekeeping may answer what the menu counts (a ticket, an application, a report): count
+		// again for the page that follows.
+		if (event.request.method === 'POST') forgetNavCounts();
 	}
 
 	// Pages show players who hide their online status as offline (kept fresh here, read at most every 15 s).

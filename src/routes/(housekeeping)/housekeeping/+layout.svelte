@@ -120,6 +120,8 @@
 
 	const href = (section: string) => (section === 'dashboard' ? '/housekeeping' : `/housekeeping/${section}`);
 	const active = (section: string) => (section === 'dashboard' ? page.url.pathname === '/housekeeping' : page.url.pathname === href(section) || page.url.pathname.startsWith(`${href(section)}/`));
+	/** What waits for staff per section (only sections they may open, only when something waits). */
+	const counts = $derived<Record<string, number>>(data.counts ?? {});
 	const groups = $derived(GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => data.sections.includes(item.section as never)) })).filter((group) => group.items.length > 0));
 
 	/** Folders of the address with no page of their own: their crumb is text, not a link that leads nowhere. */
@@ -235,13 +237,22 @@
 			<nav class="hk-nav" bind:this={nav}>
 				{#each groups as group, index (group.label)}
 					{@const open = !collapsed.includes(group.label)}
+					{@const waiting = group.items.reduce((sum, item) => sum + (counts[item.section] ?? 0), 0)}
 					<div class="hk-nav-group">
 						<button type="button" class="hk-nav-label hk-nav-toggle" aria-expanded={open} aria-controls={`hk-nav-group-${index}`} onclick={() => toggleGroup(group.label)}>
-							<span>{t()(group.label)}</span><Icon name="chevron" />
+							<span>{t()(group.label)}</span>
+							<span class="ml-auto flex items-center gap-2">
+								{#if !open && waiting > 0}<span class="hk-nav-count" title={t()(':n waiting', { n: waiting })}>{waiting}</span>{/if}
+								<Icon name="chevron" />
+							</span>
 						</button>
 						<div id={`hk-nav-group-${index}`} hidden={!open}>
 							{#each group.items as item (item.section)}
-								<a href={href(item.section)} class="hk-nav-link" aria-current={active(item.section) ? 'page' : undefined}><Icon name={item.icon} />{t()(item.label)}</a>
+								<a href={href(item.section)} class="hk-nav-link" aria-current={active(item.section) ? 'page' : undefined}
+									><Icon name={item.icon} />{t()(item.label)}{#if counts[item.section]}<span class="hk-nav-count" title={t()(':n waiting', { n: counts[item.section] })}
+											><span class="sr-only">: </span>{counts[item.section]}<span class="sr-only"> {t()('waiting')}</span></span
+										>{/if}</a
+								>
 							{/each}
 						</div>
 					</div>
