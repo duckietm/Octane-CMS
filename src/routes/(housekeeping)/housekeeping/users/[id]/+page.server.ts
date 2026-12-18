@@ -18,7 +18,7 @@ import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The housekeeping section an activity tab belongs to: who cannot open that section does not get the tab. */
-const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users', ranks: 'users' };
+const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', sanctions: 'bans', shop: 'shop', sessions: 'users', ranks: 'users' };
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const user = await userForEdit(Number(params.id) || 0);

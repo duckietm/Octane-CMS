@@ -14,7 +14,9 @@
 	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 	const VIA: Record<string, string> = { current: 'Same IP now', registered: 'Same sign-up IP', session: 'Same website IP' };
-	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', shop: 'Shop', sessions: 'Website sign-ins', ranks: 'Rank history' };
+	const SANCTION_LABEL: Record<string, string> = { ban: 'Ban', lift: 'Ban lifted', kick: 'Kick', alert: 'Alert', mute: 'Mute', demotion: 'Demoted' };
+	const SANCTION_TONE: Record<string, string> = { ban: 'hk-badge-red', lift: 'hk-badge-green', kick: 'hk-badge-amber', alert: 'hk-badge-blue', mute: 'hk-badge-amber', demotion: 'hk-badge-red' };
+	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', sanctions: 'Sanctions', shop: 'Shop', sessions: 'Website sign-ins', ranks: 'Rank history' };
 	const KIND: Record<string, string> = { purchase: 'Purchase', 'gift-sent': 'Gift sent', 'gift-received': 'Gift received', voucher: 'Voucher', topup: 'Top-up' };
 	const cents = (n: number | null) => (n === null ? '–' : (n / 100).toLocaleString(data.locale, { minimumFractionDigits: 2 }));
 	const date = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '–');
@@ -345,6 +347,30 @@
 					</table></div>
 				{/if}
 				<p class="hk-muted px-4 pb-4 text-xs">{t()('Rank changes made in the hotel itself are not listed here.')}</p>
+			{:else if data.activity.tab === 'sanctions'}
+				{#if data.activity.sanctions.length === 0}<p class="hk-muted p-4 text-sm">{t()('No sanctions.')}</p>{:else}
+					<div class="hk-table-wrap"><table class="hk-table">
+						<thead><tr><th>{t()('What')}</th><th>{t()('Details')}</th><th>{t()('By')}</th><th>{t()('When')}</th></tr></thead>
+						<tbody>{#each data.activity.sanctions as entry, index (index)}<tr>
+							<td><span class={['hk-badge', SANCTION_TONE[entry.kind]]}>{t()(SANCTION_LABEL[entry.kind])}</span></td>
+							<td class="text-sm">
+								{#if entry.kind === 'ban'}
+									{entry.type} · {entry.reason || '–'}
+									<span class="hk-muted block text-xs">{entry.running ? t()('until') : t()('ended')} {when(entry.until)}</span>
+								{:else if entry.kind === 'alert'}
+									<span class="whitespace-pre-line">{entry.message}</span>
+								{:else if entry.kind === 'mute'}
+									{t()(':n minutes', { n: entry.minutes })}
+								{:else if entry.kind === 'demotion'}
+									{entry.from} → <strong>{entry.to}</strong>{#if entry.reason}<span class="hk-muted block text-xs">{t()(entry.reason)}</span>{/if}
+								{:else}–{/if}
+							</td>
+							<td>{entry.by ?? '–'}</td>
+							<td class="text-xs whitespace-nowrap">{when(entry.at)}</td>
+						</tr>{/each}</tbody>
+					</table></div>
+				{/if}
+				<p class="hk-muted px-4 pb-4 text-xs">{t()('Every ban, from the housekeeping or the game. Kicks, alerts and mutes only when given from the housekeeping.')}</p>
 			{/if}
 		</Panel>
 	</div>

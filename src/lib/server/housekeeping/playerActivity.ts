@@ -3,13 +3,14 @@ import { db } from '../database';
 import { reportsOf } from './reports';
 import { shopHistory } from '../shop';
 import { rankHistoryOf } from './rankHistory';
+import { sanctionsOf } from './sanctions';
 
 /**
  * The activity tabs of a player's housekeeping page: what the account owns and did around the hotel. Only the open
  * tab is read (the page asks for it with ?tab=), so opening a player stays quick; a tab needs the same section the
  * matching housekeeping page does, and a table the hotel lacks empties one tab, not the page.
  */
-export const TABS = ['rooms', 'tickets', 'reports', 'shop', 'sessions', 'ranks'] as const;
+export const TABS = ['rooms', 'tickets', 'reports', 'sanctions', 'shop', 'sessions', 'ranks'] as const;
 export type Tab = (typeof TABS)[number];
 
 export const readTab = (value: string | null): Tab | null => ((TABS as readonly string[]).includes(value ?? '') ? (value as Tab) : null);
@@ -76,5 +77,7 @@ export const activityTab = async (tab: Tab, userId: number) => {
 			return { tab, sessions: await sessionsOf(userId) };
 		case 'ranks':
 			return { tab, ranks: await rankHistoryOf(userId) };
+		case 'sanctions':
+			return { tab, sanctions: await sanctionsOf(userId) };
 	}
 };
