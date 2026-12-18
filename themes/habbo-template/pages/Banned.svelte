@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BanAppeal from '#lib/components/BanAppeal.svelte';
 	import { formatDay } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { BannedData } from '#lib/theme.ts';
@@ -29,6 +30,7 @@
 				<a href={data.site.discord} target="_blank" rel="noopener" class="hb-btn hb-btn-blue">{t()('Join discord')}</a>
 			{/if}
 			<p><a href="/help-center" class="hb-ban-link">{t()('Help center')}</a></p>
+			<BanAppeal {data} fieldClass="hb-input h-auto! py-2" buttonClass="hb-btn hb-btn-green" />
 		</div>
 		<img src="/assets/images/angry_frank.png" alt="" class="hb-ban-frank" />
 	</div>

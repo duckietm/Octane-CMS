@@ -1958,5 +1958,18 @@
     ":in diamonds → :out points": ":in diamanter → :out poäng",
     "Exchange points and diamonds": "Byt poäng och diamanter",
     "Let it snow": "Låt det snöa",
-    "Stop the snow": "Stoppa snön"
+    "Stop the snow": "Stoppa snön",
+    "Appeal this ban": "Överklaga avstängningen",
+    "You appealed this ban on :date. The staff will answer here.": "Du överklagade avstängningen den :date. Personalen svarar här.",
+    "Your appeal was rejected.": "Din överklagan avslogs.",
+    "You can appeal this ban again from :date.": "Du kan överklaga avstängningen igen från :date.",
+    "You cannot appeal this ban again.": "Du kan inte överklaga avstängningen igen.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Din tidigare överklagan avslogs. Du får överklaga en gång till.",
+    "Tell the staff why the ban should be lifted.": "Berätta för personalen varför avstängningen bör hävas.",
+    "Send the appeal": "Skicka överklagan",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Förklara med minst 20 tecken varför avstängningen bör hävas.",
+    "The appeal may be at most 2000 characters.": "Överklagan får vara högst 2000 tecken.",
+    "You already appealed this ban; the staff will answer here.": "Du har redan överklagat avstängningen; personalen svarar här.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Din överklagan avslogs; du kan inte överklaga avstängningen igen än.",
+    "Only a banned player who is signed in can appeal.": "Bara en avstängd spelare som är inloggad kan överklaga."
 }

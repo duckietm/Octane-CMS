@@ -1954,5 +1954,18 @@
     ":in diamonds → :out points": ":in timanttia → :out pistettä",
     "Exchange points and diamonds": "Vaihda pisteitä ja timantteja",
     "Let it snow": "Anna sataa lunta",
-    "Stop the snow": "Pysäytä lumisade"
+    "Stop the snow": "Pysäytä lumisade",
+    "Appeal this ban": "Valita porttikiellosta",
+    "You appealed this ban on :date. The staff will answer here.": "Valitit tästä porttikiellosta :date. Henkilökunta vastaa tähän.",
+    "Your appeal was rejected.": "Valituksesi hylättiin.",
+    "You can appeal this ban again from :date.": "Voit valittaa tästä porttikiellosta uudelleen :date alkaen.",
+    "You cannot appeal this ban again.": "Et voi enää valittaa tästä porttikiellosta.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Aiempi valituksesi hylättiin. Voit valittaa vielä kerran.",
+    "Tell the staff why the ban should be lifted.": "Kerro henkilökunnalle, miksi porttikielto pitäisi poistaa.",
+    "Send the appeal": "Lähetä valitus",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Kerro vähintään 20 merkillä, miksi porttikielto pitäisi poistaa.",
+    "The appeal may be at most 2000 characters.": "Valitus saa olla enintään 2000 merkkiä.",
+    "You already appealed this ban; the staff will answer here.": "Olet jo valittanut tästä porttikiellosta; henkilökunta vastaa tähän.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Valituksesi hylättiin; et voi vielä valittaa tästä porttikiellosta uudelleen.",
+    "Only a banned player who is signed in can appeal.": "Vain sisäänkirjautunut porttikiellossa oleva pelaaja voi valittaa."
 }

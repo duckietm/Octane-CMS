@@ -751,6 +751,20 @@ export interface OctaneCmsRankChangesTable {
 	created_at: Date;
 }
 
+/** A banned player's appeal against one ban (banAppeals.ts). */
+export interface OctaneCmsBanAppealsTable {
+	id: Generated<number>;
+	ban_id: number;
+	user_id: number;
+	message: string;
+	status: ColumnType<string, string | undefined, string>;
+	reply: string | null;
+	retry_after: number | null;
+	staff_id: number | null;
+	created_at: number;
+	decided_at: number | null;
+}
+
 export interface OctaneCmsTimedRanksTable {
 	id: Generated<number>;
 	user_id: number;
@@ -1241,6 +1255,7 @@ export interface Database {
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
 	octane_cms_rank_changes: OctaneCmsRankChangesTable;
+	octane_cms_ban_appeals: OctaneCmsBanAppealsTable;
 	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
 	octane_cms_roles: OctaneCmsRolesTable;
 	octane_cms_role_permissions: OctaneCmsRolePermissionsTable;

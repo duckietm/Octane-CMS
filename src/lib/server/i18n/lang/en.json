@@ -1911,5 +1911,18 @@
     ":in diamonds → :out points": ":in diamonds → :out points",
     "Exchange points and diamonds": "Exchange points and diamonds",
     "Let it snow": "Let it snow",
-    "Stop the snow": "Stop the snow"
+    "Stop the snow": "Stop the snow",
+    "Appeal this ban": "Appeal this ban",
+    "You appealed this ban on :date. The staff will answer here.": "You appealed this ban on :date. The staff will answer here.",
+    "Your appeal was rejected.": "Your appeal was rejected.",
+    "You can appeal this ban again from :date.": "You can appeal this ban again from :date.",
+    "You cannot appeal this ban again.": "You cannot appeal this ban again.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Your earlier appeal was rejected. You may appeal once more.",
+    "Tell the staff why the ban should be lifted.": "Tell the staff why the ban should be lifted.",
+    "Send the appeal": "Send the appeal",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Please explain in at least 20 characters why the ban should be lifted.",
+    "The appeal may be at most 2000 characters.": "The appeal may be at most 2000 characters.",
+    "You already appealed this ban; the staff will answer here.": "You already appealed this ban; the staff will answer here.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Your appeal was rejected; you cannot appeal this ban again yet.",
+    "Only a banned player who is signed in can appeal.": "Only a banned player who is signed in can appeal."
 }
