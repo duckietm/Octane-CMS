@@ -6,6 +6,7 @@
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import StaffNotes from './StaffNotes.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -266,6 +267,8 @@
 		</Panel>
 	</div>
 </div>
+
+{#if data.notes}<StaffNotes notes={data.notes} locale={data.locale} />{/if}
 
 {#if data.tabs.length > 0}
 	<div class="mt-5">

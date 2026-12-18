@@ -2134,5 +2134,18 @@
     ":in diamonds → :out points": ":in diamanten → :out punten",
     "Exchange points and diamonds": "Punten en diamanten wisselen",
     "Let it snow": "Laat het sneeuwen",
-    "Stop the snow": "Stop de sneeuw"
+    "Stop the snow": "Stop de sneeuw",
+    "Appeal this ban": "Bezwaar maken tegen deze ban",
+    "You appealed this ban on :date. The staff will answer here.": "Je hebt op :date bezwaar gemaakt tegen deze ban. Het team antwoordt hier.",
+    "Your appeal was rejected.": "Je bezwaar is afgewezen.",
+    "You can appeal this ban again from :date.": "Vanaf :date kun je opnieuw bezwaar maken tegen deze ban.",
+    "You cannot appeal this ban again.": "Je kunt geen bezwaar meer maken tegen deze ban.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Je eerdere bezwaar is afgewezen. Je mag nog één keer bezwaar maken.",
+    "Tell the staff why the ban should be lifted.": "Leg het team uit waarom de ban opgeheven moet worden.",
+    "Send the appeal": "Bezwaar versturen",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Leg in minstens 20 tekens uit waarom de ban opgeheven moet worden.",
+    "The appeal may be at most 2000 characters.": "Het bezwaar mag hoogstens 2000 tekens lang zijn.",
+    "You already appealed this ban; the staff will answer here.": "Je hebt al bezwaar gemaakt tegen deze ban; het team antwoordt hier.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Je bezwaar is afgewezen; je kunt nog niet opnieuw bezwaar maken tegen deze ban.",
+    "Only a banned player who is signed in can appeal.": "Alleen een verbannen speler die is ingelogd kan bezwaar maken."
 }

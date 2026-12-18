@@ -1954,5 +1954,18 @@
     ":in diamonds → :out points": ":in diamanter → :out point",
     "Exchange points and diamonds": "Byt point og diamanter",
     "Let it snow": "Lad det sne",
-    "Stop the snow": "Stop sneen"
+    "Stop the snow": "Stop sneen",
+    "Appeal this ban": "Klag over denne udelukkelse",
+    "You appealed this ban on :date. The staff will answer here.": "Du klagede over denne udelukkelse den :date. Holdet svarer her.",
+    "Your appeal was rejected.": "Din klage blev afvist.",
+    "You can appeal this ban again from :date.": "Du kan klage over denne udelukkelse igen fra :date.",
+    "You cannot appeal this ban again.": "Du kan ikke klage over denne udelukkelse igen.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Din tidligere klage blev afvist. Du må klage én gang til.",
+    "Tell the staff why the ban should be lifted.": "Fortæl holdet, hvorfor udelukkelsen bør ophæves.",
+    "Send the appeal": "Send klagen",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Forklar med mindst 20 tegn, hvorfor udelukkelsen bør ophæves.",
+    "The appeal may be at most 2000 characters.": "Klagen må højst være 2000 tegn.",
+    "You already appealed this ban; the staff will answer here.": "Du har allerede klaget over denne udelukkelse; holdet svarer her.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Din klage blev afvist; du kan ikke klage over denne udelukkelse igen endnu.",
+    "Only a banned player who is signed in can appeal.": "Kun en udelukket spiller, der er logget ind, kan klage."
 }

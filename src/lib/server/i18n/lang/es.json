@@ -1954,5 +1954,18 @@
     ":in diamonds → :out points": ":in diamantes → :out puntos",
     "Exchange points and diamonds": "Intercambia puntos y diamantes",
     "Let it snow": "Que nieve",
-    "Stop the snow": "Parar la nieve"
+    "Stop the snow": "Parar la nieve",
+    "Appeal this ban": "Apelar este baneo",
+    "You appealed this ban on :date. The staff will answer here.": "Apelaste este baneo el :date. El staff responderá aquí.",
+    "Your appeal was rejected.": "Tu apelación fue rechazada.",
+    "You can appeal this ban again from :date.": "Podrás apelar este baneo de nuevo a partir del :date.",
+    "You cannot appeal this ban again.": "Ya no puedes apelar este baneo.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Tu apelación anterior fue rechazada. Puedes apelar una vez más.",
+    "Tell the staff why the ban should be lifted.": "Explica al staff por qué debería levantarse el baneo.",
+    "Send the appeal": "Enviar la apelación",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Explica en al menos 20 caracteres por qué debería levantarse el baneo.",
+    "The appeal may be at most 2000 characters.": "La apelación puede tener como máximo 2000 caracteres.",
+    "You already appealed this ban; the staff will answer here.": "Ya apelaste este baneo; el staff responderá aquí.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Tu apelación fue rechazada; todavía no puedes apelar este baneo de nuevo.",
+    "Only a banned player who is signed in can appeal.": "Solo un jugador baneado que haya iniciado sesión puede apelar."
 }

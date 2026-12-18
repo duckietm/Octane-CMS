@@ -1958,5 +1958,18 @@
     ":in diamonds → :out points": ":in diamanti → :out punti",
     "Exchange points and diamonds": "Scambia punti e diamanti",
     "Let it snow": "Che nevichi",
-    "Stop the snow": "Ferma la neve"
+    "Stop the snow": "Ferma la neve",
+    "Appeal this ban": "Fai ricorso contro il ban",
+    "You appealed this ban on :date. The staff will answer here.": "Hai fatto ricorso contro questo ban il :date. Lo staff risponderà qui.",
+    "Your appeal was rejected.": "Il tuo ricorso è stato respinto.",
+    "You can appeal this ban again from :date.": "Potrai fare di nuovo ricorso contro questo ban dal :date.",
+    "You cannot appeal this ban again.": "Non puoi più fare ricorso contro questo ban.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Il tuo ricorso precedente è stato respinto. Puoi fare ricorso un'altra volta.",
+    "Tell the staff why the ban should be lifted.": "Spiega allo staff perché il ban dovrebbe essere tolto.",
+    "Send the appeal": "Invia il ricorso",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Spiega in almeno 20 caratteri perché il ban dovrebbe essere tolto.",
+    "The appeal may be at most 2000 characters.": "Il ricorso può avere al massimo 2000 caratteri.",
+    "You already appealed this ban; the staff will answer here.": "Hai già fatto ricorso contro questo ban; lo staff risponderà qui.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Il tuo ricorso è stato respinto; non puoi ancora fare di nuovo ricorso contro questo ban.",
+    "Only a banned player who is signed in can appeal.": "Solo un giocatore bannato che ha effettuato l'accesso può fare ricorso."
 }

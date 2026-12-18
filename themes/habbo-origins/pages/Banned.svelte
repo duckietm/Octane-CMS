@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BanAppeal from '#lib/components/BanAppeal.svelte';
 	import Panel from '../components/Panel.svelte';
 	import { formatDay } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -31,6 +32,7 @@
 					{#if data.site.discord}<a href={data.site.discord} target="_blank" rel="noopener" class="ho-button ho-button-green">{t('Join discord')}</a>{/if}
 					<a href="/help-center" class="ho-button">{t('Help center')}</a>
 				</div>
+				<BanAppeal {data} fieldClass="ho-input" buttonClass="ho-button ho-button-green" />
 			</div>
 		</div>
 	</Panel>

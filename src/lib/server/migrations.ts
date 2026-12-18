@@ -1188,6 +1188,29 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
 				VALUES ('housekeeping_roles', '7', 'Lowest rank that makes website roles and gives them to players', NOW(), NOW())`.execute(db);
 		}
+	},
+	{
+		id: 73,
+		name: 'ban appeals',
+		// A banned player's appeal against one ban (banAppeals.ts), read and decided in the housekeeping. retry_after:
+		// when a rejected player may appeal that ban again (NULL: not again).
+		up: async (db) => {
+			await create(db, 'octane_cms_ban_appeals', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, ban_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
+				message TEXT NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'pending', reply TEXT NULL, retry_after INT UNSIGNED NULL,
+				staff_id INT UNSIGNED NULL, created_at INT UNSIGNED NOT NULL, decided_at INT UNSIGNED NULL,
+				KEY octane_cms_ban_appeals_ban (ban_id, user_id), KEY octane_cms_ban_appeals_status (status, id)`);
+		}
+	},
+	{
+		id: 74,
+		name: 'staff notes',
+		// Staff members' notes on a player (housekeeping/staffNotes.ts), shown on the player's page in the housekeeping
+		// and never to the player. A pinned note stays at the top.
+		up: async (db) => {
+			await create(db, 'octane_cms_staff_notes', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, author_id INT UNSIGNED NOT NULL,
+				body TEXT NOT NULL, pinned TINYINT(1) NOT NULL DEFAULT 0, created_at INT UNSIGNED NOT NULL,
+				KEY octane_cms_staff_notes_user (user_id, pinned, id)`);
+		}
 	}
 ];
 

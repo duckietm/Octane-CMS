@@ -14,6 +14,7 @@ import { activityTab, readTab, TABS, type Tab } from '#lib/server/housekeeping/p
 import { endOtherSessions } from '#lib/server/auth/session.ts';
 import { changeMember, listRoles, playerById, rolesOf } from '#lib/server/housekeeping/roles.ts';
 import { activeTimedRank, endTimedRank, RANK_DAYS, setRank } from '#lib/server/housekeeping/rankChanges.ts';
+import { addNote, mayRemoveNote, mayUseNotes, NOTE_MAX, notesOf, pinNote, removeNote, StaffNoteError } from '#lib/server/housekeeping/staffNotes.ts';
 import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -50,6 +51,10 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		// Shop balance and hotel currencies: one's own only for the owner (as the actions check).
 		mayMoney: user.id === locals.user!.id ? await isTopRank(locals.user!.rank) : user.rank < locals.user!.rank,
 		shared: await sharedAccounts(user),
+		// Staff notes: only on a player below one's own rank (staffNotes.ts mayUseNotes).
+		notes: mayUseNotes(locals.user!, user)
+			? { max: NOTE_MAX, list: (await notesOf(user.id)).map((note) => ({ ...note, authorRank: undefined, mayRemove: mayRemoveNote(locals.user!, note) })) }
+			: null,
 		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
 		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
 		muteMax: MUTE_MAX_MINUTES,
@@ -107,6 +112,21 @@ const mayChange = async (event: RequestEvent, target: { id: number; rank: number
 };
 
 const actor = (event: RequestEvent) => ({ id: event.locals.user!.id, rank: event.locals.user!.rank });
+
+/** Adding, removing or pinning a staff note: only on a player below one's own rank. */
+const noteAction = (run: (event: RequestEvent, form: FormData, userId: number) => Promise<string>) => async (event: RequestEvent) => {
+	const t = (text: string) => translate(event.locals.locale, text);
+	const target = await userForEdit(id(event));
+	if (!target) error(404, 'Player not found');
+	if (!mayUseNotes(actor(event), target)) return fail(403, { action: 'note', error: t('You can only change players of a lower rank than your own.') });
+
+	try {
+		return { action: 'note', success: t(await run(event, await event.request.formData(), target.id)) };
+	} catch (problem) {
+		if (problem instanceof StaffNoteError) return fail(422, { action: 'note', error: t(problem.message) });
+		throw problem;
+	}
+};
 const id = (event: RequestEvent) => Number(event.params.id) || 0;
 const failed = (event: RequestEvent, action: string, problem: unknown) => {
 	if (problem instanceof StaffActionError) return fail(422, { action, error: translate(event.locals.locale, problem.message) });
@@ -155,6 +175,22 @@ const badgeAction = (give: boolean) => async (event: RequestEvent) => {
 };
 
 export const actions: Actions = {
+	noteAdd: noteAction(async (event, form, userId) => {
+		const noteId = await addNote(actor(event), userId, String(form.get('body') ?? ''));
+		await audit(event, 'user.note.add', userId, { note_id: noteId });
+		return 'The note has been added.';
+	}),
+	noteRemove: noteAction(async (event, form, userId) => {
+		const noteId = Number(form.get('note')) || 0;
+		const removed = await removeNote(actor(event), userId, noteId);
+		await audit(event, 'user.note.remove', userId, { note_id: noteId, ...removed });
+		return 'The note has been removed.';
+	}),
+	notePin: noteAction(async (_event, form, userId) => {
+		const pinned = form.get('pinned') === '1';
+		await pinNote(userId, Number(form.get('note')) || 0, pinned);
+		return pinned ? 'The note is pinned.' : 'The note is no longer pinned.';
+	}),
 	kick: live('kick'),
 	alert: live('alert'),
 	mute: live('mute'),
