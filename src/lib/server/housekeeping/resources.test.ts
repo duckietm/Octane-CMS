@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readForm, resource, RESOURCES } from './resources';
+import { missionCountsSomethingElse, readForm, resource, RESOURCES } from './resources';
 
 const form = (values: Record<string, string>) => {
 	const data = new FormData();
@@ -13,6 +13,15 @@ describe('housekeeping resources', () => {
 		expect(new Set(keys).size).toBe(keys.length);
 		expect(resource('teams', 'security')).toBeNull();
 		expect(resource('teams', 'community')?.table).toBe('website_teams');
+	});
+
+	it('starts a mission over for the players when it is changed to count something else', () => {
+		const mission = { metric: 'site_visit', period: 'daily', target: 1, title: 'Open the battle pass' };
+		expect(missionCountsSomethingElse(mission, { ...mission, metric: 'friends', target: 3 })).toBe(true);
+		expect(missionCountsSomethingElse(mission, { ...mission, period: 'weekly' })).toBe(true);
+		expect(missionCountsSomethingElse(mission, { ...mission, title: 'Log in', target: 1 })).toBe(false);
+		expect(missionCountsSomethingElse(null, mission)).toBe(false);
+		expect(resource('missions', 'battlepass')?.onUpdate).toBeTypeOf('function');
 	});
 
 	it('checks and converts the fields', async () => {
