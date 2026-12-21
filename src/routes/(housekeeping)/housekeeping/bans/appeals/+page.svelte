@@ -5,18 +5,28 @@
 	import Flash from '#lib/housekeeping/Flash.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
+	import { fillIn, insertReply } from '#lib/housekeeping/cannedReplies.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	const when = (seconds: number) => formatDateTime(new Date(seconds * 1000), data.locale);
+	/** A canned reply goes into that appeal's answer (with the player's name), or below what is already written. */
+	const useCanned = (appealId: number, player: string | null) => (event: Event & { currentTarget: HTMLSelectElement }) => {
+		const reply = data.cannedReplies.find((each) => each.id === event.currentTarget.value);
+		const field = document.getElementById(`reply-${appealId}`) as HTMLTextAreaElement | null;
+		if (reply && field) field.value = insertReply(field.value, fillIn(reply.text, player)).slice(0, data.replyMax);
+		event.currentTarget.value = '';
+		field?.focus();
+	};
 	const tone: Record<string, string> = { pending: 'hk-badge-amber', accepted: 'hk-badge-green', rejected: 'hk-badge-red' };
 </script>
 
 <PageHead title={t()('Ban appeals')} subtitle={t()('Banned players appeal from the ban page; they read your answer there.')}>
 	{#snippet actions()}
 		<a href="/housekeeping/bans" class="hk-btn">{t()('Bans')}</a>
+		<a href="/housekeeping/bans/appeals/replies" class="hk-btn">{t()('Canned replies')}</a>
 		<nav class="hk-tabs" aria-label={t()('Status')}>
 			{#each ['pending', 'accepted', 'rejected', 'all'] as status (status)}
 				<a href={`?status=${status}`} class="hk-tab" aria-current={data.status === status ? 'page' : undefined}>{t()(status)}</a>
@@ -59,7 +69,15 @@
 		{#if appeal.mayDecide}
 			<form method="POST" use:enhance class="mt-4 flex flex-col gap-3 border-t border-[var(--hk-border)] pt-4">
 				<input type="hidden" name="id" value={appeal.id} />
-				<label class="hk-label" for={`reply-${appeal.id}`}>{t()('Answer for the player (optional)')}</label>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<label class="hk-label" for={`reply-${appeal.id}`}>{t()('Answer for the player (optional)')}</label>
+					{#if data.cannedReplies.length > 0}
+						<select class="hk-input w-auto max-w-56 py-1 text-sm" aria-label={t()('Insert a canned reply')} onchange={useCanned(appeal.id, appeal.username)}>
+							<option value="">{t()('Insert a canned reply')}</option>
+							{#each data.cannedReplies as reply (reply.id)}<option value={reply.id}>{reply.title}</option>{/each}
+						</select>
+					{/if}
+				</div>
 				<textarea id={`reply-${appeal.id}`} name="reply" rows="3" maxlength={data.replyMax} class="hk-input h-auto py-2"></textarea>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					<label class="hk-help" for={`retry-${appeal.id}`}>{t()('If rejected, may appeal again')}</label>
