@@ -1,9 +1,11 @@
-import { db } from '#lib/server/database.ts';
+import { auditChoices, auditPage, readFilter } from '#lib/server/housekeeping/auditLog.ts';
 import type { PageServerLoad } from './$types';
 
+/** ?who=&action=&target=&from=&to=&page=N (action: one action, or every action of a kind: "ban.*"). */
 export const load: PageServerLoad = async ({ url }) => {
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-	const rows = await db().selectFrom('octane_cms_audit').selectAll().orderBy('id', 'desc').limit(50).offset((page - 1) * 50).execute();
+	const filter = readFilter(url.searchParams);
+	const [result, choices] = await Promise.all([auditPage(filter, page), auditChoices()]);
 
-	return { page, entries: rows.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })) };
+	return { page, filter, choices, ...result };
 };

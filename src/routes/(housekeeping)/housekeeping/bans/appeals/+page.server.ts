@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { APPEAL_STATUSES, AppealError, appealList, decideAppeal, REPLY_MAX, RETRY_DAYS, type AppealStatus } from '#lib/server/banAppeals.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
+import { cannedReplies } from '#lib/server/housekeeping/cannedReplies.ts';
 import { StaffActionError } from '#lib/server/housekeeping/users.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
@@ -13,6 +14,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		status,
 		retryDays: RETRY_DAYS,
 		replyMax: REPLY_MAX,
+		cannedReplies: await cannedReplies('appeals'),
 		// Only a player below one's own rank can be unbanned (or refused) by a staff member.
 		appeals: (await appealList(status)).map((appeal) => ({ ...appeal, mayDecide: appeal.status === 'pending' && appeal.userRank !== null && appeal.userRank < locals.user!.rank }))
 	};

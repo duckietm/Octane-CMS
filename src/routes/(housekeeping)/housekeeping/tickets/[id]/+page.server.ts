@@ -15,7 +15,7 @@ export const load: PageServerLoad = async (event) => {
 
 	if (!ticket) error(404, 'Ticket not found');
 
-	return { ticket, cannedReplies: ticket.open ? await cannedReplies() : [] };
+	return { ticket, cannedReplies: ticket.open ? await cannedReplies('tickets') : [] };
 };
 
 const current = async (event: RequestEvent) => (await ticketFor(viewer(event), Number(event.params.id) || 0)) ?? error(404, 'Ticket not found');
