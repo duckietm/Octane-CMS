@@ -14,7 +14,7 @@ export interface SplatArenaRules {
 	arena: SplatArenaName;
 }
 
-export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit', 'beach'] as const;
+export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit', 'beach', 'garden'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
 export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'park' };
@@ -29,7 +29,7 @@ export const readSplatArenaRules = (raw: unknown, base: SplatArenaRules = SPLATA
 
 /**
  * The arenas: `#` a tile, `.` open air, on an arena with heights `0` to `9` a tile that high and `a` to `e`
- * stairs 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most.
+ * stairs, paths and lawns 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most.
  * Each arena has its own size (arenaSize); x runs along a row, y down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
  */
 export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts: [number, number][] }> = {
@@ -205,6 +205,50 @@ export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts:
 			[11, 0],
 			[21, 19]
 		]
+	},
+	/** Drawn over bb_arena_3.png: the hill in the middle, with bridges and a hedge maze (splatArenaGarden.ts) around it. */
+	garden: {
+		rows: [
+			'0000aaa.aaa.0000.................',
+			'0..0a.a.a.aa0000abbbaaa..........',
+			'0..0a.a.a.aa0000abbbaaaa.........',
+			'0000..aaa...0000......aaa........',
+			'aaa....................aaa.......',
+			'a.......................aaa......',
+			'aaaa.....................aaa.....',
+			'...a...1111111b1111111...a.a.....',
+			'aaaa...1111111b1111111...a.a.a...',
+			'a......1111111b1111111...a.a.a...',
+			'aaa....1111111b1111111baaa.aaaaa.',
+			'.aa....1111bbbbbbb1111baaa.a.a...',
+			'0000...1111bcccccb1111.......aaaa',
+			'0000...1111bc222cb1111...000....a',
+			'0000...bbbbbc222cbbbbb...000aaa.a',
+			'0000...1111bc222cb1111...000..a.a',
+			'.aa....1111bcccccb1111.......aaaa',
+			'.bb....1111bbbbbbb1111baaaaaaa...',
+			'.bb....1111111b1111111baaaaaaa...',
+			'.bb....1111111b1111111...a.......',
+			'.aa....1111111b1111111...aaa.....',
+			'.aa....1111111b1111111...........',
+			'.aaa......bb.....bb..............',
+			'..aaa.....aa.....aa..............',
+			'...aaa....aa.....aa..............',
+			'....aaaaaaaa.000.aaaa............',
+			'.....aa......000.aa.a............',
+			'......aaaaaa.000.aa.a............',
+			'..........a...a..aa..............',
+			'........aaaaa.a.aaa..............',
+			'..........a.a.aaa................',
+			'..........a.a...a................',
+			'............aaaaa................'
+		],
+		starts: [
+			[7, 12],
+			[21, 16],
+			[16, 7],
+			[12, 21]
+		]
 	}
 };
 
@@ -258,7 +302,7 @@ export const SPLATARENA_COLOURS = [
 	{ name: 'Violet', light: '#dcc2ff', mid: '#b58aff', full: '#8a4fe0', dark: '#55279a' }
 ] as const;
 
-/** What is no tile in the board: open air, and stairs (to bounce over, not to paint). */
+/** What is no tile in the board: open air, and stairs, paths or lawn (to bounce over, not to paint). */
 export const AIR = -1;
 export const STAIRS = -2;
 
@@ -287,6 +331,21 @@ export const facingOf = (dx: number, dy: number, previous = 2): number => {
 	const ways: Record<string, number> = { '1,0': 2, '1,1': 3, '0,1': 4, '-1,1': 5, '-1,0': 6, '-1,-1': 7, '0,-1': 0, '1,-1': 1 };
 	return ways[key] ?? previous;
 };
+
+// ---- the arenas' pictures
+
+/** A small picture on an arena's own, at (x, y) on it. */
+export interface Scenery {
+	/** More than one is a film, each shown `ms`. */
+	pictures: string[];
+	x: number;
+	y: number;
+	ms?: number;
+	/** Mirrored left to right. */
+	flip?: boolean;
+	/** Stands on the arena: players on tiles with a smaller x + y are behind it. Without it, everything is drawn over it. */
+	depth?: number;
+}
 
 // ---- what the server tells a player
 

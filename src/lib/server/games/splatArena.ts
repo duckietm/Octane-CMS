@@ -185,13 +185,15 @@ export class SplatArenaMatch {
 		this.powers = [];
 
 		const { starts } = SPLATARENA_ARENAS[this.rules.arena];
-		const { width, height } = this.size;
+		const middle = [0, 1].map((axis) => starts.reduce((sum, start) => sum + start[axis], 0) / starts.length);
 		for (const player of this.players) {
 			const [x, y] = starts[player.seat];
 			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
 			// Facing the middle of the arena.
-			const towards = (from: number, tiles: number) => (Math.abs((tiles - 1) / 2 - from) > tiles / 4 ? Math.sign((tiles - 1) / 2 - from) : 0);
-			player.facing = facingOf(towards(x, width), towards(y, height));
+			const way = [middle[0] - x, middle[1] - y];
+			const far = Math.max(...way.map(Math.abs)) * 0.6;
+			const [dx, dy] = way.map((tiles) => (Math.abs(tiles) > far ? Math.sign(tiles) : 0));
+			player.facing = facingOf(dx, dy);
 		}
 
 		this.state = 'countdown';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIR, SPLATARENA, SPLATARENA_ARENAS, SPLATARENA_ARENA_NAMES, STAIRS, arenaHeight, arenaSize, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
+import { GARDEN_HEDGES, GARDEN_SCENERY } from '#lib/games/splatArenaGarden.ts';
 import { SplatArenaMatch, SplatArenaRefusal, SplatArenaTables, type SplatArenaResult } from './splatArena';
 
 const T0 = 1_000_000;
@@ -311,6 +312,25 @@ describe('Splat Arena', () => {
 		run(match, now, now + SPLATARENA.hopMs * 40);
 		expect([ann.toX, ann.toY]).toEqual([25, 19]);
 		expect(tileOwner(match.board[19 * 33 + 25])).toBe(ann.seat);
+	});
+
+	it('every player starts facing the middle', () => {
+		const facings = SPLATARENA_ARENA_NAMES.map((arena) => {
+			const match = new SplatArenaMatch(1, { minutes: 1, arena }, still);
+			match.join(ANN.id, ANN.name, ANN.look, T0);
+			for (let count = 0; count < 3; count++) match.addBot(ANN.id, T0);
+			match.start(ANN.id, T0);
+			return [arena, match.players.map((player) => player.facing)];
+		});
+		expect(Object.fromEntries(facings)).toEqual({ park: [3, 7, 5, 1], pond: [4, 0, 6, 2], cross: [4, 0, 6, 2], classic: [4, 0, 6, 2], summit: [2, 6, 4, 0], beach: [2, 6, 4, 0], garden: [2, 6, 4, 0] });
+	});
+
+	it('the hedges of the garden stand on open air', () => {
+		expect(GARDEN_HEDGES.length).toBeGreaterThan(50);
+		// Off the arena's edge is fine too: undefined.
+		for (const [x, y] of GARDEN_HEDGES) expect(SPLATARENA_ARENAS.garden.rows[y]?.[x] ?? '.', `${x},${y}`).toBe('.');
+		// Every hedge has a piece, and the duck, two railings and the front hedge stand there too.
+		expect(GARDEN_SCENERY).toHaveLength(GARDEN_HEDGES.length + 4);
 	});
 
 	it('robots leave their platform once it is all locked', () => {

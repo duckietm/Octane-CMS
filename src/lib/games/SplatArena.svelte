@@ -17,6 +17,7 @@
 		blankBoard,
 		tileLevel,
 		tileOwner,
+		type Scenery,
 		type SplatArenaAction,
 		type SplatArenaEvent,
 		type SplatArenaGameView,
@@ -25,6 +26,7 @@
 		type SplatArenaPower,
 		type SplatArenaView
 	} from './splatArena';
+	import { GARDEN_ORIGIN, GARDEN_SCENERY } from './splatArenaGarden';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
 
@@ -59,24 +61,16 @@
 		/** The size of the players and power-ups, 1 on tiles of 64x32. */
 		unit: number;
 		/** The arena's own picture, which has the blank tiles on it, and where it is drawn. */
-		art?: { src: string; x: number; y: number; width: number; height: number; scale: number; scenery: Scenery[] };
-	}
-
-	/** A small picture on the arena's own, at (x, y) on it: more than one picture is a film, each shown `ms`. */
-	interface Scenery {
-		pictures: string[];
-		x: number;
-		y: number;
-		ms?: number;
+		art?: { src: string; x: number; y: number; width: number; height: number; scale: number; scenery: Scenery[]; beside: string };
 	}
 
 	const PLAIN: Stage = { hw: 32, hh: 16, ox: WIDTH / 2, oy: 92, rise: 8, unit: 1 };
 
-	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16, not raised, has its middle at (x, y) on it, a step of height is `rise` on it. */
-	const artStage = (src: string, width: number, height: number, x: number, y: number, scale: number, rise = 8, scenery: Scenery[] = []): Stage => {
+	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16, not raised, has its middle at (x, y) on it, a step of height is `rise` on it. `beside` is the colour left and right of it. */
+	const artStage = (src: string, width: number, height: number, x: number, y: number, scale: number, rise = 8, scenery: Scenery[] = [], beside = '#000'): Stage => {
 		const left = Math.round((WIDTH - width * scale) / 2);
 		const top = Math.round(HEIGHT - height * scale);
-		return { hw: 16 * scale, hh: 8 * scale, ox: left + x * scale, oy: top + y * scale, rise: rise * scale, unit: scale / 2, art: { src, x: left, y: top, width: width * scale, height: height * scale, scale, scenery } };
+		return { hw: 16 * scale, hh: 8 * scale, ox: left + x * scale, oy: top + y * scale, rise: rise * scale, unit: scale / 2, art: { src, x: left, y: top, width: width * scale, height: height * scale, scale, scenery, beside } };
 	};
 
 	const FOAM = ['/assets/games/splatarena/bb2_arena_2_foam_1.png', '/assets/games/splatarena/bb2_arena_2_foam_2.png', '/assets/games/splatarena/bb2_arena_2_foam_3.png', '/assets/games/splatarena/bb2_arena_2_foam_4.png'];
@@ -102,7 +96,9 @@
 			{ pictures: PALM, x: 374, y: 122, ms: 420 },
 			{ pictures: TRUNK, x: 36, y: 399 },
 			{ pictures: PALM, x: 20, y: 366, ms: 510 }
-		])
+		]),
+		// Smaller than as wide as the canvas: the maze goes all the way down, the duck all the way up.
+		garden: artStage('/assets/games/splatarena/bb_arena_3.png', 720, 488, GARDEN_ORIGIN.x, GARDEN_ORIGIN.y, 1.2, 16, GARDEN_SCENERY, '#2c5a1e')
 	};
 
 	const POWER_NAMES: Record<SplatArenaPower, string> = { bomb: 'Paint bomb', turbo: 'Turbo shoes', gust: 'Gust', shield: 'Shield', freeze: 'Freeze' };
@@ -113,7 +109,7 @@
 		shield: 'Nobody can paint over your tiles for a few seconds.',
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
-	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach' };
+	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden' };
 	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
 
 	const SOUNDS: Record<string, Synth[]> = {
@@ -631,6 +627,23 @@
 		}
 	};
 
+	const drawScenery = (ctx: CanvasRenderingContext2D, piece: Scenery, art: NonNullable<Stage['art']>, at: number) => {
+		// Every picture of a film is asked for at once, so it does not flicker the first time round.
+		const film = piece.pictures.map(picture);
+		const image = film[Math.floor(at / (piece.ms ?? 1000)) % film.length];
+		if (!image) return;
+		const width = image.naturalWidth * art.scale;
+		ctx.save();
+		// Never past the edge of the arena's picture.
+		ctx.beginPath();
+		ctx.rect(art.x, art.y, art.width, art.height);
+		ctx.clip();
+		ctx.translate(art.x + piece.x * art.scale + (piece.flip ? width : 0), art.y + piece.y * art.scale);
+		if (piece.flip) ctx.scale(-1, 1);
+		ctx.drawImage(image, 0, 0, width, image.naturalHeight * art.scale);
+		ctx.restore();
+	};
+
 	const draw = (at: number) => {
 		const ctx = canvas?.getContext('2d');
 		if (!ctx) return;
@@ -640,16 +653,10 @@
 		// The arena's own picture; until it is there (or without one) the arena is drawn in the sky.
 		const art = stage.art ? picture(stage.art.src) : null;
 		if (stage.art && art) {
-			ctx.fillStyle = '#000';
+			ctx.fillStyle = stage.art.beside;
 			ctx.fillRect(0, 0, WIDTH, HEIGHT);
 			ctx.drawImage(art, stage.art.x, stage.art.y, stage.art.width, stage.art.height);
-			const { x, y, scale } = stage.art;
-			for (const piece of stage.art.scenery) {
-				// Every picture of a film is asked for at once, so it does not flicker the first time round.
-				const film = piece.pictures.map(picture);
-				const image = film[Math.floor(at / (piece.ms ?? 1000)) % film.length];
-				if (image) ctx.drawImage(image, x + piece.x * scale, y + piece.y * scale, image.naturalWidth * scale, image.naturalHeight * scale);
-			}
+			for (const piece of stage.art.scenery) if (piece.depth === undefined) drawScenery(ctx, piece, stage.art, at);
 		} else ctx.drawImage(sky(), 0, 0, WIDTH, HEIGHT);
 
 		const current = game && game.state !== 'waiting' ? game : null;
@@ -730,20 +737,21 @@
 			ctx.globalAlpha = 1;
 		}
 
-		if (!current) return;
-
-		// The power-ups and the players, back to front.
+		// What stands on the arena, the power-ups and the players, back to front.
 		const things: { depth: number; paint: () => void }[] = [];
-		for (const power of current.powers) {
+		const { art: own } = stage;
+		if (own && art) for (const piece of own.scenery) if (piece.depth !== undefined) things.push({ depth: piece.depth, paint: () => drawScenery(ctx, piece, own, at) });
+		for (const power of current?.powers ?? []) {
 			const { sx, sy } = screen(power.x, power.y, arenaHeight(shownArena, power.x, power.y));
 			things.push({ depth: power.x + power.y, paint: () => drawPower(ctx, power.kind, sx, sy, at) });
 		}
-		for (const player of current.players) {
+		for (const player of current?.players ?? []) {
+			if (!current) break;
 			const { x, y } = placeOf(player, current);
 			things.push({ depth: x + y + 0.01, paint: () => drawPlayer(ctx, player, current, at) });
 		}
 		for (const thing of things.sort((a, b) => a.depth - b.depth)) thing.paint();
-		drawBursts(ctx, current);
+		if (current) drawBursts(ctx, current);
 	};
 
 	onMount(() => {
