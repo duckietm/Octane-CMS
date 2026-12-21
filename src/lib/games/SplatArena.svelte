@@ -3,6 +3,7 @@
 	import { useTranslator } from '#lib/i18n.ts';
 	import { imageError } from '#lib/imageError.ts';
 	import {
+		AIR,
 		SPLATARENA,
 		SPLATARENA_ARENA_NAMES,
 		SPLATARENA_COLOURS,
@@ -10,6 +11,8 @@
 		SPLATARENA_POWERS,
 		SPLATARENA_REFUSALS,
 		SPLATARENA_SILENT,
+		STAIRS,
+		arenaHeight,
 		arenaSize,
 		blankBoard,
 		tileLevel,
@@ -51,24 +54,28 @@
 		hh: number;
 		ox: number;
 		oy: number;
+		/** How far up the screen one step of height is. */
+		rise: number;
 		/** The size of the players and power-ups, 1 on tiles of 64x32. */
 		unit: number;
 		/** The arena's own picture, which has the blank tiles on it, and where it is drawn. */
 		art?: { src: string; x: number; y: number; width: number; height: number };
 	}
 
-	const PLAIN: Stage = { hw: 32, hh: 16, ox: WIDTH / 2, oy: 92, unit: 1 };
+	const PLAIN: Stage = { hw: 32, hh: 16, ox: WIDTH / 2, oy: 92, rise: 8, unit: 1 };
 
-	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16 has its middle at (x, y) on it. */
+	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16, not raised, has its middle at (x, y) on it. */
 	const artStage = (src: string, width: number, height: number, x: number, y: number, scale: number): Stage => {
 		const left = Math.round((WIDTH - width * scale) / 2);
 		const top = Math.round(HEIGHT - height * scale);
-		return { hw: 16 * scale, hh: 8 * scale, ox: left + x * scale, oy: top + y * scale, unit: scale / 2, art: { src, x: left, y: top, width: width * scale, height: height * scale } };
+		return { hw: 16 * scale, hh: 8 * scale, ox: left + x * scale, oy: top + y * scale, rise: 8 * scale, unit: scale / 2, art: { src, x: left, y: top, width: width * scale, height: height * scale } };
 	};
 
 	/** The arenas with a picture of their own; the others are drawn in the sky. */
 	const STAGES: Partial<Record<SplatArenaName, Stage>> = {
-		classic: artStage('/assets/games/splatarena/bb_arena.png', 636, 392, 317.5, 52, 1.25)
+		classic: artStage('/assets/games/splatarena/bb_arena.png', 636, 392, 317.5, 52, 1.25),
+		// As wide as the canvas: only clouds fall off the top.
+		summit: artStage('/assets/games/splatarena/bb_arena_1.png', 720, 488, 357.5, 96, 4 / 3)
 	};
 
 	const POWER_NAMES: Record<SplatArenaPower, string> = { bomb: 'Paint bomb', turbo: 'Turbo shoes', gust: 'Gust', shield: 'Shield', freeze: 'Freeze' };
@@ -79,7 +86,7 @@
 		shield: 'Nobody can paint over your tiles for a few seconds.',
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
-	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic' };
+	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit' };
 	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
 
 	const SOUNDS: Record<string, Synth[]> = {
@@ -262,10 +269,16 @@
 	};
 
 	/** The tile under a point of the canvas (in its own 960x540 numbers). */
-	const tileAt = (cx: number, cy: number) => {
-		const a = (cx - stage.ox) / stage.hw;
-		const b = (cy - stage.oy) / stage.hh;
-		return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) };
+	const tileAt = (cx: number, cy: number, board: number[]) => {
+		// The front one first: a tile lies where its height puts it.
+		for (let place = board.length - 1; place >= 0; place--) {
+			if (board[place] === AIR) continue;
+			const x = place % size;
+			const y = Math.floor(place / size);
+			const { sx, sy } = screen(x, y, arenaHeight(shownArena, x, y));
+			if (Math.abs(cx - sx) / stage.hw + Math.abs(cy - sy) / stage.hh <= 1) return { x, y };
+		}
+		return null;
 	};
 
 	const tap = (event: PointerEvent) => {
@@ -275,8 +288,9 @@
 		const scale = Math.max(box.width / WIDTH, box.height / HEIGHT);
 		const cx = (event.clientX - box.left - (box.width - WIDTH * scale) / 2) / scale;
 		const cy = (event.clientY - box.top - (box.height - HEIGHT * scale) / 2) / scale;
-		const { x, y } = tileAt(cx, cy);
-		if (x < 0 || y < 0 || x >= size || y >= size || game.board[y * size + x] < 0) return;
+		const tile = tileAt(cx, cy, game.board);
+		if (!tile) return;
+		const { x, y } = tile;
 		heading = '0,0';
 		marker = { x, y, at: performance.now() };
 		command('goto', { x, y });
@@ -317,7 +331,7 @@
 		return pictures.get(url) ?? null;
 	};
 
-	const screen = (x: number, y: number) => ({ sx: stage.ox + (x - y) * stage.hw, sy: stage.oy + (x + y) * stage.hh });
+	const screen = (x: number, y: number, height: number) => ({ sx: stage.ox + (x - y) * stage.hw, sy: stage.oy + (x + y) * stage.hh - height * stage.rise });
 
 	const diamond = (ctx: CanvasRenderingContext2D, sx: number, sy: number, hw = stage.hw, hh = stage.hh) => {
 		ctx.beginPath();
@@ -329,6 +343,7 @@
 	};
 
 	const tileColour = (tile: number, x: number, y: number): string => {
+		if (tile === STAIRS) return '#c9b48f';
 		const owner = tileOwner(tile);
 		if (owner < 0) return (x + y) % 2 ? '#e3dcf2' : '#ece7f7';
 		const colour = SPLATARENA_COLOURS[owner];
@@ -461,14 +476,16 @@
 		const progress = current.state === 'playing' && player.hopMs > 0 ? Math.min(1, Math.max(0, 1 - hopLeft / player.hopMs)) : 1;
 		const x = player.fromX + (player.toX - player.fromX) * progress;
 		const y = player.fromY + (player.toY - player.fromY) * progress;
+		const from = arenaHeight(shownArena, player.fromX, player.fromY);
+		const height = from + (arenaHeight(shownArena, player.toX, player.toY) - from) * progress;
 		const lift = current.state === 'playing' && player.frozenLeft - since <= 0 ? Math.sin(Math.PI * progress) * HOP_HEIGHT : 0;
-		return { x, y, lift };
+		return { x, y, height, lift };
 	};
 
 	const drawPlayer = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, current: SplatArenaGameView, at: number) => {
 		const colour = SPLATARENA_COLOURS[player.seat];
-		const { x, y, lift } = placeOf(player, current);
-		const spot = screen(x, y);
+		const { x, y, height, lift } = placeOf(player, current);
+		const spot = screen(x, y, height);
 		const { unit } = stage;
 
 		// Drawn around the middle of its tile, as large as the arena's tiles ask for.
@@ -574,7 +591,7 @@
 			if (!player) continue;
 			const kind = SPLATARENA_POWERS[event.a];
 			const reach = kind === 'freeze' ? SPLATARENA.freezeReach : kind === 'gust' ? SPLATARENA.gustReach : 1.5;
-			const { sx, sy } = screen(player.toX, player.toY);
+			const { sx, sy } = screen(player.toX, player.toY, arenaHeight(shownArena, player.toX, player.toY));
 			const grow = ago / 700;
 			ctx.globalAlpha = 1 - grow;
 			ctx.strokeStyle = kind === 'freeze' ? '#bfe9ff' : kind === 'bomb' ? SPLATARENA_COLOURS[player.seat].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
@@ -601,7 +618,7 @@
 
 		const current = game && game.state !== 'waiting' ? game : null;
 		const board = current?.board ?? game?.board ?? blankBoard(arenaName);
-		const walk = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && board[y * size + x] >= 0;
+		const walk = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && board[y * size + x] !== AIR;
 
 		// The arena's shadow far below, then its tiles, back to front, each with its edges where the arena ends.
 		if (!art) {
@@ -616,8 +633,8 @@
 				const y = sum - x;
 				const tile = board[y * size + x];
 				// Blank tiles and edges are on the arena's own picture.
-				if (tile < 0 || (art && tileOwner(tile) < 0)) continue;
-				const { sx, sy } = screen(x, y);
+				if (tile === AIR || (art && tileOwner(tile) < 0)) continue;
+				const { sx, sy } = screen(x, y, arenaHeight(shownArena, x, y));
 				if (!art && !walk(x, y + 1)) {
 					ctx.fillStyle = '#6b5aa6';
 					ctx.beginPath();
@@ -668,7 +685,7 @@
 		}
 
 		if (marker && at - marker.at < 900 && current) {
-			const { sx, sy } = screen(marker.x, marker.y);
+			const { sx, sy } = screen(marker.x, marker.y, arenaHeight(shownArena, marker.x, marker.y));
 			ctx.globalAlpha = 1 - (at - marker.at) / 900;
 			diamond(ctx, sx, sy, HW * 0.9, HH * 0.9);
 			ctx.strokeStyle = '#ffd23f';
@@ -681,7 +698,10 @@
 
 		// The power-ups and the players, back to front.
 		const things: { depth: number; paint: () => void }[] = [];
-		for (const power of current.powers) things.push({ depth: power.x + power.y, paint: () => drawPower(ctx, power.kind, screen(power.x, power.y).sx, screen(power.x, power.y).sy, at) });
+		for (const power of current.powers) {
+			const { sx, sy } = screen(power.x, power.y, arenaHeight(shownArena, power.x, power.y));
+			things.push({ depth: power.x + power.y, paint: () => drawPower(ctx, power.kind, sx, sy, at) });
+		}
 		for (const player of current.players) {
 			const { x, y } = placeOf(player, current);
 			things.push({ depth: x + y + 0.01, paint: () => drawPlayer(ctx, player, current, at) });

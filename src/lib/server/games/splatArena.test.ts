@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPLATARENA, SPLATARENA_ARENAS, arenaSize, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
+import { AIR, SPLATARENA, SPLATARENA_ARENAS, SPLATARENA_ARENA_NAMES, STAIRS, arenaHeight, arenaSize, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
 import { SplatArenaMatch, SplatArenaRefusal, SplatArenaTables, type SplatArenaResult } from './splatArena';
 
 const T0 = 1_000_000;
@@ -47,7 +47,27 @@ describe('Splat Arena rules', () => {
 		for (const [name, { rows, starts }] of Object.entries(SPLATARENA_ARENAS)) {
 			for (const row of rows) expect(row, name).toHaveLength(rows.length);
 			expect(starts, name).toHaveLength(SPLATARENA.maxPlayers);
-			for (const [x, y] of starts) expect(rows[y][x], `${name} ${x},${y}`).toBe('#');
+			for (const [x, y] of starts) expect(rows[y][x], `${name} ${x},${y}`).toMatch(/[#0-9]/);
+		}
+	});
+
+	it('every arena hangs together, never more than one step up or down', () => {
+		for (const name of SPLATARENA_ARENA_NAMES) {
+			const { rows, starts } = SPLATARENA_ARENAS[name];
+			const open = (x: number, y: number) => (rows[y]?.[x] ?? '.') !== '.';
+			const seen = new Set([starts[0].join()]);
+			const queue = [starts[0]];
+			for (const [x, y] of queue) {
+				for (const [nx, ny] of [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [x + dx, y + dy] as [number, number]))) {
+					if (!open(nx, ny)) continue;
+					expect(Math.abs(arenaHeight(name, x, y) - arenaHeight(name, nx, ny)), `${name} ${x},${y} to ${nx},${ny}`).toBeLessThanOrEqual(1);
+					if (!seen.has(`${nx},${ny}`)) {
+						seen.add(`${nx},${ny}`);
+						queue.push([nx, ny]);
+					}
+				}
+			}
+			expect(seen.size, name).toBe(blankBoard(name).filter((tile) => tile !== AIR).length);
 		}
 	});
 
@@ -257,6 +277,35 @@ describe('Splat Arena', () => {
 		// The corners are cut off.
 		expect(match.walkable(3, 3)).toBe(false);
 		expect(match.walkable(4, 0)).toBe(true);
+	});
+
+	it('finds the way around the open air and over the stairs, which stay unpainted', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'summit' }, still);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		match.join(BOB.id, BOB.name, BOB.look, T0);
+		match.start(ANN.id, T0);
+		const now = T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs;
+		match.advance(now);
+		const [ann, bob] = match.players;
+		expect([ann.facing, bob.facing]).toEqual([2, 6]);
+		// From the platform at (0, 16) to the one at (16, 0): straight there is open air.
+		match.goto(ANN.id, 18, 0);
+		match.advance(now + SPLATARENA.hopMs * 32);
+		expect([ann.toX, ann.toY]).toEqual([18, 0]);
+		const stairs = blankBoard('summit').flatMap((tile, place) => (tile === STAIRS ? [place] : []));
+		expect(stairs.length).toBeGreaterThan(0);
+		for (const place of stairs) expect(match.board[place]).toBe(STAIRS);
+	});
+
+	it('robots leave their platform once it is all locked', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'summit' }, Math.random);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		match.addBot(ANN.id, T0);
+		match.start(ANN.id, T0);
+		// The robot starts at (27, 11), on the platform of x 24 to 27.
+		for (let y = 9; y <= 14; y++) for (let x = 24; x <= 27; x++) match.board[y * 28 + x] = makeTile(1, 3);
+		run(match, T0, T0 + SPLATARENA.countdownMs + 15_000);
+		expect(match.board.some((tile, place) => tileOwner(tile) === 1 && place % 28 < 22)).toBe(true);
 	});
 
 	it('ends when only one player is left', () => {

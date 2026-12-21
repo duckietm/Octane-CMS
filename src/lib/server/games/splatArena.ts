@@ -1,4 +1,5 @@
 import {
+	AIR,
 	SPLATARENA,
 	SPLATARENA_ARENAS,
 	SPLATARENA_DEFAULT_RULES,
@@ -189,7 +190,8 @@ export class SplatArenaMatch {
 			const [x, y] = starts[player.seat];
 			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
 			// Facing the middle of the arena.
-			player.facing = facingOf(Math.sign(middle - x), Math.sign(middle - y));
+			const towards = (from: number) => (Math.abs(middle - from) > this.size / 4 ? Math.sign(middle - from) : 0);
+			player.facing = facingOf(towards(x), towards(y));
 		}
 
 		this.state = 'countdown';
@@ -320,12 +322,14 @@ export class SplatArenaMatch {
 			if (player.target && player.target.x === x && player.target.y === y) player.target = null;
 			const dx = player.target ? Math.sign(player.target.x - x) : player.headX;
 			const dy = player.target ? Math.sign(player.target.y - y) : player.headY;
-			// Straight on, else slide along an edge or past somebody.
-			for (const [mx, my] of [
+			// To a tile: a step on the way there, around the open air. Else straight on, or along an edge or past somebody.
+			const ways = [
+				...(player.target ? this.waysTo(player.target, x, y, dx, dy) : []),
 				[dx, dy],
 				[dx, 0],
 				[0, dy]
-			]) {
+			];
+			for (const [mx, my] of ways) {
 				if ((!mx && !my) || !this.walkable(x + mx, y + my) || this.occupied(x + mx, y + my, player)) continue;
 				next = { x: x + mx, y: y + my };
 				player.facing = facingOf(mx, my, player.facing);
@@ -343,7 +347,7 @@ export class SplatArenaMatch {
 
 	/** One landing on a tile: blank or another's becomes yours, yours a step deeper (locked at the third). */
 	private paint(player: Bouncer, x: number, y: number, time: number): void {
-		if (!this.walkable(x, y)) return;
+		if (!this.paintable(x, y)) return;
 		const at = this.index(x, y);
 		const tile = this.board[at];
 		const owner = tileOwner(tile);
@@ -369,7 +373,7 @@ export class SplatArenaMatch {
 		for (let tries = 0; tries < 40; tries++) {
 			const x = Math.floor(this.random() * this.size);
 			const y = Math.floor(this.random() * this.size);
-			if (!this.walkable(x, y) || this.occupied(x, y) || this.powers.some((power) => power.x === x && power.y === y)) continue;
+			if (!this.paintable(x, y) || this.occupied(x, y) || this.powers.some((power) => power.x === x && power.y === y)) continue;
 			this.powers.push({ x, y, kind: SPLATARENA_POWERS[Math.floor(this.random() * SPLATARENA_POWERS.length)] });
 			return;
 		}
@@ -386,10 +390,11 @@ export class SplatArenaMatch {
 		let bestScore = -1;
 		const now = this.clock;
 		const { size } = this;
+		const bounces = this.bouncesFrom(bot.toX, bot.toY);
 
 		for (let y = 0; y < size; y++) {
 			for (let x = 0; x < size; x++) {
-				if (!this.walkable(x, y)) continue;
+				if (!this.paintable(x, y) || bounces[this.index(x, y)] < 0) continue;
 				const tile = this.board[this.index(x, y)];
 				const owner = tileOwner(tile);
 				const level = tileLevel(tile);
@@ -401,7 +406,7 @@ export class SplatArenaMatch {
 				if (!bot.power && this.powers.some((power) => power.x === x && power.y === y)) value += 2.5;
 				if (value <= 0 || (this.occupied(x, y, bot) && (x !== bot.toX || y !== bot.toY))) continue;
 
-				const score = value / (1 + reach(x, y, bot.toX, bot.toY) * 0.55) + this.random() * 0.35;
+				const score = value / (1 + bounces[this.index(x, y)] * 0.55) + this.random() * 0.35;
 				if (score > bestScore) {
 					bestScore = score;
 					best = { x, y };
@@ -445,7 +450,40 @@ export class SplatArenaMatch {
 	// ---- helpers
 
 	walkable(x: number, y: number): boolean {
-		return x >= 0 && y >= 0 && x < this.size && y < this.size && this.board[this.index(x, y)] >= 0;
+		return x >= 0 && y >= 0 && x < this.size && y < this.size && this.board[this.index(x, y)] !== AIR;
+	}
+
+	/** A tile, not stairs. */
+	private paintable(x: number, y: number): boolean {
+		return this.walkable(x, y) && this.board[this.index(x, y)] >= 0;
+	}
+
+	/** How many bounces every tile and stair is from (x, y), going around the open air; -1: no way there. */
+	private bouncesFrom(x: number, y: number): number[] {
+		const bounces = new Array<number>(this.board.length).fill(-1);
+		if (!this.walkable(x, y)) return bounces;
+		bounces[this.index(x, y)] = 0;
+		const queue: [number, number][] = [[x, y]];
+		for (const [cx, cy] of queue) {
+			for (let ny = cy - 1; ny <= cy + 1; ny++) {
+				for (let nx = cx - 1; nx <= cx + 1; nx++) {
+					if (!this.walkable(nx, ny) || bounces[this.index(nx, ny)] >= 0) continue;
+					bounces[this.index(nx, ny)] = bounces[this.index(cx, cy)] + 1;
+					queue.push([nx, ny]);
+				}
+			}
+		}
+		return bounces;
+	}
+
+	/** The steps from (x, y) that bring `target` a bounce nearer, the one straight at it (dx, dy) first. */
+	private waysTo(target: { x: number; y: number }, x: number, y: number, dx: number, dy: number): number[][] {
+		const bounces = this.bouncesFrom(target.x, target.y);
+		const here = bounces[this.index(x, y)];
+		const ways: number[][] = [];
+		for (let my = -1; my <= 1; my++) for (let mx = -1; mx <= 1; mx++) if (this.walkable(x + mx, y + my) && here > 0 && bounces[this.index(x + mx, y + my)] === here - 1) ways.push([mx, my]);
+		const off = ([mx, my]: number[]) => Math.abs(mx - dx) + Math.abs(my - dy);
+		return ways.sort((a, b) => off(a) - off(b));
 	}
 
 	/** Whether somebody (but `except`) stands on that tile or is on the way to it. */

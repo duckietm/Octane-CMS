@@ -14,7 +14,7 @@ export interface SplatArenaRules {
 	arena: SplatArenaName;
 }
 
-export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic'] as const;
+export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
 export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'park' };
@@ -28,7 +28,8 @@ export const readSplatArenaRules = (raw: unknown, base: SplatArenaRules = SPLATA
 };
 
 /**
- * The arenas: `#` a tile, `.` open air. Every arena is square, each its own size (arenaSize); x runs along a row, y
+ * The arenas: `#` a tile, `.` open air, on an arena with heights `0` to `9` a tile that high and `a` to `e`
+ * stairs 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most. Every arena is square, each its own size (arenaSize); x runs along a row, y
  * down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
  */
 export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts: [number, number][] }> = {
@@ -134,11 +135,57 @@ export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts:
 			[22, 11],
 			[0, 11]
 		]
+	},
+	/** Drawn over bb_arena_1.png: four platforms around the middle, two up the stairs and two down. */
+	summit: {
+		rows: [
+			'.............444444.........',
+			'.............444444.........',
+			'.............444444.........',
+			'...22222222..444444.........',
+			'...22222222..eeeeee.........',
+			'...22222222..dddddd.........',
+			'...22222222..cccccc.........',
+			'...222222222222222222.......',
+			'...222222222222222222.......',
+			'...222222222222222222cba0000',
+			'...222222222222222222cba0000',
+			'.......22222222222222cba0000',
+			'.......22222222222222cba0000',
+			'4444edc22222222222222cba0000',
+			'4444edc22222222222222cba0000',
+			'4444edc22222222222222.......',
+			'4444edc22222222222222.......',
+			'4444edc222222222222222222...',
+			'4444edc222222222222222222...',
+			'.......222222222222222222...',
+			'.......222222222222222222...',
+			'.........cccccc..22222222...',
+			'.........bbbbbb..22222222...',
+			'.........aaaaaa..22222222...',
+			'.........000000..22222222...',
+			'.........000000.............',
+			'.........000000.............',
+			'.........000000.............'
+		],
+		starts: [
+			[0, 16],
+			[27, 11],
+			[16, 0],
+			[11, 27]
+		]
 	}
 };
 
 /** How many tiles an arena is wide and deep. */
 export const arenaSize = (arena: SplatArenaName): number => SPLATARENA_ARENAS[arena].rows.length;
+
+/** How high a tile or stair of an arena lies, in steps. */
+export const arenaHeight = (arena: SplatArenaName, x: number, y: number): number => {
+	const cell = SPLATARENA_ARENAS[arena].rows[y]?.[x] ?? '.';
+	if (cell >= '0' && cell <= '9') return Number(cell);
+	return cell >= 'a' && cell <= 'e' ? cell.charCodeAt(0) - 97 : 0;
+};
 
 export const SPLATARENA = {
 	maxPlayers: 4,
@@ -177,14 +224,18 @@ export const SPLATARENA_COLOURS = [
 	{ name: 'Violet', light: '#dcc2ff', mid: '#b58aff', full: '#8a4fe0', dark: '#55279a' }
 ] as const;
 
-/** A tile's number in the board: its owner's seat + 1 (0: nobody) times 4, plus its level (0 to 3, 3: locked); -1 open air. */
+/** What is no tile in the board: open air, and stairs (to bounce over, not to paint). */
+export const AIR = -1;
+export const STAIRS = -2;
+
+/** A tile's number in the board: its owner's seat + 1 (0: nobody) times 4, plus its level (0 to 3, 3: locked); below 0: AIR or STAIRS. */
 export const tileOwner = (tile: number): number => (tile < 0 ? -1 : Math.floor(tile / 4) - 1);
 export const tileLevel = (tile: number): number => (tile < 0 ? 0 : tile % 4);
 export const makeTile = (seat: number, level: number): number => (seat + 1) * 4 + level;
 
-/** The board a match starts with: every tile blank, open air where the arena has none. */
+/** The board a match starts with: every tile blank. */
 export const blankBoard = (arena: SplatArenaName): number[] =>
-	SPLATARENA_ARENAS[arena].rows.flatMap((row) => [...row].map((cell) => (cell === '#' ? 0 : -1)));
+	SPLATARENA_ARENAS[arena].rows.flatMap((row) => [...row].map((cell) => (cell === '.' ? AIR : cell >= 'a' && cell <= 'e' ? STAIRS : 0)));
 
 /** The points on a board, by seat: 1 for a tile of yours, 3 for a locked one. */
 export const boardPoints = (board: number[], seats = SPLATARENA.maxPlayers): number[] => {
