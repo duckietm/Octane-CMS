@@ -108,12 +108,12 @@ export class SplatArenaMatch {
 	}
 
 	/** How many tiles the arena is wide and deep. */
-	private get size(): number {
+	private get size(): { width: number; height: number } {
 		return arenaSize(this.rules.arena);
 	}
 
 	private index(x: number, y: number): number {
-		return y * this.size + x;
+		return y * this.size.width + x;
 	}
 
 	// ---- the arena
@@ -185,13 +185,13 @@ export class SplatArenaMatch {
 		this.powers = [];
 
 		const { starts } = SPLATARENA_ARENAS[this.rules.arena];
-		const middle = (this.size - 1) / 2;
+		const { width, height } = this.size;
 		for (const player of this.players) {
 			const [x, y] = starts[player.seat];
 			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
 			// Facing the middle of the arena.
-			const towards = (from: number) => (Math.abs(middle - from) > this.size / 4 ? Math.sign(middle - from) : 0);
-			player.facing = facingOf(towards(x), towards(y));
+			const towards = (from: number, tiles: number) => (Math.abs((tiles - 1) / 2 - from) > tiles / 4 ? Math.sign((tiles - 1) / 2 - from) : 0);
+			player.facing = facingOf(towards(x, width), towards(y, height));
 		}
 
 		this.state = 'countdown';
@@ -212,7 +212,8 @@ export class SplatArenaMatch {
 	/** Bounces to that tile, the shortest way, and stays there. */
 	goto(userId: number, x: number, y: number): void {
 		const player = this.playing(userId);
-		player.target = { x: Math.min(this.size - 1, Math.max(0, Math.trunc(x))), y: Math.min(this.size - 1, Math.max(0, Math.trunc(y))) };
+		const { width, height } = this.size;
+		player.target = { x: Math.min(width - 1, Math.max(0, Math.trunc(x))), y: Math.min(height - 1, Math.max(0, Math.trunc(y))) };
 		player.headX = player.headY = 0;
 	}
 
@@ -370,9 +371,10 @@ export class SplatArenaMatch {
 		this.nextPowerAt = time + SPLATARENA.powerEveryMs;
 		if (this.powers.length >= SPLATARENA.maxPowers) return;
 
+		const { width, height } = this.size;
 		for (let tries = 0; tries < 40; tries++) {
-			const x = Math.floor(this.random() * this.size);
-			const y = Math.floor(this.random() * this.size);
+			const x = Math.floor(this.random() * width);
+			const y = Math.floor(this.random() * height);
 			if (!this.paintable(x, y) || this.occupied(x, y) || this.powers.some((power) => power.x === x && power.y === y)) continue;
 			this.powers.push({ x, y, kind: SPLATARENA_POWERS[Math.floor(this.random() * SPLATARENA_POWERS.length)] });
 			return;
@@ -389,11 +391,11 @@ export class SplatArenaMatch {
 		let best: { x: number; y: number } | null = null;
 		let bestScore = -1;
 		const now = this.clock;
-		const { size } = this;
+		const { width, height } = this.size;
 		const bounces = this.bouncesFrom(bot.toX, bot.toY);
 
-		for (let y = 0; y < size; y++) {
-			for (let x = 0; x < size; x++) {
+		for (let y = 0; y < height; y++) {
+			for (let x = 0; x < width; x++) {
 				if (!this.paintable(x, y) || bounces[this.index(x, y)] < 0) continue;
 				const tile = this.board[this.index(x, y)];
 				const owner = tileOwner(tile);
@@ -450,7 +452,8 @@ export class SplatArenaMatch {
 	// ---- helpers
 
 	walkable(x: number, y: number): boolean {
-		return x >= 0 && y >= 0 && x < this.size && y < this.size && this.board[this.index(x, y)] !== AIR;
+		const { width, height } = this.size;
+		return x >= 0 && y >= 0 && x < width && y < height && this.board[this.index(x, y)] !== AIR;
 	}
 
 	/** A tile, not stairs. */

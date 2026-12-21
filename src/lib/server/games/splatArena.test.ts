@@ -7,7 +7,7 @@ const ANN = { id: 1, name: 'Ann', look: 'hd-1' };
 const BOB = { id: 2, name: 'Bob', look: 'hd-2' };
 /** No luck: every random number is the middle. */
 const still = () => 0.5;
-const at = (x: number, y: number) => y * arenaSize('park') + x;
+const at = (x: number, y: number) => y * arenaSize('park').width + x;
 
 /** Moves a match on to `to` a second at a time, as the browsers' questions do. */
 const run = (match: SplatArenaMatch, from: number, to: number) => {
@@ -43,9 +43,9 @@ describe('Splat Arena rules', () => {
 		expect(readSplatArenaRules(null, { minutes: 2, arena: 'pond' })).toEqual({ minutes: 2, arena: 'pond' });
 	});
 
-	it('every arena is square, with its four starts on tiles', () => {
+	it('every row of an arena is as long, with its four starts on tiles', () => {
 		for (const [name, { rows, starts }] of Object.entries(SPLATARENA_ARENAS)) {
-			for (const row of rows) expect(row, name).toHaveLength(rows.length);
+			for (const row of rows) expect(row, name).toHaveLength(rows[0].length);
 			expect(starts, name).toHaveLength(SPLATARENA.maxPlayers);
 			for (const [x, y] of starts) expect(rows[y][x], `${name} ${x},${y}`).toMatch(/[#0-9]/);
 		}
@@ -290,11 +290,27 @@ describe('Splat Arena', () => {
 		expect([ann.facing, bob.facing]).toEqual([2, 6]);
 		// From the platform at (0, 16) to the one at (16, 0): straight there is open air.
 		match.goto(ANN.id, 18, 0);
-		match.advance(now + SPLATARENA.hopMs * 32);
+		run(match, now, now + SPLATARENA.hopMs * 32);
 		expect([ann.toX, ann.toY]).toEqual([18, 0]);
 		const stairs = blankBoard('summit').flatMap((tile, place) => (tile === STAIRS ? [place] : []));
 		expect(stairs.length).toBeGreaterThan(0);
 		for (const place of stairs) expect(match.board[place]).toBe(STAIRS);
+	});
+
+	it('plays on an arena wider than it is deep, across the stream', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'beach' }, still);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		match.join(BOB.id, BOB.name, BOB.look, T0);
+		match.start(ANN.id, T0);
+		const now = T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs;
+		match.advance(now);
+		const [ann, bob] = match.players;
+		expect(match.board).toHaveLength(33 * 20);
+		expect([ann.facing, bob.facing]).toEqual([2, 6]);
+		match.goto(ANN.id, 25, 19);
+		run(match, now, now + SPLATARENA.hopMs * 40);
+		expect([ann.toX, ann.toY]).toEqual([25, 19]);
+		expect(tileOwner(match.board[19 * 33 + 25])).toBe(ann.seat);
 	});
 
 	it('robots leave their platform once it is all locked', () => {

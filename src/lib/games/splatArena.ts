@@ -14,7 +14,7 @@ export interface SplatArenaRules {
 	arena: SplatArenaName;
 }
 
-export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit'] as const;
+export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit', 'beach'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
 export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'park' };
@@ -29,8 +29,8 @@ export const readSplatArenaRules = (raw: unknown, base: SplatArenaRules = SPLATA
 
 /**
  * The arenas: `#` a tile, `.` open air, on an arena with heights `0` to `9` a tile that high and `a` to `e`
- * stairs 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most. Every arena is square, each its own size (arenaSize); x runs along a row, y
- * down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
+ * stairs 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most.
+ * Each arena has its own size (arenaSize); x runs along a row, y down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
  */
 export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts: [number, number][] }> = {
 	park: {
@@ -174,11 +174,45 @@ export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts:
 			[16, 0],
 			[11, 27]
 		]
+	},
+	/** Drawn over bb2_arena_2.png: two decks with the stream between them, and a high platform on either side. */
+	beach: {
+		rows: [
+			'.......00000000...00000000.......',
+			'.......00000000...00000000.......',
+			'.......00000000...00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000...00000000.......',
+			'2222...00000000...00000000...2222',
+			'2222...00000000...00000000...2222',
+			'2222cba00000000...00000000abc2222',
+			'2222cba00000000...00000000abc2222',
+			'2222...00000000...00000000...2222',
+			'2222...00000000...00000000...2222',
+			'.......00000000...00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000aaa00000000.......',
+			'.......00000000...00000000.......',
+			'.......00000000...00000000.......',
+			'.......00000000...00000000.......'
+		],
+		starts: [
+			[0, 9],
+			[32, 10],
+			[11, 0],
+			[21, 19]
+		]
 	}
 };
 
 /** How many tiles an arena is wide and deep. */
-export const arenaSize = (arena: SplatArenaName): number => SPLATARENA_ARENAS[arena].rows.length;
+export const arenaSize = (arena: SplatArenaName): { width: number; height: number } => {
+	const { rows } = SPLATARENA_ARENAS[arena];
+	return { width: rows[0].length, height: rows.length };
+};
 
 /** How high a tile or stair of an arena lies, in steps. */
 export const arenaHeight = (arena: SplatArenaName, x: number, y: number): number => {
@@ -295,7 +329,7 @@ export interface SplatArenaEvent {
 	ago: number;
 	type: 'join' | 'leave' | 'countdown' | 'go' | 'lock' | 'pickup' | 'use' | 'end';
 	userId: number;
-	/** lock: the tile (y * arenaSize + x); pickup / use: the power-up's number in SPLATARENA_POWERS. */
+	/** lock: the tile (y * the arena's width + x); pickup / use: the power-up's number in SPLATARENA_POWERS. */
 	a: number;
 }
 
