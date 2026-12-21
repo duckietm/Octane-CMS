@@ -15,8 +15,8 @@
 	const when = (seconds: number) => (seconds > 0 ? formatDateTime(new Date(seconds * 1000), data.locale) : '–');
 	const keep = () => async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
 	const VIA: Record<string, string> = { current: 'Same IP now', registered: 'Same sign-up IP', session: 'Same website IP' };
-	const SANCTION_LABEL: Record<string, string> = { ban: 'Ban', lift: 'Ban lifted', kick: 'Kick', alert: 'Alert', mute: 'Mute', demotion: 'Demoted' };
-	const SANCTION_TONE: Record<string, string> = { ban: 'hk-badge-red', lift: 'hk-badge-green', kick: 'hk-badge-amber', alert: 'hk-badge-blue', mute: 'hk-badge-amber', demotion: 'hk-badge-red' };
+	const SANCTION_LABEL: Record<string, string> = { ban: 'Ban', lift: 'Ban lifted', kick: 'Kick', alert: 'Alert', mute: 'Mute', demotion: 'Demoted', appeal: 'Appeal', 'appeal-accepted': 'Appeal accepted', 'appeal-rejected': 'Appeal rejected', note: 'Staff note' };
+	const SANCTION_TONE: Record<string, string> = { ban: 'hk-badge-red', lift: 'hk-badge-green', kick: 'hk-badge-amber', alert: 'hk-badge-blue', mute: 'hk-badge-amber', demotion: 'hk-badge-red', appeal: 'hk-badge-blue', 'appeal-accepted': 'hk-badge-green', 'appeal-rejected': 'hk-badge-red', note: '' };
 	const TAB_LABEL: Record<string, string> = { rooms: 'Rooms', tickets: 'Help tickets', reports: 'Reports', sanctions: 'Sanctions', shop: 'Shop', sessions: 'Website sign-ins', ranks: 'Rank history' };
 	const KIND: Record<string, string> = { purchase: 'Purchase', 'gift-sent': 'Gift sent', 'gift-received': 'Gift received', voucher: 'Voucher', topup: 'Top-up' };
 	const cents = (n: number | null) => (n === null ? '–' : (n / 100).toLocaleString(data.locale, { minimumFractionDigits: 2 }));
@@ -364,16 +364,23 @@
 									<span class="whitespace-pre-line">{entry.message}</span>
 								{:else if entry.kind === 'mute'}
 									{t()(':n minutes', { n: entry.minutes })}
+								{:else if entry.kind === 'appeal'}
+									<span class="whitespace-pre-line">{entry.message}</span>
+								{:else if entry.kind === 'appeal-accepted' || entry.kind === 'appeal-rejected'}
+									<span class="whitespace-pre-line">{entry.reply || '–'}</span>
+									{#if entry.retryAfter}<span class="hk-muted block text-xs">{t()('New appeal possible from')} {when(entry.retryAfter)}</span>{/if}
+								{:else if entry.kind === 'note'}
+									<span class="whitespace-pre-line">{entry.text}</span>{#if entry.pinned}<span class="hk-badge ml-1">{t()('Pinned')}</span>{/if}
 								{:else if entry.kind === 'demotion'}
 									{entry.from} → <strong>{entry.to}</strong>{#if entry.reason}<span class="hk-muted block text-xs">{t()(entry.reason)}</span>{/if}
 								{:else}–{/if}
 							</td>
-							<td>{entry.by ?? '–'}</td>
+							<td>{entry.kind === 'appeal' ? t()('The player') : (entry.by ?? '–')}</td>
 							<td class="text-xs whitespace-nowrap">{when(entry.at)}</td>
 						</tr>{/each}</tbody>
 					</table></div>
 				{/if}
-				<p class="hk-muted px-4 pb-4 text-xs">{t()('Every ban, from the housekeeping or the game. Kicks, alerts and mutes only when given from the housekeeping.')}</p>
+				<p class="hk-muted px-4 pb-4 text-xs">{t()('Every ban, from the housekeeping or the game, and the player\'s ban appeals. Kicks, alerts and mutes only when given from the housekeeping.')}</p>
 			{/if}
 		</Panel>
 	</div>

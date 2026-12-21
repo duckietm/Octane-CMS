@@ -60,7 +60,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		muteMax: MUTE_MAX_MINUTES,
 		tabs,
 		// Only the open tab is read; the others load when staff open them.
-		activity: tab ? await activityTab(tab, user.id) : null
+		activity: tab ? await activityTab(tab, user.id, { notes: mayUseNotes(locals.user!, user) }) : null
 	};
 };
 
