@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPLATARENA, SPLATARENA_ARENAS, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
+import { SPLATARENA, SPLATARENA_ARENAS, arenaSize, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
 import { SplatArenaMatch, SplatArenaRefusal, SplatArenaTables, type SplatArenaResult } from './splatArena';
 
 const T0 = 1_000_000;
@@ -7,7 +7,7 @@ const ANN = { id: 1, name: 'Ann', look: 'hd-1' };
 const BOB = { id: 2, name: 'Bob', look: 'hd-2' };
 /** No luck: every random number is the middle. */
 const still = () => 0.5;
-const at = (x: number, y: number) => y * SPLATARENA.size + x;
+const at = (x: number, y: number) => y * arenaSize('park') + x;
 
 /** Moves a match on to `to` a second at a time, as the browsers' questions do. */
 const run = (match: SplatArenaMatch, from: number, to: number) => {
@@ -45,8 +45,7 @@ describe('Splat Arena rules', () => {
 
 	it('every arena is square, with its four starts on tiles', () => {
 		for (const [name, { rows, starts }] of Object.entries(SPLATARENA_ARENAS)) {
-			expect(rows, name).toHaveLength(SPLATARENA.size);
-			for (const row of rows) expect(row, name).toHaveLength(SPLATARENA.size);
+			for (const row of rows) expect(row, name).toHaveLength(rows.length);
 			expect(starts, name).toHaveLength(SPLATARENA.maxPlayers);
 			for (const [x, y] of starts) expect(rows[y][x], `${name} ${x},${y}`).toBe('#');
 		}
@@ -237,6 +236,27 @@ describe('Splat Arena', () => {
 		run(tie, T0, T0 + SPLATARENA.countdownMs + 60_000 + 200);
 		expect(tie.state).toBe('finished');
 		expect(tie.winners.sort()).toEqual([ANN.id, BOB.id]);
+	});
+
+	it('plays on an arena of another size: its own edges, corners and starts', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'classic' }, still);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		match.join(BOB.id, BOB.name, BOB.look, T0);
+		match.start(ANN.id, T0);
+		const now = T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs;
+		match.advance(now);
+		const [ann, bob] = match.players;
+		expect(match.board).toHaveLength(23 * 23);
+		expect([ann.facing, bob.facing]).toEqual([4, 0]);
+		match.goto(ANN.id, 18, 22);
+		match.goto(BOB.id, 99, 11);
+		match.advance(now + SPLATARENA.hopMs * 26);
+		expect([ann.toX, ann.toY]).toEqual([18, 22]);
+		expect([bob.toX, bob.toY]).toEqual([22, 11]);
+		expect(tileOwner(match.board[22 * 23 + 18])).toBe(ann.seat);
+		// The corners are cut off.
+		expect(match.walkable(3, 3)).toBe(false);
+		expect(match.walkable(4, 0)).toBe(true);
 	});
 
 	it('ends when only one player is left', () => {

@@ -14,7 +14,7 @@ export interface SplatArenaRules {
 	arena: SplatArenaName;
 }
 
-export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross'] as const;
+export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
 export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'park' };
@@ -28,8 +28,8 @@ export const readSplatArenaRules = (raw: unknown, base: SplatArenaRules = SPLATA
 };
 
 /**
- * The arenas: `#` a tile, `.` open air. Every arena is SPLATARENA.size tiles square; x runs along a row, y down the
- * rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
+ * The arenas: `#` a tile, `.` open air. Every arena is square, each its own size (arenaSize); x runs along a row, y
+ * down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
  */
 export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts: [number, number][] }> = {
 	park: {
@@ -100,11 +100,47 @@ export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts:
 			[12, 6],
 			[0, 6]
 		]
+	},
+	/** Drawn over bb_arena.png: these tiles are the ones on that picture. */
+	classic: {
+		rows: [
+			'....###############....',
+			'....###############....',
+			'....###############....',
+			'....###############....',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'#######################',
+			'....###############....',
+			'....###############....',
+			'....###############....',
+			'....###############....'
+		],
+		starts: [
+			[11, 0],
+			[11, 22],
+			[22, 11],
+			[0, 11]
+		]
 	}
 };
 
+/** How many tiles an arena is wide and deep. */
+export const arenaSize = (arena: SplatArenaName): number => SPLATARENA_ARENAS[arena].rows.length;
+
 export const SPLATARENA = {
-	size: 13,
 	maxPlayers: 4,
 	stepMs: 50,
 	countdownMs: 3000,
@@ -208,7 +244,7 @@ export interface SplatArenaEvent {
 	ago: number;
 	type: 'join' | 'leave' | 'countdown' | 'go' | 'lock' | 'pickup' | 'use' | 'end';
 	userId: number;
-	/** lock: the tile (y * size + x); pickup / use: the power-up's number in SPLATARENA_POWERS. */
+	/** lock: the tile (y * arenaSize + x); pickup / use: the power-up's number in SPLATARENA_POWERS. */
 	a: number;
 }
 

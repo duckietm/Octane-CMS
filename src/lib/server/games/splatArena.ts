@@ -3,6 +3,7 @@ import {
 	SPLATARENA_ARENAS,
 	SPLATARENA_DEFAULT_RULES,
 	SPLATARENA_POWERS,
+	arenaSize,
 	blankBoard,
 	boardPoints,
 	facingOf,
@@ -80,8 +81,6 @@ interface LoggedEvent extends Omit<SplatArenaEvent, 'ago'> {
 	at: number;
 }
 
-const { size } = SPLATARENA;
-const index = (x: number, y: number) => y * size + x;
 const reach = (ax: number, ay: number, bx: number, by: number) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
 export class SplatArenaMatch {
@@ -105,6 +104,15 @@ export class SplatArenaMatch {
 		private readonly random: () => number = Math.random
 	) {
 		this.board = blankBoard(rules.arena);
+	}
+
+	/** How many tiles the arena is wide and deep. */
+	private get size(): number {
+		return arenaSize(this.rules.arena);
+	}
+
+	private index(x: number, y: number): number {
+		return y * this.size + x;
 	}
 
 	// ---- the arena
@@ -176,11 +184,12 @@ export class SplatArenaMatch {
 		this.powers = [];
 
 		const { starts } = SPLATARENA_ARENAS[this.rules.arena];
+		const middle = (this.size - 1) / 2;
 		for (const player of this.players) {
 			const [x, y] = starts[player.seat];
 			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
 			// Facing the middle of the arena.
-			player.facing = facingOf(Math.sign(6 - x), Math.sign(6 - y));
+			player.facing = facingOf(Math.sign(middle - x), Math.sign(middle - y));
 		}
 
 		this.state = 'countdown';
@@ -201,7 +210,7 @@ export class SplatArenaMatch {
 	/** Bounces to that tile, the shortest way, and stays there. */
 	goto(userId: number, x: number, y: number): void {
 		const player = this.playing(userId);
-		player.target = { x: Math.min(size - 1, Math.max(0, Math.trunc(x))), y: Math.min(size - 1, Math.max(0, Math.trunc(y))) };
+		player.target = { x: Math.min(this.size - 1, Math.max(0, Math.trunc(x))), y: Math.min(this.size - 1, Math.max(0, Math.trunc(y))) };
 		player.headX = player.headY = 0;
 	}
 
@@ -335,7 +344,7 @@ export class SplatArenaMatch {
 	/** One landing on a tile: blank or another's becomes yours, yours a step deeper (locked at the third). */
 	private paint(player: Bouncer, x: number, y: number, time: number): void {
 		if (!this.walkable(x, y)) return;
-		const at = index(x, y);
+		const at = this.index(x, y);
 		const tile = this.board[at];
 		const owner = tileOwner(tile);
 		const level = tileLevel(tile);
@@ -358,8 +367,8 @@ export class SplatArenaMatch {
 		if (this.powers.length >= SPLATARENA.maxPowers) return;
 
 		for (let tries = 0; tries < 40; tries++) {
-			const x = Math.floor(this.random() * size);
-			const y = Math.floor(this.random() * size);
+			const x = Math.floor(this.random() * this.size);
+			const y = Math.floor(this.random() * this.size);
 			if (!this.walkable(x, y) || this.occupied(x, y) || this.powers.some((power) => power.x === x && power.y === y)) continue;
 			this.powers.push({ x, y, kind: SPLATARENA_POWERS[Math.floor(this.random() * SPLATARENA_POWERS.length)] });
 			return;
@@ -376,11 +385,12 @@ export class SplatArenaMatch {
 		let best: { x: number; y: number } | null = null;
 		let bestScore = -1;
 		const now = this.clock;
+		const { size } = this;
 
 		for (let y = 0; y < size; y++) {
 			for (let x = 0; x < size; x++) {
 				if (!this.walkable(x, y)) continue;
-				const tile = this.board[index(x, y)];
+				const tile = this.board[this.index(x, y)];
 				const owner = tileOwner(tile);
 				const level = tileLevel(tile);
 				let value: number;
@@ -435,7 +445,7 @@ export class SplatArenaMatch {
 	// ---- helpers
 
 	walkable(x: number, y: number): boolean {
-		return x >= 0 && y >= 0 && x < size && y < size && this.board[index(x, y)] >= 0;
+		return x >= 0 && y >= 0 && x < this.size && y < this.size && this.board[this.index(x, y)] >= 0;
 	}
 
 	/** Whether somebody (but `except`) stands on that tile or is on the way to it. */

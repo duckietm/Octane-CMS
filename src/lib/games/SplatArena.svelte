@@ -10,6 +10,7 @@
 		SPLATARENA_POWERS,
 		SPLATARENA_REFUSALS,
 		SPLATARENA_SILENT,
+		arenaSize,
 		blankBoard,
 		tileLevel,
 		tileOwner,
@@ -40,14 +41,35 @@
 	const WIDTH = 960;
 	const HEIGHT = 540;
 	const SCALE = 2;
-	/** Half a tile's width and height on the screen, the arena's middle, and the depth of its edge. */
-	const HW = 32;
-	const HH = 16;
-	const OX = WIDTH / 2;
-	const OY = 92;
 	const EDGE = 16;
 	const HOP_HEIGHT = 26;
-	const { size } = SPLATARENA;
+
+	/** How an arena lies on the canvas. */
+	interface Stage {
+		/** Half a tile's width and height, and the middle of tile (0, 0). */
+		hw: number;
+		hh: number;
+		ox: number;
+		oy: number;
+		/** The size of the players and power-ups, 1 on tiles of 64x32. */
+		unit: number;
+		/** The arena's own picture, which has the blank tiles on it, and where it is drawn. */
+		art?: { src: string; x: number; y: number; width: number; height: number };
+	}
+
+	const PLAIN: Stage = { hw: 32, hh: 16, ox: WIDTH / 2, oy: 92, unit: 1 };
+
+	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16 has its middle at (x, y) on it. */
+	const artStage = (src: string, width: number, height: number, x: number, y: number, scale: number): Stage => {
+		const left = Math.round((WIDTH - width * scale) / 2);
+		const top = Math.round(HEIGHT - height * scale);
+		return { hw: 16 * scale, hh: 8 * scale, ox: left + x * scale, oy: top + y * scale, unit: scale / 2, art: { src, x: left, y: top, width: width * scale, height: height * scale } };
+	};
+
+	/** The arenas with a picture of their own; the others are drawn in the sky. */
+	const STAGES: Partial<Record<SplatArenaName, Stage>> = {
+		classic: artStage('/assets/games/splatarena/bb_arena.png', 636, 392, 317.5, 52, 1.25)
+	};
 
 	const POWER_NAMES: Record<SplatArenaPower, string> = { bomb: 'Paint bomb', turbo: 'Turbo shoes', gust: 'Gust', shield: 'Shield', freeze: 'Freeze' };
 	const POWER_TEXTS: Record<SplatArenaPower, string> = {
@@ -57,7 +79,7 @@
 		shield: 'Nobody can paint over your tiles for a few seconds.',
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
-	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross' };
+	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic' };
 	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
 
 	const SOUNDS: Record<string, Synth[]> = {
@@ -112,6 +134,10 @@
 
 	const game = $derived(view?.game ?? null);
 	const you = $derived(view?.userId ?? 0);
+	/** The arena shown: the game's, or the one picked in the lobby. */
+	const shownArena = $derived(game?.rules.arena ?? arenaName);
+	const size = $derived(arenaSize(shownArena));
+	const stage = $derived(STAGES[shownArena] ?? PLAIN);
 	const me = $derived(game?.players.find((player) => player.you) ?? null);
 	const live = $derived(game?.state === 'countdown' || game?.state === 'playing');
 	const since = $derived(Math.max(0, now - receivedAt));
@@ -237,8 +263,8 @@
 
 	/** The tile under a point of the canvas (in its own 960x540 numbers). */
 	const tileAt = (cx: number, cy: number) => {
-		const a = (cx - OX) / HW;
-		const b = (cy - OY) / HH;
+		const a = (cx - stage.ox) / stage.hw;
+		const b = (cy - stage.oy) / stage.hh;
 		return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) };
 	};
 
@@ -278,10 +304,10 @@
 		lastCount = countdown;
 	});
 
-	/** Each look's picture, each way it faces: loaded once, drawn on the canvas once it is there. */
+	/** Each look's picture, each way it faces, and the arenas' own: loaded once, drawn on the canvas once it is there. */
 	const pictures = new Map<string, HTMLImageElement | null>();
-	const picture = (look: string, facing: number): HTMLImageElement | null => {
-		const url = `${avatarImager}${look}&direction=${facing}&head_direction=${facing}&gesture=sml`;
+	const avatar = (look: string, facing: number, small: boolean) => picture(`${avatarImager}${look}&direction=${facing}&head_direction=${facing}&gesture=sml${small ? '&size=s' : ''}`);
+	const picture = (url: string): HTMLImageElement | null => {
 		if (!pictures.has(url)) {
 			const image = new Image();
 			pictures.set(url, null);
@@ -291,9 +317,9 @@
 		return pictures.get(url) ?? null;
 	};
 
-	const screen = (x: number, y: number) => ({ sx: OX + (x - y) * HW, sy: OY + (x + y) * HH });
+	const screen = (x: number, y: number) => ({ sx: stage.ox + (x - y) * stage.hw, sy: stage.oy + (x + y) * stage.hh });
 
-	const diamond = (ctx: CanvasRenderingContext2D, sx: number, sy: number, hw = HW, hh = HH) => {
+	const diamond = (ctx: CanvasRenderingContext2D, sx: number, sy: number, hw = stage.hw, hh = stage.hh) => {
 		ctx.beginPath();
 		ctx.moveTo(sx, sy - hh);
 		ctx.lineTo(sx + hw, sy);
@@ -345,13 +371,14 @@
 
 	const drawPower = (ctx: CanvasRenderingContext2D, kind: SplatArenaPower, sx: number, sy: number, at: number) => {
 		const bob = Math.sin(at / 260 + sx) * 3;
-		const y = sy - 18 + bob;
 		ctx.save();
+		ctx.translate(sx, sy);
+		ctx.scale(stage.unit, stage.unit);
 		ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
 		ctx.beginPath();
-		ctx.ellipse(sx, sy + 2, 11, 5, 0, 0, Math.PI * 2);
+		ctx.ellipse(0, 2, 11, 5, 0, 0, Math.PI * 2);
 		ctx.fill();
-		ctx.translate(sx, y);
+		ctx.translate(0, bob - 18);
 		ctx.lineJoin = 'round';
 		ctx.lineCap = 'round';
 		// A glowing bubble around each.
@@ -441,7 +468,15 @@
 	const drawPlayer = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, current: SplatArenaGameView, at: number) => {
 		const colour = SPLATARENA_COLOURS[player.seat];
 		const { x, y, lift } = placeOf(player, current);
-		const { sx, sy } = screen(x, y);
+		const spot = screen(x, y);
+		const { unit } = stage;
+
+		// Drawn around the middle of its tile, as large as the arena's tiles ask for.
+		ctx.save();
+		ctx.translate(Math.round(spot.sx), spot.sy);
+		ctx.scale(unit, unit);
+		const sx = 0;
+		const sy = 0;
 
 		// The ring on the tile under the player, smaller as the player goes up.
 		const ring = 1 - lift / HOP_HEIGHT / 3;
@@ -456,9 +491,13 @@
 		ctx.stroke();
 
 		const feet = sy - lift + 4;
-		const image = player.look ? picture(player.look, player.facing) : null;
+		// On small tiles the imager's small avatar (half the size) is the sharper one.
+		const small = unit < 1;
+		const image = player.look ? avatar(player.look, player.facing, small) : null;
+		const tall = (image?.naturalHeight ?? 0) * (small ? 2 : 1);
 		if (image) {
-			ctx.drawImage(image, Math.round(sx - image.naturalWidth / 2), Math.round(feet - image.naturalHeight + 8));
+			const wide = image.naturalWidth * (small ? 2 : 1);
+			ctx.drawImage(image, Math.round(sx - wide / 2), Math.round(feet - tall + 8), wide, tall);
 		} else {
 			// No avatar (yet): a ball in the player's colour.
 			ctx.fillStyle = colour.full;
@@ -469,7 +508,7 @@
 			ctx.stroke();
 		}
 
-		const top = feet - (image?.naturalHeight ?? 50) + 4;
+		const top = feet - (tall || 50) + 4;
 		if (player.frozenLeft - since > 0) {
 			ctx.fillStyle = 'rgb(180 230 255 / 0.45)';
 			ctx.strokeStyle = 'rgb(255 255 255 / 0.8)';
@@ -506,7 +545,9 @@
 			}
 		}
 
-		// The name over the head, in the player's colour (yours with a gold edge).
+		ctx.restore();
+
+		// The name over the head (as large on every arena), in the player's colour (yours with a gold edge).
 		ctx.font = '700 12px sans-serif';
 		const label = player.you ? `▼ ${player.name}` : player.name;
 		const width = ctx.measureText(label).width + 12;
@@ -514,12 +555,13 @@
 		ctx.strokeStyle = player.you ? '#ffd23f' : 'rgb(255 255 255 / 0.7)';
 		ctx.lineWidth = 2;
 		ctx.beginPath();
-		ctx.roundRect(sx - width / 2, top - 20, width, 17, 8);
+		const above = spot.sy + top * unit;
+		ctx.roundRect(spot.sx - width / 2, above - 20, width, 17, 8);
 		ctx.fill();
 		ctx.stroke();
 		ctx.fillStyle = '#fff';
 		ctx.textAlign = 'center';
-		ctx.fillText(label, sx, top - 7);
+		ctx.fillText(label, spot.sx, above - 7);
 	};
 
 	/** A burst for a power-up used: a ring growing out from the player. */
@@ -537,7 +579,7 @@
 			ctx.globalAlpha = 1 - grow;
 			ctx.strokeStyle = kind === 'freeze' ? '#bfe9ff' : kind === 'bomb' ? SPLATARENA_COLOURS[player.seat].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
 			ctx.lineWidth = 5;
-			diamond(ctx, sx, sy, HW * reach * 2 * grow + 4, HH * reach * 2 * grow + 2);
+			diamond(ctx, sx, sy, stage.hw * reach * 2 * grow + 4, stage.hh * reach * 2 * grow + 2);
 			ctx.stroke();
 			ctx.globalAlpha = 1;
 		}
@@ -548,25 +590,35 @@
 		if (!ctx) return;
 		ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 		ctx.imageSmoothingEnabled = false;
-		ctx.drawImage(sky(), 0, 0, WIDTH, HEIGHT);
+		const { hw: HW, hh: HH, ox: OX, oy: OY } = stage;
+		// The arena's own picture; until it is there (or without one) the arena is drawn in the sky.
+		const art = stage.art ? picture(stage.art.src) : null;
+		if (stage.art && art) {
+			ctx.fillStyle = '#000';
+			ctx.fillRect(0, 0, WIDTH, HEIGHT);
+			ctx.drawImage(art, stage.art.x, stage.art.y, stage.art.width, stage.art.height);
+		} else ctx.drawImage(sky(), 0, 0, WIDTH, HEIGHT);
 
 		const current = game && game.state !== 'waiting' ? game : null;
 		const board = current?.board ?? game?.board ?? blankBoard(arenaName);
 		const walk = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && board[y * size + x] >= 0;
 
 		// The arena's shadow far below, then its tiles, back to front, each with its edges where the arena ends.
-		ctx.fillStyle = 'rgb(20 10 40 / 0.25)';
-		ctx.beginPath();
-		ctx.ellipse(OX, OY + size * HH + 40, size * HW * 0.8, 26, 0, 0, Math.PI * 2);
-		ctx.fill();
+		if (!art) {
+			ctx.fillStyle = 'rgb(20 10 40 / 0.25)';
+			ctx.beginPath();
+			ctx.ellipse(OX, OY + size * HH + 40, size * HW * 0.8, 26, 0, 0, Math.PI * 2);
+			ctx.fill();
+		}
 		const locks = new Set(recent('lock', 500).map((event) => event.a));
 		for (let sum = 0; sum <= (size - 1) * 2; sum++) {
 			for (let x = Math.max(0, sum - size + 1); x <= Math.min(size - 1, sum); x++) {
 				const y = sum - x;
 				const tile = board[y * size + x];
-				if (tile < 0) continue;
+				// Blank tiles and edges are on the arena's own picture.
+				if (tile < 0 || (art && tileOwner(tile) < 0)) continue;
 				const { sx, sy } = screen(x, y);
-				if (!walk(x, y + 1)) {
+				if (!art && !walk(x, y + 1)) {
 					ctx.fillStyle = '#6b5aa6';
 					ctx.beginPath();
 					ctx.moveTo(sx - HW, sy);
@@ -576,7 +628,7 @@
 					ctx.closePath();
 					ctx.fill();
 				}
-				if (!walk(x + 1, y)) {
+				if (!art && !walk(x + 1, y)) {
 					ctx.fillStyle = '#4a3d80';
 					ctx.beginPath();
 					ctx.moveTo(sx, sy + HH);
