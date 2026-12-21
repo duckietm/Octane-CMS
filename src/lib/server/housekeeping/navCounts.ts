@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { pendingAppealCount } from '../banAppeals';
 import { db } from '../database';
 import type { Section } from './access';
 
@@ -6,7 +7,8 @@ import type { Section } from './access';
  * What waits for staff in a section, shown as a number next to it in the housekeeping menu:
  * - tickets: open help tickets whose last word is the player's (no reply yet, or the player answered last);
  * - applications: staff and team applications not yet approved or rejected;
- * - reports: hotel reports nobody has picked up.
+ * - reports: hotel reports nobody has picked up;
+ * - bans: ban appeals waiting for an answer (the number on the bans page's Appeals button).
  */
 const COUNTERS = {
 	tickets: async () =>
@@ -27,6 +29,7 @@ const COUNTERS = {
 					.executeTakeFirst()
 			)?.n ?? 0
 		),
+	bans: () => pendingAppealCount(),
 	reports: async () => Number((await db().selectFrom('support_tickets').select((eb) => eb.fn.countAll<number>().as('n')).where('state', '=', 1).executeTakeFirst())?.n ?? 0)
 } satisfies Partial<Record<Section, () => Promise<number>>>;
 

@@ -63,7 +63,8 @@ export const sessionsOf = async (userId: number) =>
 			.catch(none)
 	).map((s) => ({ ip: s.ip_address, device: deviceOf(s.user_agent ?? ''), since: Number(s.created_at), seen: Number(s.last_activity), twoFactor: Number(s.two_factor_passed) === 1 }));
 
-export const activityTab = async (tab: Tab, userId: number) => {
+/** `viewer.notes`: whether the viewer may read the player's staff notes, which join the sanctions tab. */
+export const activityTab = async (tab: Tab, userId: number, viewer: { notes: boolean } = { notes: false }) => {
 	switch (tab) {
 		case 'rooms':
 			return { tab, rooms: await roomsOf(userId) };
@@ -78,6 +79,6 @@ export const activityTab = async (tab: Tab, userId: number) => {
 		case 'ranks':
 			return { tab, ranks: await rankHistoryOf(userId) };
 		case 'sanctions':
-			return { tab, sanctions: await sanctionsOf(userId) };
+			return { tab, sanctions: await sanctionsOf(userId, viewer) };
 	}
 };
