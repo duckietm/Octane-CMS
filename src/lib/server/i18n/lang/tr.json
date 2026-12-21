@@ -1967,5 +1967,12 @@
     "The appeal may be at most 2000 characters.": "İtiraz en fazla 2000 karakter olabilir.",
     "You already appealed this ban; the staff will answer here.": "Bu yasağa zaten itiraz ettin; ekip burada yanıt verecek.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "İtirazın reddedildi; bu yasağa henüz yeniden itiraz edemezsin.",
-    "Only a banned player who is signed in can appeal.": "Yalnızca giriş yapmış, yasaklı bir oyuncu itiraz edebilir."
+    "Only a banned player who is signed in can appeal.": "Yalnızca giriş yapmış, yasaklı bir oyuncu itiraz edebilir.",
+    "Time of day": "Günün saati",
+    "Auto": "Otomatik",
+    "Sunrise": "Gün doğumu",
+    "Day": "Gündüz",
+    "Sunset": "Gün batımı",
+    "Evening": "Akşam",
+    "Night": "Gece"
 }

@@ -1967,5 +1967,12 @@
     "The appeal may be at most 2000 characters.": "Der Einspruch darf höchstens 2000 Zeichen lang sein.",
     "You already appealed this ban; the staff will answer here.": "Du hast bereits Einspruch gegen diesen Bann erhoben; das Team antwortet hier.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Dein Einspruch wurde abgelehnt; du kannst gegen diesen Bann noch nicht erneut Einspruch erheben.",
-    "Only a banned player who is signed in can appeal.": "Nur ein gebannter, angemeldeter Spieler kann Einspruch erheben."
+    "Only a banned player who is signed in can appeal.": "Nur ein gebannter, angemeldeter Spieler kann Einspruch erheben.",
+    "Time of day": "Tageszeit",
+    "Auto": "Automatisch",
+    "Sunrise": "Sonnenaufgang",
+    "Day": "Tag",
+    "Sunset": "Sonnenuntergang",
+    "Evening": "Abend",
+    "Night": "Nacht"
 }

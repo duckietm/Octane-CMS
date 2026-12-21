@@ -1,10 +1,24 @@
 {
 	"name": "simple-theme",
-	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password); after logging in, players go straight into the hotel, as with the client itself; the other pages (shop, settings, ...) as Atom-Theme.",
+	"description": "The Octane client's own login screen as the site's front page (login, register, forgot and reset password), over the client's day and night hotel view; after logging in, players go straight into the hotel, as with the client itself; the other pages (shop, settings, ...) as Atom-Theme.",
 	"author": "Octane CMS",
 	"extends": "Atom-Theme",
 	"playerHome": "/game/nitro",
 	"settings": [
+		{
+			"key": "hotel_view",
+			"label": "Day and night hotel view",
+			"type": "toggle",
+			"default": "1",
+			"help": "The front page as the Octane client's day and night hotel view: the hotel in the light of the time of day (sunrise, day, sunset, evening, night) with its animated rooms, stars, sun, moon and fireflies, and a button to pick the time of day. It needs the client's day and night pictures (hotelview.daynight.assets.url in the client's configuration, or the folder below). Off, or when the pictures cannot be found: the classic reception with the pictures below."
+		},
+		{
+			"key": "hotel_view_assets",
+			"label": "Day and night pictures folder",
+			"type": "text",
+			"default": "",
+			"help": "The folder with the day and night pictures (stretch/, hours/, common/, hotelview-orange.png), like https://your-hotel/gamedata/hotelview-daynight. Empty: the folder the game client uses (hotelview.daynight.assets.url)."
+		},
 		{
 			"key": "background",
 			"label": "Background",

@@ -1971,5 +1971,12 @@
     "The appeal may be at most 2000 characters.": "Il ricorso può avere al massimo 2000 caratteri.",
     "You already appealed this ban; the staff will answer here.": "Hai già fatto ricorso contro questo ban; lo staff risponderà qui.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Il tuo ricorso è stato respinto; non puoi ancora fare di nuovo ricorso contro questo ban.",
-    "Only a banned player who is signed in can appeal.": "Solo un giocatore bannato che ha effettuato l'accesso può fare ricorso."
+    "Only a banned player who is signed in can appeal.": "Solo un giocatore bannato che ha effettuato l'accesso può fare ricorso.",
+    "Time of day": "Momento della giornata",
+    "Auto": "Automatico",
+    "Sunrise": "Alba",
+    "Day": "Giorno",
+    "Sunset": "Tramonto",
+    "Evening": "Sera",
+    "Night": "Notte"
 }
