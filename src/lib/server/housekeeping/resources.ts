@@ -57,6 +57,8 @@ export interface Resource {
 	check?: (values: Values) => Record<string, string>;
 	/** Runs after a row is deleted (rows elsewhere that point at it). */
 	onDelete?: (id: number) => Promise<void>;
+	/** Runs after a row is changed, with the row as it was before (null when it was not found). */
+	onUpdate?: (id: number, before: Values | null, after: Values) => Promise<void>;
 	/** A "generate" button on the list: makes `max` or fewer new rows at once, `field` filled by `make` (unique codes). */
 	generator?: { field: string; make: () => string; max: number };
 	/** A "duplicate" button on the list: a copy of the row is made and opened for editing. */
@@ -594,9 +596,20 @@ export const RESOURCES: Resource[] = [
 		check: (values): Record<string, string> => (FLAG_METRICS.has(values.metric as MissionMetric) && Number(values.target) !== 1 ? { target: 'This mission is done or not: the target is 1.' } : {}),
 		onDelete: async (id) => {
 			await db().deleteFrom('octane_cms_bp_mission_runs').where('mission_id', '=', id).execute();
+		},
+		// The players' starting counts were noted for what the mission counted before (a claimed "Open the battle
+		// pass" run even notes 0): kept, a mission changed to "Make new friends" would be done at once with every
+		// friend the player ever made. Unclaimed runs start over; a claimed one stays claimed for its period.
+		onUpdate: async (id, before, after) => {
+			if (!missionCountsSomethingElse(before, after)) return;
+			await db().deleteFrom('octane_cms_bp_mission_runs').where('mission_id', '=', id).where('claimed_at', 'is', null).execute();
 		}
 	}
 ];
+
+/** True when an edit changes what a mission counts, or the period its runs are noted for. */
+export const missionCountsSomethingElse = (before: Values | null, after: Values): boolean =>
+	before !== null && (String(before.metric) !== String(after.metric) || String(before.period) !== String(after.period));
 
 export const resource = (key: string, section: string): Resource | null => RESOURCES.find((item) => item.key === key && item.section === section) ?? null;
 
@@ -681,12 +694,14 @@ export const insertRow = async (item: Resource, values: Values): Promise<number>
 };
 
 export const updateRow = async (item: Resource, id: number, values: Values): Promise<void> => {
+	const before = item.onUpdate ? await getRow(item, id) : null;
 	const names = columns(item, values);
 	const assignments = names.map((name) => sql`${sql.ref(name)} = ${values[name]}`);
 
 	if (item.timestamps) assignments.push(sql`updated_at = ${new Date()}`);
 
 	await sql`UPDATE ${table(item)} SET ${sql.join(assignments)} WHERE id = ${id}`.execute(db());
+	await item.onUpdate?.(id, before, values);
 };
 
 export const deleteRow = async (item: Resource, id: number): Promise<void> => {

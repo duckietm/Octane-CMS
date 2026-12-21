@@ -2147,5 +2147,12 @@
     "The appeal may be at most 2000 characters.": "Het bezwaar mag hoogstens 2000 tekens lang zijn.",
     "You already appealed this ban; the staff will answer here.": "Je hebt al bezwaar gemaakt tegen deze ban; het team antwoordt hier.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Je bezwaar is afgewezen; je kunt nog niet opnieuw bezwaar maken tegen deze ban.",
-    "Only a banned player who is signed in can appeal.": "Alleen een verbannen speler die is ingelogd kan bezwaar maken."
+    "Only a banned player who is signed in can appeal.": "Alleen een verbannen speler die is ingelogd kan bezwaar maken.",
+    "Time of day": "Tijd van de dag",
+    "Auto": "Automatisch",
+    "Sunrise": "Zonsopgang",
+    "Day": "Dag",
+    "Sunset": "Zonsondergang",
+    "Evening": "Avond",
+    "Night": "Nacht"
 }

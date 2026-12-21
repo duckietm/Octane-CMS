@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chunksOf, interpolate, parseJsonc } from './clientPreload';
+import { chunksOf, hotelViewFrom, interpolate, parseJsonc } from './clientPreload';
 
 describe('client preload', () => {
 	it('lists the hashed chunks, the entry imports first, never the entry itself', () => {
@@ -37,5 +37,24 @@ describe('client configuration', () => {
 		expect(interpolate('${gamedata.url}/config/FigureMap.json?t=%timestamp%', values)).toBe('https://hotel.example/assets/gamedata/config/FigureMap.json?t=2026-12%20b');
 		// A key the hotel never set stays visible, so that address is skipped.
 		expect(interpolate('${nothing.url}/x.json', values)).toBe('${nothing.url}/x.json');
+	});
+
+	it("finds the day and night hotel view's pictures as the client does", () => {
+		const document = new URL('https://hotel.example/client/nitro/index.html');
+		const values = (entries: Record<string, unknown>) => new Map<string, unknown>(Object.entries(entries));
+
+		// The hotel's own folder, with its variables filled in; a trailing slash is left off.
+		expect(hotelViewFrom(values({ 'asset.url': 'https://cdn.example/gamedata', 'hotelview.daynight.assets.url': '${asset.url}/hotelview-daynight/' }), document)).toEqual({
+			assets: 'https://cdn.example/gamedata/hotelview-daynight',
+			effects: true
+		});
+		// Not set: the client's default folder; effects follow hotelview.daynight.effects.enabled.
+		expect(hotelViewFrom(values({ 'asset.url': '/gamedata', 'hotelview.daynight.effects.enabled': false }), document)).toEqual({
+			assets: 'https://hotel.example/gamedata/hotelview',
+			effects: false
+		});
+		// A variable the hotel did not set, or no http(s) address: nothing.
+		expect(hotelViewFrom(values({}), document)).toBeNull();
+		expect(hotelViewFrom(values({ 'hotelview.daynight.assets.url': 'javascript:alert(1)' }), document)).toBeNull();
 	});
 });

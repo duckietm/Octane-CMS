@@ -1,7 +1,7 @@
 import { enabledProviders } from '#lib/server/auth/social.ts';
 import { exchangeOpen } from '#lib/server/exchange.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
-import { clientPreload } from '#lib/server/clientPreload.ts';
+import { clientHotelView, clientPreload } from '#lib/server/clientPreload.ts';
 import { activeDesign, designChoice, designFor } from '#lib/server/designs.ts';
 import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { balances } from '#lib/server/currency.ts';
@@ -73,6 +73,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		online,
 		/** The game client's code and gamedata to fetch ahead while a player is on the website (players only). */
 		clientPreload: locals.user ? clientPreload() : null,
+		/** The client's day and night hotel view (its pictures' folder), for simple-theme's front page; null in other themes. */
+		hotelView: themeName === 'simple-theme' ? clientHotelView() : null,
 		locale: locals.locale,
 		locales: locals.languages,
 		messages: messagesFor(locals.locale)

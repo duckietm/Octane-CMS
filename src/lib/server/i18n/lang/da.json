@@ -1967,5 +1967,12 @@
     "The appeal may be at most 2000 characters.": "Klagen må højst være 2000 tegn.",
     "You already appealed this ban; the staff will answer here.": "Du har allerede klaget over denne udelukkelse; holdet svarer her.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Din klage blev afvist; du kan ikke klage over denne udelukkelse igen endnu.",
-    "Only a banned player who is signed in can appeal.": "Kun en udelukket spiller, der er logget ind, kan klage."
+    "Only a banned player who is signed in can appeal.": "Kun en udelukket spiller, der er logget ind, kan klage.",
+    "Time of day": "Tidspunkt på dagen",
+    "Auto": "Automatisk",
+    "Sunrise": "Solopgang",
+    "Day": "Dag",
+    "Sunset": "Solnedgang",
+    "Evening": "Aften",
+    "Night": "Nat"
 }

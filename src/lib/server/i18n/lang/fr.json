@@ -1970,5 +1970,12 @@
     "The appeal may be at most 2000 characters.": "La contestation peut faire au maximum 2000 caractères.",
     "You already appealed this ban; the staff will answer here.": "Tu as déjà contesté ce bannissement ; le staff répondra ici.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Ta contestation a été refusée ; tu ne peux pas encore contester ce bannissement à nouveau.",
-    "Only a banned player who is signed in can appeal.": "Seul un joueur banni et connecté peut contester."
+    "Only a banned player who is signed in can appeal.": "Seul un joueur banni et connecté peut contester.",
+    "Time of day": "Moment de la journée",
+    "Auto": "Auto",
+    "Sunrise": "Lever du soleil",
+    "Day": "Jour",
+    "Sunset": "Coucher du soleil",
+    "Evening": "Soir",
+    "Night": "Nuit"
 }

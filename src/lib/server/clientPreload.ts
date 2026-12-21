@@ -282,3 +282,57 @@ export const clientPreload = (): ClientPreload | null => {
 	}
 	return cached?.value ?? null;
 };
+
+/** The day and night hotel view of the client (Octane's HotelDayNightSceneView), for a theme that draws it. */
+export interface ClientHotelView {
+	/** The folder with its pictures (stretch/, hours/, common/, hotelview-orange.png), a full URL without a "/" at the end. */
+	assets: string;
+	/** Stars, sun, moon, fireflies and the night's ghost (hotelview.daynight.effects.enabled). */
+	effects: boolean;
+}
+
+/** The client's own default for the pictures' folder (Octane configurationDefaults.json). */
+const DAY_NIGHT_ASSETS_DEFAULT = '${asset.url}/hotelview';
+
+/**
+ * Where the client's day and night pictures are, from its configuration (hotelview.daynight.assets.url, else the
+ * client's default), as a plain http(s) URL; null when it cannot be worked out (a key the hotel did not set).
+ */
+export const hotelViewFrom = (values: Map<string, unknown>, document: URL): ClientHotelView | null => {
+	const configured = values.get('hotelview.daynight.assets.url');
+	const filled = interpolate(typeof configured === 'string' && configured ? configured : DAY_NIGHT_ASSETS_DEFAULT, values);
+	if (/\$\{|%[a-z]+%/i.test(filled)) return null;
+	let url: URL;
+	try {
+		url = new URL(filled, document);
+	} catch {
+		return null;
+	}
+	if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+	return { assets: url.href.replace(/\/+$/, ''), effects: values.get('hotelview.daynight.effects.enabled') !== false };
+};
+
+let hotelViewCache: { at: number; value: ClientHotelView | null } | null = null;
+let hotelViewLoading: Promise<void> | null = null;
+
+/**
+ * The client's day and night hotel view, or null (not known yet, no client, an encrypted configuration). Like
+ * clientPreload it never waits: the first request after a start or a refresh starts reading and gets the older answer.
+ */
+export const clientHotelView = (): ClientHotelView | null => {
+	if ((!hotelViewCache || Date.now() - hotelViewCache.at > REFRESH_MS) && !hotelViewLoading) {
+		hotelViewLoading = (async () => {
+			const base = await clientBase();
+			const values = base ? await clientConfiguration(base) : null;
+			return base && values ? hotelViewFrom(values, new URL('index.html', base)) : null;
+		})()
+			.catch(() => null)
+			.then((value) => {
+				hotelViewCache = { at: Date.now(), value };
+			})
+			.finally(() => {
+				hotelViewLoading = null;
+			});
+	}
+	return hotelViewCache?.value ?? null;
+};

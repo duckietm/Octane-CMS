@@ -1967,5 +1967,12 @@
     "The appeal may be at most 2000 characters.": "La apelación puede tener como máximo 2000 caracteres.",
     "You already appealed this ban; the staff will answer here.": "Ya apelaste este baneo; el staff responderá aquí.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Tu apelación fue rechazada; todavía no puedes apelar este baneo de nuevo.",
-    "Only a banned player who is signed in can appeal.": "Solo un jugador baneado que haya iniciado sesión puede apelar."
+    "Only a banned player who is signed in can appeal.": "Solo un jugador baneado que haya iniciado sesión puede apelar.",
+    "Time of day": "Hora del día",
+    "Auto": "Automático",
+    "Sunrise": "Amanecer",
+    "Day": "Día",
+    "Sunset": "Atardecer",
+    "Evening": "Tarde",
+    "Night": "Noche"
 }

@@ -1,6 +1,7 @@
 /* simple-theme: Atom-Theme for the site, and the Octane client's login screen for the reception pages. */
 @import "../Atom-Theme/theme.css";
 @import "./reception.css";
+@import "./daynight.css";
 @import "./article.css";
 @import "./forms.css";
 @import "./housekeeping.css";

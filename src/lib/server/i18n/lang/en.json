@@ -1924,5 +1924,12 @@
     "The appeal may be at most 2000 characters.": "The appeal may be at most 2000 characters.",
     "You already appealed this ban; the staff will answer here.": "You already appealed this ban; the staff will answer here.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Your appeal was rejected; you cannot appeal this ban again yet.",
-    "Only a banned player who is signed in can appeal.": "Only a banned player who is signed in can appeal."
+    "Only a banned player who is signed in can appeal.": "Only a banned player who is signed in can appeal.",
+    "Time of day": "Time of day",
+    "Auto": "Auto",
+    "Sunrise": "Sunrise",
+    "Day": "Day",
+    "Sunset": "Sunset",
+    "Evening": "Evening",
+    "Night": "Night"
 }

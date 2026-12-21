@@ -1971,5 +1971,12 @@
     "The appeal may be at most 2000 characters.": "Överklagan får vara högst 2000 tecken.",
     "You already appealed this ban; the staff will answer here.": "Du har redan överklagat avstängningen; personalen svarar här.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Din överklagan avslogs; du kan inte överklaga avstängningen igen än.",
-    "Only a banned player who is signed in can appeal.": "Bara en avstängd spelare som är inloggad kan överklaga."
+    "Only a banned player who is signed in can appeal.": "Bara en avstängd spelare som är inloggad kan överklaga.",
+    "Time of day": "Tid på dygnet",
+    "Auto": "Automatiskt",
+    "Sunrise": "Soluppgång",
+    "Day": "Dag",
+    "Sunset": "Solnedgång",
+    "Evening": "Kväll",
+    "Night": "Natt"
 }

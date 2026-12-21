@@ -1967,5 +1967,12 @@
     "The appeal may be at most 2000 characters.": "Valitus saa olla enintään 2000 merkkiä.",
     "You already appealed this ban; the staff will answer here.": "Olet jo valittanut tästä porttikiellosta; henkilökunta vastaa tähän.",
     "Your appeal was rejected; you cannot appeal this ban again yet.": "Valituksesi hylättiin; et voi vielä valittaa tästä porttikiellosta uudelleen.",
-    "Only a banned player who is signed in can appeal.": "Vain sisäänkirjautunut porttikiellossa oleva pelaaja voi valittaa."
+    "Only a banned player who is signed in can appeal.": "Vain sisäänkirjautunut porttikiellossa oleva pelaaja voi valittaa.",
+    "Time of day": "Vuorokaudenaika",
+    "Auto": "Automaattinen",
+    "Sunrise": "Auringonnousu",
+    "Day": "Päivä",
+    "Sunset": "Auringonlasku",
+    "Evening": "Ilta",
+    "Night": "Yö"
 }
