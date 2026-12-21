@@ -28,7 +28,7 @@
 	} from './splatArena';
 	import { GARDEN_ORIGIN, GARDEN_SCENERY } from './splatArenaGarden';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
-	import { playSynth, unlockSound, type Synth } from './sound';
+	import { loopSound, playSound, playSynth, preloadSounds, unlockSound, type Synth } from './sound';
 
 	/**
 	 * Splat Arena in the browser: the floating arena drawn on a 960x540 canvas that scales with the page, the players
@@ -98,7 +98,8 @@
 			{ pictures: PALM, x: 20, y: 366, ms: 510 }
 		]),
 		// Smaller than as wide as the canvas: the maze goes all the way down, the duck all the way up.
-		garden: artStage('/assets/games/splatarena/bb_arena_3.png', 720, 488, GARDEN_ORIGIN.x, GARDEN_ORIGIN.y, 1.2, 16, GARDEN_SCENERY, '#2c5a1e')
+		garden: artStage('/assets/games/splatarena/bb_arena_3.png', 720, 488, GARDEN_ORIGIN.x, GARDEN_ORIGIN.y, 1.2, 16, GARDEN_SCENERY, '#2c5a1e'),
+		castle: artStage('/assets/games/splatarena/bb2_arena_4.png', 720, 488, 303.5, 124, 4 / 3, 16)
 	};
 
 	const POWER_NAMES: Record<SplatArenaPower, string> = { bomb: 'Paint bomb', turbo: 'Turbo shoes', gust: 'Gust', shield: 'Shield', freeze: 'Freeze' };
@@ -109,34 +110,62 @@
 		shield: 'Nobody can paint over your tiles for a few seconds.',
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
-	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden' };
+	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden', castle: 'Castle Hall' };
 	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
 
-	const SOUNDS: Record<string, Synth[]> = {
-		lock: [
-			{ wave: 'triangle', from: 660, ms: 90, volume: 0.22 },
-			{ wave: 'triangle', from: 990, ms: 140, volume: 0.22, delayMs: 80 }
-		],
-		pickup: [{ wave: 'sine', from: 520, to: 1040, ms: 220, volume: 0.25 }],
-		bomb: [
-			{ wave: 'noise', from: 900, to: 200, ms: 380, volume: 0.5 },
-			{ wave: 'sine', from: 160, to: 60, ms: 300, volume: 0.35 }
-		],
-		turbo: [{ wave: 'square', from: 300, to: 900, ms: 260, volume: 0.12 }],
-		gust: [{ wave: 'noise', from: 400, to: 2200, ms: 420, volume: 0.3 }],
-		shield: [{ wave: 'sine', from: 440, to: 660, ms: 320, volume: 0.22 }],
-		freeze: [
-			{ wave: 'triangle', from: 1800, to: 1200, ms: 300, volume: 0.15 },
-			{ wave: 'triangle', from: 2400, to: 1600, ms: 300, volume: 0.1, delayMs: 60 }
-		],
-		count: [{ wave: 'triangle', from: 660, ms: 140, volume: 0.25 }],
-		go: [{ wave: 'triangle', from: 880, to: 1320, ms: 320, volume: 0.3 }],
-		won: [
-			{ wave: 'triangle', from: 523, ms: 160, volume: 0.3 },
-			{ wave: 'triangle', from: 659, ms: 160, volume: 0.3, delayMs: 150 },
-			{ wave: 'triangle', from: 784, ms: 320, volume: 0.3, delayMs: 300 }
-		]
+	const ARENA_THUMBS: Record<SplatArenaName, string> = {
+		park: '/assets/games/splatarena/sa-arena-park.png',
+		pond: '/assets/games/splatarena/sa-arena-pond.png',
+		cross: '/assets/games/splatarena/sa-arena-cross.png',
+		classic: '/assets/games/splatarena/sa-arena-classic.png',
+		summit: '/assets/games/splatarena/sa-arena-summit.png',
+		beach: '/assets/games/splatarena/sa-arena-beach.png',
+		garden: '/assets/games/splatarena/sa-arena-garden.png',
+		castle: '/assets/games/splatarena/sa-arena-castle.png'
 	};
+
+	/** The game's sounds: a file, or made on the spot. */
+	const SOUNDS: Record<string, string | Synth[]> = {
+		lock: '/assets/games/splatarena/sounds/SFX-2.mp3',
+		pickup: '/assets/games/splatarena/sounds/SFX-18-poweruppickup.mp3',
+		bomb: '/assets/games/splatarena/sounds/SFX-7.mp3',
+		turbo: '/assets/games/splatarena/sounds/SFX-4.mp3',
+		gust: '/assets/games/splatarena/sounds/SFX-3.mp3',
+		shield: '/assets/games/splatarena/sounds/SFX-6.mp3',
+		freeze: '/assets/games/splatarena/sounds/SFX-5.mp3',
+		// As long as the turbo shoes last: only who wears them hears it.
+		turboOn: '/assets/games/splatarena/sounds/5sec-powerup-activation-v1.mp3',
+		stunned: '/assets/games/splatarena/sounds/SFX-10-stunned.mp3',
+		won: '/assets/games/splatarena/sounds/LS-C64-win-1.mp3',
+		lost: '/assets/games/splatarena/sounds/LS-C64-loose-1.mp3',
+		count: [{ wave: 'triangle', from: 660, ms: 140, volume: 0.25 }],
+		go: [{ wave: 'triangle', from: 880, to: 1320, ms: 320, volume: 0.3 }]
+	};
+	const MUSIC = '/assets/games/splatarena/sounds/BB2-musicloop.mp3';
+
+	/** The power-ups on the arena, as films, and on their buttons. */
+	const POWER_FILMS: Record<SplatArenaPower, { src: string; frames: number }> = {
+		bomb: { src: '/assets/games/splatarena/sa-power-bomb.png', frames: 8 },
+		turbo: { src: '/assets/games/splatarena/sa-power-turbo.png', frames: 8 },
+		gust: { src: '/assets/games/splatarena/sa-power-gust.png', frames: 8 },
+		shield: { src: '/assets/games/splatarena/sa-power-shield.png', frames: 8 },
+		freeze: { src: '/assets/games/splatarena/sa-power-freeze.png', frames: 8 }
+	};
+	const POWER_BUTTONS: Record<SplatArenaPower, string> = {
+		bomb: '/assets/games/splatarena/bb2_button_pwrup_7.png',
+		turbo: '/assets/games/splatarena/bb2_button_pwrup_2.png',
+		gust: '/assets/games/splatarena/bb2_button_pwrup_4.png',
+		shield: '/assets/games/splatarena/bb2_button_pwrup_5.png',
+		freeze: '/assets/games/splatarena/bb2_button_pwrup_1.png'
+	};
+	const PICKUP = { src: '/assets/games/splatarena/sa-pickup.png', frames: 8 };
+	const FLASH = { src: '/assets/games/splatarena/sa-flash.png', frames: 4 };
+	const SPRING = { src: '/assets/games/splatarena/sa-spring.png', frames: 4 };
+	const STUNNED = { src: '/assets/games/splatarena/sa-stunned.png', frames: 4 };
+	/** The painted tiles of the arenas with a picture: a row for each seat, painted once, twice and locked; 30x15 each. */
+	const TILES = '/assets/games/splatarena/sa-tiles.png';
+	const COUNT = ['/assets/games/splatarena/bb2_timer_pwrup_1.png', '/assets/games/splatarena/bb2_timer_pwrup_2.png', '/assets/games/splatarena/bb2_timer_pwrup_3.png'];
+	const MEDALS = ['/assets/games/splatarena/ig_icon_medal_1.png', '/assets/games/splatarena/ig_icon_medal_2.png', '/assets/games/splatarena/ig_icon_medal_3.png', '/assets/games/splatarena/ig_icon_medal_4.png'];
 
 	let view = $state<SplatArenaView | null>(null);
 	let problem = $state('');
@@ -148,6 +177,8 @@
 	let now = $state(0);
 	let receivedAt = $state(0);
 	let soundOn = $state(true);
+	let musicOn = $state(true);
+	let hidden = $state(false);
 	let shown = $state(true);
 	let fullMode = $state<FullMode | null>(null);
 	let touch = $state(false);
@@ -179,7 +210,23 @@
 	const left = $derived(Math.max(0, (game?.timeLeft ?? 0) - since));
 
 	const sound = (name: keyof typeof SOUNDS, volume = 1) => {
-		if (soundOn) playSynth(SOUNDS[name].map((part) => ({ ...part, volume: (part.volume ?? 0.3) * volume })));
+		if (!soundOn) return;
+		const made = SOUNDS[name];
+		if (typeof made === 'string') playSound(made, 0.6 * volume);
+		else playSynth(made.map((part) => ({ ...part, volume: (part.volume ?? 0.3) * volume })));
+	};
+
+	// The music plays with the match, while somebody looks.
+	const musicPlays = $derived(live && musicOn && shown && !hidden);
+	$effect(() => {
+		if (!musicPlays) return;
+		const music = loopSound(MUSIC, 0.22);
+		return () => music.stop();
+	});
+
+	const toggleMusic = () => {
+		musicOn = !musicOn;
+		localStorage.setItem('splatarena.music', musicOn ? 'on' : 'off');
 	};
 
 	const toggleSound = () => {
@@ -214,8 +261,11 @@
 				if (event.type === 'pickup' && mine) sound('pickup');
 				if (event.type === 'use') sound(SPLATARENA_POWERS[event.a] ?? 'pickup', mine ? 1 : 0.6);
 				if (event.type === 'go') sound('go');
-				if (event.type === 'end' && current.winners.includes(next.userId)) sound('won');
+				if (event.type === 'use' && mine && SPLATARENA_POWERS[event.a] === 'turbo') sound('turboOn', 1.6);
+				if (event.type === 'end') sound(current.winners.includes(next.userId) ? 'won' : 'lost');
 			}
+			const stuck = (player?: SplatArenaPlayerView | null) => !!player && player.frozenLeft + player.dazedLeft > 0;
+			if (stuck(current.players.find((player) => player.you)) && !stuck(me)) sound('stunned');
 		}
 
 		if (current?.state === 'waiting') {
@@ -409,90 +459,23 @@
 		return backdrop;
 	};
 
+	/** One frame of a film strip (`frames` side by side), `scale` times its size, its middle at (cx, cy); or standing on cy. */
+	const drawFrame = (ctx: CanvasRenderingContext2D, strip: { src: string; frames: number }, frame: number, cx: number, cy: number, scale: number, standing = false) => {
+		const image = picture(strip.src);
+		if (!image) return;
+		const width = image.naturalWidth / strip.frames;
+		const height = image.naturalHeight;
+		ctx.drawImage(image, (Math.floor(frame) % strip.frames) * width, 0, width, height, cx - (width * scale) / 2, cy - (height * scale) / (standing ? 1 : 2), width * scale, height * scale);
+	};
+
 	const drawPower = (ctx: CanvasRenderingContext2D, kind: SplatArenaPower, sx: number, sy: number, at: number) => {
-		const bob = Math.sin(at / 260 + sx) * 3;
-		ctx.save();
-		ctx.translate(sx, sy);
-		ctx.scale(stage.unit, stage.unit);
-		ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
+		// The artwork is made for tiles of 32x16.
+		const scale = stage.hw / 16;
+		ctx.fillStyle = 'rgb(0 0 0 / 0.3)';
 		ctx.beginPath();
-		ctx.ellipse(0, 2, 11, 5, 0, 0, Math.PI * 2);
+		ctx.ellipse(sx, sy, 10 * scale, 5 * scale, 0, 0, Math.PI * 2);
 		ctx.fill();
-		ctx.translate(0, bob - 18);
-		ctx.lineJoin = 'round';
-		ctx.lineCap = 'round';
-		// A glowing bubble around each.
-		ctx.fillStyle = 'rgb(255 255 255 / 0.35)';
-		ctx.beginPath();
-		ctx.arc(0, 0, 15, 0, Math.PI * 2);
-		ctx.fill();
-		ctx.lineWidth = 2;
-		ctx.strokeStyle = '#2b2350';
-		if (kind === 'bomb') {
-			ctx.fillStyle = '#ff5ec4';
-			ctx.beginPath();
-			ctx.arc(0, 2, 9, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.stroke();
-			ctx.beginPath();
-			ctx.moveTo(4, -6);
-			ctx.quadraticCurveTo(9, -14, 13, -10);
-			ctx.stroke();
-			ctx.fillStyle = '#ffd23f';
-			ctx.beginPath();
-			ctx.arc(13, -10, 3 + Math.sin(at / 80), 0, Math.PI * 2);
-			ctx.fill();
-		} else if (kind === 'turbo') {
-			ctx.fillStyle = '#ffd23f';
-			ctx.beginPath();
-			ctx.moveTo(3, -12);
-			ctx.lineTo(-7, 2);
-			ctx.lineTo(0, 2);
-			ctx.lineTo(-3, 12);
-			ctx.lineTo(8, -3);
-			ctx.lineTo(1, -3);
-			ctx.closePath();
-			ctx.fill();
-			ctx.stroke();
-		} else if (kind === 'gust') {
-			ctx.strokeStyle = '#ffffff';
-			ctx.lineWidth = 3;
-			for (const [y0, w] of [
-				[-6, 10],
-				[0, 13],
-				[6, 8]
-			]) {
-				ctx.beginPath();
-				ctx.moveTo(-11, y0);
-				ctx.lineTo(-11 + w, y0);
-				ctx.arc(-11 + w, y0 - 3, 3, Math.PI / 2, -Math.PI / 2, true);
-				ctx.stroke();
-			}
-		} else if (kind === 'shield') {
-			ctx.fillStyle = '#3ee08f';
-			ctx.beginPath();
-			ctx.moveTo(0, -11);
-			ctx.lineTo(9, -7);
-			ctx.quadraticCurveTo(9, 6, 0, 12);
-			ctx.quadraticCurveTo(-9, 6, -9, -7);
-			ctx.closePath();
-			ctx.fill();
-			ctx.stroke();
-		} else {
-			ctx.strokeStyle = '#bfe9ff';
-			ctx.lineWidth = 2.5;
-			for (let arm = 0; arm < 6; arm++) {
-				ctx.rotate(Math.PI / 3);
-				ctx.beginPath();
-				ctx.moveTo(0, 0);
-				ctx.lineTo(0, -11);
-				ctx.moveTo(-3, -7);
-				ctx.lineTo(0, -4);
-				ctx.lineTo(3, -7);
-				ctx.stroke();
-			}
-		}
-		ctx.restore();
+		drawFrame(ctx, POWER_FILMS[kind], at / 100 + sx, sx, sy + scale, scale, true);
 	};
 
 	/** Where a player is drawn now: between the tile it bounced from and the one it lands on, up in the air midway. */
@@ -504,14 +487,20 @@
 		const from = arenaHeight(shownArena, player.fromX, player.fromY);
 		const height = from + (arenaHeight(shownArena, player.toX, player.toY) - from) * progress;
 		const lift = current.state === 'playing' && player.frozenLeft - since <= 0 ? Math.sin(Math.PI * progress) * HOP_HEIGHT : 0;
-		return { x, y, height, lift };
+		return { x, y, height, lift, progress };
 	};
 
 	const drawPlayer = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, current: SplatArenaGameView, at: number) => {
 		const colour = SPLATARENA_COLOURS[player.seat];
-		const { x, y, height, lift } = placeOf(player, current);
+		const { x, y, height, lift, progress } = placeOf(player, current);
 		const spot = screen(x, y, height);
 		const { unit } = stage;
+
+		// Turbo shoes: a ring springs from the tile bounced off.
+		if (player.turboLeft - since > 0 && progress < 0.6) {
+			const from = screen(player.fromX, player.fromY, arenaHeight(shownArena, player.fromX, player.fromY));
+			drawFrame(ctx, SPRING, (progress / 0.6) * 4, from.sx, from.sy, stage.hw / 16);
+		}
 
 		// Drawn around the middle of its tile, as large as the arena's tiles ask for.
 		ctx.save();
@@ -568,13 +557,7 @@
 			ctx.stroke();
 		}
 		if (player.dazedLeft - since > 0) {
-			ctx.fillStyle = '#ffd23f';
-			for (let star = 0; star < 3; star++) {
-				const turn = at / 200 + (star * Math.PI * 2) / 3;
-				ctx.beginPath();
-				ctx.arc(sx + Math.cos(turn) * 14, top + 4 + Math.sin(turn) * 4, 3, 0, Math.PI * 2);
-				ctx.fill();
-			}
+			drawFrame(ctx, STUNNED, at / 120, sx, top + 4, 2);
 		}
 		if (player.turboLeft - since > 0 && lift > 2) {
 			ctx.strokeStyle = 'rgb(255 210 63 / 0.8)';
@@ -606,20 +589,29 @@
 		ctx.fillText(label, spot.sx, above - 7);
 	};
 
-	/** A burst for a power-up used: a ring growing out from the player. */
+	/** A burst for a power-up taken or used: a ring growing out from the player. */
 	const drawBursts = (ctx: CanvasRenderingContext2D, current: SplatArenaGameView) => {
 		for (const event of current.log) {
-			if (event.type !== 'use') continue;
+			if (event.type !== 'use' && event.type !== 'pickup') continue;
 			const ago = event.ago + since;
-			if (ago > 700) continue;
+			if (ago >= 700) continue;
 			const player = current.players.find((each) => each.userId === event.userId);
 			if (!player) continue;
+			const scale = stage.hw / 16;
 			const kind = SPLATARENA_POWERS[event.a];
-			const reach = kind === 'freeze' ? SPLATARENA.freezeReach : kind === 'gust' ? SPLATARENA.gustReach : 1.5;
+			const reach = kind === 'gust' ? SPLATARENA.gustReach : 1.5;
 			const { sx, sy } = screen(player.toX, player.toY, arenaHeight(shownArena, player.toX, player.toY));
 			const grow = ago / 700;
+			if (event.type === 'pickup') {
+				drawFrame(ctx, PICKUP, grow * PICKUP.frames, sx, sy - 16 * scale, scale);
+				continue;
+			}
+			if (kind === 'freeze') {
+				drawFrame(ctx, FLASH, grow * FLASH.frames, sx, sy, scale);
+				continue;
+			}
 			ctx.globalAlpha = 1 - grow;
-			ctx.strokeStyle = kind === 'freeze' ? '#bfe9ff' : kind === 'bomb' ? SPLATARENA_COLOURS[player.seat].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
+			ctx.strokeStyle = kind === 'bomb' ? SPLATARENA_COLOURS[player.seat].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
 			ctx.lineWidth = 5;
 			diamond(ctx, sx, sy, stage.hw * reach * 2 * grow + 4, stage.hh * reach * 2 * grow + 2);
 			ctx.stroke();
@@ -670,6 +662,7 @@
 			ctx.ellipse(OX, OY + ((size.width + size.height) / 2) * HH + 40, ((size.width + size.height) / 2) * HW * 0.8, 26, 0, 0, Math.PI * 2);
 			ctx.fill();
 		}
+		const tiles = art ? picture(TILES) : null;
 		const locks = new Set(recent('lock', 500).map((event) => event.a));
 		for (let sum = 0; sum <= size.width + size.height - 2; sum++) {
 			for (let x = Math.max(0, sum - size.height + 1); x <= Math.min(size.width - 1, sum); x++) {
@@ -698,18 +691,25 @@
 					ctx.closePath();
 					ctx.fill();
 				}
-				diamond(ctx, sx, sy);
-				ctx.fillStyle = tileColour(tile, x, y);
-				ctx.fill();
-				ctx.strokeStyle = 'rgb(43 35 80 / 0.22)';
-				ctx.lineWidth = 1;
-				ctx.stroke();
 				const owner = tileOwner(tile);
-				if (owner >= 0 && tileLevel(tile) >= SPLATARENA.lockAt) {
-					// Locked: a small diamond on it, and a flash as it locks.
-					diamond(ctx, sx, sy, HW * 0.34, HH * 0.34);
-					ctx.fillStyle = 'rgb(255 255 255 / 0.55)';
+				if (tiles) {
+					const scale = HW / 16;
+					ctx.drawImage(tiles, (tileLevel(tile) - 1) * 30, owner * 15, 30, 15, sx - 14.5 * scale, sy - 7 * scale, 30 * scale, 15 * scale);
+				} else {
+					diamond(ctx, sx, sy);
+					ctx.fillStyle = tileColour(tile, x, y);
 					ctx.fill();
+					ctx.strokeStyle = 'rgb(43 35 80 / 0.22)';
+					ctx.lineWidth = 1;
+					ctx.stroke();
+				}
+				if (owner >= 0 && tileLevel(tile) >= SPLATARENA.lockAt) {
+					// Locked: a small diamond on it (the artwork's tile shines by itself), and a flash as it locks.
+					if (!tiles) {
+						diamond(ctx, sx, sy, HW * 0.34, HH * 0.34);
+						ctx.fillStyle = 'rgb(255 255 255 / 0.55)';
+						ctx.fill();
+					}
 					if (locks.has(placeAt(x, y))) {
 						diamond(ctx, sx, sy, HW * 0.95, HH * 0.95);
 						ctx.fillStyle = 'rgb(255 255 255 / 0.6)';
@@ -760,6 +760,10 @@
 		let raf = 0;
 
 		soundOn = localStorage.getItem('splatarena.sound') !== 'off';
+		musicOn = localStorage.getItem('splatarena.music') !== 'off';
+		preloadSounds([MUSIC, ...Object.values(SOUNDS).filter((made) => typeof made === 'string')]);
+		const visible = () => (hidden = document.hidden);
+		visible();
 
 		const loop = async () => {
 			await ask();
@@ -840,6 +844,7 @@
 		window.addEventListener('keydown', keyDown, true);
 		window.addEventListener('keyup', keyUp, true);
 		window.addEventListener('blur', blur);
+		document.addEventListener('visibilitychange', visible);
 		window.addEventListener('message', message);
 		document.addEventListener('fullscreenchange', fullscreen);
 
@@ -851,6 +856,7 @@
 			window.removeEventListener('keydown', keyDown, true);
 			window.removeEventListener('keyup', keyUp, true);
 			window.removeEventListener('blur', blur);
+			document.removeEventListener('visibilitychange', visible);
 			window.removeEventListener('message', message);
 			document.removeEventListener('fullscreenchange', fullscreen);
 			exitFull(fullMode);
@@ -865,14 +871,16 @@
 </script>
 
 {#snippet powerIcon(kind: SplatArenaPower)}
-	<span class={['sa-power', `is-${kind}`]} aria-hidden="true">{kind === 'bomb' ? '💣' : kind === 'turbo' ? '⚡' : kind === 'gust' ? '💨' : kind === 'shield' ? '🛡' : '❄'}</span>
+	<img class="sa-power" src={POWER_BUTTONS[kind]} alt="" draggable="false" />
 {/snippet}
 
 {#snippet rules(editable: boolean, current: { minutes: number; arena: SplatArenaName })}
 	<div class="sa-row">
 		<span>{t('Arena')}</span>
+	</div>
+	<div class="sa-arenas">
 		{#each SPLATARENA_ARENA_NAMES as name (name)}
-			<button type="button" class={['sa-btn', name === current.arena && 'sa-btn--go']} disabled={!editable || busy} onclick={() => (game ? act('rules', { rules: { minutes: current.minutes, arena: name } }) : (arenaName = name))}>{t(ARENA_NAMES[name])}</button>
+			<button type="button" class={['sa-btn', name === current.arena && 'sa-btn--go']} aria-pressed={name === current.arena} disabled={!editable || busy} onclick={() => (game ? act('rules', { rules: { minutes: current.minutes, arena: name } }) : (arenaName = name))}><img src={ARENA_THUMBS[name]} alt="" loading="lazy" draggable="false" />{t(ARENA_NAMES[name])}</button>
 		{/each}
 	</div>
 	<div class="sa-row">
@@ -904,7 +912,7 @@
 
 			{#if game.state === 'countdown'}
 				<div class="sa-banner">
-					<span class="sa-banner__big">{countdown}</span>
+					<img class="sa-banner__count" src={COUNT[Math.min(countdown, COUNT.length) - 1]} alt={String(countdown)} draggable="false" />
 					{#if me}<span class="sa-banner__title" style:color={SPLATARENA_COLOURS[me.seat].light}>{t('You are :colour!', { colour: t(COLOUR_NAMES[me.seat]) })}</span>{/if}
 					<span class="sa-banner__hint">{touch ? t('Tap a tile to bounce there. Paint the most tiles!') : t('Arrow keys to bounce, Space for a power-up. Paint the most tiles!')}</span>
 				</div>
@@ -917,12 +925,14 @@
 			{#if game.state === 'finished'}
 				<div class="sa-layer">
 					<section class="sa-panel">
+						<img class="sa-over" src="/assets/games/splatarena/ig_gameover.png" alt="" draggable="false" />
 						<h3>
 							{#if game.winners.length === 0}{t('Nobody wins this time.')}{:else if game.winners.includes(you) && game.winners.length === 1}🏆 {t('You win!')}{:else if game.winners.length > 1}{t('A tie!')}{:else}{t(':name wins!', { name: nameOf(game.winners[0]) })}{/if}
 						</h3>
 						<ol class="sa-ranking">
 							{#each ranking as player (player.userId)}
-								<li class={[game.winners.includes(player.userId) && 'is-winner', player.you && 'is-you']}><i class="sa-dot" style:background={SPLATARENA_COLOURS[player.seat].full}></i><span>{player.name}{player.bot ? ` (${t('robot')})` : ''}</span><b>{player.points}</b></li>
+								{@const place = ranking.filter((other) => other.points > player.points).length}
+								<li class={[game.winners.includes(player.userId) && 'is-winner', player.you && 'is-you']}><img src={MEDALS[place]} alt={String(place + 1)} draggable="false" /><i class="sa-dot" style:background={SPLATARENA_COLOURS[player.seat].full}></i><span>{player.name}{player.bot ? ` (${t('robot')})` : ''}</span><b>{player.points}</b></li>
 							{/each}
 						</ol>
 						<div class="sa-row">
@@ -1022,7 +1032,8 @@
 
 	<div class="sa-topbar">
 		<button type="button" class="sa-btn" onclick={() => (helpOpen = true)}>{t('How to play')}</button>
-		<button type="button" class="sa-btn" onclick={toggleSound}>{soundOn ? `🔊 ${t('Sound off')}` : `🔇 ${t('Sound on')}`}</button>
+		<button type="button" class="sa-btn sa-btn--sound" onclick={toggleSound}><img src={soundOn ? '/assets/games/splatarena/bb2_soundon.svg' : '/assets/games/splatarena/bb2_soundoff.svg'} alt="" />{soundOn ? t('Sound off') : t('Sound on')}</button>
+		<button type="button" class="sa-btn sa-btn--sound" onclick={toggleMusic}><img src={musicOn ? '/assets/games/splatarena/bb2_musicon.svg' : '/assets/games/splatarena/bb2_musicoff.svg'} alt="" />{musicOn ? t('Music off') : t('Music on')}</button>
 		<button type="button" class="sa-btn" onclick={toggleFull}>{full ? t('Exit full screen') : t('Full screen')}</button>
 		{#if game}<button type="button" class="sa-btn sa-btn--stop" disabled={busy} onclick={() => act('leave')}>{t('Leave the game')}</button>{/if}
 	</div>
@@ -1137,13 +1148,10 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.sa-power {
-		display: inline-grid;
-		place-items: center;
-		width: 1.6em;
-		height: 1.6em;
-		border-radius: 50%;
-		background: #fff3c4;
-		line-height: 1;
+		width: auto;
+		height: 1.9em;
+		vertical-align: middle;
+		image-rendering: pixelated;
 	}
 	.sa-banner {
 		position: absolute;
@@ -1162,6 +1170,10 @@
 		font-size: 9cqw;
 		font-weight: 900;
 		line-height: 1;
+	}
+	.sa-banner__count {
+		height: 13cqw;
+		image-rendering: pixelated;
 	}
 	.sa-banner__title {
 		font-size: 3.4cqw;
@@ -1284,7 +1296,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		counter-reset: place;
 	}
 	.sa-ranking li {
 		display: flex;
@@ -1293,12 +1304,18 @@
 		padding: 6px 10px;
 		border-radius: 8px;
 		background: #f1edfa;
-		counter-increment: place;
 	}
-	.sa-ranking li::before {
-		content: counter(place) '.';
-		width: 20px;
-		font-weight: 700;
+	.sa-ranking li img {
+		width: 25px;
+		height: 25px;
+		object-fit: contain;
+		image-rendering: pixelated;
+	}
+	.sa-over {
+		display: block;
+		max-width: 100%;
+		margin: 0 auto 10px;
+		image-rendering: pixelated;
 	}
 	.sa-ranking li span {
 		flex: 1;
@@ -1326,13 +1343,10 @@
 	.sa-help b {
 		flex: 0 0 40px;
 		text-align: center;
-		padding: 2px 0;
+		padding: 3px 0;
 		border-radius: 6px;
 		background: #231c45;
 		color: #fff;
-	}
-	.sa-help b .sa-power {
-		background: transparent;
 	}
 	.sa-btn {
 		padding: 7px 14px;
@@ -1351,6 +1365,36 @@
 	.sa-btn--go {
 		background: #2fa85d;
 		color: #fff;
+	}
+	.sa-arenas {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+		gap: 8px;
+		margin-bottom: 10px;
+	}
+	.sa-arenas .sa-btn {
+		padding: 4px 4px 6px;
+		font-size: 13px;
+	}
+	.sa-arenas img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 191 / 122;
+		object-fit: cover;
+		margin-bottom: 4px;
+		border-radius: 6px;
+	}
+	.sa-btn--sound {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		/* the brown their pictures are drawn on */
+		background: #c05341;
+		color: #fff;
+	}
+	.sa-btn--sound img {
+		width: 26px;
+		height: 18px;
 	}
 	.sa-btn--stop {
 		background: #d9463b;
@@ -1373,15 +1417,20 @@
 		min-height: 56px;
 		padding: 6px 12px;
 		border-radius: 12px;
-		background: #f1edfa;
+		/* the bar of the original (battleball.css) */
+		background: linear-gradient(#683426 0 3px, #e59a75 3px 6px, #bc604b 6px 12px, #b35743 12px 100%);
 		border: 3px solid var(--colour);
+		color: #fff;
 	}
 	.sa-held .sa-power {
-		font-size: 22px;
+		height: 44px;
+	}
+	.sa-held .sa-quiet,
+	.sa-held small {
+		color: #ffe9dc;
 	}
 	.sa-held small {
 		display: block;
-		color: #6a5f8c;
 	}
 	.sa-use {
 		min-width: 120px;

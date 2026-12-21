@@ -322,7 +322,7 @@ describe('Splat Arena', () => {
 			match.start(ANN.id, T0);
 			return [arena, match.players.map((player) => player.facing)];
 		});
-		expect(Object.fromEntries(facings)).toEqual({ park: [3, 7, 5, 1], pond: [4, 0, 6, 2], cross: [4, 0, 6, 2], classic: [4, 0, 6, 2], summit: [2, 6, 4, 0], beach: [2, 6, 4, 0], garden: [2, 6, 4, 0] });
+		expect(Object.fromEntries(facings)).toEqual({ park: [3, 7, 5, 1], pond: [4, 0, 6, 2], cross: [4, 0, 6, 2], classic: [4, 0, 6, 2], summit: [2, 6, 4, 0], beach: [2, 6, 4, 0], garden: [2, 6, 4, 0], castle: [4, 0, 2, 6] });
 	});
 
 	it('the hedges of the garden stand on open air', () => {

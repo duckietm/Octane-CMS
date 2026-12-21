@@ -14,7 +14,7 @@ export interface SplatArenaRules {
 	arena: SplatArenaName;
 }
 
-export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit', 'beach', 'garden'] as const;
+export const SPLATARENA_ARENA_NAMES = ['park', 'pond', 'cross', 'classic', 'summit', 'beach', 'garden', 'castle'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
 export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'park' };
@@ -248,6 +248,39 @@ export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts:
 			[21, 16],
 			[16, 7],
 			[12, 21]
+		]
+	},
+	/** Drawn over bb2_arena_4.png: a great floor, with carpets and ledges down to the ones around it. */
+	castle: {
+		rows: [
+			'.......222222222222222........',
+			'.......222222222222222........',
+			'.......222222222222222........',
+			'.......222222222222222........',
+			'.......222222222222222........',
+			'aaabccc222222222222222ccb1111.',
+			'aaabccc222222222222222ccb1111.',
+			'aaabccc222222222222222ccb1111.',
+			'aaabccc222222222222222ccb1111.',
+			'00.....222222222222222...bbbb.',
+			'000....222222222222222...aaaa.',
+			'0000...222222222222222.0000000',
+			'0000...222222222222222b0000000',
+			'0000...222222222222222b0000000',
+			'0000...222222222222222.0000000',
+			'0000...222222222222222........',
+			'00000..222222222222222........',
+			'000000....bb..bb..bb..........',
+			'.0000000000000000000000.......',
+			'..000000000000000000000.......',
+			'...00000000000000000000.......',
+			'....0000000000000000000.......'
+		],
+		starts: [
+			[14, 0],
+			[14, 16],
+			[7, 8],
+			[21, 8]
 		]
 	}
 };
