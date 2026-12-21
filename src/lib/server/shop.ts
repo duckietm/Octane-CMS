@@ -5,6 +5,7 @@ import { env } from './env';
 import { dispatchCommand, rconReachable, sendCommand } from './rcon';
 import { hit } from './ratelimit';
 import { loginUnderway } from './client';
+import { storedUserName } from './userNames';
 
 /**
  * The shop, as AtomCMS' PurchaseShopPackage / FulfillPackage / RedeemVoucher: packages bought with the website
@@ -195,7 +196,7 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 	const buyer = await db().selectFrom('users').select(['id', 'username', 'rank', 'online']).where('id', '=', buyerId).executeTakeFirstOrThrow();
 	const gift = receiverName !== null && receiverName.trim() !== '' && receiverName.trim().toLowerCase() !== buyer.username.toLowerCase();
 	const receiver = gift
-		? ((await db().selectFrom('users').select(['id', 'username', 'rank', 'online']).where('username', '=', receiverName!.trim()).executeTakeFirst()) ?? null)
+		? ((await db().selectFrom('users').select(['id', 'username', 'rank', 'online']).where('username', '=', await storedUserName(receiverName!.trim())).executeTakeFirst()) ?? null)
 		: buyer;
 
 	if (!receiver) throw new ShopError('Recipient not found');

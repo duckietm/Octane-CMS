@@ -4,6 +4,7 @@ import { withWallets } from './currency';
 import { db } from './database';
 import { env } from './env';
 import { adjustCurrencyNow, alertUser, RconError, RconInsufficientFundsError, RconOutcomeUnknownError, RconUnreachableError, rconReachable, type CurrencyType } from './rcon';
+import { storedUserName } from './userNames';
 
 /**
  * "Pay a player" on the game page, as AtomCMS' PayPlayer: every rule first, RCON must answer before anything moves,
@@ -156,7 +157,7 @@ export const payPlayer = async (
 		throw new PaymentError('Your account must be at least :hours hours old to pay other players.', 403, { hours: env.paymentsMinAccountAgeHours });
 	}
 
-	const recipient = await db().selectFrom('users').select(['id', 'username', 'online']).where('username', '=', recipientName.trim()).executeTakeFirst();
+	const recipient = await db().selectFrom('users').select(['id', 'username', 'online']).where('username', '=', await storedUserName(recipientName.trim())).executeTakeFirst();
 
 	if (!recipient) throw new PaymentError('That player does not exist.', 404);
 	if (recipient.id === me.id) throw new PaymentError('You cannot pay yourself.');

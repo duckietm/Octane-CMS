@@ -10,7 +10,7 @@
 	import Logo from '#lib/housekeeping/Logo.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { themeName } from '#lib/theme.ts';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
@@ -66,7 +66,8 @@
 				{ section: 'addresses', label: 'Multi-accounts', icon: 'search' },
 				{ section: 'online', label: 'Online now', icon: 'online' },
 				{ section: 'applications', label: 'Applications', icon: 'applications' },
-				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' }
+				{ section: 'tickets', label: 'Help tickets', icon: 'inbox' },
+				{ section: 'roles', label: 'Website roles', icon: 'ranks' }
 			]
 		},
 		{
@@ -119,6 +120,8 @@
 
 	const href = (section: string) => (section === 'dashboard' ? '/housekeeping' : `/housekeeping/${section}`);
 	const active = (section: string) => (section === 'dashboard' ? page.url.pathname === '/housekeeping' : page.url.pathname === href(section) || page.url.pathname.startsWith(`${href(section)}/`));
+	/** What waits for staff per section (only sections they may open, only when something waits). */
+	const counts = $derived<Record<string, number>>(data.counts ?? {});
 	const groups = $derived(GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => data.sections.includes(item.section as never)) })).filter((group) => group.items.length > 0));
 
 	/** Folders of the address with no page of their own: their crumb is text, not a link that leads nowhere. */
@@ -134,6 +137,40 @@
 		});
 		return list;
 	});
+
+	/**
+	 * Menu groups the staff member folded away, by label, remembered in this browser. The group of the page being
+	 * shown always opens again, so the current page is never hidden.
+	 */
+	const COLLAPSED_KEY = 'hk-nav-collapsed';
+	let collapsed = $state<string[]>([]);
+	const saveCollapsed = () => {
+		try {
+			localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed));
+		} catch {
+			// private mode: only this page view
+		}
+	};
+	$effect(() => {
+		try {
+			const stored: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+			if (Array.isArray(stored)) collapsed = stored.filter((label): label is string => typeof label === 'string');
+		} catch {
+			// nothing remembered, or private mode
+		}
+	});
+	$effect(() => {
+		void page.url.pathname;
+		const current = groups.find((group) => group.items.some((item) => active(item.section)));
+		if (current && untrack(() => collapsed.includes(current.label))) {
+			collapsed = untrack(() => collapsed.filter((label) => label !== current.label));
+			saveCollapsed();
+		}
+	});
+	const toggleGroup = (label: string) => {
+		collapsed = collapsed.includes(label) ? collapsed.filter((other) => other !== label) : [...collapsed, label];
+		saveCollapsed();
+	};
 
 	// A long menu scrolls; keep the current page's item in view.
 	let nav: HTMLElement | undefined = $state();
@@ -198,12 +235,26 @@
 				<span class="hk-brand-sub">{data.site.hotelName} · {t()('Housekeeping')}</span>
 			</a>
 			<nav class="hk-nav" bind:this={nav}>
-				{#each groups as group (group.label)}
+				{#each groups as group, index (group.label)}
+					{@const open = !collapsed.includes(group.label)}
+					{@const waiting = group.items.reduce((sum, item) => sum + (counts[item.section] ?? 0), 0)}
 					<div class="hk-nav-group">
-						<p class="hk-nav-label">{t()(group.label)}</p>
-						{#each group.items as item (item.section)}
-							<a href={href(item.section)} class="hk-nav-link" aria-current={active(item.section) ? 'page' : undefined}><Icon name={item.icon} />{t()(item.label)}</a>
-						{/each}
+						<button type="button" class="hk-nav-label hk-nav-toggle" aria-expanded={open} aria-controls={`hk-nav-group-${index}`} onclick={() => toggleGroup(group.label)}>
+							<span>{t()(group.label)}</span>
+							<span class="ml-auto flex items-center gap-2">
+								{#if !open && waiting > 0}<span class="hk-nav-count" title={t()(':n waiting', { n: waiting })}>{waiting}</span>{/if}
+								<Icon name="chevron" />
+							</span>
+						</button>
+						<div id={`hk-nav-group-${index}`} hidden={!open}>
+							{#each group.items as item (item.section)}
+								<a href={href(item.section)} class="hk-nav-link" aria-current={active(item.section) ? 'page' : undefined}
+									><Icon name={item.icon} />{t()(item.label)}{#if counts[item.section]}<span class="hk-nav-count" title={t()(':n waiting', { n: counts[item.section] })}
+											><span class="sr-only">: </span>{counts[item.section]}<span class="sr-only"> {t()('waiting')}</span></span
+										>{/if}</a
+								>
+							{/each}
+						</div>
 					</div>
 				{/each}
 			</nav>

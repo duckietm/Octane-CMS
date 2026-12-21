@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db, now } from '../database';
+import { storedUserName } from '../userNames';
 
 /**
  * Housekeeping moderation: the ban list, room and private chat logs, the command log and camera photos. Everything
@@ -11,9 +12,9 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 
 export const pageOf = (value: string | null) => Math.max(1, Math.min(100_000, Number.parseInt(value ?? '1', 10) || 1));
 
-/** A player's id by exact name (case as MySQL compares it), or null. */
+/** A player's id by name, typed in any case (storedUserName), or null. */
 const userIdByName = async (name: string) =>
-	name ? ((await db().selectFrom('users').select('id').where('username', '=', name.slice(0, 50)).executeTakeFirst())?.id ?? -1) : null;
+	name ? ((await db().selectFrom('users').select('id').where('username', '=', await storedUserName(name.slice(0, 50))).executeTakeFirst())?.id ?? -1) : null;
 
 /** "2026-11-30T14:00" from an <input type="datetime-local"> to a unix time, or null. */
 export const unixFrom = (value: string | null): number | null => {
@@ -99,7 +100,7 @@ export const roomChat = async (filter: ChatFilter, page: number) => {
  * peers or of the ranks above them (null: the owner, who reads all).
  */
 export const privateChat = async (filter: ChatFilter, page: number, belowRank: number | null = null) => {
-	const player = filter.player ? await db().selectFrom('users').select(['id', 'rank']).where('username', '=', filter.player).executeTakeFirst() : undefined;
+	const player = filter.player ? await db().selectFrom('users').select(['id', 'rank']).where('username', '=', await storedUserName(filter.player)).executeTakeFirst() : undefined;
 
 	if (!filter.player) return { rows: [], more: false, needsPlayer: true, higherRank: false };
 	if (!player) return { rows: [], more: false, needsPlayer: false, higherRank: false };

@@ -5,6 +5,7 @@
 	import Icon from '#lib/housekeeping/Icon.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
+	import { fillIn, insertReply } from '#lib/housekeeping/cannedReplies.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ActionData, PageData } from './$types';
 
@@ -12,6 +13,16 @@
 	const t = useTranslator();
 	const ticket = $derived(data.ticket);
 	const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), data.locale) : '');
+	/** The reply being written; a canned reply goes in it (with the player's name), or below what is already there. */
+	let answer = $state('');
+	$effect.pre(() => {
+		if (form && 'content' in form) answer = String(form.content ?? '');
+	});
+	const useCanned = (event: Event & { currentTarget: HTMLSelectElement }) => {
+		const reply = data.cannedReplies.find((each) => each.id === event.currentTarget.value);
+		if (reply) answer = insertReply(answer, fillIn(reply.text, ticket.author.username));
+		event.currentTarget.value = '';
+	};
 	const head = (look: string | null) => `${data.site.avatarImager}${look ?? ''}&headonly=1&direction=2&head_direction=2`;
 </script>
 
@@ -55,9 +66,18 @@
 </div>
 
 {#if ticket.open}
-	<form method="POST" action="?/reply" use:enhance>
+	<form method="POST" action="?/reply" use:enhance={() => async ({ result, update }) => { await update(); if (result.type === 'success') answer = ''; }}>
 		<Panel title={t()('Reply')}>
-			<textarea name="content" rows="5" minlength="10" maxlength="10000" required class="hk-input" placeholder={t()('Write your answer to the player')}>{form && 'content' in form ? form.content : ''}</textarea>
+			{#snippet actions()}
+				{#if data.cannedReplies.length > 0}
+					<select class="hk-input w-auto max-w-56 py-1 text-sm" aria-label={t()('Insert a canned reply')} onchange={useCanned}>
+						<option value="">{t()('Insert a canned reply')}</option>
+						{#each data.cannedReplies as reply (reply.id)}<option value={reply.id}>{reply.title}</option>{/each}
+					</select>
+				{/if}
+				<a href="/housekeeping/tickets/replies" class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Canned replies')}</a>
+			{/snippet}
+			<textarea name="content" rows="5" minlength="10" maxlength="10000" required class="hk-input" placeholder={t()('Write your answer to the player')} bind:value={answer}></textarea>
 			{#snippet footer()}
 				<label class="hk-check-row mr-auto"><input type="checkbox" name="close" class="hk-check" />{t()('Close the ticket after this reply')}</label>
 				<button class="hk-btn hk-btn-primary">{t()('Send reply')}</button>

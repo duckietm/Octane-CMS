@@ -1954,5 +1954,18 @@
     ":in diamonds → :out points": ":in elmas → :out puan",
     "Exchange points and diamonds": "Puan ve elmas takası",
     "Let it snow": "Kar yağsın",
-    "Stop the snow": "Karı durdur"
+    "Stop the snow": "Karı durdur",
+    "Appeal this ban": "Bu yasağa itiraz et",
+    "You appealed this ban on :date. The staff will answer here.": "Bu yasağa :date tarihinde itiraz ettin. Ekip burada yanıt verecek.",
+    "Your appeal was rejected.": "İtirazın reddedildi.",
+    "You can appeal this ban again from :date.": "Bu yasağa :date tarihinden itibaren yeniden itiraz edebilirsin.",
+    "You cannot appeal this ban again.": "Bu yasağa artık itiraz edemezsin.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Önceki itirazın reddedildi. Bir kez daha itiraz edebilirsin.",
+    "Tell the staff why the ban should be lifted.": "Yasağın neden kaldırılması gerektiğini ekibe anlat.",
+    "Send the appeal": "İtirazı gönder",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Yasağın neden kaldırılması gerektiğini en az 20 karakterle açıkla.",
+    "The appeal may be at most 2000 characters.": "İtiraz en fazla 2000 karakter olabilir.",
+    "You already appealed this ban; the staff will answer here.": "Bu yasağa zaten itiraz ettin; ekip burada yanıt verecek.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "İtirazın reddedildi; bu yasağa henüz yeniden itiraz edemezsin.",
+    "Only a banned player who is signed in can appeal.": "Yalnızca giriş yapmış, yasaklı bir oyuncu itiraz edebilir."
 }

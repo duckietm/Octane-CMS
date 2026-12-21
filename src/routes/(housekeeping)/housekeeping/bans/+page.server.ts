@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { pendingAppealCount } from '#lib/server/banAppeals.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { banById, banList, endBanRow, pageOf, type BanFilter } from '#lib/server/housekeeping/moderation.ts';
 import { StaffActionError, unbanUser } from '#lib/server/housekeeping/users.ts';
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const search = (url.searchParams.get('q') ?? '').trim().slice(0, 50);
 	const page = pageOf(url.searchParams.get('page'));
 
-	return { filter, search, page, ...(await banList(filter, search, page)) };
+	return { filter, search, page, appeals: await pendingAppealCount(), ...(await banList(filter, search, page)) };
 };
 
 export const actions: Actions = {

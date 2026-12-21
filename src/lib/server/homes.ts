@@ -5,6 +5,7 @@ import { db } from './database';
 import { settings } from './settings';
 import { tagsOf } from './userTags';
 import { shownOnline } from './hiddenOnline';
+import { storedUserName } from './userNames';
 
 /**
  * Player homes (AtomCMS' HomeService): a page of stickers, notes, widgets and one background that its owner
@@ -73,7 +74,7 @@ export interface HomeOwner {
 }
 
 export const homeOwner = async (username: string): Promise<HomeOwner | null> => {
-	const row = await db().selectFrom('users').select(['id', 'username', 'look', 'motto', 'online', 'account_created']).where('username', '=', username.slice(0, 50)).executeTakeFirst();
+	const row = await db().selectFrom('users').select(['id', 'username', 'look', 'motto', 'online', 'account_created']).where('username', '=', await storedUserName(username.slice(0, 50))).executeTakeFirst();
 
 	return row ? { id: row.id, username: row.username, look: row.look, motto: row.motto, online: shownOnline(row.id, row.online), memberSince: row.account_created } : null;
 };

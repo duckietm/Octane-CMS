@@ -1954,5 +1954,18 @@
     ":in diamonds → :out points": ":in Diamanten → :out Punkte",
     "Exchange points and diamonds": "Punkte und Diamanten tauschen",
     "Let it snow": "Lass es schneien",
-    "Stop the snow": "Schnee stoppen"
+    "Stop the snow": "Schnee stoppen",
+    "Appeal this ban": "Gegen den Bann Einspruch erheben",
+    "You appealed this ban on :date. The staff will answer here.": "Du hast am :date Einspruch gegen diesen Bann erhoben. Das Team antwortet hier.",
+    "Your appeal was rejected.": "Dein Einspruch wurde abgelehnt.",
+    "You can appeal this ban again from :date.": "Ab dem :date kannst du erneut Einspruch gegen diesen Bann erheben.",
+    "You cannot appeal this ban again.": "Du kannst gegen diesen Bann keinen Einspruch mehr erheben.",
+    "Your earlier appeal was rejected. You may appeal once more.": "Dein früherer Einspruch wurde abgelehnt. Du kannst noch einmal Einspruch erheben.",
+    "Tell the staff why the ban should be lifted.": "Erkläre dem Team, warum der Bann aufgehoben werden sollte.",
+    "Send the appeal": "Einspruch senden",
+    "Please explain in at least 20 characters why the ban should be lifted.": "Bitte erkläre in mindestens 20 Zeichen, warum der Bann aufgehoben werden sollte.",
+    "The appeal may be at most 2000 characters.": "Der Einspruch darf höchstens 2000 Zeichen lang sein.",
+    "You already appealed this ban; the staff will answer here.": "Du hast bereits Einspruch gegen diesen Bann erhoben; das Team antwortet hier.",
+    "Your appeal was rejected; you cannot appeal this ban again yet.": "Dein Einspruch wurde abgelehnt; du kannst gegen diesen Bann noch nicht erneut Einspruch erheben.",
+    "Only a banned player who is signed in can appeal.": "Nur ein gebannter, angemeldeter Spieler kann Einspruch erheben."
 }

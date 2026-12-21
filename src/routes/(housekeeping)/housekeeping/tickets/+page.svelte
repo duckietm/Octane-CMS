@@ -14,6 +14,7 @@
 
 <PageHead title={t()('Help tickets')} subtitle={t()('Questions players sent through the help center.')}>
 	{#snippet actions()}
+		<a href="/housekeeping/tickets/replies" class="hk-btn">{t()('Canned replies')}</a>
 		<nav class="hk-tabs" aria-label={t()('Status')}>
 			{#each ['open', 'closed', 'all'] as status (status)}
 				<a href={`?status=${status}&q=${encodeURIComponent(data.search)}`} class="hk-tab" aria-current={data.status === status ? 'page' : undefined}>{t()(status)}</a>

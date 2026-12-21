@@ -1,5 +1,6 @@
 import { db } from '#lib/server/database.ts';
 import { allowedSections } from '#lib/server/housekeeping/access.ts';
+import { navCounts } from '#lib/server/housekeeping/navCounts.ts';
 import type { LayoutServerLoad } from './$types';
 
 /** The hook already checked access for this page; this only tells the menu which sections to show. */
@@ -11,5 +12,6 @@ export const load: LayoutServerLoad = async ({ locals, setHeaders }) => {
 		locals.user ? db().selectFrom('permissions').select('rank_name').where('id', '=', locals.user.rank).executeTakeFirst() : Promise.resolve(undefined)
 	]);
 
-	return { sections, rankName: rank?.rank_name ?? null };
+	// What waits for staff, next to its section in the menu (only sections they may open).
+	return { sections, rankName: rank?.rank_name ?? null, counts: await navCounts(sections) };
 };

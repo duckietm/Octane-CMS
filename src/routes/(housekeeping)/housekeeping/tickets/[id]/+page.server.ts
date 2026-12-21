@@ -1,6 +1,7 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { db } from '#lib/server/database.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
+import { cannedReplies } from '#lib/server/housekeeping/cannedReplies.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { dispatchCommand } from '#lib/server/rcon.ts';
@@ -14,7 +15,7 @@ export const load: PageServerLoad = async (event) => {
 
 	if (!ticket) error(404, 'Ticket not found');
 
-	return { ticket };
+	return { ticket, cannedReplies: ticket.open ? await cannedReplies() : [] };
 };
 
 const current = async (event: RequestEvent) => (await ticketFor(viewer(event), Number(event.params.id) || 0)) ?? error(404, 'Ticket not found');

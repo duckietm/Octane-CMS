@@ -7,6 +7,7 @@ import { parseFigure } from './figure';
 import { avatarImage, imagerConfigured, ImagerBusy, ImagerUnavailable } from './imager';
 import { parseQuery, PLACEHOLDER_FIGURE, queryKey, QueryError } from './params';
 import type { FigureParts } from './render';
+import { storedUserName } from '../userNames';
 
 /**
  * GET /habbo-imaging/avatarimage: Habbo's avatar image address, answered by this site's own imager. Public and
@@ -24,7 +25,7 @@ const lookOf = async (username: string): Promise<string | null> => {
 	const known = looks.get(key);
 	if (known && known.until > Date.now()) return known.look;
 
-	const row = await db().selectFrom('users').select('look').where('username', '=', username).executeTakeFirst();
+	const row = await db().selectFrom('users').select('look').where('username', '=', await storedUserName(username)).executeTakeFirst();
 	const look = row?.look || null;
 	if (looks.size >= MAX_LOOKS) looks.delete(looks.keys().next().value as string);
 	looks.set(key, { look, until: Date.now() + LOOK_CACHE_MS });

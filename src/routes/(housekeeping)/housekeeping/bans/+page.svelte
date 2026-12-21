@@ -17,6 +17,7 @@
 
 <PageHead title={t()('Bans')} subtitle={t()('Every ban, newest first. Ban a player from their player page.')}>
 	{#snippet actions()}
+		<a href="/housekeeping/bans/appeals" class="hk-btn">{t()('Appeals')}{#if data.appeals > 0}<span class="hk-badge hk-badge-amber ml-1">{data.appeals}</span>{/if}</a>
 		<nav class="hk-tabs" aria-label={t()('Status')}>
 			{#each ['active', 'expired', 'all'] as show (show)}
 				<a href={`?show=${show}&q=${encodeURIComponent(data.search)}`} class="hk-tab" aria-current={data.filter === show ? 'page' : undefined}>{t()(show)}</a>

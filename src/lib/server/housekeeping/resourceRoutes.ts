@@ -17,7 +17,7 @@ const NOT_ALLOWED = 'Your rank cannot change what hands out currency, badges or 
 export const mayEdit = async (event: RequestEvent, item: Resource): Promise<boolean> => {
 	if (!item.valuable) return true;
 	const rank = event.locals.user?.rank ?? 0;
-	return (await hasPermission(rank, 'housekeeping_currencies')) || (await isTopRank(rank));
+	return (await hasPermission(event.locals.user, 'housekeeping_currencies')) || (await isTopRank(rank));
 };
 
 export const sectionIndex = (section: Resource['section']) => () => ({

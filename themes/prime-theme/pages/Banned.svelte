@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BanAppeal from '#lib/components/BanAppeal.svelte';
 	import '../css/hubbo-two-factor.css';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { BannedData } from '#lib/theme.ts';
@@ -64,6 +65,8 @@
 
 			<!-- On phones the Prime stylesheet hides the note beside the card: it is repeated here. -->
 			<p class="hp-banned__note">{t('If you believe this is a mistake, please reach out to one of our staff members through our Discord server!')}</p>
+
+			<BanAppeal {data} class="hp-banned__appeal" buttonClass="hp-two-factor__submit" />
 
 			<div class="hp-banned__actions">
 				{#if data.site.discord}

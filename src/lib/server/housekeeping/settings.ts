@@ -5,6 +5,7 @@ import { emulatorShared, forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../s
 import { phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
 import { isDiscordWebhook } from '../discordEvents';
+import { CANNED_REPLIES_KEY } from './cannedReplies';
 
 /**
  * Checks for the settings whose value decides where tickets, RCON commands or images go: a wrong value there could
@@ -62,7 +63,8 @@ export const isMultiline = (key: string): boolean => key === 'fansites';
  * the emulator's value when it has that key, and `emulator` names that key.
  */
 export const allSettings = async () => {
-	const [rows, shared] = await Promise.all([db().selectFrom('website_settings').select(['key', 'value', 'comment']).orderBy('key').execute(), emulatorShared()]);
+	// Canned replies are a JSON list with a page of their own (Help tickets > Canned replies).
+	const [rows, shared] = await Promise.all([db().selectFrom('website_settings').select(['key', 'value', 'comment']).where('key', '!=', CANNED_REPLIES_KEY).orderBy('key').execute(), emulatorShared()]);
 	return rows.map((row) => (shared.has(row.key) ? { ...row, value: shared.get(row.key) ?? '', emulator: SHARED_WITH_EMULATOR[row.key] } : { ...row, emulator: null as string | null }));
 };
 

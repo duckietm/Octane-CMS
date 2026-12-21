@@ -12,12 +12,14 @@ import { liveAction, MUTE_MAX_MINUTES, sharedAccounts, type LiveAction, type Liv
 import { rconReachable } from '#lib/server/rcon.ts';
 import { activityTab, readTab, TABS, type Tab } from '#lib/server/housekeeping/playerActivity.ts';
 import { endOtherSessions } from '#lib/server/auth/session.ts';
+import { changeMember, listRoles, playerById, rolesOf } from '#lib/server/housekeeping/roles.ts';
 import { activeTimedRank, endTimedRank, RANK_DAYS, setRank } from '#lib/server/housekeeping/rankChanges.ts';
+import { addNote, mayRemoveNote, mayUseNotes, NOTE_MAX, notesOf, pinNote, removeNote, StaffNoteError } from '#lib/server/housekeeping/staffNotes.ts';
 import type { Section } from '#lib/server/housekeeping/access.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The housekeeping section an activity tab belongs to: who cannot open that section does not get the tab. */
-const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', shop: 'shop', sessions: 'users', ranks: 'users' };
+const TAB_SECTION: Record<Tab, Section> = { rooms: 'users', tickets: 'tickets', reports: 'reports', sanctions: 'bans', shop: 'shop', sessions: 'users', ranks: 'users' };
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const user = await userForEdit(Number(params.id) || 0);
@@ -27,7 +29,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const tabs: Tab[] = [];
 	for (const tab of TABS) if (await canUse(locals.user, TAB_SECTION[tab])) tabs.push(tab);
 	const requested = readTab(url.searchParams.get('tab'));
-	const tab = requested && tabs.includes(requested) ? requested : null;
+	// Without ?tab= the first tab opens, so the page never ends on an empty panel.
+	const tab = requested && tabs.includes(requested) ? requested : (tabs[0] ?? null);
 
 	return {
 		player: { ...user, two_factor_confirmed_at: undefined },
@@ -38,12 +41,20 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		canBan: await canUse(locals.user, 'bans'),
 		canShop: await canUse(locals.user, 'shop'),
 		canBadges: await canUse(locals.user, 'badges'),
+		// Website roles: who may open Housekeeping → Website roles sees them here and gives or takes them.
+		roles: (await canUse(locals.user, 'roles')) ? { has: await rolesOf(user.id), all: (await listRoles()).map((role) => ({ id: role.id, name: role.name })) } : null,
 		badges: (await canUse(locals.user, 'badges')) ? await badgesOf(user.id) : [],
-		wallet: (await canChangeCurrencies(locals.user!.rank)) ? await walletOf(user.id) : null,
+		wallet: (await canChangeCurrencies(locals.user!)) ? await walletOf(user.id) : null,
 		maxChange: MAX_CHANGE,
 		balance: money(await shopBalance(user.id), locals.locale),
 		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank,
+		// Shop balance and hotel currencies: one's own only for the owner (as the actions check).
+		mayMoney: user.id === locals.user!.id ? await isTopRank(locals.user!.rank) : user.rank < locals.user!.rank,
 		shared: await sharedAccounts(user),
+		// Staff notes: only on a player below one's own rank (staffNotes.ts mayUseNotes).
+		notes: mayUseNotes(locals.user!, user)
+			? { max: NOTE_MAX, list: (await notesOf(user.id)).map((note) => ({ ...note, authorRank: undefined, mayRemove: mayRemoveNote(locals.user!, note) })) }
+			: null,
 		// Kick, alert and mute: for who may ban, on a player below their rank who is in the hotel now.
 		live: (await canUse(locals.user, 'bans')) && user.rank < locals.user!.rank && user.online ? await rconReachable() : null,
 		muteMax: MUTE_MAX_MINUTES,
@@ -89,7 +100,7 @@ const live = (kind: LiveAction['kind']) => async (event: RequestEvent) => {
 	return { action: 'live', success: t(LIVE_DONE[kind]) };
 };
 
-const canChangeCurrencies = (rank: number) => hasPermission(rank, 'housekeeping_currencies');
+const canChangeCurrencies = (user: { id: number; rank: number }) => hasPermission(user, 'housekeeping_currencies');
 
 /**
  * Gifts (badges, currency, shop balance): only to players below one's own rank. Giving to oneself is for the
@@ -101,10 +112,40 @@ const mayChange = async (event: RequestEvent, target: { id: number; rank: number
 };
 
 const actor = (event: RequestEvent) => ({ id: event.locals.user!.id, rank: event.locals.user!.rank });
+
+/** Adding, removing or pinning a staff note: only on a player below one's own rank. */
+const noteAction = (run: (event: RequestEvent, form: FormData, userId: number) => Promise<string>) => async (event: RequestEvent) => {
+	const t = (text: string) => translate(event.locals.locale, text);
+	const target = await userForEdit(id(event));
+	if (!target) error(404, 'Player not found');
+	if (!mayUseNotes(actor(event), target)) return fail(403, { action: 'note', error: t('You can only change players of a lower rank than your own.') });
+
+	try {
+		return { action: 'note', success: t(await run(event, await event.request.formData(), target.id)) };
+	} catch (problem) {
+		if (problem instanceof StaffNoteError) return fail(422, { action: 'note', error: t(problem.message) });
+		throw problem;
+	}
+};
 const id = (event: RequestEvent) => Number(event.params.id) || 0;
 const failed = (event: RequestEvent, action: string, problem: unknown) => {
 	if (problem instanceof StaffActionError) return fail(422, { action, error: translate(event.locals.locale, problem.message) });
 	throw problem;
+};
+
+/** Giving or taking a website role, by the roles' rules (housekeeping/roles.ts). */
+const roleChange = async (event: RequestEvent, add: boolean) => {
+	if (!(await canUse(event.locals.user, 'roles'))) error(403);
+	const role = Number((await event.request.formData()).get('role_id')) || 0;
+
+	try {
+		await changeMember(actor(event), role, await playerById(id(event)), add);
+		await audit(event, add ? 'role.member.add' : 'role.member.remove', role, { user: id(event) });
+	} catch (problem) {
+		return failed(event, 'roles', problem);
+	}
+
+	return { action: 'roles', success: translate(event.locals.locale, add ? 'The role has been given.' : 'The role has been taken away.') };
 };
 
 /** Giving or taking a badge: badge rights, and (as every change here) only for players below one's own rank. */
@@ -134,13 +175,29 @@ const badgeAction = (give: boolean) => async (event: RequestEvent) => {
 };
 
 export const actions: Actions = {
+	noteAdd: noteAction(async (event, form, userId) => {
+		const noteId = await addNote(actor(event), userId, String(form.get('body') ?? ''));
+		await audit(event, 'user.note.add', userId, { note_id: noteId });
+		return 'The note has been added.';
+	}),
+	noteRemove: noteAction(async (event, form, userId) => {
+		const noteId = Number(form.get('note')) || 0;
+		const removed = await removeNote(actor(event), userId, noteId);
+		await audit(event, 'user.note.remove', userId, { note_id: noteId, ...removed });
+		return 'The note has been removed.';
+	}),
+	notePin: noteAction(async (_event, form, userId) => {
+		const pinned = form.get('pinned') === '1';
+		await pinNote(userId, Number(form.get('note')) || 0, pinned);
+		return pinned ? 'The note is pinned.' : 'The note is no longer pinned.';
+	}),
 	kick: live('kick'),
 	alert: live('alert'),
 	mute: live('mute'),
 	currency: async (event) => {
 		const t = (text: string, replacements?: Record<string, string | number>) => translate(event.locals.locale, text, replacements);
 
-		if (!(await canChangeCurrencies(event.locals.user!.rank))) error(403);
+		if (!(await canChangeCurrencies(event.locals.user!))) error(403);
 
 		const target = await userForEdit(id(event));
 		if (!target) error(404, 'Player not found');
@@ -211,6 +268,8 @@ export const actions: Actions = {
 
 		return { action: 'rank', success: translate(event.locals.locale, days ? 'The rank has been given for :days days.' : 'The rank has been saved.', { days: days ?? 0 }) };
 	},
+	roleAdd: (event) => roleChange(event, true),
+	roleRemove: (event) => roleChange(event, false),
 	endTimedRank: async (event) => {
 		try {
 			const change = await endTimedRank(actor(event), id(event));

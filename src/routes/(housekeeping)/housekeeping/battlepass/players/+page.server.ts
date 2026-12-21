@@ -5,6 +5,7 @@ import { db } from '#lib/server/database.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { storedUserName } from '#lib/server/userNames.ts';
 
 /** Battle pass → Players: one player's pass in a season; staff can give or take XP and the Gold pass. */
 const seasonList = async () =>
@@ -37,7 +38,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	let player = null;
 	if (season && name) {
-		const user = await db().selectFrom('users').select(['id', 'username', 'look']).where('username', '=', name).executeTakeFirst();
+		const user = await db().selectFrom('users').select(['id', 'username', 'look']).where('username', '=', await storedUserName(name)).executeTakeFirst();
 		if (user) {
 			const [pass, rewards, log] = await Promise.all([
 				playerPass(season.id, user.id),

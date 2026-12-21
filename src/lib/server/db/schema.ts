@@ -751,6 +751,30 @@ export interface OctaneCmsRankChangesTable {
 	created_at: Date;
 }
 
+/** A banned player's appeal against one ban (banAppeals.ts). */
+export interface OctaneCmsBanAppealsTable {
+	id: Generated<number>;
+	ban_id: number;
+	user_id: number;
+	message: string;
+	status: ColumnType<string, string | undefined, string>;
+	reply: string | null;
+	retry_after: number | null;
+	staff_id: number | null;
+	created_at: number;
+	decided_at: number | null;
+}
+
+/** A staff member's note on a player (housekeeping/staffNotes.ts). */
+export interface OctaneCmsStaffNotesTable {
+	id: Generated<number>;
+	user_id: number;
+	author_id: number;
+	body: string;
+	pinned: ColumnType<number, number | undefined, number>;
+	created_at: number;
+}
+
 export interface OctaneCmsTimedRanksTable {
 	id: Generated<number>;
 	user_id: number;
@@ -761,6 +785,26 @@ export interface OctaneCmsTimedRanksTable {
 	created_at: Date;
 	ended_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	ended_how: ColumnType<string | null, string | null | undefined, string | null>;
+}
+
+export interface OctaneCmsRolesTable {
+	id: Generated<number>;
+	name: string;
+	description: string | null;
+	color: string | null;
+	created_at: Date;
+}
+
+export interface OctaneCmsRolePermissionsTable {
+	role_id: number;
+	permission: string;
+}
+
+export interface OctaneCmsUserRolesTable {
+	user_id: number;
+	role_id: number;
+	granted_by: number | null;
+	created_at: Date;
 }
 
 export interface OctaneCmsAuditTable {
@@ -1221,7 +1265,12 @@ export interface Database {
 	items: ItemsTable;
 	octane_cms_audit: OctaneCmsAuditTable;
 	octane_cms_rank_changes: OctaneCmsRankChangesTable;
+	octane_cms_ban_appeals: OctaneCmsBanAppealsTable;
+	octane_cms_staff_notes: OctaneCmsStaffNotesTable;
 	octane_cms_timed_ranks: OctaneCmsTimedRanksTable;
+	octane_cms_roles: OctaneCmsRolesTable;
+	octane_cms_role_permissions: OctaneCmsRolePermissionsTable;
+	octane_cms_user_roles: OctaneCmsUserRolesTable;
 	octane_cms_notification_reads: OctaneCmsNotificationReadsTable;
 	octane_cms_notification_settings: OctaneCmsNotificationSettingsTable;
 	messenger_friendrequests: MessengerFriendrequestsTable;

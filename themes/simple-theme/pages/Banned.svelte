@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BanAppeal from '#lib/components/BanAppeal.svelte';
 	import { formatDay } from '#lib/datetime.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { BannedData } from '#lib/theme.ts';
@@ -29,6 +30,7 @@
 				{#if data.site.discord}<a href={data.site.discord} target="_blank" rel="noopener" class="classic-button">{t()('Join discord')}</a>{/if}
 				<a href="/help-center">{t()('Help center')} &raquo;</a>
 			</p>
+			<BanAppeal {data} buttonClass="classic-button" />
 		</div>
 	</section>
 </div>

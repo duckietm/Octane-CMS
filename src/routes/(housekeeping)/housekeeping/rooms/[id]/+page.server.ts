@@ -6,6 +6,7 @@ import { translate } from '#lib/server/i18n/translate.ts';
 import { rconReachable } from '#lib/server/rcon.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
+import { storedUserName } from '#lib/server/userNames.ts';
 
 const roomId = (raw: string) => {
 	const id = Number(raw);
@@ -94,7 +95,7 @@ export const actions: Actions = {
 		act(event, async (form, detail) => {
 			const name = String(form.get('owner') ?? '').trim();
 			if (!name) return 'Write the name of the new owner.';
-			const owner = await db().selectFrom('users').select(['id']).where('username', '=', name).executeTakeFirst();
+			const owner = await db().selectFrom('users').select(['id']).where('username', '=', await storedUserName(name)).executeTakeFirst();
 			if (!owner) return 'That player does not exist.';
 			if (owner.id === detail.room.owner.id) return 'That player already owns this room.';
 			return { kind: 'transfer', ownerId: owner.id };

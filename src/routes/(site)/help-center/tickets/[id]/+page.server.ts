@@ -48,7 +48,7 @@ export const actions: Actions = {
 
 		// Reopening counts towards the player's open tickets, like a new one (staff reopen freely).
 		const { user } = event.locals;
-		if (!ticket.open && user && !(await hasPermission(user.rank, 'manage_website_tickets')) && (await openTicketCount(user.id)) >= MAX_OPEN_TICKETS) {
+		if (!ticket.open && user && !(await hasPermission(user, 'manage_website_tickets')) && (await openTicketCount(user.id)) >= MAX_OPEN_TICKETS) {
 			return fail(422, { error: translate(event.locals.locale, 'You already have :count open tickets. Please wait until staff have answered them.', { count: MAX_OPEN_TICKETS }) });
 		}
 
@@ -69,7 +69,7 @@ export const actions: Actions = {
 		const replyId = Number((await event.request.formData()).get('reply_id')) || 0;
 		const owner = await replyOwner(ticket.id, replyId);
 
-		if (owner === null || (owner !== user.id && !(await hasPermission(user.rank, 'delete_website_ticket_replies')))) error(403);
+		if (owner === null || (owner !== user.id && !(await hasPermission(user, 'delete_website_ticket_replies')))) error(403);
 
 		await deleteReply(ticket.id, replyId);
 

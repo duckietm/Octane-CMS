@@ -211,7 +211,7 @@ export const articleComments = async (articleId: number, viewer: { id: number; r
 		.orderBy('c.id')
 		.limit(200)
 		.execute();
-	const moderator = viewer ? await hasPermission(viewer.rank, 'delete_article_comments') : false;
+	const moderator = viewer ? await hasPermission(viewer, 'delete_article_comments') : false;
 
 	return rows.map((row) => ({
 		id: row.id,
@@ -258,7 +258,7 @@ export const addComment = async (userId: number, articleId: number, text: string
 export const deleteComment = async (viewer: { id: number; rank: number }, commentId: number): Promise<boolean> => {
 	const comment = await db().selectFrom('website_article_comments').select(['id', 'user_id']).where('id', '=', commentId).executeTakeFirst();
 
-	if (!comment || (comment.user_id !== viewer.id && !(await hasPermission(viewer.rank, 'delete_article_comments')))) return false;
+	if (!comment || (comment.user_id !== viewer.id && !(await hasPermission(viewer, 'delete_article_comments')))) return false;
 
 	await db().deleteFrom('website_article_comments').where('id', '=', commentId).execute();
 
