@@ -1,0 +1,308 @@
+import { describe, expect, it } from 'vitest';
+import { SPLATARENA, SPLATARENA_ARENAS, blankBoard, boardPoints, facingOf, makeTile, readSplatArenaRules, tileLevel, tileOwner } from '#lib/games/splatArena.ts';
+import { SplatArenaMatch, SplatArenaRefusal, SplatArenaTables, type SplatArenaResult } from './splatArena';
+
+const T0 = 1_000_000;
+const ANN = { id: 1, name: 'Ann', look: 'hd-1' };
+const BOB = { id: 2, name: 'Bob', look: 'hd-2' };
+/** No luck: every random number is the middle. */
+const still = () => 0.5;
+const at = (x: number, y: number) => y * SPLATARENA.size + x;
+
+/** Moves a match on to `to` a second at a time, as the browsers' questions do. */
+const run = (match: SplatArenaMatch, from: number, to: number) => {
+	for (let time = from; time < to; time += 1000) match.advance(time);
+	match.advance(to);
+};
+
+const refused = (run: () => unknown): string => {
+	try {
+		run();
+	} catch (error) {
+		if (error instanceof SplatArenaRefusal) return error.code;
+		throw error;
+	}
+	return '';
+};
+
+/** Ann and Bob on the park arena, the countdown over: both on their first tiles, the first bounce under way. */
+const arena = (minutes = 1) => {
+	const match = new SplatArenaMatch(1, { minutes, arena: 'park' }, still);
+	match.join(ANN.id, ANN.name, ANN.look, T0);
+	match.join(BOB.id, BOB.name, BOB.look, T0);
+	match.start(ANN.id, T0);
+	const now = T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs;
+	match.advance(now);
+	return { match, now, ann: match.player(ANN.id)!, bob: match.player(BOB.id)! };
+};
+
+describe('Splat Arena rules', () => {
+	it('keeps the rules within bounds', () => {
+		expect(readSplatArenaRules({ minutes: 9, arena: 'moon' })).toEqual({ minutes: 3, arena: 'park' });
+		expect(readSplatArenaRules({ minutes: 0.4, arena: 'cross' })).toEqual({ minutes: 1, arena: 'cross' });
+		expect(readSplatArenaRules(null, { minutes: 2, arena: 'pond' })).toEqual({ minutes: 2, arena: 'pond' });
+	});
+
+	it('every arena is square, with its four starts on tiles', () => {
+		for (const [name, { rows, starts }] of Object.entries(SPLATARENA_ARENAS)) {
+			expect(rows, name).toHaveLength(SPLATARENA.size);
+			for (const row of rows) expect(row, name).toHaveLength(SPLATARENA.size);
+			expect(starts, name).toHaveLength(SPLATARENA.maxPlayers);
+			for (const [x, y] of starts) expect(rows[y][x], `${name} ${x},${y}`).toBe('#');
+		}
+	});
+
+	it('counts a tile 1 point and a locked one 3', () => {
+		const board = blankBoard('park');
+		board[at(0, 0)] = makeTile(0, 1);
+		board[at(1, 0)] = makeTile(0, 3);
+		board[at(2, 0)] = makeTile(1, 2);
+		expect(tileOwner(board[at(1, 0)])).toBe(0);
+		expect(tileLevel(board[at(1, 0)])).toBe(3);
+		expect(tileOwner(board[at(2, 2)])).toBe(-1);
+		expect(boardPoints(board)).toEqual([4, 1, 0, 0]);
+	});
+
+	it('faces the way the avatar imager numbers it', () => {
+		expect(facingOf(1, 0)).toBe(2);
+		expect(facingOf(0, 1)).toBe(4);
+		expect(facingOf(-1, -1)).toBe(7);
+		expect(facingOf(0, 0, 5)).toBe(5);
+	});
+});
+
+describe('Splat Arena', () => {
+	it('starts with two players after a countdown', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'park' }, still);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		expect(refused(() => match.start(ANN.id, T0))).toBe('not_enough_players');
+		match.join(BOB.id, BOB.name, BOB.look, T0);
+		expect(refused(() => match.start(BOB.id, T0))).toBe('not_host');
+		match.start(ANN.id, T0);
+		expect(match.state).toBe('countdown');
+		expect(refused(() => match.move(ANN.id, 1, 0))).toBe('not_started');
+		match.advance(T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs);
+		expect(match.state).toBe('playing');
+		const [ax, ay] = SPLATARENA_ARENAS.park.starts[0];
+		expect(match.player(ANN.id)).toMatchObject({ toX: ax, toY: ay });
+	});
+
+	it('takes four players at most', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'park' }, still);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		match.addBot(ANN.id, T0);
+		match.addBot(ANN.id, T0);
+		match.addBot(ANN.id, T0);
+		expect(refused(() => match.join(BOB.id, BOB.name, BOB.look, T0))).toBe('table_full');
+		expect(new Set(match.players.map((player) => player.seat)).size).toBe(4);
+		expect(new Set(match.players.map((player) => player.name)).size).toBe(4);
+	});
+
+	it('paints a tile deeper with every landing on the spot, and locks it at the third', () => {
+		const { match, now } = arena();
+		match.advance(now + SPLATARENA.hopMs * 3 + 100);
+		expect(match.board[at(0, 0)]).toBe(makeTile(0, 3));
+		expect(match.log.some((event) => event.type === 'lock' && event.userId === ANN.id && event.a === at(0, 0))).toBe(true);
+		// Locked: nobody paints it any more.
+		expect(boardPoints(match.board)[0]).toBe(SPLATARENA.lockedPoints);
+	});
+
+	it('bounces the way it is sent, a tile a bounce, and paints the way', () => {
+		const { match, now, ann } = arena();
+		match.move(ANN.id, 1, 0);
+		match.advance(now + SPLATARENA.hopMs * 4 + 60);
+		expect(ann.toX).toBeGreaterThanOrEqual(3);
+		expect(ann.toY).toBe(0);
+		expect(tileOwner(match.board[at(1, 0)])).toBe(0);
+		expect(tileOwner(match.board[at(2, 0)])).toBe(0);
+		expect(ann.facing).toBe(2);
+	});
+
+	it('goes to a tile it is sent to, and stays there', () => {
+		const { match, now, ann } = arena();
+		match.goto(ANN.id, 3, 2);
+		match.advance(now + SPLATARENA.hopMs * 8);
+		expect([ann.toX, ann.toY]).toEqual([3, 2]);
+		expect(ann.target).toBeNull();
+	});
+
+	it('never bounces into the open air or off the arena', () => {
+		const { match, now, ann } = arena();
+		// (2, 2) is open air in the park: going down-right from (0, 0) slides around it.
+		match.move(ANN.id, -1, -1);
+		match.advance(now + SPLATARENA.hopMs * 3);
+		expect([ann.toX, ann.toY]).toEqual([0, 0]);
+		match.goto(ANN.id, 2, 2);
+		match.advance(now + SPLATARENA.hopMs * 10);
+		expect(match.walkable(ann.toX, ann.toY)).toBe(true);
+	});
+
+	it('paints over another player`s tile that is not locked, unless it is shielded', () => {
+		const { match, now, ann, bob } = arena();
+		match.board[at(1, 0)] = makeTile(bob.seat, 2);
+		match.board[at(2, 0)] = makeTile(bob.seat, 3);
+		match.board[at(3, 0)] = makeTile(bob.seat, 1);
+		match.move(ANN.id, 1, 0);
+		match.advance(now + SPLATARENA.hopMs * 2 + 60);
+		expect(match.board[at(1, 0)]).toBe(makeTile(ann.seat, 1));
+		// Bob shields his tiles: (3, 0) stays his.
+		bob.shieldUntil = now + 60_000;
+		match.advance(now + SPLATARENA.hopMs * 5);
+		expect(match.board[at(2, 0)]).toBe(makeTile(bob.seat, 3));
+		expect(match.board[at(3, 0)]).toBe(makeTile(bob.seat, 1));
+	});
+
+	it('takes a power-up it lands on, and a paint bomb paints all round', () => {
+		const { match, now, ann } = arena();
+		match.powers = [{ x: 1, y: 1, kind: 'bomb' }];
+		match.goto(ANN.id, 1, 1);
+		match.advance(now + SPLATARENA.hopMs * 2 + 60);
+		expect(ann.power).toBe('bomb');
+		expect(match.powers).toHaveLength(0);
+		match.use(ANN.id, now + SPLATARENA.hopMs * 2 + 60);
+		expect(ann.power).toBeNull();
+		for (const [x, y] of [
+			[0, 0],
+			[2, 0],
+			[0, 2],
+			[1, 2]
+		])
+			expect(tileOwner(match.board[at(x, y)]), `${x},${y}`).toBe(ann.seat);
+		expect(refused(() => match.use(ANN.id, now + SPLATARENA.hopMs * 3))).toBe('no_power');
+	});
+
+	it('freezes the players near, who stop painting a while', () => {
+		const { match, now, ann, bob } = arena();
+		Object.assign(bob, { fromX: 2, fromY: 0, toX: 2, toY: 0 });
+		ann.power = 'freeze';
+		match.use(ANN.id, now);
+		expect(bob.frozenUntil).toBe(now + SPLATARENA.freezeMs);
+		expect(refused(() => match.use(BOB.id, now))).toBe('no_power');
+		bob.power = 'turbo';
+		expect(refused(() => match.use(BOB.id, now))).toBe('frozen');
+		match.move(BOB.id, 1, 0);
+		match.advance(now + SPLATARENA.freezeMs - 100);
+		expect([bob.toX, bob.toY]).toEqual([2, 0]);
+		expect(tileOwner(match.board[at(2, 0)])).toBe(-1);
+	});
+
+	it('blows the players near a tile away with a gust', () => {
+		const { match, now, ann, bob } = arena();
+		Object.assign(bob, { fromX: 1, fromY: 1, toX: 1, toY: 1 });
+		ann.power = 'gust';
+		match.use(ANN.id, now);
+		// (2, 2) is open air in the park: Bob stays where he was, dazed.
+		expect([bob.toX, bob.toY]).toEqual([1, 1]);
+		expect(bob.dazedUntil).toBe(now + SPLATARENA.dazeMs);
+		Object.assign(bob, { fromX: 1, fromY: 0, toX: 1, toY: 0 });
+		ann.power = 'gust';
+		match.use(ANN.id, now + 1000);
+		expect([bob.toX, bob.toY]).toEqual([2, 0]);
+	});
+
+	it('turbo shoes make the bounces quicker', () => {
+		const { match, now, ann } = arena();
+		ann.power = 'turbo';
+		match.use(ANN.id, now);
+		match.advance(now + SPLATARENA.hopMs + 60);
+		expect(ann.hopMs).toBe(SPLATARENA.turboHopMs);
+		match.advance(now + SPLATARENA.turboMs + SPLATARENA.hopMs * 2);
+		expect(ann.hopMs).toBe(SPLATARENA.hopMs);
+	});
+
+	it('puts power-ups on the arena now and then, three at most', () => {
+		const { match, now } = arena(3);
+		// A random that moves on: (6, 6), the middle the still random picks, is open air in the park.
+		let seed = 0;
+		(match as unknown as { random: () => number }).random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+		run(match, now, now + SPLATARENA.powerEveryMs * 10);
+		expect(match.powers.length).toBeGreaterThan(0);
+		expect(match.powers.length).toBeLessThanOrEqual(SPLATARENA.maxPowers);
+		for (const power of match.powers) expect(match.walkable(power.x, power.y)).toBe(true);
+	});
+
+	it('ends when the time is up: the most points wins, a tie wins for both', () => {
+		const { match, now, ann, bob } = arena(1);
+		match.board[at(5, 5)] = makeTile(bob.seat, 3);
+		match.board[at(5, 6)] = makeTile(bob.seat, 3);
+		run(match, now, now + 60_000 + 100);
+		expect(match.state).toBe('finished');
+		expect(match.winners).toEqual([BOB.id]);
+		expect(ann.toX).toBe(0);
+
+		const tie = new SplatArenaMatch(2, { minutes: 1, arena: 'park' }, still);
+		tie.join(ANN.id, ANN.name, ANN.look, T0);
+		tie.join(BOB.id, BOB.name, BOB.look, T0);
+		tie.start(ANN.id, T0);
+		run(tie, T0, T0 + SPLATARENA.countdownMs + 60_000 + 200);
+		expect(tie.state).toBe('finished');
+		expect(tie.winners.sort()).toEqual([ANN.id, BOB.id]);
+	});
+
+	it('ends when only one player is left', () => {
+		const { match, now } = arena();
+		match.leave(BOB.id, now + 1000);
+		expect(match.state).toBe('finished');
+	});
+
+	it('robots paint the arena by themselves and use their power-ups', () => {
+		const match = new SplatArenaMatch(1, { minutes: 1, arena: 'pond' }, Math.random);
+		match.join(ANN.id, ANN.name, ANN.look, T0);
+		for (let count = 0; count < 3; count++) match.addBot(ANN.id, T0);
+		match.start(ANN.id, T0);
+		run(match, T0, T0 + SPLATARENA.countdownMs + 60_000 + 200);
+		expect(match.state).toBe('finished');
+		const points = boardPoints(match.board);
+		for (const bot of match.players.filter((player) => player.bot)) expect(points[bot.seat]).toBeGreaterThan(10);
+		expect(match.log.some((event) => event.type === 'use') || match.log.some((event) => event.type === 'lock')).toBe(true);
+		// Nobody ever stood in the open air.
+		for (const player of match.players) expect(match.walkable(player.toX, player.toY)).toBe(true);
+	});
+});
+
+describe('Splat Arena tables', () => {
+	it('plays against robots, counts the result once and closes when the player leaves', () => {
+		const results: SplatArenaResult[] = [];
+		const tables = new SplatArenaTables(still, (result) => results.push(result));
+		const view = tables.act(ANN, 'robot', { rules: { minutes: 1, arena: 'cross' }, robots: 2 }, T0);
+		expect(view.game?.players).toHaveLength(3);
+		expect(view.game?.state).toBe('countdown');
+		expect(view.game?.rules.arena).toBe('cross');
+		expect(view.games).toHaveLength(0);
+
+		let later = T0;
+		for (let step = 0; step < 70; step++) {
+			later += 1000;
+			tables.view(ANN, later);
+		}
+		expect(tables.view(ANN, later).game?.state).toBe('finished');
+		expect(results).toHaveLength(1);
+		expect(results[0].players).toHaveLength(1);
+		expect(results[0].players[0].id).toBe(ANN.id);
+
+		tables.act(ANN, 'leave', {}, later);
+		expect(tables.view(ANN, later).game).toBeNull();
+	});
+
+	it('lets a friend join an open game, which the host starts', () => {
+		const tables = new SplatArenaTables(still);
+		const created = tables.act(ANN, 'create', { rules: { minutes: 2, arena: 'pond' } }, T0);
+		expect(tables.view(BOB, T0).games.map((game) => game.id)).toEqual([created.game!.id]);
+		expect(tables.open()).toBe(1);
+		tables.act(BOB, 'join', { gameId: created.game!.id }, T0);
+		expect(() => tables.act(BOB, 'start', {}, T0)).toThrow(SplatArenaRefusal);
+		const started = tables.act(ANN, 'start', {}, T0);
+		expect(started.game?.state).toBe('countdown');
+		expect(started.game?.players.map((player) => player.name)).toEqual(['Ann', 'Bob']);
+		const moved = tables.act(BOB, 'move', { dx: 1, dy: 0 }, T0 + SPLATARENA.countdownMs + 100);
+		expect(moved.game?.state).toBe('playing');
+	});
+
+	it('takes out a player who has gone quiet', () => {
+		const tables = new SplatArenaTables(still);
+		const created = tables.act(ANN, 'create', {}, T0);
+		tables.act(BOB, 'join', { gameId: created.game!.id }, T0);
+		tables.view(ANN, T0 + 30_000);
+		expect(tables.view(ANN, T0 + 30_000).game?.players.map((player) => player.name)).toEqual(['Ann']);
+	});
+});

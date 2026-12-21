@@ -37,6 +37,8 @@
 		}
 	});
 	const banner = $derived(!/^\/(game|housekeeping)(\/|$)/.test(page.url.pathname));
+	/** The X-Mas scene, lights and snow: never over the games (they would cover the game and its buttons). */
+	const seasonal = $derived(banner && !/^\/games(\/|$)/.test(page.url.pathname));
 </script>
 
 {@render children()}
@@ -47,6 +49,6 @@
 {#if banner}<CookieConsent consent={data.consent} hotel={data.site.hotelName} />{/if}
 
 <!-- X-Mas (housekeeping: Theme settings → Seasons): here, so every theme has it, a new one too. -->
-{#if banner && data.seasons.lights}<ChristmasLights />{/if}
-{#if banner && data.seasons.presents}<Presents consented={data.consent !== null} />{/if}
-{#if banner && data.seasons.snow}<Snow consented={data.consent !== null} />{/if}
+{#if seasonal && data.seasons.lights}<ChristmasLights />{/if}
+{#if seasonal && data.seasons.presents}<Presents consented={data.consent !== null} />{/if}
+{#if seasonal && data.seasons.snow}<Snow consented={data.consent !== null} />{/if}

@@ -1,0 +1,663 @@
+import {
+	SPLATARENA,
+	SPLATARENA_ARENAS,
+	SPLATARENA_DEFAULT_RULES,
+	SPLATARENA_POWERS,
+	blankBoard,
+	boardPoints,
+	facingOf,
+	makeTile,
+	readSplatArenaRules,
+	tileLevel,
+	tileOwner,
+	type SplatArenaAction,
+	type SplatArenaEvent,
+	type SplatArenaGameView,
+	type SplatArenaPower,
+	type SplatArenaRules,
+	type SplatArenaState,
+	type SplatArenaSummary,
+	type SplatArenaView
+} from '#lib/games/splatArena.ts';
+
+/**
+ * Splat Arena on the server: the matches are kept in this server's memory and move on in steps of `stepMs` whenever
+ * somebody asks how theirs stands (no timers). A browser only says where its player heads and when to use a
+ * power-up; the bouncing, the painting, the power-ups and the robots are all decided here.
+ */
+
+export class SplatArenaRefusal extends Error {
+	constructor(public readonly code: string) {
+		super(code);
+	}
+}
+
+export interface SplatArenaSeat {
+	id: number;
+	name: string;
+	look: string;
+}
+
+const MAX_CATCH_UP_MS = 10_000;
+const LOG_SIZE = 60;
+const MAX_GAMES = 20;
+/** A player whose browser has not asked for the game for this long has left it. */
+const GONE_MS = 20_000;
+
+const BOT_NAMES = ['Bouncy Bea', 'Captain Drip', 'Pixel Pete', 'Splotch', 'Doodle Dan', 'Inky Ivy'];
+const BOT_LOOKS = ['hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', 'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68', 'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91', 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62'];
+
+export interface Bouncer {
+	userId: number;
+	name: string;
+	look: string;
+	bot: boolean;
+	joined: number;
+	seat: number;
+	lastSeen: number;
+	fromX: number;
+	fromY: number;
+	toX: number;
+	toY: number;
+	/** When the bounce under way lands, and how long it takes. */
+	hopEndsAt: number;
+	hopMs: number;
+	facing: number;
+	/** Where the player heads: a way to keep going (dx, dy), or a tile to go to. */
+	headX: number;
+	headY: number;
+	target: { x: number; y: number } | null;
+	power: SplatArenaPower | null;
+	turboUntil: number;
+	frozenUntil: number;
+	dazedUntil: number;
+	shieldUntil: number;
+	/** The robot: when it uses its power-up. */
+	botUseAt: number;
+}
+
+interface LoggedEvent extends Omit<SplatArenaEvent, 'ago'> {
+	at: number;
+}
+
+const { size } = SPLATARENA;
+const index = (x: number, y: number) => y * size + x;
+const reach = (ax: number, ay: number, bx: number, by: number) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+
+export class SplatArenaMatch {
+	readonly players: Bouncer[] = [];
+	readonly log: LoggedEvent[] = [];
+	state: SplatArenaState = 'waiting';
+	board: number[];
+	powers: { x: number; y: number; kind: SplatArenaPower }[] = [];
+	phaseEndsAt = 0;
+	winners: number[] = [];
+	private nextPowerAt = 0;
+	private clock = 0;
+	private seq = 0;
+	private joins = 0;
+	private nextBotId = -1;
+	private recorded = false;
+
+	constructor(
+		readonly id: number,
+		public rules: SplatArenaRules,
+		private readonly random: () => number = Math.random
+	) {
+		this.board = blankBoard(rules.arena);
+	}
+
+	// ---- the arena
+
+	join(userId: number, name: string, look: string, now: number): void {
+		if (this.player(userId)) return;
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+		if (this.players.length >= SPLATARENA.maxPlayers) throw new SplatArenaRefusal('table_full');
+
+		this.players.push(this.newPlayer(userId, name, look, false, now));
+		this.event('join', userId, 0, now);
+	}
+
+	addBot(hostId: number, now: number): void {
+		this.requireHost(hostId);
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+		if (this.players.length >= SPLATARENA.maxPlayers) throw new SplatArenaRefusal('table_full');
+
+		const taken = new Set(this.players.map((player) => player.name));
+		const names = BOT_NAMES.filter((name) => !taken.has(name));
+		const name = names[Math.floor(this.random() * names.length)] ?? 'Robot';
+		const id = this.nextBotId--;
+		this.players.push(this.newPlayer(id, name, BOT_LOOKS[Math.floor(this.random() * BOT_LOOKS.length)], true, now));
+		this.event('join', id, 0, now);
+	}
+
+	removeBot(hostId: number): void {
+		this.requireHost(hostId);
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+
+		const robot = this.players.findLastIndex((player) => player.bot);
+		if (robot < 0) throw new SplatArenaRefusal('no_bot');
+		this.players.splice(robot, 1);
+	}
+
+	setRules(hostId: number, next: SplatArenaRules): void {
+		this.requireHost(hostId);
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+		this.rules = next;
+		this.board = blankBoard(next.arena);
+	}
+
+	leave(userId: number, now: number): void {
+		const player = this.player(userId);
+		if (!player) return;
+
+		this.players.splice(this.players.indexOf(player), 1);
+		this.event('leave', userId, player.seat, now);
+
+		// Gone in the middle of a match: it ends when only one is left.
+		if ((this.state === 'countdown' || this.state === 'playing') && this.players.length < 2) this.finish(now);
+	}
+
+	seen(userId: number, now: number): void {
+		const player = this.player(userId);
+		if (player) player.lastSeen = now;
+	}
+
+	start(hostId: number, now: number): void {
+		this.requireHost(hostId);
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+		if (this.players.length < 2) throw new SplatArenaRefusal('not_enough_players');
+
+		this.log.length = 0;
+		this.winners = [];
+		this.recorded = false;
+		this.clock = now;
+		this.board = blankBoard(this.rules.arena);
+		this.powers = [];
+
+		const { starts } = SPLATARENA_ARENAS[this.rules.arena];
+		for (const player of this.players) {
+			const [x, y] = starts[player.seat];
+			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
+			// Facing the middle of the arena.
+			player.facing = facingOf(Math.sign(6 - x), Math.sign(6 - y));
+		}
+
+		this.state = 'countdown';
+		this.phaseEndsAt = now + SPLATARENA.countdownMs;
+		this.event('countdown', 0, 0, now);
+	}
+
+	// ---- what a player does
+
+	/** Keeps bouncing that way (dx, dy each -1, 0 or 1; both 0: on the spot). */
+	move(userId: number, dx: number, dy: number): void {
+		const player = this.playing(userId);
+		player.headX = Math.sign(dx);
+		player.headY = Math.sign(dy);
+		player.target = null;
+	}
+
+	/** Bounces to that tile, the shortest way, and stays there. */
+	goto(userId: number, x: number, y: number): void {
+		const player = this.playing(userId);
+		player.target = { x: Math.min(size - 1, Math.max(0, Math.trunc(x))), y: Math.min(size - 1, Math.max(0, Math.trunc(y))) };
+		player.headX = player.headY = 0;
+	}
+
+	use(userId: number, now: number): void {
+		const player = this.playing(userId);
+		if (!player.power) throw new SplatArenaRefusal('no_power');
+		if (now < player.frozenUntil) throw new SplatArenaRefusal('frozen');
+
+		const kind = player.power;
+		player.power = null;
+		const x = player.toX;
+		const y = player.toY;
+
+		if (kind === 'bomb') {
+			for (let dy = -SPLATARENA.bombReach; dy <= SPLATARENA.bombReach; dy++) for (let dx = -SPLATARENA.bombReach; dx <= SPLATARENA.bombReach; dx++) this.paint(player, x + dx, y + dy, now);
+		} else if (kind === 'turbo') {
+			player.turboUntil = now + SPLATARENA.turboMs;
+		} else if (kind === 'shield') {
+			player.shieldUntil = now + SPLATARENA.shieldMs;
+		} else if (kind === 'freeze') {
+			for (const other of this.others(player)) if (reach(x, y, other.toX, other.toY) <= SPLATARENA.freezeReach) other.frozenUntil = now + SPLATARENA.freezeMs;
+		} else if (kind === 'gust') {
+			for (const other of this.others(player)) {
+				if (reach(x, y, other.toX, other.toY) > SPLATARENA.gustReach) continue;
+				// Blown a tile further away (unless there is no tile there, or somebody), and dazed for a moment.
+				let dx = Math.sign(other.toX - x);
+				const dy = Math.sign(other.toY - y);
+				if (!dx && !dy) dx = this.random() < 0.5 ? -1 : 1;
+				const nx = other.toX + dx;
+				const ny = other.toY + dy;
+				other.fromX = other.toX;
+				other.fromY = other.toY;
+				if (this.walkable(nx, ny) && !this.occupied(nx, ny, other)) {
+					other.toX = nx;
+					other.toY = ny;
+				}
+				other.target = null;
+				other.dazedUntil = now + SPLATARENA.dazeMs;
+				other.hopMs = SPLATARENA.hopMs;
+				other.hopEndsAt = now + SPLATARENA.hopMs;
+			}
+		}
+
+		this.event('use', userId, SPLATARENA_POWERS.indexOf(kind), now);
+	}
+
+	// ---- the time
+
+	advance(now: number): void {
+		if (this.state === 'waiting' || this.state === 'finished') {
+			this.clock = now;
+			return;
+		}
+
+		if (now - this.clock > MAX_CATCH_UP_MS) this.clock = now - MAX_CATCH_UP_MS;
+
+		while (this.clock + SPLATARENA.stepMs <= now) {
+			const time = this.clock + SPLATARENA.stepMs;
+			this.clock = time;
+
+			if (this.state === 'countdown') {
+				if (time >= this.phaseEndsAt) {
+					this.state = 'playing';
+					this.phaseEndsAt = time + this.rules.minutes * 60_000;
+					this.nextPowerAt = time + SPLATARENA.powerEveryMs / 2;
+					// Everybody lands on their own first tile on the first beat.
+					for (const player of this.players) {
+						player.hopMs = SPLATARENA.hopMs;
+						player.hopEndsAt = time + SPLATARENA.hopMs;
+					}
+					this.event('go', 0, 0, time);
+				}
+				continue;
+			}
+
+			if (this.state !== 'playing') return;
+
+			this.stepBots(time);
+			for (const player of this.players) if (time >= player.hopEndsAt) this.land(player, time);
+			this.spawnPower(time);
+
+			if (time >= this.phaseEndsAt) this.finish(time);
+		}
+	}
+
+	/** A bounce lands: the tile is painted, a power-up taken, and the next bounce begins. */
+	private land(player: Bouncer, time: number): void {
+		const x = player.toX;
+		const y = player.toY;
+		const stuck = time < player.frozenUntil || time < player.dazedUntil;
+
+		if (!stuck) {
+			this.paint(player, x, y, time);
+			const found = this.powers.findIndex((power) => power.x === x && power.y === y);
+			if (found >= 0 && !player.power) {
+				player.power = this.powers[found].kind;
+				this.powers.splice(found, 1);
+				this.event('pickup', player.userId, SPLATARENA_POWERS.indexOf(player.power), time);
+				if (player.bot) player.botUseAt = time + 600 + Math.floor(this.random() * 1600);
+			}
+		}
+
+		if (player.bot && !stuck) this.botAim(player);
+
+		let next = { x, y };
+		if (!stuck) {
+			if (player.target && player.target.x === x && player.target.y === y) player.target = null;
+			const dx = player.target ? Math.sign(player.target.x - x) : player.headX;
+			const dy = player.target ? Math.sign(player.target.y - y) : player.headY;
+			// Straight on, else slide along an edge or past somebody.
+			for (const [mx, my] of [
+				[dx, dy],
+				[dx, 0],
+				[0, dy]
+			]) {
+				if ((!mx && !my) || !this.walkable(x + mx, y + my) || this.occupied(x + mx, y + my, player)) continue;
+				next = { x: x + mx, y: y + my };
+				player.facing = facingOf(mx, my, player.facing);
+				break;
+			}
+		}
+
+		player.fromX = x;
+		player.fromY = y;
+		player.toX = next.x;
+		player.toY = next.y;
+		player.hopMs = time < player.turboUntil ? SPLATARENA.turboHopMs : SPLATARENA.hopMs;
+		player.hopEndsAt = Math.max(time, player.hopEndsAt) + player.hopMs;
+	}
+
+	/** One landing on a tile: blank or another's becomes yours, yours a step deeper (locked at the third). */
+	private paint(player: Bouncer, x: number, y: number, time: number): void {
+		if (!this.walkable(x, y)) return;
+		const at = index(x, y);
+		const tile = this.board[at];
+		const owner = tileOwner(tile);
+		const level = tileLevel(tile);
+		if (owner >= 0 && level >= SPLATARENA.lockAt) return;
+
+		if (owner === player.seat) {
+			this.board[at] = makeTile(player.seat, level + 1);
+			if (level + 1 >= SPLATARENA.lockAt) this.event('lock', player.userId, at, time);
+			return;
+		}
+
+		const holder = owner >= 0 ? this.players.find((each) => each.seat === owner) : undefined;
+		if (holder && time < holder.shieldUntil) return;
+		this.board[at] = makeTile(player.seat, 1);
+	}
+
+	private spawnPower(time: number): void {
+		if (time < this.nextPowerAt) return;
+		this.nextPowerAt = time + SPLATARENA.powerEveryMs;
+		if (this.powers.length >= SPLATARENA.maxPowers) return;
+
+		for (let tries = 0; tries < 40; tries++) {
+			const x = Math.floor(this.random() * size);
+			const y = Math.floor(this.random() * size);
+			if (!this.walkable(x, y) || this.occupied(x, y) || this.powers.some((power) => power.x === x && power.y === y)) continue;
+			this.powers.push({ x, y, kind: SPLATARENA_POWERS[Math.floor(this.random() * SPLATARENA_POWERS.length)] });
+			return;
+		}
+	}
+
+	// ---- the robots
+
+	/**
+	 * Where a robot goes next: the tile worth the most for the way there. A locked tile is worth nothing, another's
+	 * (unshielded) tile and a tile of its own one landing from locked the most, a power-up while it holds none too.
+	 */
+	private botAim(bot: Bouncer): void {
+		let best: { x: number; y: number } | null = null;
+		let bestScore = -1;
+		const now = this.clock;
+
+		for (let y = 0; y < size; y++) {
+			for (let x = 0; x < size; x++) {
+				if (!this.walkable(x, y)) continue;
+				const tile = this.board[index(x, y)];
+				const owner = tileOwner(tile);
+				const level = tileLevel(tile);
+				let value: number;
+				if (owner >= 0 && level >= SPLATARENA.lockAt) value = 0;
+				else if (owner === bot.seat) value = level === SPLATARENA.lockAt - 1 ? 2.4 : 1.1;
+				else if (owner >= 0) value = (this.players.find((each) => each.seat === owner)?.shieldUntil ?? 0) > now ? 0 : 2;
+				else value = 1.5;
+				if (!bot.power && this.powers.some((power) => power.x === x && power.y === y)) value += 2.5;
+				if (value <= 0 || (this.occupied(x, y, bot) && (x !== bot.toX || y !== bot.toY))) continue;
+
+				const score = value / (1 + reach(x, y, bot.toX, bot.toY) * 0.55) + this.random() * 0.35;
+				if (score > bestScore) {
+					bestScore = score;
+					best = { x, y };
+				}
+			}
+		}
+
+		bot.target = best;
+		bot.headX = bot.headY = 0;
+	}
+
+	/** A robot uses its power-up when it is worth it (soon enough anyway). */
+	private stepBots(time: number): void {
+		for (const bot of this.players) {
+			if (!bot.bot || !bot.power || time < bot.botUseAt || time < bot.frozenUntil) continue;
+			const near = (within: number) => this.others(bot).some((other) => reach(bot.toX, bot.toY, other.toX, other.toY) <= within);
+			const late = time > bot.botUseAt + 3000;
+			if ((bot.power === 'gust' && !near(SPLATARENA.gustReach) && !late) || (bot.power === 'freeze' && !near(SPLATARENA.freezeReach) && !late)) continue;
+			this.use(bot.userId, time);
+		}
+	}
+
+	// ---- the end
+
+	private finish(time: number): void {
+		const points = boardPoints(this.board);
+		const best = Math.max(0, ...this.players.map((player) => points[player.seat]));
+		this.winners = best > 0 ? this.players.filter((player) => points[player.seat] === best).map((player) => player.userId) : [];
+		this.state = 'finished';
+		this.powers = [];
+		this.event('end', this.winners[0] ?? 0, 0, time);
+	}
+
+	/** True once for a finished match: its scores are to be written. */
+	takeRecord(): boolean {
+		if (this.state !== 'finished' || this.recorded) return false;
+		this.recorded = true;
+		return true;
+	}
+
+	// ---- helpers
+
+	walkable(x: number, y: number): boolean {
+		return x >= 0 && y >= 0 && x < size && y < size && this.board[index(x, y)] >= 0;
+	}
+
+	/** Whether somebody (but `except`) stands on that tile or is on the way to it. */
+	private occupied(x: number, y: number, except?: Bouncer): boolean {
+		return this.players.some((player) => player !== except && ((player.toX === x && player.toY === y) || (player.fromX === x && player.fromY === y && this.clock < player.hopEndsAt - player.hopMs / 2)));
+	}
+
+	private others(player: Bouncer): Bouncer[] {
+		return this.players.filter((other) => other !== player);
+	}
+
+	private newPlayer(userId: number, name: string, look: string, bot: boolean, now: number): Bouncer {
+		let seat = 0;
+		while (this.players.some((player) => player.seat === seat)) seat++;
+		return { userId, name, look, bot, joined: ++this.joins, seat, lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 };
+	}
+
+	private playing(userId: number): Bouncer {
+		const player = this.player(userId);
+		if (!player) throw new SplatArenaRefusal('no_table');
+		if (this.state !== 'playing') throw new SplatArenaRefusal('not_started');
+		return player;
+	}
+
+	private requireHost(userId: number): void {
+		if (this.hostId() !== userId) throw new SplatArenaRefusal('not_host');
+	}
+
+	private event(type: SplatArenaEvent['type'], userId: number, a: number, at: number): void {
+		this.log.push({ seq: ++this.seq, at, type, userId, a });
+		if (this.log.length > LOG_SIZE) this.log.splice(0, this.log.length - LOG_SIZE);
+	}
+
+	player(userId: number): Bouncer | undefined {
+		return this.players.find((player) => player.userId === userId);
+	}
+
+	/** The host: the first player who came and is still here (robots never host). */
+	hostId(): number {
+		let host: Bouncer | null = null;
+		for (const player of this.players) if (!player.bot && (!host || player.joined < host.joined)) host = player;
+		return host?.userId ?? 0;
+	}
+
+	// ---- what a player sees
+
+	summary(): SplatArenaSummary {
+		return { id: this.id, host: this.player(this.hostId())?.name ?? '', players: this.players.length, state: this.state, rules: { ...this.rules } };
+	}
+
+	show(userId: number, now: number): SplatArenaGameView {
+		const { players: _count, ...summary } = this.summary();
+		const points = boardPoints(this.board);
+		const left = (until: number) => Math.max(0, until - now);
+		return {
+			...summary,
+			youAreHost: this.hostId() === userId,
+			timeLeft: this.state === 'countdown' || this.state === 'playing' ? left(this.phaseEndsAt) : 0,
+			winners: [...this.winners],
+			board: [...this.board],
+			powers: this.powers.map((power) => ({ ...power })),
+			players: [...this.players]
+				.sort((a, b) => a.seat - b.seat)
+				.map((player) => ({
+					userId: player.userId,
+					name: player.name,
+					look: player.look,
+					bot: player.bot,
+					you: player.userId === userId,
+					seat: player.seat,
+					points: points[player.seat],
+					fromX: player.fromX,
+					fromY: player.fromY,
+					toX: player.toX,
+					toY: player.toY,
+					hopLeft: this.state === 'playing' ? left(player.hopEndsAt) : 0,
+					hopMs: player.hopMs,
+					facing: player.facing,
+					power: player.power,
+					turboLeft: left(player.turboUntil),
+					frozenLeft: left(player.frozenUntil),
+					dazedLeft: left(player.dazedUntil),
+					shieldLeft: left(player.shieldUntil)
+				})),
+			log: this.log.map(({ at, ...event }) => ({ ...event, ago: Math.max(0, now - at) }))
+		};
+	}
+}
+
+export interface SplatArenaResult {
+	/** The human players: whether they won and their points. */
+	players: { id: number; won: boolean; points: number }[];
+}
+
+/** The Splat Arena games of this server: who plays where, the scores of the matches that end. */
+export class SplatArenaTables {
+	private readonly matches = new Map<number, SplatArenaMatch>();
+	private readonly matchOf = new Map<number, number>();
+	private nextId = 1;
+
+	constructor(
+		private readonly random: () => number = Math.random,
+		/** Called once for every match that ends. */
+		public onFinish: (result: SplatArenaResult) => void = () => undefined
+	) {}
+
+	/** The games waiting for a player, for the Games page. */
+	open(): number {
+		return [...this.matches.values()].filter((match) => match.state === 'waiting' && match.players.length < SPLATARENA.maxPlayers).length;
+	}
+
+	view(user: SplatArenaSeat, now: number): SplatArenaView {
+		// Seen first, so the one asking is never taken out as gone.
+		this.find(user.id)?.seen(user.id, now);
+		this.tidy(now);
+		const match = this.find(user.id);
+
+		if (match) {
+			match.advance(now);
+			this.record(match);
+		}
+
+		return {
+			userId: user.id,
+			game: match ? match.show(user.id, now) : null,
+			// Only the games a player could join.
+			games: [...this.matches.values()].filter((each) => each.state === 'waiting' && each.players.length < SPLATARENA.maxPlayers && each.hostId() !== 0).map((each) => each.summary())
+		};
+	}
+
+	act(user: SplatArenaSeat, action: SplatArenaAction, body: { gameId?: unknown; rules?: unknown; robots?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown }, now: number): SplatArenaView {
+		this.find(user.id)?.seen(user.id, now);
+		this.tidy(now);
+
+		if (action === 'create' || action === 'robot') {
+			this.leave(user.id, now);
+			if (this.matches.size >= MAX_GAMES) throw new SplatArenaRefusal('too_many_games');
+			const match = new SplatArenaMatch(this.nextId++, readSplatArenaRules(body.rules, SPLATARENA_DEFAULT_RULES), this.random);
+			match.join(user.id, user.name, user.look, now);
+			this.matches.set(match.id, match);
+			this.matchOf.set(user.id, match.id);
+			// Straight into a match against robots (one to three of them).
+			if (action === 'robot') {
+				const robots = typeof body.robots === 'number' && Number.isFinite(body.robots) ? Math.min(SPLATARENA.maxPlayers - 1, Math.max(1, Math.trunc(body.robots))) : 1;
+				for (let count = 0; count < robots; count++) match.addBot(user.id, now);
+				match.start(user.id, now);
+			}
+		} else if (action === 'join') {
+			const match = typeof body.gameId === 'number' ? this.matches.get(body.gameId) : undefined;
+			if (!match) throw new SplatArenaRefusal('no_table');
+			if (this.matchOf.get(user.id) !== match.id) {
+				if (match.state !== 'waiting') throw new SplatArenaRefusal('already_started');
+				if (match.players.length >= SPLATARENA.maxPlayers) throw new SplatArenaRefusal('table_full');
+				this.leave(user.id, now);
+				match.join(user.id, user.name, user.look, now);
+				this.matchOf.set(user.id, match.id);
+			}
+		} else if (action === 'leave') {
+			this.leave(user.id, now);
+		} else {
+			const match = this.find(user.id);
+			if (!match) throw new SplatArenaRefusal('no_table');
+			match.advance(now);
+
+			const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+			if (action === 'rules') match.setRules(user.id, readSplatArenaRules(body.rules, match.rules));
+			else if (action === 'bot') match.addBot(user.id, now);
+			else if (action === 'bot-remove') match.removeBot(user.id);
+			else if (action === 'start') match.start(user.id, now);
+			else if (action === 'move') match.move(user.id, number(body.dx), number(body.dy));
+			else if (action === 'goto') match.goto(user.id, number(body.x), number(body.y));
+			else if (action === 'use') match.use(user.id, now);
+
+			this.record(match);
+		}
+
+		return this.view(user, now);
+	}
+
+	private find(userId: number): SplatArenaMatch | undefined {
+		const id = this.matchOf.get(userId);
+		return id === undefined ? undefined : this.matches.get(id);
+	}
+
+	private leave(userId: number, now: number): void {
+		const match = this.find(userId);
+		this.matchOf.delete(userId);
+		if (!match) return;
+
+		match.advance(now);
+		match.leave(userId, now);
+		this.record(match);
+		if (match.hostId() === 0) this.close(match);
+	}
+
+	private close(match: SplatArenaMatch): void {
+		this.matches.delete(match.id);
+		for (const [userId, id] of this.matchOf) if (id === match.id) this.matchOf.delete(userId);
+	}
+
+	/** Moves every match on (robots play on while their humans look away), takes out who has gone, closes the empty. */
+	private tidy(now: number): void {
+		for (const match of [...this.matches.values()]) {
+			for (const player of [...match.players]) {
+				if (!player.bot && now - player.lastSeen > GONE_MS) {
+					this.matchOf.delete(player.userId);
+					match.advance(now);
+					match.leave(player.userId, now);
+				}
+			}
+
+			match.advance(now);
+			this.record(match);
+
+			if (match.hostId() === 0) this.close(match);
+		}
+	}
+
+	private record(match: SplatArenaMatch): void {
+		if (!match.takeRecord()) return;
+		const points = boardPoints(match.board);
+		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winners.includes(player.userId), points: points[player.seat] }));
+		if (players.length) this.onFinish({ players });
+	}
+}
