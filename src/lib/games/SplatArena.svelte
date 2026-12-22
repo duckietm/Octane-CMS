@@ -1228,8 +1228,8 @@
 						<li><b>🏆</b><span>{t('When the time is up, a tile of yours is worth 1 point and a locked one 3. The most points wins.')}</span></li>
 					</ul>
 					<h4>{t('Power-ups')}</h4>
-					<ul class="sa-help">
-						{#each SPLATARENA_POWERS as kind (kind)}<li><b>{@render powerIcon(kind)}</b><span><strong>{t(POWER_NAMES[kind])}</strong>: {t(POWER_TEXTS[kind])}</span></li>{/each}
+					<ul class="sa-help sa-help--powers">
+						{#each SPLATARENA_POWERS as kind (kind)}<li>{@render powerIcon(kind)}<span><strong>{t(POWER_NAMES[kind])}</strong>: {t(POWER_TEXTS[kind])}</span></li>{/each}
 					</ul>
 					<p class="sa-quiet">{t('Bounce onto a power-up to take it (one at a time), then press Space or the button under the arena to use it.')}</p>
 					<div class="sa-row"><button type="button" class="sa-btn sa-btn--go" onclick={() => (helpOpen = false)}>{t('Got it!')}</button></div>
@@ -1450,7 +1450,6 @@
 		width: auto;
 		height: 1.9em;
 		vertical-align: middle;
-		image-rendering: pixelated;
 	}
 	.sa-banner {
 		position: absolute;
@@ -1676,12 +1675,22 @@
 		align-items: flex-start;
 	}
 	.sa-help b {
-		flex: 0 0 40px;
+		flex: 0 0 47px;
 		text-align: center;
 		padding: 3px 0;
 		border-radius: 6px;
 		background: #231c45;
 		color: #fff;
+	}
+	/* The power-ups' buttons at their own size (47x44): smaller, their pixels fall apart. */
+	.sa-help--powers li {
+		align-items: center;
+	}
+	.sa-help--powers .sa-power {
+		flex: none;
+		width: 47px;
+		height: 44px;
+		image-rendering: pixelated;
 	}
 	.sa-btn {
 		padding: 7px 14px;
@@ -1759,6 +1768,7 @@
 	}
 	.sa-held .sa-power {
 		height: 44px;
+		image-rendering: pixelated;
 	}
 	.sa-held .sa-quiet,
 	.sa-held small {
@@ -1972,6 +1982,7 @@
 		}
 		.is-live.is-touch .sa-held .sa-power {
 			height: 34px;
+			image-rendering: auto;
 		}
 	}
 	@media (orientation: portrait) and (min-width: 600px) {
