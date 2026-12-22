@@ -44,10 +44,18 @@ export const POST: RequestHandler = async (event) => {
 
 	// Only this site's own pages may play: the browser always sends Origin on a POST.
 	if (event.request.headers.get('origin') !== new URL(env.origin).origin || !event.request.headers.get('content-type')?.startsWith('application/json')) error(403, 'Cross-site requests are not allowed');
-	// A move is some fifty characters.
+	// A move is some fifty characters. What the browser says of its size is not all: what came is measured too.
 	if (Number(event.request.headers.get('content-length') ?? 0) > 2048) error(413);
 
-	const body = (await event.request.json().catch(() => null)) as Record<string, unknown> | null;
+	const text = await event.request.text().catch(() => '');
+	if (text.length > 2048) error(413);
+
+	let body: Record<string, unknown> | null = null;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		// Not JSON: refused below.
+	}
 	const action = LIDO_ACTIONS.find((each) => each === body?.action);
 	if (!body || !action) error(400);
 	// Stepping in and out all the time is no swimmer.

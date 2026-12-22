@@ -49,6 +49,7 @@ describe('the Lido Diving address against cheaters', () => {
 
 	it('stops what is too large and too much', async () => {
 		expect((await post({ action: 'move', x: 'x'.repeat(5000) })).status).toBe(413);
+		expect((await post({ action: 'move', x: 'x'.repeat(5000) }, { 'content-length': '10' })).status).toBe(413);
 		const joined: number[] = [];
 		for (let count = 0; count < 25; count++) joined.push((await post({ action: 'join' })).status);
 		expect(joined.filter((status) => status === 200)).toHaveLength(20);

@@ -224,8 +224,6 @@ describe('Lido Diving', () => {
 		act(ANN, 'move', { x: 1e9, y: -1 });
 		act(ANN, 'key', { key: 'space' });
 		expect(view().pool!.players[0]).toMatchObject({ x: 2, y: 25, path: [] });
-		act(ANN, 'suit', { suit: 'red;}', cut: 'nothing' });
-		expect(view().pool!.players[0]).toMatchObject({ suit: '#de3d35', cut: 'swimsuit' });
 
 		toBoard();
 		// On the board: no walking away with it, no keys that are none, no trick before the jump, nobody else's hands.
@@ -241,6 +239,84 @@ describe('Lido Diving', () => {
 		act(ANN, 'run', { pressed: false, revision: 9 });
 		act(ANN, 'run', { pressed: true, revision: 8 });
 		expect(view().pool!.dive!.runUntil).toBe(0);
+	});
+
+	it('lets nobody keep the board by hopping on it', () => {
+		const { toBoard, act, view, wait } = setup();
+		toBoard();
+		// A little hop again and again, each the moment it is down: the time on the board goes on.
+		for (let count = 0; count < 300 && view().pool!.dive?.tower; count++) {
+			act(ANN, 'key', { key: 'space' });
+			wait(100);
+		}
+		expect(view().pool!.dive?.tower ?? false).toBe(false);
+	});
+
+	it('counts a dive one walks away from in the air', () => {
+		for (const how of ['leave', 'silence', 'silence with others there'] as const) {
+			const { pools, toBoard, act, view, wait, scores, time } = setup();
+			toBoard();
+			// A jump too soon, but far enough to fall past the board.
+			for (let revision = 1; view().pool!.dive!.x > 425; revision++) {
+				act(ANN, 'run', { pressed: true, revision });
+				wait(100);
+			}
+			act(ANN, 'key', { key: 'space' });
+			wait(1000);
+			expect(view().pool!.dive).toMatchObject({ phase: 'air' });
+			if (how === 'leave') act(ANN, 'leave');
+			else if (how === 'silence') pools.view(ANN, time() + 60_000);
+			else {
+				act(BOB, 'join');
+				wait(25_000, BOB);
+			}
+			expect(scores).toHaveLength(1);
+			expect(scores[0]).toMatchObject({ userId: ANN.id, great: false });
+			expect(view().pool).toBeNull();
+		}
+	});
+
+	it('counts nothing when one leaves before the jump', () => {
+		const { toBoard, act, scores } = setup();
+		toBoard();
+		act(ANN, 'leave');
+		expect(scores).toEqual([]);
+	});
+
+	it('hands out swimwear only where one changes', () => {
+		const { act, view, wait } = setup();
+		act(ANN, 'join');
+		act(ANN, 'suit', { suit: '#48a9df', cut: 'trunks' });
+		expect(view().pool!.players[0].suit).toBeNull();
+		act(ANN, 'go', { to: 'change' });
+		wait(9000);
+		act(ANN, 'suit', { suit: 'red;}', cut: 'nothing' });
+		expect(view().pool!.players[0]).toMatchObject({ suit: '#de3d35', cut: 'swimsuit' });
+	});
+
+	it('stands up to whatever is sent', () => {
+		const { pools, act, wait, time, scores } = setup();
+		let seed = 7;
+		const pick = <T,>(from: readonly T[]): T => from[(seed = (seed * 48271) % 2147483647) % from.length];
+		const actions = ['move', 'go', 'stop', 'suit', 'clothes', 'run', 'key', 'vote', 'join', 'leave'] as const;
+		const values = [undefined, null, -1, 0, 1, 5, 7, 10, 20, 26, 48, 1e309, NaN, '', 'dive', 'door', 'change', 'space', 'w', 'x', '__proto__', true, {}, []];
+		for (let count = 0; count < 6000; count++) {
+			const input = Object.fromEntries(['x', 'y', 'to', 'suit', 'cut', 'pressed', 'revision', 'key', 'dive', 'points', 'score', 'id', 'phase'].map((name) => [name, pick(values)]));
+			try {
+				act(pick([ANN, BOB]), pick(actions), input);
+			} catch (cause) {
+				expect(cause).toBeInstanceOf(LidoRefusal);
+			}
+			if (count % 3 === 0) wait(100, ANN, BOB);
+			for (const { players, queue } of pools.pools.map((pool) => pool.view(ANN.id, time())!).filter(Boolean)) {
+				expect(new Set(queue).size).toBe(queue.length);
+				for (const player of players) {
+					expect(lidoWalkable(player.area, player.x, player.y)).toBe(true);
+					if (!player.suit) expect(lidoHeight(player.area, player.x, player.y)!).toBeGreaterThanOrEqual(7);
+				}
+			}
+		}
+		for (const { score } of scores) expect(score >= 0 && score <= 10).toBe(true);
 	});
 
 	it('lets go who is gone, and opens the next Lido when one is full', () => {

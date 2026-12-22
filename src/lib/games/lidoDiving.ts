@@ -213,6 +213,8 @@ export interface LidoDive {
 	userId: number;
 	phase: LidoPhase;
 	phaseAt: number;
+	/** When it stepped onto the board: hops there do not give more time. */
+	boardedAt: number;
 	/** Up at the tower, or already down at the pool. */
 	tower: boolean;
 	x: number;
@@ -239,6 +241,7 @@ export const newLidoDive = (id: number, userId: number, now: number): LidoDive =
 	userId,
 	phase: 'lift',
 	phaseAt: now,
+	boardedAt: now,
 	tower: true,
 	x: LIDO.boardStart,
 	y: 99,
@@ -277,6 +280,7 @@ export const stepLidoDive = (dive: LidoDive, at: number, running = at <= dive.ru
 		if (at - dive.phaseAt >= LIDO.liftMs) {
 			dive.phase = 'run';
 			dive.phaseAt = at;
+			dive.boardedAt = at;
 		}
 	} else if (dive.phase === 'run') {
 		dive.speed = running ? Math.min(LIDO.topSpeed, dive.speed + 0.5) : Math.max(0, dive.speed - 0.5);
@@ -286,7 +290,7 @@ export const stepLidoDive = (dive: LidoDive, at: number, running = at <= dive.ru
 		if (dive.x <= LIDO.boardEnd) {
 			fly(dive, at, 1);
 			dive.offAt = at;
-		} else if (at - dive.phaseAt > LIDO.boardMs) {
+		} else if (at - dive.boardedAt > LIDO.boardMs) {
 			dive.x = 393;
 			dive.y = 175;
 			fly(dive, at, 1);
@@ -327,6 +331,7 @@ export const pressLidoDive = (dive: LidoDive, key: string, at: number): void => 
 	if (key === 'space') {
 		const late = dive.phase === 'air' && dive.offAt > 0 && at - dive.offAt <= LIDO.lateMs;
 		if (dive.phase !== 'run' && !late) return;
+		if (dive.phase === 'run' && at - dive.boardedAt > LIDO.boardMs) return;
 		dive.jump = jumpAt(dive.x, dive.speed);
 		dive.offAt = 0;
 		fly(dive, at, 5 + Math.max(0, (523 - Math.max(dive.x, LIDO.boardEnd)) / 22) * dive.speed);

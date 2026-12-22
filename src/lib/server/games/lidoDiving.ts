@@ -109,9 +109,20 @@ export class LidoPool {
 	}
 
 	leave(userId: number): void {
+		if (this.dive?.userId === userId) {
+			this.fall(this.dive);
+			this.dive = null;
+		}
 		this.players.delete(userId);
 		this.queue = this.queue.filter((each) => each !== userId);
-		if (this.dive?.userId === userId) this.dive = null;
+	}
+
+	/** Who leaves in the air falls on without a key: a bad dive counts too, however one gets away from it. */
+	private fall(dive: LidoDive): void {
+		const player = this.players.get(dive.userId);
+		let at = this.tick;
+		while (dive.phase === 'air') stepLidoDive(dive, (at += LIDO.tickMs));
+		if (player && at > this.tick && dive.phase === 'splash') this.judge(dive, player, at);
 	}
 
 	/** Lets go who was not heard of any more. */
@@ -208,6 +219,8 @@ export class LidoPool {
 	}
 
 	private change(player: Player, on: boolean, input: Record<string, unknown>, now: number): void {
+		// Only in a stall, or where they were asked at the board.
+		if (!player.changing) return;
 		if (this.dive?.userId === player.id || (lidoHeight(player.area, ...player.at) ?? 0) < LIDO_DRY || player.path.some(([x, y]) => (lidoHeight(player.area, x, y) ?? 0) < LIDO_DRY)) throw new LidoRefusal('in_water');
 		player.changing = false;
 		if (on) {
@@ -316,15 +329,20 @@ export class LidoPool {
 		player.path = [];
 		player.stepAt = at;
 		player.direction = 4;
+		this.last = this.judge(dive, player, at);
+	}
 
+	/** The jury's points for a dive that went into the water; they go to the scores. */
+	private judge(dive: LidoDive, player: Player, at: number): Result {
 		const entry = lidoEntry(dive, at);
 		const worth = lidoPoints(dive.jump, dive.tricks.length, entry);
 		// Each has their own taste, but no more than a point of it.
 		const jury = LIDO_JURY.map(() => Math.min(10, Math.max(1, Math.round(worth + (this.random() - 0.5) * 1.6))));
 		const score = Math.round((jury.reduce((sum, points) => sum + points, 0) / jury.length) * 10) / 10;
-		this.last = { id: dive.id, userId: dive.userId, name: player.name, jump: dive.jump, tricks: dive.tricks, entry, jury, score, at, until: at + LIDO.voteMs, given: new Map() };
+		const result: Result = { id: dive.id, userId: dive.userId, name: player.name, jump: dive.jump, tricks: dive.tricks, entry, jury, score, at, until: at + LIDO.voteMs, given: new Map() };
 		// Just waiting until one falls off is no dive for the scores.
-		this.onDive(this.told(this.last, 0), player.look, dive.jump > 0 || dive.tricks.length > 0);
+		this.onDive(this.told(result, 0), player.look, dive.jump > 0 || dive.tricks.length > 0);
+		return result;
 	}
 
 	/** Each in the queue walks on to their place in it; the first at the lift goes up. */
