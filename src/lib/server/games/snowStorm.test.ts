@@ -309,8 +309,8 @@ describe('the scores of SnowStorm', () => {
 		expect(game.view().game).toMatchObject({ state: 'finished', winner: 0 });
 		expect(game.results).toEqual([
 			[
-				{ id: ANN.id, won: true, points: 1 },
-				{ id: BOB.id, won: false, points: 0 }
+				{ id: ANN.id, won: true, points: 1, stuns: 0 },
+				{ id: BOB.id, won: false, points: 0, stuns: 0 }
 			]
 		]);
 	});
@@ -323,7 +323,7 @@ describe('the scores of SnowStorm', () => {
 		expect(game.results).toEqual([]);
 	});
 
-	it('give no win when the others leave at once, and a loss to who leaves in the middle', () => {
+	it('give no win when the others leave at once, and a loss (without achievements) to who leaves in the middle', () => {
 		const game = setup();
 		game.duel();
 		const [x, y] = lane(6);

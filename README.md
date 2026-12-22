@@ -86,6 +86,8 @@ game client's files and addresses a page puts together from the database.
   the emulator's `livecam_rooms` list. Each start asks Polaris over RCON (`livecamticket`) for a one-time, watch-only
   ticket and opens the client at `nitro_path` with `?livecam=<ticket>`; needs `hotel.livecam.enabled` and an Octane and
   Polaris with the livecam. A theme can show it elsewhere with `<iframe src="/game/livecam">`.
+- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm has
+  three of its own: see `docs/snowstorm-achievements/README.md`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

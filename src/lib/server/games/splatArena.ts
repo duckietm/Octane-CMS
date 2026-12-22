@@ -89,6 +89,8 @@ export interface Bouncer {
 	botUseAt: number;
 	/** How often the player was sent another way this match. */
 	moves: number;
+	/** The tiles they locked this match. */
+	locks: number;
 }
 
 interface LoggedEvent extends Omit<SplatArenaEvent, 'ago'> {
@@ -433,7 +435,10 @@ export class SplatArenaMatch {
 
 		if (owner === player.team) {
 			this.board[at] = makeTile(player.team, level + 1);
-			if (level + 1 >= SPLATARENA.lockAt) this.event('lock', player.userId, at, time);
+			if (level + 1 >= SPLATARENA.lockAt) {
+				player.locks++;
+				this.event('lock', player.userId, at, time);
+			}
 			return;
 		}
 
@@ -553,7 +558,7 @@ export class SplatArenaMatch {
 				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.busy(other)));
 				if (!others.length) continue;
 				const biggest = Math.max(...others.map((other) => size(other.team)));
-				players.push({ id: player.userId, won: this.winners.includes(player.team) && size(player.team) <= biggest + 1, points: Math.round(points[player.team] / size(player.team)) });
+				players.push({ id: player.userId, won: this.winners.includes(player.team) && size(player.team) <= biggest + 1, points: Math.round(points[player.team] / size(player.team)), locks: player.locks });
 				if (others.every((other) => !other.bot)) rivals[player.userId] = others.map((other) => other.userId);
 			}
 		}
@@ -612,12 +617,12 @@ export class SplatArenaMatch {
 	}
 
 	private newPlayer(userId: number, name: string, look: string, bot: boolean, now: number): Bouncer {
-		return { userId, name, look, bot, joined: ++this.joins, team: this.smallestTeam(), lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0 };
+		return { userId, name, look, bot, joined: ++this.joins, team: this.smallestTeam(), lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0, locks: 0 };
 	}
 
 	/** Puts a player on their first tile, with nothing going on. */
 	private place(player: Bouncer, { x, y }: { x: number; y: number }, facing: number): void {
-		Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0, facing });
+		Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0, locks: 0, facing });
 	}
 
 	private playing(userId: number): Bouncer {
@@ -697,6 +702,8 @@ export interface SplatArenaLine {
 	id: number;
 	won: boolean;
 	points: number;
+	/** The tiles they locked; only of who played the match to its end (it counts for the achievements). */
+	locks?: number;
 }
 
 export interface SplatArenaResult {
