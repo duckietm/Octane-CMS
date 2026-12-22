@@ -71,7 +71,9 @@
 	const mine = $derived(last !== null && last.userId === view?.userId);
 	const diverName = $derived(pool?.dive ? (pool.players.find((player) => player.id === pool.dive?.userId)?.name ?? '') : '');
 	const diving = $derived(yours !== null && yours.phase !== 'splash');
-	const full = $derived(fullMode !== null);
+	/** A phone held sideways has no room for the buttons under the pool: a dive takes the whole screen there. */
+	let sideways = $state(false);
+	const full = $derived(fullMode !== null || (touch && sideways && diving));
 	const menu = $derived(helpOpen || (view !== null && !pool));
 
 	const clock = () => performance.now() + ahead;
@@ -160,11 +162,16 @@
 
 	const go = (to: LidoGoal) => act('go', { to });
 
-	// ---- the keys of the dive, sent one after the other so that they arrive in their order
+	// ---- the keys of the dive
 
+	/**
+	 * The tricks are sent one after the other, so that they arrive in their order. Running (numbered, the newest counts)
+	 * and the jump wait for nothing: on a slow connection the jump would come long after the end of the board.
+	 */
 	let line: Promise<unknown> = Promise.resolve();
 	const tell = (action: 'run' | 'key', extra: Record<string, unknown>) => {
-		line = line.then(() => send(action, extra)).catch(() => undefined);
+		if (action === 'run') void send(action, extra).catch(() => undefined);
+		else line = (extra.key === 'space' ? send(action, extra) : line.then(() => send(action, extra))).catch(() => undefined);
 	};
 
 	const run = (pressed: boolean) => {
@@ -246,6 +253,12 @@
 	$effect(() => {
 		if (diving && touch && !full) room?.scrollIntoView({ block: 'center' });
 	});
+	// And after a dive that took the whole screen, the jury.
+	let dived = false;
+	$effect(() => {
+		if (dived && !diving && touch && sideways && !full) canvas?.scrollIntoView({ block: 'center' });
+		dived = diving;
+	});
 
 	onMount(() => {
 		let stopped = false;
@@ -262,6 +275,10 @@
 			// Not ours: the first of each.
 		}
 		touch = touchScreen();
+		const flat = matchMedia('(orientation: landscape) and (max-height: 560px)');
+		const turned = () => (sideways = flat.matches);
+		turned();
+		flat.addEventListener('change', turned);
 		stage = new LidoStage(canvas!, avatarImager);
 
 		const loop = async () => {
@@ -379,6 +396,7 @@
 			clearTimeout(timer);
 			cancelAnimationFrame(raf);
 			stopUnlock();
+			flat.removeEventListener('change', turned);
 			window.removeEventListener('keydown', keyDown, true);
 			window.removeEventListener('keyup', keyUp, true);
 			window.removeEventListener('blur', letGo);
@@ -398,7 +416,7 @@
 {#snippet soundIcon()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d={soundOn ? 'M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12' : 'M4 9v6h4l5 4V5L8 9zM16.5 9.5l5 5M21.5 9.5l-5 5'} /></svg>{/snippet}
 
 <div class={['ld', full && 'is-full', touch && 'is-touch', diving && 'is-diving', (helpOpen || pool?.changing) && !diving && 'is-panel']} bind:this={room}>
-	<div class={['ld-stage', menu && 'is-menu']}>
+	<div class={['ld-stage', (menu || (touch && pool?.changing && !diving)) && 'is-menu']}>
 		<canvas bind:this={canvas} aria-label="Lido Diving" class={[!diving && 'is-walk']} onpointerdown={tap} onpointermove={hover} onpointerleave={() => stage && (stage.hover = null)}></canvas>
 
 		{#if pool && !helpOpen}
@@ -436,12 +454,12 @@
 						<li><img src="/assets/games/lidodiving/lido-help-change.png" alt="" draggable="false" /><span>{t('Change into your swimwear in one of the stalls. Then walk to the diving pool and join the queue: the lift takes you up.')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-run.png" alt="" draggable="false" /><span>{touch ? t('Hold Run to sprint down the board and tap Jump at the very end: the later, the higher you jump.') : t('Hold A or D to sprint down the board and press Space at the very end: the later, the higher you jump.')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-tricks.png" alt="" draggable="false" /><span>{t('In the air, show as many different tricks as you can. Hold each for a moment: a trick shown too short does not count.')}</span></li>
-						<li><img src="/assets/games/lidodiving/lido-help-dive.png" alt="" draggable="false" /><span>{t('Go into the water well: head first and stretched is the best (S, then X), a cannonball (D) makes a big splash. Still turning is a belly flop!')}</span></li>
+						<li><img src="/assets/games/lidodiving/lido-help-dive.png" alt="" draggable="false" /><span>{touch ? t('Go into the water well: head first and stretched is the best (Somersault, then Dive), a cannonball makes a big splash. Still turning is a belly flop!') : t('Go into the water well: head first and stretched is the best (S, then X), a cannonball (D) makes a big splash. Still turning is a belly flop!')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-jury.png" alt="" draggable="false" /><span>{t('The jury on the benches gives up to 10 points: 3 for the jump, 4 for the tricks, 3 for the entry. The other visitors can rate you too.')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-walk.png" alt="" draggable="false" /><span>{t('Click or tap where you want to walk or swim. In the water you need swimwear.')}</span></li>
 					</ul>
 					<h4>{t('Tricks')}</h4>
-					<ul class="ld-tricklist">{#each LIDO_TRICKS as trick (trick)}<li><kbd>{trick.toUpperCase()}</kbd> {t(LIDO_TRICK_NAMES[trick])}</li>{/each}</ul>
+					<ul class="ld-tricklist">{#each LIDO_TRICKS as trick (trick)}<li>{#if !touch}<kbd>{trick.toUpperCase()}</kbd> {/if}{t(LIDO_TRICK_NAMES[trick])}</li>{/each}</ul>
 					<div class="ld-row"><button type="button" class="ld-btn ld-btn--go" onclick={() => (helpOpen = false)}>{t('Got it!')}</button></div>
 				</section>
 			</div>
@@ -509,7 +527,7 @@
 	<div class="ld-topbar">
 		<button type="button" class="ld-btn" onclick={() => (helpOpen = !helpOpen)}>{#if touch}?{:else}{t('How to play')}{/if}</button>
 		<button type="button" class={['ld-btn', !soundOn && 'is-off']} onclick={toggleSound} aria-label={soundOn ? t('Sound off') : t('Sound on')}>{@render soundIcon()}{#if !touch}{soundOn ? t('Sound off') : t('Sound on')}{/if}</button>
-		<button type="button" class="ld-btn" onclick={toggleFull} aria-label={full ? t('Exit full screen') : t('Full screen')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={full ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'} /></svg>{#if !touch}{full ? t('Exit full screen') : t('Full screen')}{/if}</button>
+		<button type="button" class="ld-btn" onclick={toggleFull} aria-label={fullMode ? t('Exit full screen') : t('Full screen')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={fullMode ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'} /></svg>{#if !touch}{fullMode ? t('Exit full screen') : t('Full screen')}{/if}</button>
 		{#if pool}<button type="button" class="ld-btn ld-btn--stop" disabled={busy} onclick={() => act('leave')}>{t('Leave the pool')}</button>{/if}
 	</div>
 
@@ -524,6 +542,8 @@
 		gap: 10px;
 		color: #123f52;
 		font-family: inherit;
+		/* Two quick taps are two taps, not a zoom. */
+		touch-action: manipulation;
 	}
 	.ld,
 	.ld :global(*) {
@@ -820,7 +840,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 132px;
+		flex: 0 1 132px;
+		min-width: 0;
 		padding: 6px;
 		border: 3px solid transparent;
 		border-radius: 10px;
@@ -837,8 +858,12 @@
 	}
 	.ld-cut canvas {
 		width: 104px;
-		height: 124px;
+		max-width: 100%;
+		height: auto;
 		image-rendering: pixelated;
+	}
+	.ld-suits .ld-row {
+		flex-wrap: nowrap;
 	}
 	.ld-colours {
 		display: grid;
@@ -1064,6 +1089,9 @@
 		.is-touch .ld-stage:not(.is-menu) {
 			height: calc(100svh - 24px);
 		}
+		.is-touch .ld-stage.is-menu {
+			min-height: 0;
+		}
 		.ld.is-touch.is-full {
 			padding: 0;
 			gap: 0;
@@ -1131,7 +1159,7 @@
 			gap: 16px;
 		}
 		.ld-suits > * {
-			flex-wrap: nowrap;
+			flex: none;
 			margin-top: 0;
 		}
 		.ld.is-touch.is-full.is-panel .ld-topbar,
