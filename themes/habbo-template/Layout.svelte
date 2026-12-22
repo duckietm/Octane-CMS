@@ -10,7 +10,7 @@
 	import HeroLogin from '#theme/components/HeroLogin.svelte';
 	import NavIcon from '#theme/components/NavIcon.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, livecamOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
 
 	/**
@@ -39,10 +39,11 @@
 	const changelog = $derived(changelogOn(data.themeSettings));
 	const events = $derived(eventsOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
+	const livecam = $derived(!!data.user && livecamOn(data.themeSettings));
 	/** Today's site design for this visitor (housekeeping: Themes → Designs), or null. */
 	const design = $derived(data.design);
 	const logo = $derived(design?.logo || data.site.logo);
-	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/groups', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(changelog ? ['/changelog'] : [])].includes(path) || path.startsWith('/community/groups'));
+	const communityTabs = $derived(['/community', '/community/photos', '/community/polls', '/community/rooms', '/community/groups', '/community/fansites', '/community/articles', ...(events ? ['/community/events'] : []), ...(achievements ? ['/community/achievements'] : []), ...(livecam ? ['/community/livecam'] : []), ...(changelog ? ['/changelog'] : [])].includes(path) || path.startsWith('/community/groups'));
 	let navOpen = $state(false);
 	/** This theme's settings (housekeeping: Theme settings). */
 	const look = $derived(data.themeSettings['habbo-template'] ?? {});
@@ -209,7 +210,7 @@
 			{#if page.url.searchParams.has('reset')}
 				<p class="col-span-12 rounded bg-green-600 p-3 text-white">{t('Your password has been successfully reset!')}</p>
 			{/if}
-			{#if communityTabs}<CommunityTabs {changelog} {events} {achievements} />{/if}
+			{#if communityTabs}<CommunityTabs {changelog} {events} {achievements} {livecam} />{/if}
 			{@render children()}
 		</div>
 	</main>

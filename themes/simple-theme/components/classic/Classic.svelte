@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, livecamOn, type LayoutData } from '#lib/theme.ts';
 	import type { Snippet } from 'svelte';
 	import '../../classic.css';
 
@@ -52,6 +52,7 @@
 				...(data.user ? [{ href: '/community', label: 'Community' }] : []),
 				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
 				{ href: '/community/photos', label: 'Photos' },
+				...(data.user && livecamOn(data.themeSettings) ? [{ href: '/community/livecam', label: 'Livecam' }] : []),
 				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
 				{ href: '/community/groups', label: 'Groups' },

@@ -61,6 +61,13 @@
 			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Fast Food, Lost Monkey, Splash Duel). Off: the pages are not there and the links are hidden."
 		},
 		{
+			"key": "livecam",
+			"label": "Livecam",
+			"type": "toggle",
+			"default": "0",
+			"help": "The /community/livecam page: signed-in players watch the hotel's rooms live, without walking around in them. Needs Octane and Polaris with the livecam, switched on in the emulator (hotel.livecam.enabled, rooms in livecam_rooms). Off: the page is not there and its menu link is hidden."
+		},
+		{
 			"key": "achievements",
 			"label": "Achievements",
 			"type": "toggle",
