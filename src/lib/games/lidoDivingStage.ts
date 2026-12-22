@@ -252,10 +252,10 @@ export class LidoStage {
 		const judge = LIDO_JURY[index];
 		const [x, y] = lidoPoint('diving', judge.x, judge.y, 8);
 		const shown = last && now >= last.at + this.juryAt(index) && now < last.until;
-		this.pose(ctx, judge, x, y - 3, 'sit', 0, true, judge.direction);
+		this.pose(ctx, judge, x, y + 1, 'sit', 0, true, judge.direction);
 		if (!shown) return;
 		const points = last.jury[index];
-		this.sprite(ctx, SIGNS[points] ?? POOR_SIGN, x - 24, y + 4 - Math.min(6, (now - last.at - this.juryAt(index)) / 40));
+		this.sprite(ctx, SIGNS[points] ?? POOR_SIGN, x - 24, y + 8 - Math.min(6, (now - last.at - this.juryAt(index)) / 40));
 	}
 
 	/** How long after the splash each of the jury holds up the sign. */
@@ -326,7 +326,12 @@ export class LidoStage {
 		const things: { depth: number; paint: () => void }[] = [];
 		for (const [sprite, x, y, z, direction] of LIDO_ROOMS[area].furniture) {
 			const [px, py] = lidoPoint(area, x, y, z);
-			for (const layer of ['a', 'b']) things.push({ depth: (x + y) * 1000 + (layer === 'b' ? 1 : 0), paint: () => this.sprite(ctx, `${sprite}_${layer}_0_${direction}_0`, px - 16, py + 2) });
+			for (const layer of ['a', 'b']) {
+				const name = `${sprite}_${layer}_0_${direction}_0`;
+				// A picture starts at the left corner of its tile, a mirrored one at the right corner.
+				const side = LIDO_ALIASES[name]?.[1] ? 16 : -16;
+				things.push({ depth: (x + y) * 1000 + (layer === 'b' ? 1 : 0), paint: () => this.sprite(ctx, name, px + side, py + 2) });
+			}
 		}
 		// A stall in use has its curtain closed.
 		const closed = LIDO_BOOTHS.map(([x, y]) => view.players.some((player) => player.area === area && !player.path.length && player.x === x && player.y === y));
@@ -344,7 +349,7 @@ export class LidoStage {
 			const at = lidoWhere(player, now);
 			things.push({ depth: (at.x + at.y) * 1000 + 500, paint: () => this.player(ctx, player, player.id === userId, now) });
 		}
-		if (area === 'diving') LIDO_JURY.forEach((judge, index) => things.push({ depth: (judge.x + judge.y) * 1000 + 400, paint: () => this.jury(ctx, index, view.last, now) }));
+		if (area === 'diving') LIDO_JURY.forEach((judge, index) => things.push({ depth: (judge.x + judge.y) * 1000 + 600, paint: () => this.jury(ctx, index, view.last, now) }));
 		for (const thing of things.sort((one, other) => one.depth - other.depth)) thing.paint();
 
 		if (area !== 'diving') return;

@@ -67,13 +67,13 @@ export const LIDO_REFUSALS: Record<string, string> = {
 	no_vote: 'This dive can not be rated any more.'
 };
 
-/** The regulars on the benches, who rate every dive. */
+/** The regulars, who rate every dive: each in the middle of a bench, which is two tiles wide. */
 export const LIDO_JURY = [
-	{ name: 'Splash Sam', look: 'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91', suit: '#48a9df', cut: 'trunks', x: 22, y: 3, direction: 4 },
-	{ name: 'Sunny', look: 'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68', suit: '#e8cd36', cut: 'swimsuit', x: 20, y: 3, direction: 4 },
-	{ name: 'Captain Duck', look: 'hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', suit: '#5cab49', cut: 'trunks', x: 18, y: 3, direction: 4 },
-	{ name: 'Coral', look: 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62', suit: '#ef7fb2', cut: 'swimsuit', x: 16, y: 6, direction: 2 },
-	{ name: 'Old Finn', look: 'hr-100-61.hd-180-3.ch-210-66.lg-270-82.sh-290-91', suit: '#f08a2c', cut: 'trunks', x: 16, y: 9, direction: 2 }
+	{ name: 'Splash Sam', look: 'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91', suit: '#48a9df', cut: 'trunks', x: 22.25, y: 3, direction: 4 },
+	{ name: 'Sunny', look: 'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68', suit: '#e8cd36', cut: 'swimsuit', x: 20.5, y: 3, direction: 4 },
+	{ name: 'Captain Duck', look: 'hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', suit: '#5cab49', cut: 'trunks', x: 18.5, y: 3, direction: 4 },
+	{ name: 'Coral', look: 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62', suit: '#ef7fb2', cut: 'swimsuit', x: 16, y: 5.5, direction: 2 },
+	{ name: 'Old Finn', look: 'hr-100-61.hd-180-3.ch-210-66.lg-270-82.sh-290-91', suit: '#f08a2c', cut: 'trunks', x: 16, y: 9.5, direction: 2 }
 ] as const;
 
 // ---- the rooms
