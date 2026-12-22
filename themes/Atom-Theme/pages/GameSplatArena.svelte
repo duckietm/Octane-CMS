@@ -5,7 +5,7 @@
 	import type { SplatArenaData } from '#lib/theme.ts';
 
 	/**
-	 * Splat Arena: the game (painting tiles on an arena, two to four players), how it is played and its best players. embedded: shown in the window over the game
+	 * Splat Arena: the game (painting tiles on an arena, two to four teams), how it is played and its best players. embedded: shown in the window over the game
 	 * client. Styled by /src/lib/games/games.css, so every theme can use this page as it is.
 	 */
 	let { data, embedded = false }: { data: SplatArenaData; embedded?: boolean } = $props();
@@ -21,11 +21,11 @@
 
 <svelte:window onkeydown={escape} />
 
-<svelte:head><title>Splat Arena - {data.site.hotelName}</title>{#if embedded}<meta name="robots" content="noindex" />{/if}</svelte:head>
+<svelte:head><title>Battle Ball - {data.site.hotelName}</title>{#if embedded}<meta name="robots" content="noindex" />{/if}</svelte:head>
 
 <div class={['gm', embedded && 'is-embedded']}>
 	<header class="gm-box gm-head">
-		<h1>Splat Arena</h1>
+		<h1>Battle Ball</h1>
 		<a class="gm-link" href={embedded ? '/game/games' : '/games'}>← {t('Games')}</a>
 	</header>
 

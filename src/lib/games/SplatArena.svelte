@@ -36,7 +36,7 @@
 	import { loopSound, playSound, playSynth, preloadSounds, unlockSound, type Synth } from './sound';
 
 	/**
-	 * Splat Arena in the browser: the floating arena drawn on a 960x540 canvas that scales with the page, the players
+	 * Splat Arena (players see it as Battle Ball) in the browser: the floating arena drawn on a 960x540 canvas that scales with the page, the players
 	 * as their own avatars, on the bouncing ball of their team (an avatar effect). The server decides everything (/api/games/splatarena); this asks how the match stands about
 	 * eight times a second, moves the players on smoothly in between and sends where the player heads: the arrow keys
 	 * or WASD (held: that way, let go: on the spot), a click or tap on a tile (there), Space to use the power-up held.
@@ -1008,7 +1008,7 @@
 
 <div class={['sa', full && 'is-full']} bind:this={room}>
 	<div class={['sa-stage', menu && 'is-menu']}>
-		<canvas bind:this={canvas} width={WIDTH * SCALE} height={HEIGHT * SCALE} aria-label="Splat Arena" onpointerdown={tap}></canvas>
+		<canvas bind:this={canvas} width={WIDTH * SCALE} height={HEIGHT * SCALE} aria-label="Battle Ball" onpointerdown={tap}></canvas>
 
 		{#if game && game.state !== 'waiting'}
 			<!-- the players' points and the time -->
@@ -1064,7 +1064,7 @@
 		{#if helpOpen}
 			<div class="sa-layer">
 				<section class="sa-panel sa-panel--wide" aria-label={t('How to play')}>
-					<header class="sa-panel__head"><h3>{t('Splat Arena: how to play')}</h3><button type="button" class="sa-close" onclick={() => (helpOpen = false)} aria-label={t('Close')}>×</button></header>
+					<header class="sa-panel__head"><h3>{t('Battle Ball: how to play')}</h3><button type="button" class="sa-close" onclick={() => (helpOpen = false)} aria-label={t('Close')}>×</button></header>
 					<ul class="sa-help">
 						<li><b>👥</b><span>{t('Play with 2, 3 or 4 teams and up to 12 players: friends, robots or both. A team shares its colour and its points.')}</span></li>
 						<li><b>🎨</b><span>{t('Every tile you land on turns your colour. Land on your own tile again to paint it deeper: the third time locks it for good.')}</span></li>
@@ -1083,8 +1083,8 @@
 		{:else if view && !game}
 			<!-- The lobby: a match against robots at once, or a game for friends to join. -->
 			<div class="sa-layer">
-				<section class="sa-panel sa-panel--wide" aria-label="Splat Arena">
-					<header class="sa-panel__head"><h3>Splat Arena</h3></header>
+				<section class="sa-panel sa-panel--wide" aria-label="Battle Ball">
+					<header class="sa-panel__head"><h3>Battle Ball</h3></header>
 					<p>{t('Bounce over the floating arena and paint every tile you land on in your colour! Land three times to lock a tile for good, grab the power-ups and own the most of the arena when the time is up.')}</p>
 					{@render rules(true, { minutes, arena: arenaName, teams }, (next) => {
 						({ minutes, arena: arenaName, teams } = next);
