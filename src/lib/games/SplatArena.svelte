@@ -61,10 +61,8 @@
 		/** The size of the players and power-ups, 1 on tiles of 64x32. */
 		unit: number;
 		/** The arena's own picture, which has the blank tiles on it, and where it is drawn. */
-		art?: { src: string; x: number; y: number; width: number; height: number; scale: number; scenery: Scenery[]; beside: string };
+		art: { src: string; x: number; y: number; width: number; height: number; scale: number; scenery: Scenery[]; beside: string };
 	}
-
-	const PLAIN: Stage = { hw: 32, hh: 16, ox: WIDTH / 2, oy: 92, rise: 8, unit: 1 };
 
 	/** A picture drawn `scale` times its size at the bottom of the canvas; tile (0, 0) of 32x16, not raised, has its middle at (x, y) on it, a step of height is `rise` on it. `beside` is the colour left and right of it. */
 	const artStage = (src: string, width: number, height: number, x: number, y: number, scale: number, rise = 8, scenery: Scenery[] = [], beside = '#000'): Stage => {
@@ -78,8 +76,7 @@
 	const PALM = ['/assets/games/splatarena/bb2_arena_2_palm1.png', '/assets/games/splatarena/bb2_arena_2_palm2.png', '/assets/games/splatarena/bb2_arena_2_palm3.png', '/assets/games/splatarena/bb2_arena_2_palm2.png'];
 	const TRUNK = ['/assets/games/splatarena/bb2_arena_2_f.png'];
 
-	/** The arenas with a picture of their own; the others are drawn in the sky. */
-	const STAGES: Partial<Record<SplatArenaName, Stage>> = {
+	const STAGES: Record<SplatArenaName, Stage> = {
 		classic: artStage('/assets/games/splatarena/bb_arena.png', 636, 392, 317.5, 52, 1.25),
 		// As wide as the canvas: only clouds fall off the top.
 		summit: artStage('/assets/games/splatarena/bb_arena_1.png', 720, 488, 357.5, 96, 4 / 3),
@@ -110,13 +107,10 @@
 		shield: 'Nobody can paint over your tiles for a few seconds.',
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
-	const ARENA_NAMES: Record<SplatArenaName, string> = { park: 'Park', pond: 'Pond', cross: 'Cross', classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden', castle: 'Castle Hall' };
+	const ARENA_NAMES: Record<SplatArenaName, string> = { classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden', castle: 'Castle Hall' };
 	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
 
 	const ARENA_THUMBS: Record<SplatArenaName, string> = {
-		park: '/assets/games/splatarena/sa-arena-park.png',
-		pond: '/assets/games/splatarena/sa-arena-pond.png',
-		cross: '/assets/games/splatarena/sa-arena-cross.png',
 		classic: '/assets/games/splatarena/sa-arena-classic.png',
 		summit: '/assets/games/splatarena/sa-arena-summit.png',
 		beach: '/assets/games/splatarena/sa-arena-beach.png',
@@ -162,7 +156,7 @@
 	const FLASH = { src: '/assets/games/splatarena/sa-flash.png', frames: 4 };
 	const SPRING = { src: '/assets/games/splatarena/sa-spring.png', frames: 4 };
 	const STUNNED = { src: '/assets/games/splatarena/sa-stunned.png', frames: 4 };
-	/** The painted tiles of the arenas with a picture: a row for each seat, painted once, twice and locked; 30x15 each. */
+	/** The painted tiles: a row for each seat, painted once, twice and locked; 30x15 each. */
 	const TILES = '/assets/games/splatarena/sa-tiles.png';
 	const COUNT = ['/assets/games/splatarena/bb2_timer_pwrup_1.png', '/assets/games/splatarena/bb2_timer_pwrup_2.png', '/assets/games/splatarena/bb2_timer_pwrup_3.png'];
 	const MEDALS = ['/assets/games/splatarena/ig_icon_medal_1.png', '/assets/games/splatarena/ig_icon_medal_2.png', '/assets/games/splatarena/ig_icon_medal_3.png', '/assets/games/splatarena/ig_icon_medal_4.png'];
@@ -200,7 +194,7 @@
 	const size = $derived(arenaSize(shownArena));
 	/** A tile's place in the board. */
 	const placeAt = (x: number, y: number) => y * size.width + x;
-	const stage = $derived(STAGES[shownArena] ?? PLAIN);
+	const stage = $derived(STAGES[shownArena]);
 	const me = $derived(game?.players.find((player) => player.you) ?? null);
 	const live = $derived(game?.state === 'countdown' || game?.state === 'playing');
 	const since = $derived(Math.max(0, now - receivedAt));
@@ -619,7 +613,7 @@
 		}
 	};
 
-	const drawScenery = (ctx: CanvasRenderingContext2D, piece: Scenery, art: NonNullable<Stage['art']>, at: number) => {
+	const drawScenery = (ctx: CanvasRenderingContext2D, piece: Scenery, art: Stage['art'], at: number) => {
 		// Every picture of a film is asked for at once, so it does not flicker the first time round.
 		const film = piece.pictures.map(picture);
 		const image = film[Math.floor(at / (piece.ms ?? 1000)) % film.length];
@@ -642,9 +636,9 @@
 		ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 		ctx.imageSmoothingEnabled = false;
 		const { hw: HW, hh: HH, ox: OX, oy: OY } = stage;
-		// The arena's own picture; until it is there (or without one) the arena is drawn in the sky.
-		const art = stage.art ? picture(stage.art.src) : null;
-		if (stage.art && art) {
+		// The arena's own picture; until it is there the arena is drawn in the sky.
+		const art = picture(stage.art.src);
+		if (art) {
 			ctx.fillStyle = stage.art.beside;
 			ctx.fillRect(0, 0, WIDTH, HEIGHT);
 			ctx.drawImage(art, stage.art.x, stage.art.y, stage.art.width, stage.art.height);
@@ -740,7 +734,7 @@
 		// What stands on the arena, the power-ups and the players, back to front.
 		const things: { depth: number; paint: () => void }[] = [];
 		const { art: own } = stage;
-		if (own && art) for (const piece of own.scenery) if (piece.depth !== undefined) things.push({ depth: piece.depth, paint: () => drawScenery(ctx, piece, own, at) });
+		if (art) for (const piece of own.scenery) if (piece.depth !== undefined) things.push({ depth: piece.depth, paint: () => drawScenery(ctx, piece, own, at) });
 		for (const power of current?.powers ?? []) {
 			const { sx, sy } = screen(power.x, power.y, arenaHeight(shownArena, power.x, power.y));
 			things.push({ depth: power.x + power.y, paint: () => drawPower(ctx, power.kind, sx, sy, at) });
