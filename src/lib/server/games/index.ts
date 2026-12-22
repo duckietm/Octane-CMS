@@ -5,6 +5,7 @@ import { RconOutcomeUnknownError, RconUnreachableError, sendCommand } from '../r
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
+import { LidoPools } from './lidoDiving';
 import { LostMonkeyIslands } from './lostMonkey';
 import { SplashDuelTables } from './splashDuel';
 import { SplatArenaTables } from './splatArena';
@@ -35,6 +36,12 @@ export const GAMES = [
 		name: 'Battle Ball',
 		players: '1-12',
 		text: 'Bounce over the floating arena and paint every tile you land on in your colour! Land three times to lock a tile for good, grab the power-ups and own the most of the arena when the time is up.'
+	},
+	{
+		key: 'lidodiving',
+		name: 'Lido Diving',
+		players: '1-30',
+		text: "Change into your swimwear, take the lift to the high board and show the jury your best tricks. The hotel's oldest game, and it is free!"
 	}
 ] as const;
 
@@ -122,6 +129,11 @@ export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
 export const splatArenaTables = new SplatArenaTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('splatarena', winners, result.players.map((player) => ({ id: player.id, points: player.points }))).catch((cause) => console.error('[games] could not save a Splat Arena result:', (cause as Error).message));
+});
+
+/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win). */
+export const lidoPools = new LidoPools(Math.random, ({ userId, score, great }) => {
+	void recordResult('lidodiving', great ? userId : [], [{ id: userId, points: Math.round(score * 10) }]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
 });
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */

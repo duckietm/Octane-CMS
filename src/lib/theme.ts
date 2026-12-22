@@ -203,6 +203,7 @@ import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page
 import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
 import type { load as splashDuelLoad } from '../routes/(site)/games/splashduel/+page.server';
 import type { load as splatArenaLoad } from '../routes/(site)/games/splatarena/+page.server';
+import type { load as lidoDivingLoad } from '../routes/(site)/games/lidodiving/+page.server';
 import type { load as gameHighscoresLoad } from '../routes/(site)/games/highscores/+page.server';
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
@@ -210,6 +211,7 @@ export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
 export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
 export type SplashDuelData = LayoutData & Loaded<typeof splashDuelLoad>;
 export type SplatArenaData = LayoutData & Loaded<typeof splatArenaLoad>;
+export type LidoDivingData = LayoutData & Loaded<typeof lidoDivingLoad>;
 export type GameHighscoresData = LayoutData & Loaded<typeof gameHighscoresLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';
