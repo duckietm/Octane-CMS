@@ -27,6 +27,8 @@ import {
  * Splat Arena on the server: the matches are kept in this server's memory and move on in steps of `stepMs` whenever
  * somebody asks how theirs stands (no timers). A browser only says where its player heads and when to use a
  * power-up; the bouncing, the painting, the power-ups and the robots are all decided here.
+ *
+ * What counts in the scores is decided here too (takeResults), so that nobody climbs them without playing: see there.
  */
 
 export class SplatArenaRefusal extends Error {
@@ -41,11 +43,19 @@ export interface SplatArenaSeat {
 	look: string;
 }
 
-const MAX_CATCH_UP_MS = 10_000;
 const LOG_SIZE = 60;
 const MAX_GAMES = 20;
 /** A player whose browser has not asked for the game for this long has left it. */
 const GONE_MS = 20_000;
+/** The most a match catches up on at once: more than a player may be silent, so silence never stops the robots. */
+const MAX_CATCH_UP_MS = GONE_MS + 5000;
+
+/** Somebody who plays sends their player another way at least this often a minute; who does less stands still. */
+const BUSY_A_MINUTE = 3;
+/** Leaving within the first moments is no lost match. */
+const LEAVE_FREE_MS = 10_000;
+/** The wins a day that count against the same player. */
+const WINS_OVER_ONE = 5;
 
 const BOT_NAMES = ['Bouncy Bea', 'Captain Drip', 'Pixel Pete', 'Splotch', 'Doodle Dan', 'Inky Ivy', 'Roller Rex', 'Mucky Mo', 'Dotty Dora', 'Splashy Sam', 'Tipsy Tint', 'Brushy Ben'];
 const BOT_LOOKS = ['hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', 'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68', 'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91', 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62'];
@@ -77,6 +87,8 @@ export interface Bouncer {
 	shieldUntil: number;
 	/** The robot: when it uses its power-up. */
 	botUseAt: number;
+	/** How often the player was sent another way this match. */
+	moves: number;
 }
 
 interface LoggedEvent extends Omit<SplatArenaEvent, 'ago'> {
@@ -99,6 +111,11 @@ export class SplatArenaMatch {
 	private joins = 0;
 	private nextBotId = -1;
 	private recorded = false;
+	/** Who started this match, those who left since too. */
+	private lineup: Bouncer[] = [];
+	private startedAt = 0;
+	/** The lost matches of who left in the middle, to be written. */
+	private quits: SplatArenaLine[] = [];
 
 	constructor(
 		readonly id: number,
@@ -189,6 +206,9 @@ export class SplatArenaMatch {
 		this.players.splice(this.players.indexOf(player), 1);
 		this.event('leave', userId, player.team, now);
 
+		// Away in the middle of it: lost, or everybody would leave the matches they are losing.
+		if (this.state === 'playing' && !player.bot && this.clock - this.startedAt >= LEAVE_FREE_MS && this.busy(player)) this.quits.push({ id: userId, won: false, points: 0 });
+
 		// Gone in the middle of a match: it ends when only one team is left.
 		if ((this.state === 'countdown' || this.state === 'playing') && this.teamsPlaying() < 2) this.finish(now);
 	}
@@ -214,7 +234,9 @@ export class SplatArenaMatch {
 
 	seen(userId: number, now: number): void {
 		const player = this.player(userId);
-		if (player) player.lastSeen = now;
+		// Gone too long in the middle of a match: out of it, coming back does not help.
+		if (!player || ((this.state === 'countdown' || this.state === 'playing') && now - player.lastSeen > GONE_MS)) return;
+		player.lastSeen = now;
 	}
 
 	start(hostId: number, now: number): void {
@@ -241,6 +263,8 @@ export class SplatArenaMatch {
 			this.teamOf(team).forEach((player, place) => this.place(player, tiles[place], facingOf(dx, dy)));
 		}
 
+		this.lineup = [...this.players];
+		this.startedAt = now + SPLATARENA.countdownMs;
 		this.state = 'countdown';
 		this.phaseEndsAt = now + SPLATARENA.countdownMs;
 		this.event('countdown', 0, 0, now);
@@ -251,8 +275,11 @@ export class SplatArenaMatch {
 	/** Keeps bouncing that way (dx, dy each -1, 0 or 1; both 0: on the spot). */
 	move(userId: number, dx: number, dy: number): void {
 		const player = this.playing(userId);
-		player.headX = Math.sign(dx);
-		player.headY = Math.sign(dy);
+		const headX = Math.sign(dx);
+		const headY = Math.sign(dy);
+		if ((headX || headY) && (player.target || headX !== player.headX || headY !== player.headY)) player.moves++;
+		player.headX = headX;
+		player.headY = headY;
 		player.target = null;
 	}
 
@@ -260,7 +287,9 @@ export class SplatArenaMatch {
 	goto(userId: number, x: number, y: number): void {
 		const player = this.playing(userId);
 		const { width, height } = this.size;
-		player.target = { x: Math.min(width - 1, Math.max(0, Math.trunc(x))), y: Math.min(height - 1, Math.max(0, Math.trunc(y))) };
+		const target = { x: Math.min(width - 1, Math.max(0, Math.trunc(x))), y: Math.min(height - 1, Math.max(0, Math.trunc(y))) };
+		if (target.x !== (player.target?.x ?? player.toX) || target.y !== (player.target?.y ?? player.toY)) player.moves++;
+		player.target = target;
 		player.headX = player.headY = 0;
 	}
 
@@ -496,11 +525,40 @@ export class SplatArenaMatch {
 		this.event('end', 0, this.winners[0] ?? 0, time);
 	}
 
-	/** True once for a finished match: its scores are to be written. */
-	takeRecord(): boolean {
-		if (this.state !== 'finished' || this.recorded) return false;
-		this.recorded = true;
-		return true;
+	/** Whether a player really played: sent about often enough for the time played. */
+	private busy(player: Bouncer): boolean {
+		return player.moves >= Math.max(1, ((this.clock - this.startedAt) / 60_000) * BUSY_A_MINUTE);
+	}
+
+	/**
+	 * What is to be written in the scores, each line once: who left in the middle has lost, and once the match is over
+	 * how it went for the others. Not everything counts, or the scores could be had without playing:
+	 * - a match that broke off before half its time counts for nobody (a friend who leaves at once gives no win);
+	 * - who stood still gets nothing, nor who only had opponents who stood still;
+	 * - a win needs another team of about their size (one player less at most);
+	 * - the points are shared by the team as it started, so nobody gets the points of team mates who left.
+	 */
+	takeResults(): SplatArenaResult | null {
+		const players = this.quits.splice(0);
+		const rivals: Record<number, number[]> = {};
+
+		if (this.state === 'finished' && !this.recorded) {
+			this.recorded = true;
+			const points = boardPoints(this.board);
+			const size = (team: number) => this.lineup.filter((player) => player.team === team).length;
+			const whole = this.clock - this.startedAt >= this.rules.minutes * 30_000;
+
+			for (const player of this.players) {
+				if (player.bot || !whole || !this.lineup.includes(player) || !this.busy(player)) continue;
+				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.busy(other)));
+				if (!others.length) continue;
+				const biggest = Math.max(...others.map((other) => size(other.team)));
+				players.push({ id: player.userId, won: this.winners.includes(player.team) && size(player.team) <= biggest + 1, points: Math.round(points[player.team] / size(player.team)) });
+				if (others.every((other) => !other.bot)) rivals[player.userId] = others.map((other) => other.userId);
+			}
+		}
+
+		return players.length ? { players, rivals } : null;
 	}
 
 	// ---- helpers
@@ -554,12 +612,12 @@ export class SplatArenaMatch {
 	}
 
 	private newPlayer(userId: number, name: string, look: string, bot: boolean, now: number): Bouncer {
-		return { userId, name, look, bot, joined: ++this.joins, team: this.smallestTeam(), lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 };
+		return { userId, name, look, bot, joined: ++this.joins, team: this.smallestTeam(), lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0 };
 	}
 
 	/** Puts a player on their first tile, with nothing going on. */
 	private place(player: Bouncer, { x, y }: { x: number; y: number }, facing: number): void {
-		Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, facing });
+		Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, moves: 0, facing });
 	}
 
 	private playing(userId: number): Bouncer {
@@ -634,9 +692,17 @@ export class SplatArenaMatch {
 	}
 }
 
+/** A human player's match: whether their team won, and their share of its points (so a big team does not count more). */
+export interface SplatArenaLine {
+	id: number;
+	won: boolean;
+	points: number;
+}
+
 export interface SplatArenaResult {
-	/** The human players: whether their team won, and their share of its points (so a big team does not count more). */
-	players: { id: number; won: boolean; points: number }[];
+	players: SplatArenaLine[];
+	/** Of who played against other people only: those people. */
+	rivals: Record<number, number[]>;
 }
 
 /** The Splat Arena games of this server: who plays where, the scores of the matches that end. */
@@ -644,6 +710,9 @@ export class SplatArenaTables {
 	private readonly matches = new Map<number, SplatArenaMatch>();
 	private readonly matchOf = new Map<number, number>();
 	private nextId = 1;
+	/** Today's wins that counted, by winner and loser. */
+	private readonly winsOver = new Map<string, number>();
+	private winsDay = 0;
 
 	constructor(
 		private readonly random: () => number = Math.random,
@@ -664,7 +733,7 @@ export class SplatArenaTables {
 
 		if (match) {
 			match.advance(now);
-			this.record(match);
+			this.record(match, now);
 		}
 
 		return {
@@ -708,6 +777,8 @@ export class SplatArenaTables {
 			const match = this.find(user.id);
 			if (!match) throw new SplatArenaRefusal('no_table');
 			match.advance(now);
+			// Before the action: nothing done after the end changes how it ended.
+			this.record(match, now);
 
 			const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 			if (action === 'team') match.setTeam(user.id, number(body.team));
@@ -719,7 +790,7 @@ export class SplatArenaTables {
 			else if (action === 'goto') match.goto(user.id, number(body.x), number(body.y));
 			else if (action === 'use') match.use(user.id, now);
 
-			this.record(match);
+			this.record(match, now);
 		}
 
 		return this.view(user, now);
@@ -736,8 +807,9 @@ export class SplatArenaTables {
 		if (!match) return;
 
 		match.advance(now);
+		this.record(match, now);
 		match.leave(userId, now);
-		this.record(match);
+		this.record(match, now);
 		if (match.hostId() === 0) this.close(match);
 	}
 
@@ -751,24 +823,40 @@ export class SplatArenaTables {
 		for (const match of [...this.matches.values()]) {
 			for (const player of [...match.players]) {
 				if (!player.bot && now - player.lastSeen > GONE_MS) {
+					// It left when it was last to be heard from: up to then the match is played, not after.
 					this.matchOf.delete(player.userId);
-					match.advance(now);
+					match.advance(player.lastSeen + GONE_MS);
+					this.record(match, now);
 					match.leave(player.userId, now);
 				}
 			}
 
 			match.advance(now);
-			this.record(match);
+			this.record(match, now);
 
 			if (match.hostId() === 0) this.close(match);
 		}
 	}
 
-	private record(match: SplatArenaMatch): void {
-		if (!match.takeRecord()) return;
-		const points = boardPoints(match.board);
-		const size = (team: number) => match.players.filter((player) => player.team === team).length;
-		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winners.includes(player.team), points: Math.round(points[player.team] / size(player.team)) }));
-		if (players.length) this.onFinish({ players });
+	/** Passes on what counts. Against the same people a player wins a few times a day, not all day (two accounts of one player). */
+	private record(match: SplatArenaMatch, now: number): void {
+		const result = match.takeResults();
+		if (!result) return;
+
+		const day = Math.floor(now / 86_400_000);
+		if (day !== this.winsDay) {
+			this.winsDay = day;
+			this.winsOver.clear();
+		}
+
+		const players = result.players.filter((player) => {
+			const rivals = result.rivals[player.id];
+			if (!player.won || !rivals) return true;
+			const pairs = rivals.map((rival) => `${player.id}:${rival}`);
+			if (pairs.every((pair) => (this.winsOver.get(pair) ?? 0) >= WINS_OVER_ONE)) return false;
+			for (const pair of pairs) this.winsOver.set(pair, (this.winsOver.get(pair) ?? 0) + 1);
+			return true;
+		});
+		if (players.length) this.onFinish({ ...result, players });
 	}
 }

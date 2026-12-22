@@ -44,10 +44,14 @@ export const POST: RequestHandler = async (event) => {
 
 	// Only this site's own pages may play: the browser always sends Origin on a POST.
 	if (event.request.headers.get('origin') !== new URL(env.origin).origin || !event.request.headers.get('content-type')?.startsWith('application/json')) error(403, 'Cross-site requests are not allowed');
+	// A move is some fifty characters.
+	if (Number(event.request.headers.get('content-length') ?? 0) > 2048) error(413);
 
 	const body = (await event.request.json().catch(() => null)) as { action?: unknown; gameId?: unknown; rules?: unknown; perTeam?: unknown; team?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown } | null;
 	const action = SPLATARENA_ACTIONS.find((each) => each === body?.action);
 	if (!action) error(400);
+	// Nobody opens a new match every few seconds; a script that floods the server with them does.
+	if ((action === 'create' || action === 'robot') && !hit(`splatarena-new:${user.id}`, 20, 60_000)) error(429);
 
 	try {
 		const seat = { id: user.id, name: user.username, look: action === 'create' || action === 'robot' || action === 'join' ? await lookOf(user.id) : '' };

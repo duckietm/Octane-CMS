@@ -460,7 +460,8 @@ describe('Splat Arena tables', () => {
 		let later = T0;
 		for (let step = 0; step < 70; step++) {
 			later += 1000;
-			tables.view(ANN, later);
+			// She plays: standing still would not count.
+			if (tables.view(ANN, later).game?.state === 'playing') tables.act(ANN, 'goto', { x: 5 + ((later / 1000) % 9), y: 8 }, later);
 		}
 		expect(tables.view(ANN, later).game?.state).toBe('finished');
 		expect(results).toHaveLength(1);
@@ -491,5 +492,167 @@ describe('Splat Arena tables', () => {
 		tables.act(BOB, 'join', { gameId: created.game!.id }, T0);
 		tables.view(ANN, T0 + 30_000);
 		expect(tables.view(ANN, T0 + 30_000).game?.players.map((player) => player.name)).toEqual(['Ann']);
+	});
+});
+
+describe('Splat Arena against cheaters', () => {
+	const ROBOTS = { rules: { minutes: 1, arena: 'classic', teams: 2 } };
+	const GO = T0 + SPLATARENA.countdownMs + SPLATARENA.stepMs;
+	const END = GO + 60_000 + 200;
+
+	/** The tables with their results, and a match of Ann against Bob (more players come with `more`), started at T0. */
+	const table = () => {
+		const results: SplatArenaResult[] = [];
+		return { results, tables: new SplatArenaTables(still, (result) => results.push(result)) };
+	};
+	const duel = (tables: SplatArenaTables, from = T0) => {
+		const { id } = tables.act(ANN, 'create', ROBOTS, from).game!;
+		tables.act(BOB, 'join', { gameId: id }, from);
+		tables.act(ANN, 'start', {}, from);
+	};
+	/** Plays on from the first bounce, a question a second; `busy` send their player about. */
+	const play = (tables: SplatArenaTables, from: number, to: number, busy: (typeof ANN)[], idle: (typeof ANN)[] = []) => {
+		for (let time = from, turn = 0; time < to; time += 1000, turn++) {
+			for (const user of busy) {
+				if (tables.view(user, time).game?.state === 'playing') tables.act(user, 'goto', { x: 8 + (turn % 5), y: 5 + user.id * 3 + (turn % 3) }, time);
+			}
+			for (const user of idle) tables.view(user, time);
+		}
+		for (const user of [...busy, ...idle]) tables.view(user, to);
+	};
+	const linesOf = (results: SplatArenaResult[], id: number) => results.flatMap((result) => result.players.filter((player) => player.id === id));
+
+	it('going quiet does not stop the robots: who is gone too long is out, and has lost', () => {
+		const { results, tables } = table();
+		tables.act(ANN, 'robot', ROBOTS, T0);
+		play(tables, GO, GO + 20_000, [ANN]);
+		// Back when the time is long up: no match won by not asking.
+		expect(tables.view(ANN, END + 5000).game).toBeNull();
+		expect(linesOf(results, ANN.id)).toEqual([{ id: ANN.id, won: false, points: 0 }]);
+	});
+
+	it('a short silence is played in full, robots too', () => {
+		const { tables } = table();
+		tables.act(ANN, 'robot', ROBOTS, T0);
+		const mine = tables.view(ANN, GO).game!.players.find((player) => !player.you)!;
+		const before = boardPoints(tables.view(ANN, GO).game!.board)[mine.team];
+		const quiet = tables.view(ANN, GO + 19_000).game!;
+		const { tables: asking } = table();
+		asking.act(ANN, 'robot', ROBOTS, T0);
+		for (let time = GO; time < GO + 19_000; time += 1000) asking.view(ANN, time);
+		expect(boardPoints(quiet.board)[mine.team]).toBeGreaterThan(before);
+		expect(boardPoints(quiet.board)).toEqual(boardPoints(asking.view(ANN, GO + 19_000).game!.board));
+	});
+
+	it('an opponent who leaves at once gives no win', () => {
+		const { results, tables } = table();
+		duel(tables);
+		tables.act(BOB, 'leave', {}, T0 + 500);
+		expect(tables.view(ANN, T0 + 600).game?.state).toBe('finished');
+		tables.act(ANN, 'leave', {}, T0 + 700);
+		duel(tables, T0 + 1000);
+		play(tables, GO + 1000, GO + 6000, [ANN, BOB]);
+		tables.act(BOB, 'leave', {}, GO + 6000);
+		tables.view(ANN, GO + 6100);
+		expect(linesOf(results, ANN.id)).toEqual([]);
+	});
+
+	it('leaving a match that is being lost counts as lost; the one who stayed has won', () => {
+		const { results, tables } = table();
+		duel(tables);
+		play(tables, GO, GO + 40_000, [ANN, BOB]);
+		tables.act(BOB, 'leave', {}, GO + 40_000);
+		tables.view(ANN, GO + 40_100);
+		expect(linesOf(results, BOB.id)).toEqual([{ id: BOB.id, won: false, points: 0 }]);
+		expect(linesOf(results, ANN.id)).toMatchObject([{ won: true }]);
+	});
+
+	it('standing still wins nothing, and an opponent who stands still is no opponent', () => {
+		const { results, tables } = table();
+		tables.act(ANN, 'robot', { ...ROBOTS, perTeam: 6 }, T0);
+		play(tables, GO, END, [], [ANN]);
+		tables.act(ANN, 'leave', {}, END);
+		expect(results).toEqual([]);
+
+		duel(tables, END);
+		play(tables, END + GO - T0, END + END - T0, [ANN], [BOB]);
+		expect(tables.view(ANN, END + END - T0).game?.state).toBe('finished');
+		expect(results).toEqual([]);
+	});
+
+	it('a team far bigger than the others wins, but not in the scores', () => {
+		const { results, tables } = table();
+		tables.act(ANN, 'create', ROBOTS, T0);
+		// Three robots on her own side, one on the other.
+		tables.act(ANN, 'bot', {}, T0);
+		for (let count = 0; count < 3; count++) {
+			const teams = tables.view(ANN, T0).game!.players.map((player) => player.team);
+			const small = teams.filter((team) => team === 0).length <= teams.filter((team) => team === 1).length ? 0 : 1;
+			if (small !== 0) tables.act(ANN, 'team', { team: 1 }, T0);
+			tables.act(ANN, 'bot', {}, T0);
+			tables.act(ANN, 'team', { team: 0 }, T0);
+		}
+		const sides = tables.view(ANN, T0).game!.players.map((player) => player.team);
+		const own = sides.filter((team) => team === 0).length;
+		expect([own, sides.length - own]).toEqual([4, 1]);
+		tables.act(ANN, 'start', {}, T0);
+		play(tables, GO, END, [ANN]);
+		expect(tables.view(ANN, END).game!.winners).toEqual([0]);
+		expect(linesOf(results, ANN.id)).toMatchObject([{ won: false }]);
+	});
+
+	it('team mates who leave at the end do not leave their points', () => {
+		const { results, tables } = table();
+		const CAT = { id: 3, name: 'Cat', look: '' };
+		const DAN = { id: 4, name: 'Dan', look: '' };
+		const { id } = tables.act(ANN, 'create', ROBOTS, T0).game!;
+		for (const user of [BOB, CAT, DAN]) tables.act(user, 'join', { gameId: id }, T0);
+		tables.act(ANN, 'start', {}, T0);
+		play(tables, GO, GO + 58_000, [ANN, BOB, CAT, DAN]);
+		tables.act(CAT, 'leave', {}, GO + 58_000);
+		play(tables, GO + 58_000, END, [ANN, BOB, DAN]);
+		const game = tables.view(ANN, END).game!;
+		expect(game.state).toBe('finished');
+		expect(linesOf(results, ANN.id)[0].points).toBe(Math.round(boardPoints(game.board)[0] / 2));
+	});
+
+	it('two friends can not give each other wins all day', () => {
+		const { results, tables } = table();
+		let from = T0;
+		for (let match = 0; match < 7; match++) {
+			duel(tables, from);
+			play(tables, from + GO - T0, from + 40_000, [ANN, BOB]);
+			tables.act(BOB, 'leave', {}, from + 40_000);
+			tables.act(ANN, 'leave', {}, from + 40_100);
+			from += 41_000;
+		}
+		expect(linesOf(results, ANN.id).filter((line) => line.won)).toHaveLength(5);
+		expect(linesOf(results, BOB.id)).toHaveLength(7);
+		// The next day it counts again.
+		from += 86_400_000;
+		duel(tables, from);
+		play(tables, from + GO - T0, from + 40_000, [ANN, BOB]);
+		tables.act(BOB, 'leave', {}, from + 40_000);
+		expect(linesOf(results, ANN.id).filter((line) => line.won)).toHaveLength(6);
+	});
+
+	it('takes any nonsense a script sends without breaking, and never moves more than a tile a bounce', () => {
+		const { tables } = table();
+		tables.act(ANN, 'robot', ROBOTS, T0);
+		const junk = [NaN, Infinity, -1e308, 1e308, '5', null, undefined, {}, [], true, 0.5];
+		let last = tables.view(ANN, GO).game!.players.find((player) => player.you)!;
+		for (let time = GO, n = 0; time < GO + 20_000; time += 50, n++) {
+			const one = junk[n % junk.length];
+			const two = junk[(n * 7 + 3) % junk.length];
+			// Many a tick: no faster for it.
+			for (const action of ['move', 'goto', 'move'] as const) tables.act(ANN, action, { dx: one, dy: two, x: two, y: one }, time);
+			refused(() => tables.act(ANN, 'team', { team: one }, time));
+			refused(() => tables.act(ANN, 'use', {}, time));
+			const own = tables.view(ANN, time).game!.players.find((player) => player.you)!;
+			expect(Math.max(Math.abs(own.toX - last.toX), Math.abs(own.toY - last.toY))).toBeLessThanOrEqual(1);
+			expect(own.team).toBe(last.team);
+			last = own;
+		}
+		for (const rules of junk) expect(tables.act(BOB, 'create', { rules: { minutes: rules, arena: rules, teams: rules } }, T0).game?.state).toBe('waiting');
 	});
 });
