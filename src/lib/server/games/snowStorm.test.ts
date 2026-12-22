@@ -71,6 +71,20 @@ describe('the arenas of SnowStorm', () => {
 		expect(snowArena('dragon').piles).toHaveLength(20);
 	});
 
+	it('let nobody walk on the ice of Arctic Island: only its four bridges lead to the machine', () => {
+		const arena = snowArena('arctic');
+		const bridges: SnowTile[] = [[25, 20], [21, 26], [21, 27], [31, 24], [31, 25], [28, 30]];
+		for (const [x, y] of bridges) expect(snowWalkable(arena, x, y), `${x}, ${y}`).toBe(true);
+		for (const [x, y] of [[21, 19], [22, 31], [30, 31], [33, 22], [23, 24], [27, 30], [32, 28]]) expect(snowWalkable(arena, x, y), `${x}, ${y}`).toBe(false);
+		const [, mx, my] = arena.machines[0];
+		const spot: SnowTile = [mx, my + 1];
+		const shut = new Set(bridges.map(([x, y]) => snowIndex(x, y)));
+		for (const from of [[25, 15], [16, 26], [36, 24], [28, 35]] as SnowTile[]) {
+			expect(snowPath(arena, from, spot)).not.toBeNull();
+			expect(snowPath(arena, from, spot, shut)).toBeNull();
+		}
+	});
+
 	it('are walked by the shortest way, around what stands there; a machine is walked up to', () => {
 		const arena = snowArena('arctic');
 		const [x, y] = lane(8);
