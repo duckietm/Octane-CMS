@@ -20,6 +20,8 @@
 	const t = $derived(translate());
 	const API = '/api/games/snowstorm';
 	const ASSETS = '/assets/games/snowstorm';
+	/** How long the last number of the countdown bursts: 7 pictures. */
+	const BURST_MS = 700;
 	const ARENA_NAMES: Record<SnowArenaName, string> = { arctic: 'Arctic Island', dragon: 'Dragon Cave', fight: 'Fight Night' };
 	const ARENA_THUMBS: Record<SnowArenaName, string> = { arctic: `${ASSETS}/arena_8_preview.png`, dragon: `${ASSETS}/arena_9_preview.png`, fight: `${ASSETS}/arena_11_preview.png` };
 	const TEAM_NAMES = ['Blue', 'Red'] as const;
@@ -61,6 +63,13 @@
 	const menu = $derived(helpOpen || !game || game.state === 'waiting' || game.state === 'finished');
 	const left = $derived(game?.endsAt ? Math.max(0, game.endsAt - clockNow) : 0);
 	const clock = $derived(game?.state === 'countdown' ? `${game.rules.minutes}:00` : `${Math.floor(Math.ceil(left / 1000) / 60)}:${String(Math.ceil(left / 1000) % 60).padStart(2, '0')}`);
+	/** The countdown's picture: 0-4 are the numbers 5 to 1, 5 is the last one bursting as the match starts; -1: none. */
+	const counting = $derived.by(() => {
+		if (!live || !game) return -1;
+		const since = clockNow - (game.state === 'countdown' ? game.endsAt : game.endsAt - game.rules.minutes * 60_000);
+		if (since >= BURST_MS) return -1;
+		return since >= 0 ? 5 : Math.max(0, 5 + Math.floor(since / 1000));
+	});
 	const teams = $derived([0, 1].map((team) => ({ team, points: game?.points[team] ?? 0, yours: me?.team === team, players: (game?.players ?? []).filter((player) => player.team === team) })));
 	const ranking = $derived([...(game?.players ?? [])].sort((one, other) => other.points - one.points));
 
@@ -405,14 +414,14 @@
 				</div>
 			{/if}
 
+			{#if counting >= 0}
+				<div class={['sn-count', counting === 5 && 'is-burst']} style:--at={counting} role="img" aria-label={counting === 5 ? t('Go!') : String(5 - counting)}></div>
+			{/if}
 			{#if game.state === 'countdown'}
 				<div class="sn-banner">
-					<b>{Math.max(1, Math.ceil(left / 1000))}</b>
 					{#if me}<strong style:color={SNOW_TEAM_COLOURS[me.team]}>{t('You are :colour!', { colour: t(TEAM_NAMES[me.team]) })}</strong>{/if}
 					<span>{t('Tap the snow to walk, tap an opponent to throw!')}</span>
 				</div>
-			{:else if game.endsAt - game.rules.minutes * 60_000 + 1200 > clockNow}
-				<div class="sn-banner"><b>{t('Go!')}</b></div>
 			{:else if me?.doing === 'stunned'}
 				<div class="sn-banner sn-banner--low"><strong>{t('You are in the snow! Up again in :n...', { n: Math.max(1, Math.ceil((me.until - clockNow) / 1000)) })}</strong></div>
 			{:else if me && me.balls === 0 && me.doing !== 'making'}
@@ -708,6 +717,32 @@
 			background-position-x: 133.33%;
 		}
 	}
+	/* The numbers of the countdown, side by side on one picture of 12; the last one bursts. */
+	.sn-count {
+		--z: 1;
+		position: absolute;
+		left: 50%;
+		top: 47%;
+		width: calc(164px * var(--z));
+		height: calc(164px * var(--z));
+		translate: -50% -50%;
+		background: url('/assets/games/snowstorm/countdown.png') calc(var(--at) * -164px * var(--z)) 0 / auto 100% no-repeat;
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
+	.sn-count.is-burst {
+		animation: sn-burst 0.7s steps(7) forwards;
+	}
+	@keyframes sn-burst {
+		to {
+			background-position-x: calc(12 * -164px * var(--z));
+		}
+	}
+	@container (min-width: 900px) {
+		.sn-count {
+			--z: 2;
+		}
+	}
 	.sn-banner {
 		position: absolute;
 		left: 50%;
@@ -721,11 +756,6 @@
 		text-align: center;
 		text-shadow: 0 0 3px #12384f, 0 0 3px #12384f, 0 2px 6px #12384f;
 		pointer-events: none;
-	}
-	.sn-banner b {
-		font-size: max(56px, 9cqw);
-		line-height: 1;
-		font-weight: 900;
 	}
 	.sn-banner strong {
 		font-size: max(18px, 2.8cqw);
