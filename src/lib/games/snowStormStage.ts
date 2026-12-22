@@ -29,17 +29,18 @@ const FACING: [cast: number, mirrored: boolean][] = [
 	[0, true],
 	[7, false]
 ];
-/** Where the neck of the avatar is on the imager's picture of the head, for each way it faces. */
-const NECK: Record<number, SnowTile> = { 0: [20, 45], 1: [24, 45], 2: [22, 44], 3: [21, 44], 7: [22, 47] };
-/** The head of who falls: where the neck is and how far it is turned, for the first moment of a fall forward and back. */
-const FALLING: Record<number, [x: number, y: number, degrees: number][]> = {
+/** Where the avatar's feet are on the imager's picture of its head (54 x 62; they are below it). The suits stand on that same point. */
+const FEET = { width: 54, height: 62, x: 28, y: 93 };
+/** How far the hotel's client moves the head with a suit: down to make a snowball, along with who starts to fall (forward, back). */
+const CROUCHED = 3;
+const FALLING: Record<number, [x: number, y: number][]> = {
 	0: [
-		[1, -22, 0],
-		[-5, -20, 0]
+		[10, 4],
+		[-10, 4]
 	],
 	2: [
-		[5, -21, 0],
-		[-5, -20, 0]
+		[10, 5],
+		[-10, 5]
 	]
 };
 
@@ -422,19 +423,18 @@ export class SnowStage {
 		}
 	}
 
-	/** A head of the imager (twice as large as the suits) with its neck at (x, y). */
-	private head(look: string, direction: number, x: number, y: number, degrees = 0): void {
+	/** The head of an avatar (twice as large as the suits) on the suit whose feet are at (x, y). */
+	private head(look: string, direction: number, x: number, y: number): void {
 		const [cast, mirrored] = FACING[direction];
 		const image = look ? this.picture(`${this.avatarImager}${look}&headonly=1&direction=${cast}&head_direction=${cast}&size=n`) : null;
 		if (!image) return;
 		const { ctx } = this;
-		// Some hats make the picture larger: it grows up and to both sides.
-		const [neckX, neckY] = NECK[cast];
+		const { naturalWidth: width, naturalHeight: height } = image;
 		ctx.save();
 		ctx.translate(x, y);
 		if (mirrored) ctx.scale(-1, 1);
-		if (degrees) ctx.rotate((degrees * Math.PI) / 180);
-		ctx.drawImage(image, -(neckX + (image.naturalWidth - 54) / 2) / 2, -(neckY + image.naturalHeight - 62) / 2, image.naturalWidth / 2, image.naturalHeight / 2);
+		// Some hats make the picture larger: it grows up and to both sides.
+		ctx.drawImage(image, -(FEET.x + (width - FEET.width) / 2) / 2, -(FEET.y + height - FEET.height) / 2, width / 2, height / 2);
 		ctx.restore();
 	}
 
@@ -494,7 +494,7 @@ export class SnowStage {
 			if (frame % 2 === 0) this.head(view.look, side, ...FALLING[side][view.back ? 1 : 0]);
 		} else {
 			this.sprite(name, sx, sy, { mirrored });
-			this.head(view.look, direction, sx, sy - 20 + (action === 'swpick' ? 1.5 : 0));
+			this.head(view.look, direction, sx, sy + (action === 'swpick' ? CROUCHED : 0));
 		}
 		ctx.restore();
 
@@ -512,7 +512,7 @@ export class SnowStage {
 		const { ctx } = this;
 		const [sx, sy] = iso(x, y);
 		const you = view.id === this.userId;
-		const top = sy - (view.doing === 'stunned' ? 22 : view.doing === 'making' ? 53 : 47);
+		const top = sy - (view.doing === 'stunned' ? 22 : 53);
 		ctx.font = 'bold 7px Verdana, sans-serif';
 		ctx.textAlign = 'center';
 		ctx.lineJoin = 'round';
