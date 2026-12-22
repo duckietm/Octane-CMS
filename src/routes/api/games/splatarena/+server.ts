@@ -9,7 +9,7 @@ import type { RequestEvent, RequestHandler } from './$types';
 
 /**
  * Splat Arena for the browser: GET answers how the player's game stands (asked about eight times a second while
- * playing), POST { action, gameId?, rules?, robots?, dx?, dy?, x?, y? } acts and answers the same. A refused action answers
+ * playing), POST { action, gameId?, rules?, perTeam?, team?, dx?, dy?, x?, y? } acts and answers the same. A refused action answers
  * 409 { refused: code }. Everything is decided on the server.
  */
 const NO_STORE = { 'cache-control': 'no-store' };
@@ -45,13 +45,13 @@ export const POST: RequestHandler = async (event) => {
 	// Only this site's own pages may play: the browser always sends Origin on a POST.
 	if (event.request.headers.get('origin') !== new URL(env.origin).origin || !event.request.headers.get('content-type')?.startsWith('application/json')) error(403, 'Cross-site requests are not allowed');
 
-	const body = (await event.request.json().catch(() => null)) as { action?: unknown; gameId?: unknown; rules?: unknown; robots?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown } | null;
+	const body = (await event.request.json().catch(() => null)) as { action?: unknown; gameId?: unknown; rules?: unknown; perTeam?: unknown; team?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown } | null;
 	const action = SPLATARENA_ACTIONS.find((each) => each === body?.action);
 	if (!action) error(400);
 
 	try {
 		const seat = { id: user.id, name: user.username, look: action === 'create' || action === 'robot' || action === 'join' ? await lookOf(user.id) : '' };
-		return json(splatArenaTables.act(seat, action, { gameId: body?.gameId, rules: body?.rules, robots: body?.robots, dx: body?.dx, dy: body?.dy, x: body?.x, y: body?.y }, Date.now()), { headers: NO_STORE });
+		return json(splatArenaTables.act(seat, action, { gameId: body?.gameId, rules: body?.rules, perTeam: body?.perTeam, team: body?.team, dx: body?.dx, dy: body?.dy, x: body?.x, y: body?.y }, Date.now()), { headers: NO_STORE });
 	} catch (refused) {
 		if (!(refused instanceof SplatArenaRefusal)) throw refused;
 		return json({ refused: refused.code }, { status: 409, headers: NO_STORE });

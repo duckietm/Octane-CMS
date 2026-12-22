@@ -11,10 +11,13 @@
 		SPLATARENA_POWERS,
 		SPLATARENA_REFUSALS,
 		SPLATARENA_SILENT,
+		SPLATARENA_TEAM_COUNTS,
 		STAIRS,
 		arenaHeight,
 		arenaSize,
 		blankBoard,
+		boardPoints,
+		teamSize,
 		tileLevel,
 		tileOwner,
 		type Scenery,
@@ -24,16 +27,18 @@
 		type SplatArenaName,
 		type SplatArenaPlayerView,
 		type SplatArenaPower,
+		type SplatArenaRules,
 		type SplatArenaView
 	} from './splatArena';
+	import { apngFrames } from './apng';
 	import { GARDEN_ORIGIN, GARDEN_SCENERY } from './splatArenaGarden';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { loopSound, playSound, playSynth, preloadSounds, unlockSound, type Synth } from './sound';
 
 	/**
 	 * Splat Arena in the browser: the floating arena drawn on a 960x540 canvas that scales with the page, the players
-	 * as their own avatars. The server decides everything (/api/games/splatarena); this asks how the match stands about
-	 * eight times a second, bounces the players on smoothly in between and sends where the player heads: the arrow keys
+	 * as their own avatars, on the bouncing ball of their team (an avatar effect). The server decides everything (/api/games/splatarena); this asks how the match stands about
+	 * eight times a second, moves the players on smoothly in between and sends where the player heads: the arrow keys
 	 * or WASD (held: that way, let go: on the spot), a click or tap on a tile (there), Space to use the power-up held.
 	 */
 	let { avatarImager }: { avatarImager: string } = $props();
@@ -47,7 +52,6 @@
 	const HEIGHT = 540;
 	const SCALE = 2;
 	const EDGE = 16;
-	const HOP_HEIGHT = 26;
 
 	/** How an arena lies on the canvas. */
 	interface Stage {
@@ -108,7 +112,7 @@
 		freeze: 'The players near you can not move or paint for a moment.'
 	};
 	const ARENA_NAMES: Record<SplatArenaName, string> = { classic: 'Classic', summit: 'Sky Summit', beach: 'Pirate Beach', garden: 'Statue Garden', castle: 'Castle Hall' };
-	const COLOUR_NAMES = ['Coral', 'Sky', 'Lime', 'Violet'];
+	const COLOUR_NAMES = SPLATARENA_COLOURS.map((colour) => colour.name);
 
 	const ARENA_THUMBS: Record<SplatArenaName, string> = {
 		classic: '/assets/games/splatarena/sa-arena-classic.png',
@@ -156,7 +160,7 @@
 	const FLASH = { src: '/assets/games/splatarena/sa-flash.png', frames: 4 };
 	const SPRING = { src: '/assets/games/splatarena/sa-spring.png', frames: 4 };
 	const STUNNED = { src: '/assets/games/splatarena/sa-stunned.png', frames: 4 };
-	/** The painted tiles: a row for each seat, painted once, twice and locked; 30x15 each. */
+	/** The painted tiles: a row for each team, painted once, twice and locked; 30x15 each. */
 	const TILES = '/assets/games/splatarena/sa-tiles.png';
 	const COUNT = ['/assets/games/splatarena/bb2_timer_pwrup_1.png', '/assets/games/splatarena/bb2_timer_pwrup_2.png', '/assets/games/splatarena/bb2_timer_pwrup_3.png'];
 	const MEDALS = ['/assets/games/splatarena/ig_icon_medal_1.png', '/assets/games/splatarena/ig_icon_medal_2.png', '/assets/games/splatarena/ig_icon_medal_3.png', '/assets/games/splatarena/ig_icon_medal_4.png'];
@@ -166,7 +170,8 @@
 	let busy = $state(false);
 	let minutes = $state(SPLATARENA_DEFAULT_RULES.minutes);
 	let arenaName = $state<SplatArenaName>(SPLATARENA_DEFAULT_RULES.arena);
-	let robots = $state(1);
+	let teams = $state(SPLATARENA_DEFAULT_RULES.teams);
+	let perTeam = $state(1);
 	let helpOpen = $state(false);
 	let now = $state(0);
 	let receivedAt = $state(0);
@@ -256,7 +261,7 @@
 				if (event.type === 'use') sound(SPLATARENA_POWERS[event.a] ?? 'pickup', mine ? 1 : 0.6);
 				if (event.type === 'go') sound('go');
 				if (event.type === 'use' && mine && SPLATARENA_POWERS[event.a] === 'turbo') sound('turboOn', 1.6);
-				if (event.type === 'end') sound(current.winners.includes(next.userId) ? 'won' : 'lost');
+				if (event.type === 'end') sound(current.players.some((player) => player.you && current.winners.includes(player.team)) ? 'won' : 'lost');
 			}
 			const stuck = (player?: SplatArenaPlayerView | null) => !!player && player.frozenLeft + player.dazedLeft > 0;
 			if (stuck(current.players.find((player) => player.you)) && !stuck(me)) sound('stunned');
@@ -265,6 +270,7 @@
 		if (current?.state === 'waiting') {
 			minutes = current.rules.minutes;
 			arenaName = current.rules.arena;
+			teams = current.rules.teams;
 		}
 		if (current?.state !== 'playing') heading = '0,0';
 		receivedAt = performance.now();
@@ -374,7 +380,21 @@
 	const countdown = $derived(game?.state === 'countdown' ? Math.max(1, Math.ceil(left / 1000)) : 0);
 	const goShown = $derived(game?.state === 'playing' && recent('go', 700).length > 0);
 	const clock = $derived(`${Math.floor(left / 60_000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`);
-	const ranking = $derived(game ? [...game.players].sort((a, b) => b.points - a.points) : []);
+	/** The teams that play, with their players and points; `ranking`: the best first. */
+	const teamList = $derived.by(() => {
+		if (!game) return [];
+		const points = boardPoints(game.board);
+		return Array.from({ length: game.rules.teams }, (_, team) => {
+			const players = game.players.filter((player) => player.team === team);
+			return { team, players, points: points[team], yours: players.some((player) => player.you) };
+		});
+	});
+	const ranking = $derived(teamList.filter((each) => each.players.length > 0).sort((a, b) => b.points - a.points));
+	/** What a team is called: by its colour, or its only player. */
+	const teamName = (team: number) => {
+		const players = teamList[team]?.players ?? [];
+		return players.length === 1 ? players[0].name : t('Team :colour', { colour: t(COLOUR_NAMES[team]) });
+	};
 	const lastUse = $derived.by(() => {
 		const used = recent('use', 1600).at(-1);
 		if (!used) return null;
@@ -389,7 +409,6 @@
 
 	/** Each look's picture, each way it faces, and the arenas' own: loaded once, drawn on the canvas once it is there. */
 	const pictures = new Map<string, HTMLImageElement | null>();
-	const avatar = (look: string, facing: number, small: boolean) => picture(`${avatarImager}${look}&direction=${facing}&head_direction=${facing}&gesture=sml${small ? '&size=s' : ''}`);
 	const picture = (url: string): HTMLImageElement | null => {
 		if (!pictures.has(url)) {
 			const image = new Image();
@@ -398,6 +417,85 @@
 			image.src = url;
 		}
 		return pictures.get(url) ?? null;
+	};
+
+	/** An avatar on its ball: the pictures of its bounce, and where on them it stands. */
+	interface Figure {
+		frames: CanvasImageSource[];
+		width: number;
+		height: number;
+		/** The middle of the ball, the ground under it and the top of the head at its highest. */
+		x: number;
+		ground: number;
+		top: number;
+	}
+
+	const figures = new Map<string, { figure: Figure | null; retryAt: number }>();
+
+	/** Where the avatar is on its pictures: the imager makes them larger for some clothes, so it is read from the pixels. */
+	const measure = (frames: CanvasImageSource[], width: number, height: number): Figure => {
+		const sheet = document.createElement('canvas');
+		sheet.width = width;
+		sheet.height = height * frames.length;
+		const ctx = sheet.getContext('2d', { willReadFrequently: true })!;
+		frames.forEach((frame, index) => ctx.drawImage(frame, 0, index * height));
+		const { data } = ctx.getImageData(0, 0, sheet.width, sheet.height);
+		let top = height;
+		let ground = 0;
+		for (let at = 3; at < data.length; at += 4) {
+			if (!data[at]) continue;
+			const y = Math.floor(at / 4 / width) % height;
+			top = Math.min(top, y);
+			ground = Math.max(ground, y + 1);
+		}
+		// The ball is the widest thing in the lower half.
+		let left = width;
+		let right = 0;
+		for (let y = Math.floor((top + ground) / 2); y < ground; y++) {
+			for (let x = 0; x < width; x++) {
+				if (!data[(y * width + x) * 4 + 3]) continue;
+				left = Math.min(left, x);
+				right = Math.max(right, x + 1);
+			}
+		}
+		return { frames, width, height, x: right > left ? (left + right) / 2 : width / 2, ground: ground || height, top: ground ? top : 0 };
+	};
+
+	const loadFigure = async (url: string): Promise<Figure> => {
+		try {
+			const response = await fetch(url);
+			if (!response.ok) throw new Error(String(response.status));
+			const parts = apngFrames(new Uint8Array(await response.arrayBuffer()));
+			const frames = await Promise.all(parts.map((part) => createImageBitmap(new Blob([part], { type: 'image/png' }))));
+			return measure(frames, frames[0].width, frames[0].height);
+		} catch {
+			// An imager on another site may not let its pictures be read: then only drawn, without the bounce.
+			const image = new Image();
+			image.src = url;
+			await image.decode();
+			return { frames: [image], width: image.naturalWidth, height: image.naturalHeight, x: image.naturalWidth / 2, ground: image.naturalHeight - 8, top: 8 };
+		}
+	};
+
+	/** A look on its team's ball, facing that way; until that is there, the way it was last seen, or null. */
+	const avatar = (look: string, team: number, facing: number): Figure | null => {
+		const url = (way: number) => `${avatarImager}${look}&direction=${way}&head_direction=${way}&gesture=sml&effect=${SPLATARENA_COLOURS[team].effect}`;
+		const key = url(facing);
+		const known = figures.get(key);
+		if (!known || (!known.figure && performance.now() > known.retryAt)) {
+			// The imager draws only so many new avatars a minute: what it refuses is asked again later.
+			const entry = { figure: null as Figure | null, retryAt: Infinity };
+			figures.set(key, entry);
+			loadFigure(key)
+				.then((figure) => (entry.figure = figure))
+				.catch(() => (entry.retryAt = performance.now() + 8000));
+		}
+		if (known?.figure) return known.figure;
+		for (const turn of [1, 7, 2, 6, 3, 5, 4]) {
+			const other = figures.get(url((facing + turn) % 8))?.figure;
+			if (other) return other;
+		}
+		return null;
 	};
 
 	const screen = (x: number, y: number, height: number) => ({ sx: stage.ox + (x - y) * stage.hw, sy: stage.oy + (x + y) * stage.hh - height * stage.rise });
@@ -472,7 +570,7 @@
 		drawFrame(ctx, POWER_FILMS[kind], at / 100 + sx, sx, sy + scale, scale, true);
 	};
 
-	/** Where a player is drawn now: between the tile it bounced from and the one it lands on, up in the air midway. */
+	/** Where a player is drawn now: between the tile it comes from and the one it goes to. */
 	const placeOf = (player: SplatArenaPlayerView, current: SplatArenaGameView) => {
 		const hopLeft = current.state === 'playing' ? player.hopLeft - since : 0;
 		const progress = current.state === 'playing' && player.hopMs > 0 ? Math.min(1, Math.max(0, 1 - hopLeft / player.hopMs)) : 1;
@@ -480,13 +578,12 @@
 		const y = player.fromY + (player.toY - player.fromY) * progress;
 		const from = arenaHeight(shownArena, player.fromX, player.fromY);
 		const height = from + (arenaHeight(shownArena, player.toX, player.toY) - from) * progress;
-		const lift = current.state === 'playing' && player.frozenLeft - since <= 0 ? Math.sin(Math.PI * progress) * HOP_HEIGHT : 0;
-		return { x, y, height, lift, progress };
+		return { x, y, height, progress };
 	};
 
 	const drawPlayer = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, current: SplatArenaGameView, at: number) => {
-		const colour = SPLATARENA_COLOURS[player.seat];
-		const { x, y, height, lift, progress } = placeOf(player, current);
+		const colour = SPLATARENA_COLOURS[player.team];
+		const { x, y, height, progress } = placeOf(player, current);
 		const spot = screen(x, y, height);
 		const { unit } = stage;
 
@@ -503,28 +600,37 @@
 		const sx = 0;
 		const sy = 0;
 
-		// The ring on the tile under the player, smaller as the player goes up.
-		const ring = 1 - lift / HOP_HEIGHT / 3;
+		const figure = player.look ? avatar(player.look, player.team, player.facing) : null;
+		const bouncing = figure !== null && figure.frames.length > 1;
+		const still = player.frozenLeft - since > 0;
+
+		// The shadow on the tile; without the effect (an imager that has none) a ring in the team's colour too.
 		ctx.fillStyle = 'rgb(0 0 0 / 0.25)';
 		ctx.beginPath();
-		ctx.ellipse(sx, sy, 17 * ring, 8.5 * ring, 0, 0, Math.PI * 2);
+		ctx.ellipse(sx, sy, 17, 8.5, 0, 0, Math.PI * 2);
 		ctx.fill();
-		ctx.lineWidth = 3;
-		ctx.strokeStyle = colour.full;
-		ctx.beginPath();
-		ctx.ellipse(sx, sy, 19 * ring, 9.5 * ring, 0, 0, Math.PI * 2);
-		ctx.stroke();
+		if (!bouncing) {
+			ctx.lineWidth = 3;
+			ctx.strokeStyle = colour.full;
+			ctx.beginPath();
+			ctx.ellipse(sx, sy, 19, 9.5, 0, 0, Math.PI * 2);
+			ctx.stroke();
+		}
 
-		const feet = sy - lift + 4;
-		// On small tiles the imager's small avatar (half the size) is the sharper one.
-		const small = unit < 1;
-		const image = player.look ? avatar(player.look, player.facing, small) : null;
-		const tall = (image?.naturalHeight ?? 0) * (small ? 2 : 1);
-		if (image) {
-			const wide = image.naturalWidth * (small ? 2 : 1);
-			ctx.drawImage(image, Math.round(sx - wide / 2), Math.round(feet - tall + 8), wide, tall);
+		const feet = sy + 5;
+		let tall = 50;
+		if (figure) {
+			// The ball is pressed in on its second picture: that one as it lands, the others on the way to the next tile.
+			const count = figure.frames.length;
+			const beat = still ? 1 : current.state === 'playing' ? 1 + progress * count : at / 100 + player.userId;
+			const frame = figure.frames[((Math.floor(beat) % count) + count) % count];
+			tall = figure.ground - figure.top;
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = 'high';
+			ctx.drawImage(frame, sx - figure.x, feet - figure.ground, figure.width, figure.height);
+			ctx.imageSmoothingEnabled = false;
 		} else {
-			// No avatar (yet): a ball in the player's colour.
+			// No avatar (yet): a ball in the team's colour.
 			ctx.fillStyle = colour.full;
 			ctx.strokeStyle = colour.dark;
 			ctx.beginPath();
@@ -533,13 +639,13 @@
 			ctx.stroke();
 		}
 
-		const top = feet - (tall || 50) + 4;
-		if (player.frozenLeft - since > 0) {
+		const top = feet - tall;
+		if (still) {
 			ctx.fillStyle = 'rgb(180 230 255 / 0.45)';
 			ctx.strokeStyle = 'rgb(255 255 255 / 0.8)';
 			ctx.lineWidth = 2;
 			ctx.beginPath();
-			ctx.roundRect(sx - 24, top, 48, feet - top + 4, 8);
+			ctx.roundRect(sx - 27, top, 54, feet - top + 4, 8);
 			ctx.fill();
 			ctx.stroke();
 		}
@@ -547,13 +653,13 @@
 			ctx.strokeStyle = `rgb(62 224 143 / ${0.5 + Math.sin(at / 120) * 0.3})`;
 			ctx.lineWidth = 3;
 			ctx.beginPath();
-			ctx.ellipse(sx, (top + feet) / 2, 30, (feet - top) / 2 + 6, 0, 0, Math.PI * 2);
+			ctx.ellipse(sx, (top + feet) / 2, 30, (feet - top) / 2 + 4, 0, 0, Math.PI * 2);
 			ctx.stroke();
 		}
 		if (player.dazedLeft - since > 0) {
 			drawFrame(ctx, STUNNED, at / 120, sx, top + 4, 2);
 		}
-		if (player.turboLeft - since > 0 && lift > 2) {
+		if (player.turboLeft - since > 0 && progress > 0.1 && progress < 0.9) {
 			ctx.strokeStyle = 'rgb(255 210 63 / 0.8)';
 			ctx.lineWidth = 2;
 			for (const offset of [-8, 0, 8]) {
@@ -566,7 +672,13 @@
 
 		ctx.restore();
 
-		// The name over the head (as large on every arena), in the player's colour (yours with a gold edge).
+		// The name over the head: drawn later, over everybody.
+		return { x: spot.sx, y: spot.sy + top * unit };
+	};
+
+	/** A player's name (as large on every arena), in the team's colour (yours with a gold edge). */
+	const drawName = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, x: number, above: number) => {
+		const colour = SPLATARENA_COLOURS[player.team];
 		ctx.font = '700 12px sans-serif';
 		const label = player.you ? `▼ ${player.name}` : player.name;
 		const width = ctx.measureText(label).width + 12;
@@ -574,13 +686,12 @@
 		ctx.strokeStyle = player.you ? '#ffd23f' : 'rgb(255 255 255 / 0.7)';
 		ctx.lineWidth = 2;
 		ctx.beginPath();
-		const above = spot.sy + top * unit;
-		ctx.roundRect(spot.sx - width / 2, above - 20, width, 17, 8);
+		ctx.roundRect(x - width / 2, above - 20, width, 17, 8);
 		ctx.fill();
 		ctx.stroke();
 		ctx.fillStyle = '#fff';
 		ctx.textAlign = 'center';
-		ctx.fillText(label, spot.sx, above - 7);
+		ctx.fillText(label, x, above - 7);
 	};
 
 	/** A burst for a power-up taken or used: a ring growing out from the player. */
@@ -605,7 +716,7 @@
 				continue;
 			}
 			ctx.globalAlpha = 1 - grow;
-			ctx.strokeStyle = kind === 'bomb' ? SPLATARENA_COLOURS[player.seat].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
+			ctx.strokeStyle = kind === 'bomb' ? SPLATARENA_COLOURS[player.team].full : kind === 'shield' ? '#3ee08f' : kind === 'turbo' ? '#ffd23f' : '#ffffff';
 			ctx.lineWidth = 5;
 			diamond(ctx, sx, sy, stage.hw * reach * 2 * grow + 4, stage.hh * reach * 2 * grow + 2);
 			ctx.stroke();
@@ -710,8 +821,7 @@
 						ctx.fill();
 					}
 				} else if (owner >= 0 && current) {
-					const holder = current.players.find((player) => player.seat === owner);
-					if (holder && holder.shieldLeft - since > 0) {
+					if (current.players.some((player) => player.team === owner && player.shieldLeft - since > 0)) {
 						diamond(ctx, sx, sy, HW * 0.8, HH * 0.8);
 						ctx.strokeStyle = 'rgb(62 224 143 / 0.9)';
 						ctx.lineWidth = 2;
@@ -739,12 +849,15 @@
 			const { sx, sy } = screen(power.x, power.y, arenaHeight(shownArena, power.x, power.y));
 			things.push({ depth: power.x + power.y, paint: () => drawPower(ctx, power.kind, sx, sy, at) });
 		}
+		const names: { player: SplatArenaPlayerView; x: number; y: number }[] = [];
 		for (const player of current?.players ?? []) {
 			if (!current) break;
 			const { x, y } = placeOf(player, current);
-			things.push({ depth: x + y + 0.01, paint: () => drawPlayer(ctx, player, current, at) });
+			things.push({ depth: x + y + 0.01, paint: () => names.push({ player, ...drawPlayer(ctx, player, current, at) }) });
 		}
 		for (const thing of things.sort((a, b) => a.depth - b.depth)) thing.paint();
+		// Yours on top.
+		for (const { player, x, y } of names.sort((a, b) => Number(a.player.you) - Number(b.player.you))) drawName(ctx, player, x, y);
 		if (current) drawBursts(ctx, current);
 	};
 
@@ -868,19 +981,27 @@
 	<img class="sa-power" src={POWER_BUTTONS[kind]} alt="" draggable="false" />
 {/snippet}
 
-{#snippet rules(editable: boolean, current: { minutes: number; arena: SplatArenaName })}
+{#snippet dot(team: number)}<i class="sa-dot" style:background={SPLATARENA_COLOURS[team].full}></i>{/snippet}
+
+{#snippet rules(editable: boolean, current: SplatArenaRules, change: (rules: SplatArenaRules) => void)}
 	<div class="sa-row">
 		<span>{t('Arena')}</span>
 	</div>
 	<div class="sa-arenas">
 		{#each SPLATARENA_ARENA_NAMES as name (name)}
-			<button type="button" class={['sa-btn', name === current.arena && 'sa-btn--go']} aria-pressed={name === current.arena} disabled={!editable || busy} onclick={() => (game ? act('rules', { rules: { minutes: current.minutes, arena: name } }) : (arenaName = name))}><img src={ARENA_THUMBS[name]} alt="" loading="lazy" draggable="false" />{t(ARENA_NAMES[name])}</button>
+			<button type="button" class={['sa-btn', name === current.arena && 'sa-btn--go']} aria-pressed={name === current.arena} disabled={!editable || busy} onclick={() => change({ ...current, arena: name })}><img src={ARENA_THUMBS[name]} alt="" loading="lazy" draggable="false" />{t(ARENA_NAMES[name])}</button>
 		{/each}
 	</div>
 	<div class="sa-row">
 		<span>{t('Minutes')}</span>
 		{#each [1, 2, 3] as count (count)}
-			<button type="button" class={['sa-btn', count === current.minutes && 'sa-btn--go']} disabled={!editable || busy} onclick={() => (game ? act('rules', { rules: { minutes: count, arena: current.arena } }) : (minutes = count))}>{count}</button>
+			<button type="button" class={['sa-btn', count === current.minutes && 'sa-btn--go']} disabled={!editable || busy} onclick={() => change({ ...current, minutes: count })}>{count}</button>
+		{/each}
+	</div>
+	<div class="sa-row">
+		<span>{t('Teams')}</span>
+		{#each SPLATARENA_TEAM_COUNTS as count (count)}
+			<button type="button" class={['sa-btn', count === current.teams && 'sa-btn--go']} disabled={!editable || busy} onclick={() => change({ ...current, teams: count })}>{count}</button>
 		{/each}
 	</div>
 {/snippet}
@@ -892,14 +1013,15 @@
 		{#if game && game.state !== 'waiting'}
 			<!-- the players' points and the time -->
 			<div class="sa-hud">
-				{#each game.players as player (player.userId)}
-					{@const colour = SPLATARENA_COLOURS[player.seat]}
-					<div class={['sa-card', player.you && 'is-you']} style:--colour={colour.full}>
-						{#if player.look}<img src={head(player.look)} alt="" draggable="false" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).style.display = 'none'))} />{/if}
-						<strong>{player.name}</strong>
-						<span class="sa-card__points">{player.points}</span>
-						{#if player.power}{@render powerIcon(player.power)}{/if}
-					</div>
+				{#each teamList as each (each.team)}
+					{#if each.players.length}
+						<div class={['sa-card', each.yours && 'is-you']} style:--colour={SPLATARENA_COLOURS[each.team].full}>
+							{#if each.players.length <= 3}<span class="sa-card__heads">{#each each.players as player (player.userId)}{#if player.look}<img src={head(player.look)} alt="" title={player.name} draggable="false" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).style.display = 'none'))} />{/if}{/each}</span>{/if}
+							<strong>{each.players.length === 1 ? each.players[0].name : t(COLOUR_NAMES[each.team])}</strong>
+							<span class="sa-card__points">{each.points}</span>
+							{#if each.players.length === 1 && each.players[0].power}{@render powerIcon(each.players[0].power)}{/if}
+						</div>
+					{/if}
 				{/each}
 				<div class="sa-clock">{clock}</div>
 			</div>
@@ -907,7 +1029,7 @@
 			{#if game.state === 'countdown'}
 				<div class="sa-banner">
 					<img class="sa-banner__count" src={COUNT[Math.min(countdown, COUNT.length) - 1]} alt={String(countdown)} draggable="false" />
-					{#if me}<span class="sa-banner__title" style:color={SPLATARENA_COLOURS[me.seat].light}>{t('You are :colour!', { colour: t(COLOUR_NAMES[me.seat]) })}</span>{/if}
+					{#if me}<span class="sa-banner__title" style:color={SPLATARENA_COLOURS[me.team].light}>{t('You are :colour!', { colour: t(COLOUR_NAMES[me.team]) })}</span>{/if}
 					<span class="sa-banner__hint">{touch ? t('Tap a tile to bounce there. Paint the most tiles!') : t('Arrow keys to bounce, Space for a power-up. Paint the most tiles!')}</span>
 				</div>
 			{:else if goShown}
@@ -921,19 +1043,19 @@
 					<section class="sa-panel">
 						<img class="sa-over" src="/assets/games/splatarena/ig_gameover.png" alt="" draggable="false" />
 						<h3>
-							{#if game.winners.length === 0}{t('Nobody wins this time.')}{:else if game.winners.includes(you) && game.winners.length === 1}🏆 {t('You win!')}{:else if game.winners.length > 1}{t('A tie!')}{:else}{t(':name wins!', { name: nameOf(game.winners[0]) })}{/if}
+							{#if game.winners.length === 0}{t('Nobody wins this time.')}{:else if game.winners.length > 1}{t('A tie!')}{:else if me?.team === game.winners[0]}🏆 {teamList[me.team].players.length > 1 ? t('Your team wins!') : t('You win!')}{:else}{t(':name wins!', { name: teamName(game.winners[0]) })}{/if}
 						</h3>
 						<ol class="sa-ranking">
-							{#each ranking as player (player.userId)}
-								{@const place = ranking.filter((other) => other.points > player.points).length}
-								<li class={[game.winners.includes(player.userId) && 'is-winner', player.you && 'is-you']}><img src={MEDALS[place]} alt={String(place + 1)} draggable="false" /><i class="sa-dot" style:background={SPLATARENA_COLOURS[player.seat].full}></i><span>{player.name}{player.bot ? ` (${t('robot')})` : ''}</span><b>{player.points}</b></li>
+							{#each ranking as each (each.team)}
+								{@const place = ranking.filter((other) => other.points > each.points).length}
+								<li class={[game.winners.includes(each.team) && 'is-winner', each.yours && 'is-you']}><img src={MEDALS[place]} alt={String(place + 1)} draggable="false" />{@render dot(each.team)}<span>{teamName(each.team)}{#if each.players.length > 1}<small>{each.players.map((player) => player.name).join(', ')}</small>{:else if each.players[0].bot}&nbsp;({t('robot')}){/if}</span><b>{each.points}</b></li>
 							{/each}
 						</ol>
 						<div class="sa-row">
-							{#if game.youAreHost && game.players.length >= 2}<button type="button" class="sa-btn sa-btn--go" disabled={busy} onclick={() => act('start')}>{t('Play again')}</button>{/if}
+							{#if game.youAreHost && ranking.length >= 2}<button type="button" class="sa-btn sa-btn--go" disabled={busy} onclick={() => act('start')}>{t('Play again')}</button>{/if}
 							<button type="button" class="sa-btn" disabled={busy} onclick={() => act('leave')}>{t('Back to the lobby')}</button>
 						</div>
-						{#if !game.youAreHost && game.players.length >= 2}<p class="sa-quiet">{t('Waiting for :name to start a new game...', { name: game.host })}</p>{/if}
+						{#if !game.youAreHost && ranking.length >= 2}<p class="sa-quiet">{t('Waiting for :name to start a new game...', { name: game.host })}</p>{/if}
 					</section>
 				</div>
 			{/if}
@@ -944,6 +1066,7 @@
 				<section class="sa-panel sa-panel--wide" aria-label={t('How to play')}>
 					<header class="sa-panel__head"><h3>{t('Splat Arena: how to play')}</h3><button type="button" class="sa-close" onclick={() => (helpOpen = false)} aria-label={t('Close')}>×</button></header>
 					<ul class="sa-help">
+						<li><b>👥</b><span>{t('Play with 2, 3 or 4 teams and up to 12 players: friends, robots or both. A team shares its colour and its points.')}</span></li>
 						<li><b>🎨</b><span>{t('Every tile you land on turns your colour. Land on your own tile again to paint it deeper: the third time locks it for good.')}</span></li>
 						<li><b>⇄</b><span>{t("A tile that is not locked can be painted over by anyone. Steal the others' tiles before they lock them!")}</span></li>
 						<li><b>⌨</b><span>{t('Hold the arrow keys (or WASD) to bounce that way; let go to bounce on the spot. Or click or tap the tile to bounce to.')}</span></li>
@@ -963,21 +1086,24 @@
 				<section class="sa-panel sa-panel--wide" aria-label="Splat Arena">
 					<header class="sa-panel__head"><h3>Splat Arena</h3></header>
 					<p>{t('Bounce over the floating arena and paint every tile you land on in your colour! Land three times to lock a tile for good, grab the power-ups and own the most of the arena when the time is up.')}</p>
-					{@render rules(true, { minutes, arena: arenaName })}
+					{@render rules(true, { minutes, arena: arenaName, teams }, (next) => {
+						({ minutes, arena: arenaName, teams } = next);
+						perTeam = Math.min(perTeam, teamSize(teams));
+					})}
 					<div class="sa-row">
-						<span>{t('Robots')}</span>
-						{#each [1, 2, 3] as count (count)}<button type="button" class={['sa-btn', count === robots && 'sa-btn--go']} onclick={() => (robots = count)}>{count}</button>{/each}
+						<span>{t('Players per team')}</span>
+						{#each { length: teamSize(teams) } as _, index (index)}<button type="button" class={['sa-btn', index + 1 === perTeam && 'sa-btn--go']} onclick={() => (perTeam = index + 1)}>{index + 1}</button>{/each}
 					</div>
 					<div class="sa-row">
-						<button type="button" class="sa-btn sa-btn--go" disabled={busy} onclick={() => act('robot', { rules: { minutes, arena: arenaName }, robots })}>🤖 {t('Play against robots')}</button>
-						<button type="button" class="sa-btn" disabled={busy} onclick={() => act('create', { rules: { minutes, arena: arenaName } })}>{t('Create a game for friends')}</button>
+						<button type="button" class="sa-btn sa-btn--go" disabled={busy} onclick={() => act('robot', { rules: { minutes, arena: arenaName, teams }, perTeam })}>🤖 {t('Play against robots')}</button>
+						<button type="button" class="sa-btn" disabled={busy} onclick={() => act('create', { rules: { minutes, arena: arenaName, teams } })}>{t('Create a game for friends')}</button>
 						<button type="button" class="sa-btn" onclick={() => (helpOpen = true)}>{t('How to play')}</button>
 					</div>
 					<div class="sa-list">
 						{#if view.games.length === 0}<p class="sa-quiet">{t('Nobody is waiting for a match right now.')}</p>{/if}
 						{#each view.games as open (open.id)}
 							<div class="sa-list__game">
-								<span><strong>{t(":name's game", { name: open.host })}</strong><small>{t(ARENA_NAMES[open.rules.arena])} · {t(':n minutes', { n: open.rules.minutes })} · {open.players}/{SPLATARENA.maxPlayers}</small></span>
+								<span><strong>{t(":name's game", { name: open.host })}</strong><small>{t(ARENA_NAMES[open.rules.arena])} · {t(':n minutes', { n: open.rules.minutes })} · {t(':n teams', { n: open.rules.teams })} · {open.players}/{SPLATARENA.maxPlayers}</small></span>
 								<button type="button" class="sa-btn sa-btn--go" disabled={busy || open.players >= SPLATARENA.maxPlayers} onclick={() => act('join', { gameId: open.id })}>{t('Join')}</button>
 							</div>
 						{/each}
@@ -987,22 +1113,23 @@
 		{:else if game?.state === 'waiting'}
 			<!-- On the arena: waiting for more players. -->
 			<div class="sa-layer">
-				<section class="sa-panel">
+				<section class="sa-panel sa-panel--wide">
 					<header class="sa-panel__head"><h3>{t(":name's game", { name: game.host })}</h3></header>
-					<div class="sa-list">
-						{#each { length: SPLATARENA.maxPlayers } as _, seat (seat)}
-							{@const player = game.players.find((each) => each.seat === seat)}
-							<div class={['sa-list__game', player?.you && 'is-you']}>
-								<span><i class="sa-dot" style:background={SPLATARENA_COLOURS[seat].full}></i>{player ? `${player.name}${player.bot ? ` (${t('robot')})` : ''}` : t('Waiting for a player...')}</span>
+					<div class="sa-teams">
+						{#each teamList as each (each.team)}
+							<div class={['sa-team', each.yours && 'is-you']} style:--colour={SPLATARENA_COLOURS[each.team].full}>
+								<strong>{t(COLOUR_NAMES[each.team])}<small>{each.players.length}/{teamSize(game.rules.teams)}</small></strong>
+								{#each each.players as player (player.userId)}<span class={[player.you && 'is-you']}>{player.name}{player.bot ? ` (${t('robot')})` : ''}</span>{/each}
+								{#if !each.yours && each.players.length < teamSize(game.rules.teams)}<button type="button" class="sa-btn" disabled={busy} onclick={() => act('team', { team: each.team })}>{t('Join this team')}</button>{/if}
 							</div>
 						{/each}
 					</div>
-					{@render rules(game.youAreHost, game.rules)}
+					{@render rules(game.youAreHost, game.rules, (next) => act('rules', { rules: next }))}
 					{#if game.youAreHost}
 						<div class="sa-row">
 							{#if game.players.length < SPLATARENA.maxPlayers}<button type="button" class="sa-btn" disabled={busy} onclick={() => act('bot')}>{t('Add a robot')}</button>{/if}
 							{#if game.players.some((player) => player.bot)}<button type="button" class="sa-btn" disabled={busy} onclick={() => act('bot-remove')}>{t('Remove a robot')}</button>{/if}
-							<button type="button" class="sa-btn sa-btn--go" disabled={busy || game.players.length < 2} onclick={() => act('start')}>{t('Start the match!')}</button>
+							<button type="button" class="sa-btn sa-btn--go" disabled={busy || ranking.length < 2} onclick={() => act('start')}>{t('Start the match!')}</button>
 						</div>
 					{:else}
 						<p class="sa-quiet">{t('The host starts the game.')}</p>
@@ -1017,7 +1144,7 @@
 	{#if game && live && me}
 		<!-- The power-up held, and its button: big enough for a thumb. -->
 		<div class="sa-controls">
-			<div class="sa-held" style:--colour={SPLATARENA_COLOURS[me.seat].full}>
+			<div class="sa-held" style:--colour={SPLATARENA_COLOURS[me.team].full}>
 				{#if me.power}{@render powerIcon(me.power)}<span><strong>{t(POWER_NAMES[me.power])}</strong><small>{t(POWER_TEXTS[me.power])}</small></span>{:else}<span class="sa-quiet">{t('No power-up: bounce onto one to take it.')}</span>{/if}
 			</div>
 			<button type="button" class="sa-use" disabled={!canMove || !me.power || frozen} onclick={() => command('use')}>{t('Use')}{touch ? '' : ' (Space)'}</button>
@@ -1102,7 +1229,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6cqw;
-		max-width: 22cqw;
+		max-width: 20.5cqw;
 		padding: 0.4cqw 1cqw 0.4cqw 0.4cqw;
 		border-radius: 2cqw;
 		background: rgb(255 255 255 / 0.88);
@@ -1112,12 +1239,20 @@
 	.sa-card.is-you {
 		box-shadow: 0 0 0 0.3cqw #ffd23f;
 	}
+	.sa-card__heads {
+		display: flex;
+		flex: none;
+	}
+	.sa-card__heads img + img {
+		margin-left: -1.2cqw;
+	}
 	.sa-card img {
 		width: 3cqw;
 		height: 3cqw;
 		object-fit: contain;
 	}
 	.sa-card strong {
+		padding-left: 0.6cqw;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1265,9 +1400,6 @@
 		border-radius: 8px;
 		background: #f1edfa;
 	}
-	.sa-list__game.is-you {
-		box-shadow: 0 0 0 2px #ffc93c inset;
-	}
 	.sa-list__game small {
 		display: block;
 		color: #6a5f8c;
@@ -1313,6 +1445,45 @@
 	}
 	.sa-ranking li span {
 		flex: 1;
+	}
+	.sa-ranking li small {
+		display: block;
+		font-weight: 400;
+		color: #6a5f8c;
+	}
+	.sa-teams {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+		gap: 8px;
+		margin-top: 8px;
+	}
+	.sa-team {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 0 8px 8px;
+		border-radius: 8px;
+		background: #f1edfa;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	.sa-team.is-you {
+		box-shadow: 0 0 0 2px #ffc93c;
+	}
+	.sa-team strong {
+		display: flex;
+		justify-content: space-between;
+		margin: 0 -8px 2px;
+		padding: 5px 8px;
+		background: var(--colour);
+		color: #fff;
+	}
+	.sa-team span.is-you {
+		font-weight: 700;
+	}
+	.sa-team .sa-btn {
+		margin-top: auto;
+		background: #fff;
 	}
 	.sa-ranking li.is-winner {
 		background: #fff3c4;

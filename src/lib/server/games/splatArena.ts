@@ -10,6 +10,7 @@ import {
 	facingOf,
 	makeTile,
 	readSplatArenaRules,
+	teamSize,
 	tileLevel,
 	tileOwner,
 	type SplatArenaAction,
@@ -46,7 +47,7 @@ const MAX_GAMES = 20;
 /** A player whose browser has not asked for the game for this long has left it. */
 const GONE_MS = 20_000;
 
-const BOT_NAMES = ['Bouncy Bea', 'Captain Drip', 'Pixel Pete', 'Splotch', 'Doodle Dan', 'Inky Ivy'];
+const BOT_NAMES = ['Bouncy Bea', 'Captain Drip', 'Pixel Pete', 'Splotch', 'Doodle Dan', 'Inky Ivy', 'Roller Rex', 'Mucky Mo', 'Dotty Dora', 'Splashy Sam', 'Tipsy Tint', 'Brushy Ben'];
 const BOT_LOOKS = ['hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', 'hr-515-33.hd-600-1.ch-635-73.lg-716-82.sh-735-68', 'hr-893-48.hd-180-2.ch-3030-81.lg-275-82.sh-290-91', 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62'];
 
 export interface Bouncer {
@@ -55,7 +56,7 @@ export interface Bouncer {
 	look: string;
 	bot: boolean;
 	joined: number;
-	seat: number;
+	team: number;
 	lastSeen: number;
 	fromX: number;
 	fromY: number;
@@ -118,6 +119,27 @@ export class SplatArenaMatch {
 
 	// ---- the arena
 
+	/** The players in a team. */
+	private teamOf(team: number): Bouncer[] {
+		return this.players.filter((player) => player.team === team);
+	}
+
+	/** The team with the fewest players, the first of them. */
+	private smallestTeam(): number {
+		const counts = Array.from({ length: this.rules.teams }, (_, team) => this.teamOf(team).length);
+		return counts.indexOf(Math.min(...counts));
+	}
+
+	/** Goes to another team, before the match. */
+	setTeam(userId: number, team: number): void {
+		const player = this.player(userId);
+		if (!player) throw new SplatArenaRefusal('no_table');
+		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
+		if (player.team === team) return;
+		if (!Number.isInteger(team) || team < 0 || team >= this.rules.teams || this.teamOf(team).length >= teamSize(this.rules.teams)) throw new SplatArenaRefusal('team_full');
+		player.team = team;
+	}
+
 	join(userId: number, name: string, look: string, now: number): void {
 		if (this.player(userId)) return;
 		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
@@ -153,6 +175,10 @@ export class SplatArenaMatch {
 		this.requireHost(hostId);
 		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
 		this.rules = next;
+		// Another number of teams: who has no team left, or no place in it, goes to the smallest.
+		const moving = this.players.filter((player) => player.team >= next.teams || this.teamOf(player.team).indexOf(player) >= teamSize(next.teams));
+		for (const player of moving) player.team = -1;
+		for (const player of moving) player.team = this.smallestTeam();
 		this.board = blankBoard(next.arena);
 	}
 
@@ -161,10 +187,29 @@ export class SplatArenaMatch {
 		if (!player) return;
 
 		this.players.splice(this.players.indexOf(player), 1);
-		this.event('leave', userId, player.seat, now);
+		this.event('leave', userId, player.team, now);
 
-		// Gone in the middle of a match: it ends when only one is left.
-		if ((this.state === 'countdown' || this.state === 'playing') && this.players.length < 2) this.finish(now);
+		// Gone in the middle of a match: it ends when only one team is left.
+		if ((this.state === 'countdown' || this.state === 'playing') && this.teamsPlaying() < 2) this.finish(now);
+	}
+
+	/** How many teams have players. */
+	private teamsPlaying(): number {
+		return new Set(this.players.map((player) => player.team)).size;
+	}
+
+	/** A team's first tiles: its start, then the ones near it, side by side rather than one behind the other. */
+	private startTiles(team: number, dx: number, dy: number): { x: number; y: number }[] {
+		const [sx, sy] = SPLATARENA_ARENAS[this.rules.arena].starts[team];
+		const bounces = this.bouncesFrom(sx, sy);
+		const { width } = this.size;
+		return bounces
+			.flatMap((far, at) => {
+				const x = at % width;
+				const y = Math.floor(at / width);
+				return far >= 0 && this.paintable(x, y) ? [{ x, y, far: far + 2 * Math.abs((x - sx) * dx + (y - sy) * dy) }] : [];
+			})
+			.sort((a, b) => a.far - b.far);
 	}
 
 	seen(userId: number, now: number): void {
@@ -175,7 +220,7 @@ export class SplatArenaMatch {
 	start(hostId: number, now: number): void {
 		this.requireHost(hostId);
 		if (this.state !== 'waiting' && this.state !== 'finished') throw new SplatArenaRefusal('already_started');
-		if (this.players.length < 2) throw new SplatArenaRefusal('not_enough_players');
+		if (this.teamsPlaying() < 2) throw new SplatArenaRefusal('not_enough_players');
 
 		this.log.length = 0;
 		this.winners = [];
@@ -186,14 +231,14 @@ export class SplatArenaMatch {
 
 		const { starts } = SPLATARENA_ARENAS[this.rules.arena];
 		const middle = [0, 1].map((axis) => starts.reduce((sum, start) => sum + start[axis], 0) / starts.length);
-		for (const player of this.players) {
-			const [x, y] = starts[player.seat];
-			Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 });
+		for (let team = 0; team < this.rules.teams; team++) {
+			const [x, y] = starts[team];
 			// Facing the middle of the arena.
 			const way = [middle[0] - x, middle[1] - y];
 			const far = Math.max(...way.map(Math.abs)) * 0.6;
 			const [dx, dy] = way.map((tiles) => (Math.abs(tiles) > far ? Math.sign(tiles) : 0));
-			player.facing = facingOf(dx, dy);
+			const tiles = this.startTiles(team, dx, dy);
+			this.teamOf(team).forEach((player, place) => this.place(player, tiles[place], facingOf(dx, dy)));
 		}
 
 		this.state = 'countdown';
@@ -236,9 +281,9 @@ export class SplatArenaMatch {
 		} else if (kind === 'shield') {
 			player.shieldUntil = now + SPLATARENA.shieldMs;
 		} else if (kind === 'freeze') {
-			for (const other of this.others(player)) if (reach(x, y, other.toX, other.toY) <= SPLATARENA.freezeReach) other.frozenUntil = now + SPLATARENA.freezeMs;
+			for (const other of this.enemies(player)) if (reach(x, y, other.toX, other.toY) <= SPLATARENA.freezeReach) other.frozenUntil = now + SPLATARENA.freezeMs;
 		} else if (kind === 'gust') {
-			for (const other of this.others(player)) {
+			for (const other of this.enemies(player)) {
 				if (reach(x, y, other.toX, other.toY) > SPLATARENA.gustReach) continue;
 				// Blown a tile further away (unless there is no tile there, or somebody), and dazed for a moment.
 				let dx = Math.sign(other.toX - x);
@@ -357,15 +402,19 @@ export class SplatArenaMatch {
 		const level = tileLevel(tile);
 		if (owner >= 0 && level >= SPLATARENA.lockAt) return;
 
-		if (owner === player.seat) {
-			this.board[at] = makeTile(player.seat, level + 1);
+		if (owner === player.team) {
+			this.board[at] = makeTile(player.team, level + 1);
 			if (level + 1 >= SPLATARENA.lockAt) this.event('lock', player.userId, at, time);
 			return;
 		}
 
-		const holder = owner >= 0 ? this.players.find((each) => each.seat === owner) : undefined;
-		if (holder && time < holder.shieldUntil) return;
-		this.board[at] = makeTile(player.seat, 1);
+		if (owner >= 0 && this.shielded(owner, time)) return;
+		this.board[at] = makeTile(player.team, 1);
+	}
+
+	/** Whether a team's tiles are shielded: one of its players used a shield. */
+	private shielded(team: number, time: number): boolean {
+		return this.players.some((player) => player.team === team && time < player.shieldUntil);
 	}
 
 	private spawnPower(time: number): void {
@@ -395,17 +444,19 @@ export class SplatArenaMatch {
 		const now = this.clock;
 		const { width, height } = this.size;
 		const bounces = this.bouncesFrom(bot.toX, bot.toY);
+		// Team mates spread out: not to where another robot of the team is heading.
+		const taken = new Set(this.teamOf(bot.team).flatMap((mate) => (mate !== bot && mate.bot && mate.target ? [this.index(mate.target.x, mate.target.y)] : [])));
 
 		for (let y = 0; y < height; y++) {
 			for (let x = 0; x < width; x++) {
-				if (!this.paintable(x, y) || bounces[this.index(x, y)] < 0) continue;
+				if (!this.paintable(x, y) || bounces[this.index(x, y)] < 0 || taken.has(this.index(x, y))) continue;
 				const tile = this.board[this.index(x, y)];
 				const owner = tileOwner(tile);
 				const level = tileLevel(tile);
 				let value: number;
 				if (owner >= 0 && level >= SPLATARENA.lockAt) value = 0;
-				else if (owner === bot.seat) value = level === SPLATARENA.lockAt - 1 ? 2.4 : 1.1;
-				else if (owner >= 0) value = (this.players.find((each) => each.seat === owner)?.shieldUntil ?? 0) > now ? 0 : 2;
+				else if (owner === bot.team) value = level === SPLATARENA.lockAt - 1 ? 2.4 : 1.1;
+				else if (owner >= 0) value = this.shielded(owner, now) ? 0 : 2;
 				else value = 1.5;
 				if (!bot.power && this.powers.some((power) => power.x === x && power.y === y)) value += 2.5;
 				if (value <= 0 || (this.occupied(x, y, bot) && (x !== bot.toX || y !== bot.toY))) continue;
@@ -426,7 +477,7 @@ export class SplatArenaMatch {
 	private stepBots(time: number): void {
 		for (const bot of this.players) {
 			if (!bot.bot || !bot.power || time < bot.botUseAt || time < bot.frozenUntil) continue;
-			const near = (within: number) => this.others(bot).some((other) => reach(bot.toX, bot.toY, other.toX, other.toY) <= within);
+			const near = (within: number) => this.enemies(bot).some((other) => reach(bot.toX, bot.toY, other.toX, other.toY) <= within);
 			const late = time > bot.botUseAt + 3000;
 			if ((bot.power === 'gust' && !near(SPLATARENA.gustReach) && !late) || (bot.power === 'freeze' && !near(SPLATARENA.freezeReach) && !late)) continue;
 			this.use(bot.userId, time);
@@ -437,11 +488,12 @@ export class SplatArenaMatch {
 
 	private finish(time: number): void {
 		const points = boardPoints(this.board);
-		const best = Math.max(0, ...this.players.map((player) => points[player.seat]));
-		this.winners = best > 0 ? this.players.filter((player) => points[player.seat] === best).map((player) => player.userId) : [];
+		const teams = [...new Set(this.players.map((player) => player.team))].sort();
+		const best = Math.max(0, ...teams.map((team) => points[team]));
+		this.winners = best > 0 ? teams.filter((team) => points[team] === best) : [];
 		this.state = 'finished';
 		this.powers = [];
-		this.event('end', this.winners[0] ?? 0, 0, time);
+		this.event('end', 0, this.winners[0] ?? 0, time);
 	}
 
 	/** True once for a finished match: its scores are to be written. */
@@ -496,14 +548,18 @@ export class SplatArenaMatch {
 		return this.players.some((player) => player !== except && ((player.toX === x && player.toY === y) || (player.fromX === x && player.fromY === y && this.clock < player.hopEndsAt - player.hopMs / 2)));
 	}
 
-	private others(player: Bouncer): Bouncer[] {
-		return this.players.filter((other) => other !== player);
+	/** The players of the other teams. */
+	private enemies(player: Bouncer): Bouncer[] {
+		return this.players.filter((other) => other.team !== player.team);
 	}
 
 	private newPlayer(userId: number, name: string, look: string, bot: boolean, now: number): Bouncer {
-		let seat = 0;
-		while (this.players.some((player) => player.seat === seat)) seat++;
-		return { userId, name, look, bot, joined: ++this.joins, seat, lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 };
+		return { userId, name, look, bot, joined: ++this.joins, team: this.smallestTeam(), lastSeen: now, fromX: 0, fromY: 0, toX: 0, toY: 0, hopEndsAt: 0, hopMs: SPLATARENA.hopMs, facing: 2, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0 };
+	}
+
+	/** Puts a player on their first tile, with nothing going on. */
+	private place(player: Bouncer, { x, y }: { x: number; y: number }, facing: number): void {
+		Object.assign(player, { fromX: x, fromY: y, toX: x, toY: y, headX: 0, headY: 0, target: null, power: null, turboUntil: 0, frozenUntil: 0, dazedUntil: 0, shieldUntil: 0, botUseAt: 0, facing });
 	}
 
 	private playing(userId: number): Bouncer {
@@ -551,15 +607,15 @@ export class SplatArenaMatch {
 			board: [...this.board],
 			powers: this.powers.map((power) => ({ ...power })),
 			players: [...this.players]
-				.sort((a, b) => a.seat - b.seat)
+				.sort((a, b) => a.team - b.team || a.joined - b.joined)
 				.map((player) => ({
 					userId: player.userId,
 					name: player.name,
 					look: player.look,
 					bot: player.bot,
 					you: player.userId === userId,
-					seat: player.seat,
-					points: points[player.seat],
+					team: player.team,
+					points: points[player.team],
 					fromX: player.fromX,
 					fromY: player.fromY,
 					toX: player.toX,
@@ -579,7 +635,7 @@ export class SplatArenaMatch {
 }
 
 export interface SplatArenaResult {
-	/** The human players: whether they won and their points. */
+	/** The human players: whether their team won, and their share of its points (so a big team does not count more). */
 	players: { id: number; won: boolean; points: number }[];
 }
 
@@ -619,7 +675,7 @@ export class SplatArenaTables {
 		};
 	}
 
-	act(user: SplatArenaSeat, action: SplatArenaAction, body: { gameId?: unknown; rules?: unknown; robots?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown }, now: number): SplatArenaView {
+	act(user: SplatArenaSeat, action: SplatArenaAction, body: { gameId?: unknown; rules?: unknown; perTeam?: unknown; team?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown }, now: number): SplatArenaView {
 		this.find(user.id)?.seen(user.id, now);
 		this.tidy(now);
 
@@ -630,10 +686,10 @@ export class SplatArenaTables {
 			match.join(user.id, user.name, user.look, now);
 			this.matches.set(match.id, match);
 			this.matchOf.set(user.id, match.id);
-			// Straight into a match against robots (one to three of them).
+			// Straight into a match against robots, which fill every team up to `perTeam` players.
 			if (action === 'robot') {
-				const robots = typeof body.robots === 'number' && Number.isFinite(body.robots) ? Math.min(SPLATARENA.maxPlayers - 1, Math.max(1, Math.trunc(body.robots))) : 1;
-				for (let count = 0; count < robots; count++) match.addBot(user.id, now);
+				const perTeam = typeof body.perTeam === 'number' && Number.isFinite(body.perTeam) ? Math.min(teamSize(match.rules.teams), Math.max(1, Math.trunc(body.perTeam))) : 1;
+				for (let count = 1; count < perTeam * match.rules.teams; count++) match.addBot(user.id, now);
 				match.start(user.id, now);
 			}
 		} else if (action === 'join') {
@@ -654,7 +710,8 @@ export class SplatArenaTables {
 			match.advance(now);
 
 			const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
-			if (action === 'rules') match.setRules(user.id, readSplatArenaRules(body.rules, match.rules));
+			if (action === 'team') match.setTeam(user.id, number(body.team));
+			else if (action === 'rules') match.setRules(user.id, readSplatArenaRules(body.rules, match.rules));
 			else if (action === 'bot') match.addBot(user.id, now);
 			else if (action === 'bot-remove') match.removeBot(user.id);
 			else if (action === 'start') match.start(user.id, now);
@@ -710,7 +767,8 @@ export class SplatArenaTables {
 	private record(match: SplatArenaMatch): void {
 		if (!match.takeRecord()) return;
 		const points = boardPoints(match.board);
-		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winners.includes(player.userId), points: points[player.seat] }));
+		const size = (team: number) => match.players.filter((player) => player.team === team).length;
+		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winners.includes(player.team), points: Math.round(points[player.team] / size(player.team)) }));
 		if (players.length) this.onFinish({ players });
 	}
 }

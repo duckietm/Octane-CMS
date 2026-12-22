@@ -33,7 +33,7 @@ export const GAMES = [
 	{
 		key: 'splatarena',
 		name: 'Splat Arena',
-		players: '2-4',
+		players: '1-12',
 		text: 'Bounce over the floating arena and paint every tile you land on in your colour! Land three times to lock a tile for good, grab the power-ups and own the most of the arena when the time is up.'
 	}
 ] as const;

@@ -1,8 +1,8 @@
 /**
- * Splat Arena: two to four players bounce over a floating arena of tiles, one colour each. Every landing paints the
- * tile under you a step deeper in your colour; the third landing of yours locks it, and a locked tile is yours for
- * good. A tile that is not locked can be painted over by anyone. Power-ups pop up on the arena now and then: walk onto
- * one to take it, use it when you like. When the time is up, the one with the most points wins: a tile of yours is
+ * Splat Arena: two to four teams, twelve players at most, bounce over a floating arena of tiles, one colour a team.
+ * Every landing paints the tile under you a step deeper in your team's colour; the third landing locks it, and a
+ * locked tile is your team's for good. A tile that is not locked can be painted over by anyone. Power-ups pop up on the arena now and then: walk onto
+ * one to take it, use it when you like. When the time is up, the team with the most points wins: a tile of theirs is
  * worth 1, a locked one 3. What the server (which decides everything) and the browser (which only draws) share lives
  * here.
  */
@@ -12,25 +12,32 @@ export interface SplatArenaRules {
 	minutes: number;
 	/** The arena played on (a key of SPLATARENA_ARENAS). */
 	arena: SplatArenaName;
+	/** How many teams: 2, 3 or 4. */
+	teams: number;
 }
 
 export const SPLATARENA_ARENA_NAMES = ['classic', 'summit', 'beach', 'garden', 'castle'] as const;
 export type SplatArenaName = (typeof SPLATARENA_ARENA_NAMES)[number];
 
-export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'classic' };
+export const SPLATARENA_DEFAULT_RULES: SplatArenaRules = { minutes: 2, arena: 'classic', teams: 2 };
+
+export const SPLATARENA_TEAM_COUNTS = [2, 3, 4];
+/** The most players in a team: 6 with two teams, 4 with three, 3 with four (twelve in all). */
+export const teamSize = (teams: number): number => Math.floor(SPLATARENA.maxPlayers / teams);
 
 /** The rules asked for, kept within bounds; what was not sent stays as in `base`. */
 export const readSplatArenaRules = (raw: unknown, base: SplatArenaRules = SPLATARENA_DEFAULT_RULES): SplatArenaRules => {
 	const value = (raw ?? {}) as Partial<Record<keyof SplatArenaRules, unknown>>;
 	const minutes = typeof value.minutes === 'number' && Number.isFinite(value.minutes) ? Math.min(3, Math.max(1, Math.trunc(value.minutes))) : base.minutes;
 	const arena = SPLATARENA_ARENA_NAMES.find((name) => name === value.arena) ?? base.arena;
-	return { minutes, arena };
+	const teams = SPLATARENA_TEAM_COUNTS.find((count) => count === value.teams) ?? base.teams;
+	return { minutes, arena, teams };
 };
 
 /**
  * The arenas: `#` a tile, `.` open air, on an arena with heights `0` to `9` a tile that high and `a` to `e`
  * stairs, paths and lawns 0 to 4 high (bounced over, never painted). Next to each other they differ one step at most.
- * Each arena has its own size (arenaSize); x runs along a row, y down the rows. `starts` are the four players' first tiles, in seat order (seats 0 and 1 face each other).
+ * Each arena has its own size (arenaSize); x runs along a row, y down the rows. `starts` are the four teams' first tiles (its other players start next to it), in team order (teams 0 and 1 face each other).
  */
 export const SPLATARENA_ARENAS: Record<SplatArenaName, { rows: string[]; starts: [number, number][] }> = {
 	/** Drawn over bb_arena.png: these tiles are the ones on that picture. */
@@ -230,7 +237,8 @@ export const arenaHeight = (arena: SplatArenaName, x: number, y: number): number
 };
 
 export const SPLATARENA = {
-	maxPlayers: 4,
+	maxPlayers: 12,
+	maxTeams: 4,
 	stepMs: 50,
 	countdownMs: 3000,
 	/** One bounce, from tile to tile (or on the spot); with turbo shoes on. */
@@ -258,33 +266,33 @@ export const SPLATARENA = {
 export const SPLATARENA_POWERS = ['bomb', 'turbo', 'gust', 'shield', 'freeze'] as const;
 export type SplatArenaPower = (typeof SPLATARENA_POWERS)[number];
 
-/** The players' colours, by seat: [tile painted once, twice, locked, dark edge]. */
+/** The teams' colours, and the avatar effect their players wear: Habbo's own Battle Ball ball on a spring, which bounces by itself. */
 export const SPLATARENA_COLOURS = [
-	{ name: 'Coral', light: '#ffb3a8', mid: '#ff7a68', full: '#e8473c', dark: '#a52a20' },
-	{ name: 'Sky', light: '#a9d8ff', mid: '#5cb2ff', full: '#2f7fe0', dark: '#1b4f94' },
-	{ name: 'Lime', light: '#c8f2a2', mid: '#8fdb5a', full: '#4caf2a', dark: '#2d6e16' },
-	{ name: 'Violet', light: '#dcc2ff', mid: '#b58aff', full: '#8a4fe0', dark: '#55279a' }
+	{ name: 'Purple', effect: 33, light: '#f0b5ec', mid: '#d873d0', full: '#a8349f', dark: '#6b1964' },
+	{ name: 'Green', effect: 34, light: '#b9f2c6', mid: '#5fd97c', full: '#1f9d3f', dark: '#0d5c21' },
+	{ name: 'Blue', effect: 35, light: '#aee3f7', mid: '#58bde4', full: '#1c84b3', dark: '#0d4e6d' },
+	{ name: 'Yellow', effect: 36, light: '#f7e79a', mid: '#e3c63c', full: '#a88a10', dark: '#665306' }
 ] as const;
 
 /** What is no tile in the board: open air, and stairs, paths or lawn (to bounce over, not to paint). */
 export const AIR = -1;
 export const STAIRS = -2;
 
-/** A tile's number in the board: its owner's seat + 1 (0: nobody) times 4, plus its level (0 to 3, 3: locked); below 0: AIR or STAIRS. */
+/** A tile's number in the board: its team + 1 (0: nobody) times 4, plus its level (0 to 3, 3: locked); below 0: AIR or STAIRS. */
 export const tileOwner = (tile: number): number => (tile < 0 ? -1 : Math.floor(tile / 4) - 1);
 export const tileLevel = (tile: number): number => (tile < 0 ? 0 : tile % 4);
-export const makeTile = (seat: number, level: number): number => (seat + 1) * 4 + level;
+export const makeTile = (team: number, level: number): number => (team + 1) * 4 + level;
 
 /** The board a match starts with: every tile blank. */
 export const blankBoard = (arena: SplatArenaName): number[] =>
 	SPLATARENA_ARENAS[arena].rows.flatMap((row) => [...row].map((cell) => (cell === '.' ? AIR : cell >= 'a' && cell <= 'e' ? STAIRS : 0)));
 
-/** The points on a board, by seat: 1 for a tile of yours, 3 for a locked one. */
-export const boardPoints = (board: number[], seats = SPLATARENA.maxPlayers): number[] => {
-	const points = new Array<number>(seats).fill(0);
+/** The points on a board, by team: 1 for a tile of theirs, 3 for a locked one. */
+export const boardPoints = (board: number[], teams = SPLATARENA.maxTeams): number[] => {
+	const points = new Array<number>(teams).fill(0);
 	for (const tile of board) {
 		const owner = tileOwner(tile);
-		if (owner >= 0 && owner < seats) points[owner] += tileLevel(tile) >= SPLATARENA.lockAt ? SPLATARENA.lockedPoints : SPLATARENA.tilePoints;
+		if (owner >= 0 && owner < teams) points[owner] += tileLevel(tile) >= SPLATARENA.lockAt ? SPLATARENA.lockedPoints : SPLATARENA.tilePoints;
 	}
 	return points;
 };
@@ -321,7 +329,8 @@ export interface SplatArenaPlayerView {
 	look: string;
 	bot: boolean;
 	you: boolean;
-	seat: number;
+	/** The team (0 to 3), its colour in SPLATARENA_COLOURS, and the team's points. */
+	team: number;
 	points: number;
 	/** The bounce: from this tile to that one (the same tile: on the spot), how long it still takes and takes in all, ms. */
 	fromX: number;
@@ -368,7 +377,7 @@ export interface SplatArenaGameView extends Omit<SplatArenaSummary, 'players'> {
 	youAreHost: boolean;
 	/** The countdown's or the match's time left, ms. */
 	timeLeft: number;
-	/** The winners (more than one on a tie). */
+	/** The teams that won (more than one on a tie). */
 	winners: number[];
 	board: number[];
 	powers: SplatArenaPowerView[];
@@ -382,8 +391,8 @@ export interface SplatArenaView {
 	games: SplatArenaSummary[];
 }
 
-export type SplatArenaAction = 'create' | 'robot' | 'join' | 'leave' | 'rules' | 'bot' | 'bot-remove' | 'start' | 'move' | 'goto' | 'use';
-export const SPLATARENA_ACTIONS: SplatArenaAction[] = ['create', 'robot', 'join', 'leave', 'rules', 'bot', 'bot-remove', 'start', 'move', 'goto', 'use'];
+export type SplatArenaAction = 'create' | 'robot' | 'join' | 'leave' | 'team' | 'rules' | 'bot' | 'bot-remove' | 'start' | 'move' | 'goto' | 'use';
+export const SPLATARENA_ACTIONS: SplatArenaAction[] = ['create', 'robot', 'join', 'leave', 'team', 'rules', 'bot', 'bot-remove', 'start', 'move', 'goto', 'use'];
 
 /** Why an action was refused, for the player. The game's own refusals (nothing to use, ...) stay silent. */
 export const SPLATARENA_REFUSALS: Record<string, string> = {
@@ -392,7 +401,8 @@ export const SPLATARENA_REFUSALS: Record<string, string> = {
 	already_started: 'The game has already started.',
 	too_many_games: 'Too many games are open: join one of them.',
 	not_host: 'Only the host can do that.',
-	not_enough_players: 'Two players to start: wait for a friend or add a robot.',
+	not_enough_players: 'A match needs players in at least two teams: wait for a friend or add a robot.',
+	team_full: 'That team is full.',
 	no_bot: 'There is no robot to remove.'
 };
 export const SPLATARENA_SILENT = ['not_started', 'no_power', 'frozen'];
