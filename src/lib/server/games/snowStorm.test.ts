@@ -247,7 +247,7 @@ describe('a match of SnowStorm', () => {
 
 	it('is played by robots, by the same rules, to the end', () => {
 		for (const arena of SNOW_ARENA_NAMES) {
-			const { act, wait, view, results } = setup(dice(11));
+			const { act, wait, view, results, inside } = setup(dice(11));
 			act(ANN, 'robot', { perTeam: 5, rules: { minutes: 2, arena } });
 			expect(view().game!.players).toHaveLength(10);
 			for (let second = 0; second < 126; second++) {
@@ -255,7 +255,8 @@ describe('a match of SnowStorm', () => {
 					const { x: ux, y: uy } = view().game!.players[0];
 					const [x, y] = [snowToTile(ux) + (second % 2 ? 1 : -1), snowToTile(uy)];
 					try {
-						act(ANN, 'walk', { x, y });
+						if (second % 10 === 9) act(ANN, 'throw', { x: 25, y: 5 });
+						else act(ANN, 'walk', { x, y });
 					} catch {
 						// In the snow just then.
 					}
@@ -265,7 +266,7 @@ describe('a match of SnowStorm', () => {
 				if (state !== 'playing') continue;
 				const tiles = players.map((player) => snowIndex(snowToTile(player.x), snowToTile(player.y)));
 				expect(tiles.every((tile) => snowArena(arena).walk[tile] === 1)).toBe(true);
-				expect(players.every((player) => player.balls >= 0 && player.balls <= SNOW.maxBalls)).toBe(true);
+				expect((inside().players as typeof players).every((player) => player.balls >= 0 && player.balls <= SNOW.maxBalls)).toBe(true);
 			}
 			const { state, points, players } = view().game!;
 			expect(state).toBe('finished');
@@ -303,15 +304,18 @@ describe('who runs a match of SnowStorm', () => {
 });
 
 describe('the scores of SnowStorm', () => {
-	/** Plays a match in which both walk about and Ann hits once. */
-	const play = (game: ReturnType<typeof setup>, busy = [ANN, BOB]) => {
+	/** Plays a match in which both walk about and throw, and Ann hits once. */
+	const play = (game: ReturnType<typeof setup>, busy = [ANN, BOB], throwing = busy) => {
 		const [x, y] = lane(6);
 		game.put(ANN, [x, y]);
 		game.put(BOB, [x + 5, y]);
 		if (busy.includes(ANN)) game.act(ANN, 'throw', { target: BOB.id });
 		for (let turn = 0; turn < 24; turn++) {
 			for (const who of busy) game.act(who, 'walk', { x: x + (who === ANN ? 0 : 4) + (turn % 2), y });
-			game.wait(5000, ANN, BOB);
+			game.wait(4000, ANN, BOB);
+			// Into the snow, each away from the other.
+			if (turn % 7 === 5) for (const who of throwing) game.act(who, 'throw', { x: who === ANN ? x - 8 : x + 13, y });
+			game.wait(1000, ANN, BOB);
 		}
 		game.wait(2000, ANN, BOB);
 	};
@@ -333,6 +337,14 @@ describe('the scores of SnowStorm', () => {
 		const game = setup();
 		game.duel();
 		play(game, [ANN]);
+		expect(game.view().game!.state).toBe('finished');
+		expect(game.results).toEqual([]);
+	});
+
+	it('do not count for who only walks about, nor against who does', () => {
+		const game = setup();
+		game.duel();
+		play(game, [ANN, BOB], [ANN]);
 		expect(game.view().game!.state).toBe('finished');
 		expect(game.results).toEqual([]);
 	});
@@ -359,5 +371,84 @@ describe('the scores of SnowStorm', () => {
 			game.wait(SNOW.countdownMs + 100, ANN, BOB);
 		}
 		expect(game.results.flat().filter((line) => line.won)).toHaveLength(5);
+	});
+
+	it('count no more against the same player with a robot beside them', () => {
+		const game = setup();
+		game.duel();
+		play(game);
+		// A robot for each team, which does nothing here.
+		game.act(ANN, 'bot');
+		game.act(ANN, 'bot');
+		game.inside().think = () => undefined;
+		for (let match = 0; match < 7; match++) {
+			game.act(ANN, 'start');
+			game.wait(SNOW.countdownMs + 100, ANN, BOB);
+			play(game);
+			expect(game.view().game!.state).toBe('finished');
+		}
+		expect(game.results.flat().filter((line) => line.won)).toHaveLength(5);
+	});
+
+	it('give points for only so many matches a day against the same player, who loses in turns or draws', () => {
+		const game = setup();
+		game.duel();
+		for (let match = 0; match < 12; match++) {
+			if (match) {
+				game.act(ANN, 'start');
+				game.wait(SNOW.countdownMs + 100, ANN, BOB);
+			}
+			// Points for both, and a draw.
+			game.inside().points[1] = 1;
+			game.inside().player(BOB.id).points = 1;
+			play(game);
+			expect(game.view().game!.winner).toBe(-1);
+		}
+		const lines = game.results.flat().filter((line) => line.id === ANN.id);
+		expect(lines).toHaveLength(12);
+		expect(lines.filter((line) => line.points > 0)).toHaveLength(10);
+		expect(lines.at(-1)).toEqual({ id: ANN.id, won: false, points: 0 });
+	});
+});
+
+describe('SnowStorm against scripts', () => {
+	it('does not tell where another is going, nor how many snowballs they hold', () => {
+		const game = setup();
+		game.duel();
+		const [x, y] = lane(8);
+		game.put(BOB, [x, y]);
+		game.act(BOB, 'walk', { x: x + 8, y });
+		expect(game.of(BOB)).toMatchObject({ balls: 0 });
+		expect(game.of(BOB).path.length).toBeLessThanOrEqual(4);
+		const own = game.view(BOB).game!.players.find((player) => player.id === BOB.id)!;
+		expect(own.balls).toBe(SNOW.maxBalls);
+		expect(own.path.length).toBeGreaterThan(4);
+	});
+
+	it('takes any nonsense without breaking: never quicker than one walks, never on the ice, no more snowballs than made', () => {
+		const random = dice(99);
+		const game = setup(dice(3));
+		game.act(ANN, 'robot', { perTeam: 2, rules: { minutes: 2, arena: 'arctic' } });
+		game.wait(SNOW.countdownMs + 100);
+		const junk = [NaN, Infinity, -1, 1e300, -0, 25.5, '25', null, undefined, {}, [], true, '__proto__', 24, 26, 49, 50];
+		const any = () => junk[Math.floor(random() * junk.length)];
+		const actions: SnowAction[] = ['walk', 'throw', 'make', 'team', 'rules', 'bot', 'bot-remove', 'start', 'join'];
+		const arena = snowArena('arctic');
+		let before = game.of(ANN);
+		let thrown = 0;
+		for (let turn = 0; turn < 1500; turn++) {
+			for (let more = 0; more < 5; more++) game.refused(() => game.act(ANN, actions[Math.floor(random() * actions.length)], { x: any(), y: any(), target: any(), how: any(), team: any(), rules: any(), gameId: any() }));
+			game.wait(50);
+			const me = game.of(ANN);
+			expect(Math.max(Math.abs(me.x - before.x), Math.abs(me.y - before.y))).toBeLessThanOrEqual(SNOW.stride);
+			expect(snowWalkable(arena, snowToTile(me.x), snowToTile(me.y))).toBe(true);
+			expect(me.balls).toBeGreaterThanOrEqual(0);
+			expect(me.balls).toBeLessThanOrEqual(SNOW.maxBalls);
+			if (me.thrownAt !== before.thrownAt) thrown++;
+			before = me;
+		}
+		expect(game.view().game!.players).toHaveLength(4);
+		// 75 seconds: the five at the start, one a second made at most, one a second from the machine.
+		expect(thrown).toBeLessThanOrEqual(5 + 75 * 2);
 	});
 });

@@ -60,10 +60,16 @@ const GONE_MS = 20_000;
 const MAX_CATCH_UP_MS = GONE_MS + 5000;
 /** Somebody who plays sends their player somewhere or throws at least this often a minute; who does less stands still. */
 const BUSY_A_MINUTE = 4;
+/** ... and throws at least this often: walking about while the robots win is no playing. */
+const THROWS_A_MINUTE = 1;
 /** Leaving within the first moments is no lost match. */
 const LEAVE_FREE_MS = 10_000;
 /** The wins a day that count against the same player. */
 const WINS_OVER_ONE = 5;
+/** The matches a day that give points and achievements against the same player: two accounts can also draw, or lose in turns. */
+const MATCHES_OVER_ONE = 10;
+/** How far on others see where a player walks (it is asked again long before): enough to draw them, not to know where they are going. */
+const SHOWN_AHEAD = 4;
 /** A robot throws well this often; else it is a little off. */
 const BOT_AIM = 0.5;
 
@@ -92,6 +98,7 @@ interface Fighter extends SnowSeat {
 	stuns: number;
 	/** How often they walked somewhere else or threw this match. */
 	moves: number;
+	throws: number;
 	/** The robot: when it looks around again, and when it throws again. */
 	thinkAt: number;
 	throwAt: number;
@@ -112,7 +119,7 @@ export interface SnowLine {
 
 export interface SnowResult {
 	players: SnowLine[];
-	/** Of who played against other people only: those people. */
+	/** Of who played against people (among robots or not): those people. */
 	rivals: Record<number, number[]>;
 }
 
@@ -182,7 +189,7 @@ export class SnowMatch {
 		this.rest();
 		if (this.players.length >= SNOW.maxPlayers) throw new SnowRefusal('table_full');
 		const team = this.teamOf(1).length < this.teamOf(0).length ? 1 : 0;
-		this.players.push({ ...seat, bot, joined: ++this.joins, team, lastSeen: now, x: 0, y: 0, path: [], direction: 2, health: SNOW.health, balls: SNOW.maxBalls, doing: 'normal', left: 0, thrownAt: 0, pickIn: 0, back: false, points: 0, hits: 0, stuns: 0, moves: 0, thinkAt: 0, throwAt: 0 });
+		this.players.push({ ...seat, bot, joined: ++this.joins, team, lastSeen: now, x: 0, y: 0, path: [], direction: 2, health: SNOW.health, balls: SNOW.maxBalls, doing: 'normal', left: 0, thrownAt: 0, pickIn: 0, back: false, points: 0, hits: 0, stuns: 0, moves: 0, throws: 0, thinkAt: 0, throwAt: 0 });
 	}
 
 	join(seat: SnowSeat, now: number): void {
@@ -281,7 +288,7 @@ export class SnowMatch {
 				}
 			}
 			taken.push(best);
-			Object.assign(player, { x: best[0] * SNOW.tile, y: best[1] * SNOW.tile, path: [], direction: player.team === 0 ? 1 : 5, health: SNOW.health, balls: SNOW.maxBalls, doing: 'normal', left: 0, thrownAt: 0, pickIn: 0, back: false, points: 0, hits: 0, stuns: 0, moves: 0, thinkAt: 0, throwAt: 0 });
+			Object.assign(player, { x: best[0] * SNOW.tile, y: best[1] * SNOW.tile, path: [], direction: player.team === 0 ? 1 : 5, health: SNOW.health, balls: SNOW.maxBalls, doing: 'normal', left: 0, thrownAt: 0, pickIn: 0, back: false, points: 0, hits: 0, stuns: 0, moves: 0, throws: 0, thinkAt: 0, throwAt: 0 });
 		}
 	}
 
@@ -347,6 +354,7 @@ export class SnowMatch {
 		player.balls--;
 		player.thrownAt = now;
 		player.moves++;
+		player.throws++;
 		this.balls.push({ ...flight, id: ++this.lastBall, by: player.id, thrower: player, at: this.clock, x: player.x, y: player.y, steps: 0 });
 		this.event('throw', player.id, player.x, player.y, 3000);
 	}
@@ -587,11 +595,16 @@ export class SnowMatch {
 		return player.moves >= Math.max(1, ((this.clock - this.startedAt) / 60_000) * BUSY_A_MINUTE);
 	}
 
+	/** Whether a player really fought: moved about, and threw. */
+	private fought(player: Fighter): boolean {
+		return this.busy(player) && player.throws >= Math.max(1, Math.floor(((this.clock - this.startedAt) / 60_000) * THROWS_A_MINUTE));
+	}
+
 	/**
 	 * What is to be written in the scores, each line once: who left in the middle has lost, and once the match is over
 	 * how it went for the others. Not everything counts, or the scores could be had without playing:
 	 * - a match that broke off before half its time counts for nobody (a friend who leaves at once gives no win);
-	 * - who stood still gets nothing, nor who only had opponents who stood still;
+	 * - who stood still or never threw gets nothing, nor who only had opponents like that;
 	 * - a win needs another team of about their size (one player less at most).
 	 */
 	takeResults(): SnowResult | null {
@@ -602,11 +615,13 @@ export class SnowMatch {
 			const size = (team: number) => this.lineup.filter((player) => player.team === team).length;
 			const whole = this.clock - this.startedAt >= (this.endsAt - this.startedAt) / 2;
 			for (const player of this.players) {
-				if (player.bot || !whole || !this.lineup.includes(player) || !this.busy(player)) continue;
-				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.busy(other)));
+				if (player.bot || !whole || !this.lineup.includes(player) || !this.fought(player)) continue;
+				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.fought(other)));
 				if (!others.length) continue;
 				players.push({ id: player.id, won: this.winner === player.team && size(player.team) <= size(1 - player.team) + 1, points: player.points, stuns: player.stuns });
-				if (others.every((other) => !other.bot)) rivals[player.id] = others.map((other) => other.id);
+				// Everybody on the other side, also who stood still among robots: a robot more does not make it another match.
+				const people = this.lineup.filter((other) => other.team !== player.team && !other.bot);
+				if (people.length) rivals[player.id] = people.map((other) => other.id);
 			}
 		}
 		return players.length ? { players, rivals } : null;
@@ -636,7 +651,7 @@ export class SnowMatch {
 			winner: this.winner,
 			players: [...this.players]
 				.sort((one, other) => one.team - other.team || one.joined - other.joined)
-				.map(({ id, name, look, bot, team, x, y, path, direction, health, balls, doing, left, thrownAt, back, points, hits, stuns }) => ({ id, name, look, bot, team, x, y, path: path.slice(0, 12), direction, health, balls, doing, until: left ? this.clock + left * SNOW.stepMs : 0, thrownAt, back, points, hits, stuns })),
+				.map(({ id, name, look, bot, team, x, y, path, direction, health, balls, doing, left, thrownAt, back, points, hits, stuns }) => ({ id, name, look, bot, team, x, y, path: path.slice(0, id === userId ? 12 : SHOWN_AHEAD), direction, health, balls: id === userId ? balls : 0, doing, until: left ? this.clock + left * SNOW.stepMs : 0, thrownAt, back, points, hits, stuns })),
 			balls: this.balls.map(({ id, by, at, x, y, vx, vy, life, kind }) => ({ id, by, at, x, y, vx, vy, life, kind })),
 			trees: this.trees,
 			machines: this.machines,
@@ -651,8 +666,9 @@ export class SnowTables {
 	private readonly matches = new Map<number, SnowMatch>();
 	private readonly matchOf = new Map<number, number>();
 	private nextId = 1;
-	/** Today's wins that counted, by winner and loser. */
+	/** Today's wins that counted, by winner and loser, and the matches that did. */
 	private readonly winsOver = new Map<string, number>();
+	private readonly matchesOver = new Map<string, number>();
 	private winsDay = 0;
 
 	constructor(
@@ -766,14 +782,20 @@ export class SnowTables {
 		if (day !== this.winsDay) {
 			this.winsDay = day;
 			this.winsOver.clear();
+			this.matchesOver.clear();
 		}
-		const players = result.players.filter((player) => {
+		const players = result.players.flatMap((player): SnowLine[] => {
 			const rivals = result.rivals[player.id];
-			if (!player.won || !rivals) return true;
+			if (!rivals) return [player];
 			const pairs = rivals.map((rival) => `${player.id}:${rival}`);
-			if (pairs.every((pair) => (this.winsOver.get(pair) ?? 0) >= WINS_OVER_ONE)) return false;
-			for (const pair of pairs) this.winsOver.set(pair, (this.winsOver.get(pair) ?? 0) + 1);
-			return true;
+			const usedUp = (counts: Map<string, number>, most: number) => pairs.every((pair) => (counts.get(pair) ?? 0) >= most);
+			const count = (counts: Map<string, number>) => pairs.forEach((pair) => counts.set(pair, (counts.get(pair) ?? 0) + 1));
+			if (player.won && usedUp(this.winsOver, WINS_OVER_ONE)) return [];
+			// Beyond that a match not won is still one played, but gives nothing.
+			if (usedUp(this.matchesOver, MATCHES_OVER_ONE)) return player.won ? [] : [{ id: player.id, won: false, points: 0 }];
+			if (player.won) count(this.winsOver);
+			count(this.matchesOver);
+			return [player];
 		});
 		if (players.length) this.onFinish(players);
 	}

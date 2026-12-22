@@ -559,7 +559,9 @@ export class SplatArenaMatch {
 				if (!others.length) continue;
 				const biggest = Math.max(...others.map((other) => size(other.team)));
 				players.push({ id: player.userId, won: this.winners.includes(player.team) && size(player.team) <= biggest + 1, points: Math.round(points[player.team] / size(player.team)), locks: player.locks });
-				if (others.every((other) => !other.bot)) rivals[player.userId] = others.map((other) => other.userId);
+				// Everybody of the other teams, also who stood still among robots: a robot more does not make it another match.
+				const people = this.lineup.filter((other) => other.team !== player.team && !other.bot);
+				if (people.length) rivals[player.userId] = people.map((other) => other.userId);
 			}
 		}
 
@@ -708,7 +710,7 @@ export interface SplatArenaLine {
 
 export interface SplatArenaResult {
 	players: SplatArenaLine[];
-	/** Of who played against other people only: those people. */
+	/** Of who played against people (among robots or not): those people. */
 	rivals: Record<number, number[]>;
 }
 

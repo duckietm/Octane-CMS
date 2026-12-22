@@ -636,6 +636,24 @@ describe('Splat Arena against cheaters', () => {
 		expect(linesOf(results, ANN.id).filter((line) => line.won)).toHaveLength(6);
 	});
 
+	it('a robot beside the friend changes nothing about that', () => {
+		const { results, tables } = table();
+		let from = T0;
+		for (let match = 0; match < 7; match++) {
+			const { id } = tables.act(ANN, 'create', ROBOTS, from).game!;
+			tables.act(BOB, 'join', { gameId: id }, from);
+			tables.act(ANN, 'bot', {}, from);
+			tables.act(ANN, 'bot', {}, from);
+			tables.act(ANN, 'start', {}, from);
+			play(tables, from + GO - T0, from + END - T0, [ANN, BOB]);
+			tables.act(BOB, 'leave', {}, from + END - T0);
+			tables.act(ANN, 'leave', {}, from + END - T0);
+			from += 70_000;
+		}
+		for (const user of [ANN, BOB]) expect(linesOf(results, user.id).filter((line) => line.won).length).toBeLessThanOrEqual(5);
+		expect(results.flatMap((result) => result.players).length).toBeLessThan(14);
+	});
+
 	it('takes any nonsense a script sends without breaking, and never moves more than a tile a bounce', () => {
 		const { tables } = table();
 		tables.act(ANN, 'robot', ROBOTS, T0);
