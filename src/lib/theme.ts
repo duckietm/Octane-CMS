@@ -41,6 +41,9 @@ export const battlePassOn = (themeSettings: Record<string, Record<string, string
 /** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
 export const gamesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.games === '1';
 
+/** Whether the theme in use has the livecam switched on (housekeeping: Theme settings → Livecam). */
+export const livecamOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.livecam === '1';
+
 /** Whether the theme in use shows the help articles as the help center (housekeeping: Theme settings → Help articles). */
 export const helpArticlesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.help_articles === '1';
 
@@ -94,8 +97,10 @@ export type SettingsSessionLogsData = LayoutData & Loaded<typeof sessionLoad>;
 export type SettingsSessionLogsForm = ActionResult<typeof sessionActions.endOthers> | null;
 
 import type { load as gameLoad } from '../routes/(bare)/game/nitro/+page.server';
+import type { load as livecamLoad } from '../routes/(site)/community/livecam/+page.server';
 
 export type GameData = LayoutData & Loaded<typeof gameLoad>;
+export type LivecamData = LayoutData & Loaded<typeof livecamLoad>;
 
 import type { load as articlesLoad } from '../routes/(site)/community/articles/+page.server';
 import type { actions as articleActions, load as articleLoad } from '../routes/(site)/community/article/[slug]/+page.server';
@@ -203,6 +208,8 @@ import type { load as fastFoodLoad } from '../routes/(site)/games/fastfood/+page
 import type { load as lostMonkeyLoad } from '../routes/(site)/games/lostmonkey/+page.server';
 import type { load as splashDuelLoad } from '../routes/(site)/games/splashduel/+page.server';
 import type { load as splatArenaLoad } from '../routes/(site)/games/splatarena/+page.server';
+import type { load as lidoDivingLoad } from '../routes/(site)/games/lidodiving/+page.server';
+import type { load as snowStormLoad } from '../routes/(site)/games/snowstorm/+page.server';
 import type { load as gameHighscoresLoad } from '../routes/(site)/games/highscores/+page.server';
 
 export type GamesData = LayoutData & Loaded<typeof gamesLoad>;
@@ -210,6 +217,8 @@ export type FastFoodData = LayoutData & Loaded<typeof fastFoodLoad>;
 export type LostMonkeyData = LayoutData & Loaded<typeof lostMonkeyLoad>;
 export type SplashDuelData = LayoutData & Loaded<typeof splashDuelLoad>;
 export type SplatArenaData = LayoutData & Loaded<typeof splatArenaLoad>;
+export type LidoDivingData = LayoutData & Loaded<typeof lidoDivingLoad>;
+export type SnowStormData = LayoutData & Loaded<typeof snowStormLoad>;
 export type GameHighscoresData = LayoutData & Loaded<typeof gameHighscoresLoad>;
 
 import type { load as achievementsLoad } from '../routes/(site)/community/achievements/+page.server';

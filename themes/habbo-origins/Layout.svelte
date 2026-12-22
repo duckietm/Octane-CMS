@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, livecamOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
 
 	/**
@@ -100,6 +100,7 @@
 				{ href: '/community/articles', label: 'News', also: ['/community/article'] },
 				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
 				{ href: '/community/photos', label: 'Photos' },
+				...(data.user && livecamOn(data.themeSettings) ? [{ href: '/community/livecam', label: 'Livecam' }] : []),
 				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
 				{ href: '/community/groups', label: 'Groups' },

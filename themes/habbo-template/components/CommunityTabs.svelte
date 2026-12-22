@@ -3,7 +3,7 @@
 	import { useTranslator } from '#lib/i18n.ts';
 
 	/** The tabs of the Community section, drawn by the layout above each of its pages. */
-	let { changelog = false, events = false, achievements = false }: { changelog?: boolean; events?: boolean; achievements?: boolean } = $props();
+	let { changelog = false, events = false, achievements = false, livecam = false }: { changelog?: boolean; events?: boolean; achievements?: boolean; livecam?: boolean } = $props();
 
 	const COMMUNITY_TABS = [
 		{ href: '/community', label: 'Community' },
@@ -19,6 +19,7 @@
 		...COMMUNITY_TABS,
 		...(events ? [{ href: '/community/events', label: 'Events' } as const] : []),
 		...(achievements ? [{ href: '/community/achievements', label: 'Achievements' } as const] : []),
+		...(livecam ? [{ href: '/community/livecam', label: 'Livecam' } as const] : []),
 		...(changelog ? [{ href: '/changelog', label: 'Changelog' } as const] : [])
 	]);
 

@@ -4,8 +4,11 @@ import { db } from '../database';
 import { RconOutcomeUnknownError, RconUnreachableError, sendCommand } from '../rcon';
 import { themeValues } from '../themeSettings';
 import { themeName } from '#lib/theme.ts';
+import { progressAchievements } from './achievements';
 import { FastFoodTables } from './fastFood';
+import { LidoPools } from './lidoDiving';
 import { LostMonkeyIslands } from './lostMonkey';
+import { SnowTables } from './snowStorm';
 import { SplashDuelTables } from './splashDuel';
 import { SplatArenaTables } from './splatArena';
 import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
@@ -35,6 +38,18 @@ export const GAMES = [
 		name: 'Battle Ball',
 		players: '1-12',
 		text: 'Bounce over the floating arena and paint every tile you land on in your colour! Land three times to lock a tile for good, grab the power-ups and own the most of the arena when the time is up.'
+	},
+	{
+		key: 'lidodiving',
+		name: 'Lido Diving',
+		players: '1-30',
+		text: "Change into your swimwear, take the lift to the high board and show the jury your best tricks. The hotel's oldest game, and it is free!"
+	},
+	{
+		key: 'snowstorm',
+		name: 'SnowStorm',
+		players: '1-10',
+		text: 'A snowball fight between two teams! Make snowballs, hide behind the trees and the ice and hit the others until they lie in the snow. The team with the most points wins.'
 	}
 ] as const;
 
@@ -66,14 +81,16 @@ export const countsToday = (game: GameKey, userId: number, now = Date.now()): bo
 	return true;
 };
 
-/** Counts a finished game for its human players: one more played, a win for the winner, their points. */
-export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<void> => {
+/** Counts a finished game for its human players: one more played, a win for the winner, their points. Returns who it counted for. */
+export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<Set<number>> => {
 	const winners = Array.isArray(winner) ? winner : [winner];
-	for (const player of players.filter((each) => each.id > 0 && countsToday(game, each.id))) {
+	const counted = players.filter((each) => each.id > 0 && countsToday(game, each.id));
+	for (const player of counted) {
 		const won = winners.includes(player.id) ? 1 : 0;
 		await sql`INSERT INTO octane_cms_game_scores (game, user_id, played, wins, points) VALUES (${game}, ${player.id}, 1, ${won}, ${player.points})
 			ON DUPLICATE KEY UPDATE played = played + 1, wins = wins + ${won}, points = points + ${player.points}`.execute(db());
 	}
+	return new Set(counted.map((player) => player.id));
 };
 
 export const topPlayers = async (game: GameKey, limit = 10) =>
@@ -118,10 +135,29 @@ export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
 	void recordResult('splashduel', winners, result.players.map((player) => ({ id: player.id, points: player.rounds }))).catch((cause) => console.error('[games] could not save a Splash Duel result:', (cause as Error).message));
 });
 
-/** The Splat Arena games of this server; a match played to the end is counted (the points of its tiles are the points). */
+/** The Splat Arena games of this server; a match played to the end is counted (the points of its tiles are the points), for the hotel's Battle Banzai achievements too. */
 export const splatArenaTables = new SplatArenaTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
-	void recordResult('splatarena', winners, result.players.map((player) => ({ id: player.id, points: player.points }))).catch((cause) => console.error('[games] could not save a Splat Arena result:', (cause as Error).message));
+	void recordResult('splatarena', winners, result.players)
+		.then(async (counted) => {
+			for (const { id, won, locks } of result.players) if (counted.has(id) && locks !== undefined) await progressAchievements(id, { BattleBallPlayer: 1, BattleBallWinner: won ? 1 : 0, BattleBallTilesLocked: locks });
+		})
+		.catch((cause) => console.error('[games] could not save a Splat Arena result:', (cause as Error).message));
+});
+
+/** The SnowStorm games of this server; a match played to the end is counted (the points of a player's own hits are the points), for its achievements too. */
+export const snowTables = new SnowTables(Math.random, (players) => {
+	const winners = players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('snowstorm', winners, players)
+		.then(async (counted) => {
+			for (const { id, won, stuns } of players) if (counted.has(id) && stuns !== undefined) await progressAchievements(id, { SnowStormPlayed: 1, SnowStormWinner: won ? 1 : 0, SnowStormKnockout: stuns });
+		})
+		.catch((cause) => console.error('[games] could not save a SnowStorm result:', (cause as Error).message));
+});
+
+/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win). */
+export const lidoPools = new LidoPools(Math.random, ({ userId, score, great }) => {
+	void recordResult('lidodiving', great ? userId : [], [{ id: userId, points: Math.round(score * 10) }]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
 });
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */

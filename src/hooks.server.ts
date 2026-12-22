@@ -69,8 +69,10 @@ const securityHeaders: Record<string, string> = {
  * Per visitor (address, IPv6 by /64) and minute, before anything touches the database: pages and data 600 (a person
  * clicking and hovering stays far below; a script reloading in a loop does not), form posts 60, files 1500. Forms
  * with a stricter limit of their own (login, sign-up, shop, ...) keep it on top of this.
+ * A game asks how it stands some eight times a second and posts every move: those have a count of their own, wide
+ * enough for a few players in one house, and each game a limit per player on top.
  */
-const LIMITS = { page: 600, post: 60, file: 1500 } as const;
+const LIMITS = { page: 600, post: 60, file: 1500, game: 4000 } as const;
 const FILE_PATH = /^\/(assets|storage|themes|images|habbo-imaging)\//;
 
 const tooMany = (): Response =>
@@ -146,7 +148,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const reading = method === 'GET' || method === 'HEAD';
 	// A file this site has no page for (the Nitro client from PUBLIC_DIR, a picture copied to static/) counts as a file.
 	const isFile = FILE_PATH.test(pathname) || (event.route.id === null && /\.[a-z0-9]{1,8}$/i.test(pathname));
-	const allowed = isFile ? hit(`file:${visitor}`, LIMITS.file, 60_000) : hit(`page:${visitor}`, LIMITS.page, 60_000) && (reading || hit(`post:${visitor}`, LIMITS.post, 60_000));
+	const isGame = event.route.id?.startsWith('/api/games/') ?? false;
+	const allowed = isFile ? hit(`file:${visitor}`, LIMITS.file, 60_000) : isGame ? hit(`game:${visitor}`, LIMITS.game, 60_000) : hit(`page:${visitor}`, LIMITS.page, 60_000) && (reading || hit(`post:${visitor}`, LIMITS.post, 60_000));
 	if (!allowed) return tooMany();
 
 	// Files without a page of their own, served before any database work (session, bans, the 404 page).
