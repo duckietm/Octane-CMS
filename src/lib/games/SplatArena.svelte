@@ -40,12 +40,14 @@
 	 * as their own avatars, on the bouncing ball of their team (an avatar effect). The server decides everything (/api/games/splatarena); this asks how the match stands about
 	 * eight times a second, moves the players on smoothly in between and sends where the player heads: the arrow keys
 	 * or WASD (held: that way, let go: on the spot), a click or tap on a tile (there), Space to use the power-up held.
+	 * On a phone or tablet: a round pad under the thumb, a big button for the power-up, and a camera that follows you.
 	 */
 	let { avatarImager }: { avatarImager: string } = $props();
 
 	const translate = useTranslator();
 	const t = $derived(translate());
 	const API = '/api/games/splatarena';
+	const TOUCH_HELP = 'On a phone or tablet: push the round pad to bounce that way, let go to bounce on the spot. Or tap the tile to bounce to. The big pink button uses your power-up.';
 
 	// ---- the stage
 	const WIDTH = 960;
@@ -183,6 +185,10 @@
 	let touch = $state(false);
 	let room: HTMLDivElement | undefined = $state();
 	let canvas: HTMLCanvasElement | undefined = $state();
+	/** Where the pad's knob is, from its middle (-1 to 1). */
+	let knob = $state({ x: 0, y: 0 });
+	/** On a phone the red cross asks once more before it leaves the match. */
+	let leaving = $state(false);
 
 	let lastSeq = 0;
 	let lastGame = 0;
@@ -329,6 +335,7 @@
 
 	/** The held keys as a way on the arena: up is up the screen (both x and y less), right is right (x more, y less). */
 	const steer = () => {
+		if (!canMove) return;
 		let sx = 0;
 		let sy = 0;
 		if (held.has('up')) sy--;
@@ -341,6 +348,100 @@
 		if (next === heading) return;
 		heading = next;
 		command('move', { dx, dy });
+	};
+
+	/** The finger on the pad: the same as holding the arrow keys of that way; in the middle: on the spot. */
+	let padFinger: number | null = null;
+
+	const pushPad = (event: PointerEvent) => {
+		const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+		const y = ((event.clientY - box.top) / box.height) * 2 - 1;
+		const far = Math.hypot(x, y);
+		const most = Math.min(1, 0.62 / (far || 1));
+		knob = { x: x * most, y: y * most };
+		held.clear();
+		if (far >= 0.22) {
+			// The arena is seen from the side: its slanted ways lie flatter than 45 degrees.
+			const part = (Math.round(Math.atan2(y * 1.5, x) / (Math.PI / 4)) + 8) % 8;
+			if (part === 7 || part <= 1) held.add('right');
+			if (part >= 1 && part <= 3) held.add('down');
+			if (part >= 3 && part <= 5) held.add('left');
+			if (part >= 5) held.add('up');
+		}
+		steer();
+	};
+
+	const padDown = (event: PointerEvent) => {
+		if (padFinger !== null) return;
+		padFinger = event.pointerId;
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		pushPad(event);
+	};
+	const padMove = (event: PointerEvent) => {
+		if (event.pointerId === padFinger) pushPad(event);
+	};
+	const letGo = () => {
+		padFinger = null;
+		knob = { x: 0, y: 0 };
+		held.clear();
+		steer();
+	};
+	const padUp = (event: PointerEvent) => {
+		if (event.pointerId === padFinger) letGo();
+	};
+
+	$effect(() => {
+		// A thumb already on the pad at "Go!" counts; the end of a match lets go.
+		if (canMove && held.size) steer();
+		if (!live) {
+			letGo();
+			leaving = false;
+		}
+	});
+
+	$effect(() => {
+		if (!leaving) return;
+		const timer = setTimeout(() => (leaving = false), 3000);
+		return () => clearTimeout(timer);
+	});
+
+	// A match starts on a phone: the arena comes into view.
+	$effect(() => {
+		if (live && touch && !full) room?.scrollIntoView({ block: 'center' });
+	});
+
+	/** The part of the stage in view: all of it, or on a phone the part around you, as large as fills the screen. */
+	const camera = { x: 0, y: 0, width: WIDTH, height: HEIGHT, zoom: 1, game: 0 };
+
+	const aim = () => {
+		if (!canvas) return;
+		const wide = canvas.clientWidth;
+		const high = canvas.clientHeight;
+		if (!touch || !wide || !high) return;
+		const zoom = Math.max(wide / WIDTH, high / HEIGHT);
+		const width = wide / zoom;
+		const height = high / zoom;
+		let x = (WIDTH - width) / 2;
+		let y = (HEIGHT - height) / 2;
+		if (live && me && game) {
+			const at = placeOf(me, game);
+			const spot = screen(at.x, at.y, at.height);
+			x = Math.min(WIDTH - width, Math.max(0, spot.sx - width / 2));
+			// Held sideways the buttons lie over the bottom: the last tiles come up from under them.
+			const under = wide > high && innerWidth > innerHeight ? 80 / zoom : 0;
+			y = Math.min(HEIGHT - height + under, Math.max(0, spot.sy - height / 2));
+			// Smoothly after you; at once when a match starts or the phone is turned.
+			if (camera.game === game.id && camera.width === width && camera.height === height) {
+				x = camera.x + (x - camera.x) * 0.12;
+				y = camera.y + (y - camera.y) * 0.12;
+			}
+		}
+		Object.assign(camera, { x, y, width, height, zoom, game: live && game ? game.id : 0 });
+		const across = Math.round(width * SCALE);
+		const down = Math.round(height * SCALE);
+		if (canvas.width !== across) canvas.width = across;
+		if (canvas.height !== down) canvas.height = down;
 	};
 
 	/** The tile under a point of the canvas (in its own 960x540 numbers). */
@@ -356,13 +457,23 @@
 		return null;
 	};
 
+	let touched: { id: number; x: number; y: number } | null = null;
+
 	const tap = (event: PointerEvent) => {
 		if (!canMove || !canvas || !game) return;
+		// A finger that scrolls the page is no tap: a touch counts when it comes up where it went down.
+		if (event.pointerType === 'touch') {
+			if (event.type === 'pointerdown') {
+				touched = { id: event.pointerId, x: event.clientX, y: event.clientY };
+				return;
+			}
+			if (touched?.id !== event.pointerId || Math.hypot(event.clientX - touched.x, event.clientY - touched.y) > 12) return;
+		} else if (event.type !== 'pointerdown') return;
 		const box = canvas.getBoundingClientRect();
 		// The canvas is drawn "cover" into its box: the same scale both ways, centred.
 		const scale = Math.max(box.width / WIDTH, box.height / HEIGHT);
-		const cx = (event.clientX - box.left - (box.width - WIDTH * scale) / 2) / scale;
-		const cy = (event.clientY - box.top - (box.height - HEIGHT * scale) / 2) / scale;
+		const cx = touch ? camera.x + (event.clientX - box.left) / camera.zoom : (event.clientX - box.left - (box.width - WIDTH * scale) / 2) / scale;
+		const cy = touch ? camera.y + (event.clientY - box.top) / camera.zoom : (event.clientY - box.top - (box.height - HEIGHT * scale) / 2) / scale;
 		const tile = tileAt(cx, cy, game.board);
 		if (!tile) return;
 		const { x, y } = tile;
@@ -679,6 +790,11 @@
 	/** A player's name (as large on every arena), in the team's colour (yours with a gold edge). */
 	const drawName = (ctx: CanvasRenderingContext2D, player: SplatArenaPlayerView, x: number, above: number) => {
 		const colour = SPLATARENA_COLOURS[player.team];
+		// Never too small to read on a phone.
+		const large = Math.max(1, 0.9 / camera.zoom);
+		ctx.save();
+		ctx.translate(x, above);
+		ctx.scale(large, large);
 		ctx.font = '700 12px sans-serif';
 		const label = player.you ? `▼ ${player.name}` : player.name;
 		const width = ctx.measureText(label).width + 12;
@@ -686,12 +802,37 @@
 		ctx.strokeStyle = player.you ? '#ffd23f' : 'rgb(255 255 255 / 0.7)';
 		ctx.lineWidth = 2;
 		ctx.beginPath();
-		ctx.roundRect(x - width / 2, above - 20, width, 17, 8);
+		ctx.roundRect(-width / 2, -20, width, 17, 8);
 		ctx.fill();
 		ctx.stroke();
 		ctx.fillStyle = '#fff';
 		ctx.textAlign = 'center';
-		ctx.fillText(label, x, above - 7);
+		ctx.fillText(label, 0, -7);
+		ctx.restore();
+	};
+
+	/** The way to a power-up out of view: a golden arrow at the edge. */
+	const drawPointer = (ctx: CanvasRenderingContext2D, sx: number, sy: number) => {
+		const edge = 20 / camera.zoom;
+		const x = Math.min(camera.x + camera.width - edge, Math.max(camera.x + edge, sx));
+		const y = Math.min(camera.y + camera.height - edge, Math.max(camera.y + edge * 2, sy));
+		if (Math.abs(sx - x) < edge && Math.abs(sy - y) < edge) return;
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.rotate(Math.atan2(sy - y, sx - x));
+		ctx.scale(1 / camera.zoom, 1 / camera.zoom);
+		ctx.beginPath();
+		ctx.moveTo(14, 0);
+		ctx.lineTo(-8, -11);
+		ctx.lineTo(-3, 0);
+		ctx.lineTo(-8, 11);
+		ctx.closePath();
+		ctx.fillStyle = '#ffd23f';
+		ctx.strokeStyle = '#231c45';
+		ctx.lineWidth = 3;
+		ctx.stroke();
+		ctx.fill();
+		ctx.restore();
 	};
 
 	/** A burst for a power-up taken or used: a ring growing out from the player. */
@@ -744,8 +885,12 @@
 	const draw = (at: number) => {
 		const ctx = canvas?.getContext('2d');
 		if (!ctx) return;
-		ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+		aim();
+		ctx.setTransform(SCALE, 0, 0, SCALE, -camera.x * SCALE, -camera.y * SCALE);
 		ctx.imageSmoothingEnabled = false;
+		// Under the arena's picture (a phone held sideways sees a little of it).
+		ctx.fillStyle = stage.art.beside;
+		ctx.fillRect(0, HEIGHT, WIDTH, HEIGHT);
 		const { hw: HW, hh: HH, ox: OX, oy: OY } = stage;
 		// The arena's own picture; until it is there the arena is drawn in the sky.
 		const art = picture(stage.art.src);
@@ -859,6 +1004,12 @@
 		// Yours on top.
 		for (const { player, x, y } of names.sort((a, b) => Number(a.player.you) - Number(b.player.you))) drawName(ctx, player, x, y);
 		if (current) drawBursts(ctx, current);
+		if (touch && live) {
+			for (const power of current?.powers ?? []) {
+				const { sx, sy } = screen(power.x, power.y, arenaHeight(shownArena, power.x, power.y));
+				drawPointer(ctx, sx, sy);
+			}
+		}
 	};
 
 	onMount(() => {
@@ -981,6 +1132,9 @@
 	<img class="sa-power" src={POWER_BUTTONS[kind]} alt="" draggable="false" />
 {/snippet}
 
+{#snippet soundIcon()}<img src={soundOn ? '/assets/games/splatarena/bb2_soundon.svg' : '/assets/games/splatarena/bb2_soundoff.svg'} alt="" />{/snippet}
+{#snippet musicIcon()}<img src={musicOn ? '/assets/games/splatarena/bb2_musicon.svg' : '/assets/games/splatarena/bb2_musicoff.svg'} alt="" />{/snippet}
+
 {#snippet dot(team: number)}<i class="sa-dot" style:background={SPLATARENA_COLOURS[team].full}></i>{/snippet}
 
 {#snippet rules(editable: boolean, current: SplatArenaRules, change: (rules: SplatArenaRules) => void)}
@@ -1006,9 +1160,9 @@
 	</div>
 {/snippet}
 
-<div class={['sa', full && 'is-full']} bind:this={room}>
+<div class={['sa', full && 'is-full', touch && 'is-touch', live && !menu && 'is-live']} bind:this={room}>
 	<div class={['sa-stage', menu && 'is-menu']}>
-		<canvas bind:this={canvas} width={WIDTH * SCALE} height={HEIGHT * SCALE} aria-label="Battle Ball" onpointerdown={tap}></canvas>
+		<canvas bind:this={canvas} width={WIDTH * SCALE} height={HEIGHT * SCALE} aria-label="Battle Ball" onpointerdown={tap} onpointerup={tap}></canvas>
 
 		{#if game && game.state !== 'waiting'}
 			<!-- the players' points and the time -->
@@ -1030,7 +1184,7 @@
 				<div class="sa-banner">
 					<img class="sa-banner__count" src={COUNT[Math.min(countdown, COUNT.length) - 1]} alt={String(countdown)} draggable="false" />
 					{#if me}<span class="sa-banner__title" style:color={SPLATARENA_COLOURS[me.team].light}>{t('You are :colour!', { colour: t(COLOUR_NAMES[me.team]) })}</span>{/if}
-					<span class="sa-banner__hint">{touch ? t('Tap a tile to bounce there. Paint the most tiles!') : t('Arrow keys to bounce, Space for a power-up. Paint the most tiles!')}</span>
+					<span class="sa-banner__hint">{touch ? t('Push the round pad to bounce that way, or tap a tile. Paint the most tiles!') : t('Arrow keys to bounce, Space for a power-up. Paint the most tiles!')}</span>
 				</div>
 			{:else if goShown}
 				<div class="sa-banner"><span class="sa-banner__big">{t('Go!')}</span></div>
@@ -1069,6 +1223,7 @@
 						<li><b>👥</b><span>{t('Play with 2, 3 or 4 teams and up to 12 players: friends, robots or both. A team shares its colour and its points.')}</span></li>
 						<li><b>🎨</b><span>{t('Every tile you land on turns your colour. Land on your own tile again to paint it deeper: the third time locks it for good.')}</span></li>
 						<li><b>⇄</b><span>{t("A tile that is not locked can be painted over by anyone. Steal the others' tiles before they lock them!")}</span></li>
+						{#if touch}<li><b>👍</b><span>{t(TOUCH_HELP)}</span></li>{/if}
 						<li><b>⌨</b><span>{t('Hold the arrow keys (or WASD) to bounce that way; let go to bounce on the spot. Or click or tap the tile to bounce to.')}</span></li>
 						<li><b>🏆</b><span>{t('When the time is up, a tile of yours is worth 1 point and a locked one 3. The most points wins.')}</span></li>
 					</ul>
@@ -1142,21 +1297,36 @@
 	</div>
 
 	{#if game && live && me}
-		<!-- The power-up held, and its button: big enough for a thumb. -->
+		<!-- The power-up held, and its button: big enough for a thumb. Used as the finger comes down: a second finger beside the one on the pad makes no click. -->
 		<div class="sa-controls">
+			{#if touch}
+				<div class="sa-pad" role="application" aria-label={t('Bounce')} onpointerdown={padDown} onpointermove={padMove} onpointerup={padUp} onpointercancel={padUp} oncontextmenu={(event) => event.preventDefault()}>
+					<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l8 10H42zM50 93l8-10H42zM7 50l10-8v16zM93 50l-10-8v16z" /></svg>
+					<i style:translate={`${knob.x * 100}% ${knob.y * 100}%`}></i>
+				</div>
+			{/if}
 			<div class="sa-held" style:--colour={SPLATARENA_COLOURS[me.team].full}>
 				{#if me.power}{@render powerIcon(me.power)}<span><strong>{t(POWER_NAMES[me.power])}</strong><small>{t(POWER_TEXTS[me.power])}</small></span>{:else}<span class="sa-quiet">{t('No power-up: bounce onto one to take it.')}</span>{/if}
 			</div>
-			<button type="button" class="sa-use" disabled={!canMove || !me.power || frozen} onclick={() => command('use')}>{t('Use')}{touch ? '' : ' (Space)'}</button>
+			<button type="button" class="sa-use" disabled={!canMove || !me.power || frozen} onpointerdown={(event) => event.button === 0 && command('use')} onclick={(event) => event.detail === 0 && command('use')}>{#if touch && me.power}{@render powerIcon(me.power)}{/if}<span>{t('Use')}{touch ? '' : ' (Space)'}</span></button>
 		</div>
 	{/if}
 
 	<div class="sa-topbar">
-		<button type="button" class="sa-btn" onclick={() => (helpOpen = true)}>{t('How to play')}</button>
-		<button type="button" class="sa-btn sa-btn--sound" onclick={toggleSound}><img src={soundOn ? '/assets/games/splatarena/bb2_soundon.svg' : '/assets/games/splatarena/bb2_soundoff.svg'} alt="" />{soundOn ? t('Sound off') : t('Sound on')}</button>
-		<button type="button" class="sa-btn sa-btn--sound" onclick={toggleMusic}><img src={musicOn ? '/assets/games/splatarena/bb2_musicon.svg' : '/assets/games/splatarena/bb2_musicoff.svg'} alt="" />{musicOn ? t('Music off') : t('Music on')}</button>
-		<button type="button" class="sa-btn" onclick={toggleFull}>{full ? t('Exit full screen') : t('Full screen')}</button>
-		{#if game}<button type="button" class="sa-btn sa-btn--stop" disabled={busy} onclick={() => act('leave')}>{t('Leave the game')}</button>{/if}
+		{#if touch && live && !menu}
+			<!-- In a match on a phone: small, by their pictures. -->
+			<button type="button" class="sa-btn" onclick={() => (helpOpen = true)} aria-label={t('How to play')}>?</button>
+			<button type="button" class={['sa-btn sa-btn--sound', !soundOn && 'is-off']} onclick={toggleSound} aria-label={soundOn ? t('Sound off') : t('Sound on')}>{@render soundIcon()}</button>
+			<button type="button" class={['sa-btn sa-btn--sound', !musicOn && 'is-off']} onclick={toggleMusic} aria-label={musicOn ? t('Music off') : t('Music on')}>{@render musicIcon()}</button>
+			<button type="button" class="sa-btn" onclick={toggleFull} aria-label={full ? t('Exit full screen') : t('Full screen')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={full ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'} /></svg></button>
+			<button type="button" class="sa-btn sa-btn--stop" disabled={busy} onclick={() => (leaving ? act('leave') : (leaving = true))} aria-label={t('Leave the game')}>{leaving ? t('Leave the game') : '✕'}</button>
+		{:else}
+			<button type="button" class="sa-btn" onclick={() => (helpOpen = true)}>{t('How to play')}</button>
+			<button type="button" class="sa-btn sa-btn--sound" onclick={toggleSound}>{@render soundIcon()}{soundOn ? t('Sound off') : t('Sound on')}</button>
+			<button type="button" class="sa-btn sa-btn--sound" onclick={toggleMusic}>{@render musicIcon()}{musicOn ? t('Music off') : t('Music on')}</button>
+			<button type="button" class="sa-btn" onclick={toggleFull}>{full ? t('Exit full screen') : t('Full screen')}</button>
+			{#if game}<button type="button" class="sa-btn sa-btn--stop" disabled={busy} onclick={() => act('leave')}>{t('Leave the game')}</button>{/if}
+		{/if}
 	</div>
 
 	{#if problem}<div class="sa-toast" role="alert">{t(problem)}</div>{/if}
@@ -1644,6 +1814,227 @@
 		}
 		.sa-held small {
 			display: none;
+		}
+	}
+
+	/* ---- a phone or tablet */
+	.sa.is-touch {
+		-webkit-tap-highlight-color: transparent;
+	}
+	.is-touch .sa-btn,
+	.is-touch .sa-close {
+		min-width: 44px;
+		min-height: 44px;
+		touch-action: manipulation;
+	}
+	.sa.is-full {
+		overflow: auto;
+		overscroll-behavior: contain;
+		justify-content: safe center;
+	}
+	.is-full .sa-stage {
+		flex: none;
+	}
+	.is-full .sa-stage.is-menu {
+		max-width: 960px;
+	}
+	.is-live.is-touch {
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+	.is-live.is-touch .sa-topbar {
+		flex-wrap: nowrap;
+	}
+	.is-live.is-touch .sa-topbar .sa-btn {
+		display: grid;
+		place-items: center;
+		padding: 4px 8px;
+		font-size: 18px;
+		line-height: 1.1;
+	}
+	.is-live.is-touch .sa-topbar .sa-btn--stop {
+		font-size: 15px;
+	}
+	.is-live.is-touch .sa-topbar .is-off {
+		filter: grayscale(1);
+	}
+	.sa-topbar svg {
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 3;
+	}
+	.sa-pad {
+		position: relative;
+		flex: none;
+		width: 136px;
+		height: 136px;
+		border-radius: 50%;
+		background: rgb(35 28 69 / 0.6);
+		border: 3px solid rgb(255 255 255 / 0.75);
+		touch-action: none;
+	}
+	.sa-pad svg {
+		position: absolute;
+		inset: 0;
+		fill: rgb(255 255 255 / 0.8);
+		pointer-events: none;
+	}
+	.sa-pad i {
+		position: absolute;
+		inset: 27%;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #fff, #cfc4ee 70%);
+		box-shadow: 0 3px 6px rgb(0 0 0 / 0.4);
+		pointer-events: none;
+	}
+	.is-touch .sa-use {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		min-height: 64px;
+		font-size: 18px;
+		touch-action: none;
+	}
+	.is-touch .sa-use .sa-power {
+		height: 34px;
+	}
+	/* Over the arena too: grey, not see-through. */
+	.is-touch .sa-use:disabled {
+		opacity: 1;
+		background: #8d86a3;
+	}
+	/* The cards fit beside each other: the teams' colours and points, not the heads. */
+	@container (max-width: 700px) {
+		.sa-hud {
+			gap: 4px;
+			padding: 4px;
+		}
+		.sa-card {
+			max-width: none;
+			padding: 1px 4px;
+			gap: 4px;
+			border-width: 2px;
+			border-radius: 10px;
+		}
+		.sa-card.is-you {
+			box-shadow: 0 0 0 2px #ffd23f;
+		}
+		.sa-card__heads {
+			display: none;
+		}
+		.sa-card strong {
+			max-width: 21cqw;
+			padding: 0;
+		}
+		.sa-card__points {
+			min-width: 20px;
+			padding: 0 4px;
+			border-radius: 6px;
+		}
+		.sa-clock {
+			padding: 1px 8px;
+			border-radius: 10px;
+		}
+		.sa-banner {
+			width: 90%;
+		}
+		.sa-banner__title {
+			font-size: max(20px, 3.4cqw);
+		}
+		.sa-banner__hint {
+			font-size: 14px;
+		}
+	}
+	/* Held upright: a square arena, the pad and the button under it. */
+	@media (orientation: portrait) {
+		.is-live.is-touch .sa-stage {
+			aspect-ratio: 1;
+			max-width: 960px;
+			max-height: calc(100dvh - 216px);
+		}
+		.is-live.is-touch .sa-controls {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			align-items: stretch;
+			gap: 8px 14px;
+		}
+		.is-live.is-touch .sa-pad {
+			grid-row: span 2;
+		}
+		.is-live.is-touch .sa-held {
+			min-height: 0;
+			font-size: 14px;
+			line-height: 1.25;
+		}
+		.is-live.is-touch .sa-held .sa-power {
+			height: 34px;
+		}
+	}
+	@media (orientation: portrait) and (min-width: 600px) {
+		.is-live.is-touch .sa-stage {
+			aspect-ratio: 4 / 3;
+		}
+	}
+	/* Held sideways: the arena fills the screen, the thumbs' buttons lie over it. */
+	@media (orientation: landscape) {
+		.is-live.is-touch .sa-stage {
+			max-width: none;
+			max-height: calc(100dvh - 12px);
+		}
+		.is-live.is-touch.is-full {
+			padding: 0;
+		}
+		.is-live.is-touch.is-full .sa-stage {
+			aspect-ratio: auto;
+			height: min(100dvh, 66vw);
+			max-height: none;
+			border-radius: 0;
+		}
+		.is-live.is-touch .sa-controls {
+			position: absolute;
+			inset: auto 0 0;
+			box-sizing: border-box;
+			max-width: none;
+			align-items: flex-end;
+			justify-content: space-between;
+			padding: 10px 14px;
+			pointer-events: none;
+		}
+		.is-live.is-touch .sa-pad,
+		.is-live.is-touch .sa-use {
+			pointer-events: auto;
+		}
+		.is-live.is-touch .sa-held {
+			display: none;
+		}
+		.is-live.is-touch .sa-use {
+			flex-direction: column;
+			gap: 0;
+			width: 92px;
+			min-width: 0;
+			height: 92px;
+			padding: 4px;
+			border: 3px solid rgb(255 255 255 / 0.75);
+			border-radius: 50%;
+			font-size: 15px;
+			line-height: 1.2;
+		}
+		.is-live.is-touch .sa-topbar {
+			position: absolute;
+			inset: auto 116px 6px 158px;
+			gap: 6px;
+			pointer-events: none;
+		}
+		.is-live.is-touch .sa-topbar .sa-btn {
+			pointer-events: auto;
+			opacity: 0.85;
+		}
+		.is-live.is-touch .sa-used {
+			bottom: 60px;
 		}
 	}
 </style>

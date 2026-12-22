@@ -47,6 +47,7 @@
 				<li>{t('Power-ups pop up on the arena: bounce onto one to take it and use it when you like.')}</li>
 				<li>{t('When the time is up, a tile of yours is worth 1 point and a locked one 3. The most points wins.')}</li>
 				<li>{t('Keys: the arrow keys (or WASD) to bounce that way, Space to use your power-up. Or click or tap the tile to bounce to.')}</li>
+				<li>{t('On a phone or tablet: push the round pad to bounce that way, let go to bounce on the spot. Or tap the tile to bounce to. The big pink button uses your power-up.')}</li>
 			</ol>
 		</section>
 
