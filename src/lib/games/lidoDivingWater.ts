@@ -34,6 +34,8 @@ export interface LidoSplash {
 	y: number;
 	depth: number;
 	at: number;
+	/** Of who comes out: only the last, small pictures of it. */
+	small: boolean;
 }
 
 const LIGHT = '#e4fdff';
@@ -75,7 +77,7 @@ export class LidoRipples {
 		for (const { id, x, y, depth, moving } of bathers) {
 			const before = this.bathers.get(id);
 			if (!before) {
-				if (!first && id !== dived?.userId) this.splash(x, y, depth, now);
+				if (!first && id !== dived?.userId) this.splash(x, y, depth, now, false);
 				this.bathers.set(id, { x, y, depth, ringAt: now + (id % 7) * 90, wakeAt: now });
 				continue;
 			}
@@ -98,13 +100,13 @@ export class LidoRipples {
 		for (const [id, { x, y, depth }] of this.bathers) {
 			if (bathers.some((each) => each.id === id)) continue;
 			this.bathers.delete(id);
-			if (!first) this.splash(x, y, depth, now);
+			if (!first) this.splash(x, y, depth, now, true);
 		}
 	}
 
-	private splash(x: number, y: number, depth: number, now: number): void {
-		this.splashes.push({ x, y, depth, at: now });
-		for (const delay of [100, 320]) this.add({ kind: 'ring', x, y, at: now + delay, life: 1700, a: 8, b: 36, strength: 0.8 });
+	private splash(x: number, y: number, depth: number, now: number, small: boolean): void {
+		this.splashes.push({ x, y, depth, at: now, small });
+		for (const delay of small ? [0] : [100, 320]) this.add({ kind: 'ring', x, y, at: now + delay, life: 1700, a: 8, b: 36, strength: 0.8 });
 	}
 
 	private add(ripple: LidoRipple): void {
@@ -377,6 +379,6 @@ export class LidoWater {
 
 /** Which of the ten pictures of a small splash is due; null once it is over. */
 export const lidoSplashPicture = (splash: LidoSplash, now: number): number | null => {
-	const index = Math.floor(((now - splash.at) / SPLASH_MS) * 10);
+	const index = Math.floor(((now - splash.at) / SPLASH_MS) * 10) + (splash.small ? 6 : 0);
 	return index >= 0 && index < 10 ? index : null;
 };

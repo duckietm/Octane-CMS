@@ -476,3 +476,21 @@ export const lidoWhere = (player: LidoPlayerView, now: number): { x: number; y: 
 	const nextZ = lidoHeight(player.area, next[0], next[1]) ?? z;
 	return { x: x + (next[0] - x) * part, y: y + (next[1] - y) * part, z: z + (nextZ - z) * part, direction: lidoDirection(next[0] - x, next[1] - y, player.direction), moving: true, sits: false };
 };
+
+/** How high the water stands above the bottom, in heights of the room: up to the chest. */
+export const LIDO_WATER_DEEP = 2.25;
+
+/**
+ * How a player is to the water: how deep their feet are under it (0 or less is out of it) and the tile where the water
+ * is. Null for who is nowhere near. A step from the edge into the water is a fall: it only is water from the surface on.
+ */
+export const lidoWade = (player: LidoPlayerView, now: number): { deep: number; tile: LidoTile; edge: 'in' | 'out' | null } | null => {
+	const steps = Math.min(player.path.length, Math.floor(Math.max(0, now - player.stepAt) / LIDO.walkMs));
+	const from: LidoTile = steps ? player.path[steps - 1] : [player.x, player.y];
+	const to = player.path[steps] ?? from;
+	const [fromZ, toZ] = [from, to].map(([x, y]) => lidoHeight(player.area, x, y) ?? LIDO_DRY);
+	if (fromZ >= LIDO_DRY && toZ >= LIDO_DRY) return null;
+	if (fromZ < LIDO_DRY && toZ < LIDO_DRY) return { deep: LIDO_WATER_DEEP, tile: to, edge: null };
+	const [tile, low] = toZ < fromZ ? [to, toZ] : [from, fromZ];
+	return { deep: Math.min(LIDO_WATER_DEEP, low + LIDO_WATER_DEEP - lidoWhere(player, now).z), tile, edge: toZ < fromZ ? 'in' : 'out' };
+};
