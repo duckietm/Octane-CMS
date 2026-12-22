@@ -7,6 +7,7 @@ import { themeName } from '#lib/theme.ts';
 import { FastFoodTables } from './fastFood';
 import { LidoPools } from './lidoDiving';
 import { LostMonkeyIslands } from './lostMonkey';
+import { SnowTables } from './snowStorm';
 import { SplashDuelTables } from './splashDuel';
 import { SplatArenaTables } from './splatArena';
 import { LOSTMONKEY_PET_TYPE } from '#lib/games/lostMonkey.ts';
@@ -42,6 +43,12 @@ export const GAMES = [
 		name: 'Lido Diving',
 		players: '1-30',
 		text: "Change into your swimwear, take the lift to the high board and show the jury your best tricks. The hotel's oldest game, and it is free!"
+	},
+	{
+		key: 'snowstorm',
+		name: 'SnowStorm',
+		players: '1-10',
+		text: 'A snowball fight between two teams! Make snowballs, hide behind the trees and the ice and hit the others until they lie in the snow. The team with the most points wins.'
 	}
 ] as const;
 
@@ -129,6 +136,12 @@ export const splashDuelTables = new SplashDuelTables(Math.random, (result) => {
 export const splatArenaTables = new SplatArenaTables(Math.random, (result) => {
 	const winners = result.players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('splatarena', winners, result.players.map((player) => ({ id: player.id, points: player.points }))).catch((cause) => console.error('[games] could not save a Splat Arena result:', (cause as Error).message));
+});
+
+/** The SnowStorm games of this server; a match played to the end is counted (the points of a player's own hits are the points). */
+export const snowTables = new SnowTables(Math.random, (players) => {
+	const winners = players.filter((player) => player.won).map((player) => player.id);
+	void recordResult('snowstorm', winners, players).catch((cause) => console.error('[games] could not save a SnowStorm result:', (cause as Error).message));
 });
 
 /** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win). */
