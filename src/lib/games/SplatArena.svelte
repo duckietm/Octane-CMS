@@ -1220,16 +1220,16 @@
 				<section class="sa-panel sa-panel--wide" aria-label={t('How to play')}>
 					<header class="sa-panel__head"><h3>{t('Battle Ball: how to play')}</h3><button type="button" class="sa-close" onclick={() => (helpOpen = false)} aria-label={t('Close')}>×</button></header>
 					<ul class="sa-help">
-						<li><b>👥</b><span>{t('Play with 2, 3 or 4 teams and up to 12 players: friends, robots or both. A team shares its colour and its points.')}</span></li>
-						<li><b>🎨</b><span>{t('Every tile you land on turns your colour. Land on your own tile again to paint it deeper: the third time locks it for good.')}</span></li>
-						<li><b>⇄</b><span>{t("A tile that is not locked can be painted over by anyone. Steal the others' tiles before they lock them!")}</span></li>
-						{#if touch}<li><b>👍</b><span>{t(TOUCH_HELP)}</span></li>{/if}
-						<li><b>⌨</b><span>{t('Hold the arrow keys (or WASD) to bounce that way; let go to bounce on the spot. Or click or tap the tile to bounce to.')}</span></li>
-						<li><b>🏆</b><span>{t('When the time is up, a tile of yours is worth 1 point and a locked one 3. The most points wins.')}</span></li>
+						<li><img src="/assets/games/splatarena/sa-help-teams.png" alt="" draggable="false" /><span>{t('Play with 2, 3 or 4 teams and up to 12 players: friends, robots or both. A team shares its colour and its points.')}</span></li>
+						<li><img src="/assets/games/splatarena/sa-help-paint.png" alt="" draggable="false" /><span>{t('Every tile you land on turns your colour. Land on your own tile again to paint it deeper: the third time locks it for good.')}</span></li>
+						<li><img src="/assets/games/splatarena/sa-help-steal.png" alt="" draggable="false" /><span>{t("A tile that is not locked can be painted over by anyone. Steal the others' tiles before they lock them!")}</span></li>
+						{#if touch}<li><img src="/assets/games/splatarena/sa-help-touch.png" alt="" draggable="false" /><span>{t(TOUCH_HELP)}</span></li>{/if}
+						<li><img src="/assets/games/splatarena/sa-help-keys.png" alt="" draggable="false" /><span>{t('Hold the arrow keys (or WASD) to bounce that way; let go to bounce on the spot. Or click or tap the tile to bounce to.')}</span></li>
+						<li><img src="/assets/games/splatarena/sa-help-win.png" alt="" draggable="false" /><span>{t('When the time is up, a tile of yours is worth 1 point and a locked one 3. The most points wins.')}</span></li>
 					</ul>
 					<h4>{t('Power-ups')}</h4>
 					<ul class="sa-help">
-						{#each SPLATARENA_POWERS as kind (kind)}<li><b>{@render powerIcon(kind)}</b><span><strong>{t(POWER_NAMES[kind])}</strong>: {t(POWER_TEXTS[kind])}</span></li>{/each}
+						{#each SPLATARENA_POWERS as kind (kind)}<li>{@render powerIcon(kind)}<span><strong>{t(POWER_NAMES[kind])}</strong>: {t(POWER_TEXTS[kind])}</span></li>{/each}
 					</ul>
 					<p class="sa-quiet">{t('Bounce onto a power-up to take it (one at a time), then press Space or the button under the arena to use it.')}</p>
 					<div class="sa-row"><button type="button" class="sa-btn sa-btn--go" onclick={() => (helpOpen = false)}>{t('Got it!')}</button></div>
@@ -1450,7 +1450,6 @@
 		width: auto;
 		height: 1.9em;
 		vertical-align: middle;
-		image-rendering: pixelated;
 	}
 	.sa-banner {
 		position: absolute;
@@ -1673,15 +1672,14 @@
 	.sa-help li {
 		display: flex;
 		gap: 10px;
-		align-items: flex-start;
+		align-items: center;
 	}
-	.sa-help b {
-		flex: 0 0 40px;
-		text-align: center;
-		padding: 3px 0;
-		border-radius: 6px;
-		background: #231c45;
-		color: #fff;
+	/* The pictures at their own size: smaller, their pixels fall apart. */
+	.sa-help img {
+		flex: none;
+		width: 47px;
+		height: 44px;
+		image-rendering: pixelated;
 	}
 	.sa-btn {
 		padding: 7px 14px;
@@ -1759,6 +1757,7 @@
 	}
 	.sa-held .sa-power {
 		height: 44px;
+		image-rendering: pixelated;
 	}
 	.sa-held .sa-quiet,
 	.sa-held small {
@@ -1972,6 +1971,7 @@
 		}
 		.is-live.is-touch .sa-held .sa-power {
 			height: 34px;
+			image-rendering: auto;
 		}
 	}
 	@media (orientation: portrait) and (min-width: 600px) {
