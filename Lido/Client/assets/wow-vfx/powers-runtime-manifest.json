@@ -1,0 +1,321 @@
+{
+  "version": "hitty-spells-14568-20261003",
+  "effects": [
+    "blessingofprotection_base",
+    "creature_scourgerunecirclecrystal_no_coll",
+    "tranquility_area",
+    "tranquility_impact_base",
+    "sealofcrusader_impact",
+    "shadow_strikes_state_hand",
+    "bloodlust_player_cast_head",
+    "bloodlust_player_state_head"
+  ],
+  "files": [
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/effect.json",
+      "bytes": 1926,
+      "sha256": "88d42c1f4e84495ae9c25672504ce73e16cfd35e9a95edcd2d8859e9b9bad478"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d0-normal.webp",
+      "bytes": 15532,
+      "sha256": "806c60c4b49594e2a5cc82e546a728c96384307da0bca4d5e6aca255f186dcc8"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d0-add.webp",
+      "bytes": 254628,
+      "sha256": "9b1eb3931480ded21977f66b55ef30e77be93b5093891f9067e4668ef796dcb1"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d1-normal.webp",
+      "bytes": 15852,
+      "sha256": "5ef7ae11ba9bbee70563e06141d5b83d7a415f9ff6bfa0e2ff4f4110088af6d7"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d1-add.webp",
+      "bytes": 255748,
+      "sha256": "845c4d7b4f80bd4ba2efac52221096bfb1e920af36b036e727eda9323fb67e31"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d2-normal.webp",
+      "bytes": 15946,
+      "sha256": "4d3a8f8746b0accd6c641d640753f63d44069d2ead0dabf13c5d4462f3e831c8"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d2-add.webp",
+      "bytes": 253970,
+      "sha256": "4f71c06af752b32be24af9db27396727cef95f3ad780064888a439c4c24a2d20"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d3-normal.webp",
+      "bytes": 15414,
+      "sha256": "2f02e62bb6f610393beb37641afdb184c5dd1a389843ab50040e25a273a7811b"
+    },
+    {
+      "file": "creature_scourgerunecirclecrystal_no_coll/d3-add.webp",
+      "bytes": 254240,
+      "sha256": "3a6c8e36127f2b1774d309c0fb31b82769a4f82f82acf4bddf4cef0efe44b41d"
+    },
+    {
+      "file": "tranquility_area/effect.json",
+      "bytes": 1518,
+      "sha256": "6933219f8511183b774642dd9257ed9b304113db1cd78f5b43d9cfdda01e6756"
+    },
+    {
+      "file": "tranquility_area/d0-add.webp",
+      "bytes": 14900,
+      "sha256": "bb0e9feeb25424d7147124101c46589a426c41c06661663fa1c2560d32f8c881"
+    },
+    {
+      "file": "tranquility_area/d1-add.webp",
+      "bytes": 13938,
+      "sha256": "555d522d8ae58d51face0ed4fa33f24fb9de9b29f00abc5a528c7331e45ab87b"
+    },
+    {
+      "file": "tranquility_area/d2-add.webp",
+      "bytes": 14822,
+      "sha256": "967e8685bff74b1713e70d20dc3a214d81309519f10cfefc930d7ba51c5918dd"
+    },
+    {
+      "file": "tranquility_area/d3-add.webp",
+      "bytes": 14108,
+      "sha256": "d36d24b681e149411579e0d663382211d6c3dcd4ca85748e5a3bfb2c446dce14"
+    },
+    {
+      "file": "tranquility_impact_base/effect.json",
+      "bytes": 1533,
+      "sha256": "0ba9debb9214ee5bf536790b91abffbfd8231e38166c8ea49c423c446dffbfba"
+    },
+    {
+      "file": "tranquility_impact_base/d0-add.webp",
+      "bytes": 45090,
+      "sha256": "d497e1ee9f06dcd029597774dbd3b1cf593943efda1646bd7d1a4b352e572ac9"
+    },
+    {
+      "file": "tranquility_impact_base/d1-add.webp",
+      "bytes": 49116,
+      "sha256": "eef389470fa9910bb8a1c01bca3628f2829c348b8fd08c9df55bb187fb1a8d42"
+    },
+    {
+      "file": "tranquility_impact_base/d2-add.webp",
+      "bytes": 39398,
+      "sha256": "9c265d061a2937ec672647f605251b9c5f989986336fe1db97bcb9f7fc5d0a6a"
+    },
+    {
+      "file": "tranquility_impact_base/d3-add.webp",
+      "bytes": 41004,
+      "sha256": "90d8dfdcd320321e58253e52dc858dfa068fe85f649ce7936e4da022b2d718f1"
+    },
+    {
+      "file": "sealofcrusader_impact/effect.json",
+      "bytes": 1531,
+      "sha256": "2f9c3401275713b189e4ebc464c4d7f513f40cf29536b07d4a2fbd814a70de21"
+    },
+    {
+      "file": "sealofcrusader_impact/d0-add.webp",
+      "bytes": 294792,
+      "sha256": "e54c45cc39b90076dfe0c6868d18ee48da37cf120350ff5fdbbde3ca9ae104d9"
+    },
+    {
+      "file": "sealofcrusader_impact/d1-add.webp",
+      "bytes": 294058,
+      "sha256": "da69e0cde1b749eb8ac96a9e706729d2433b6d07e200e91ca282bd1679c0e597"
+    },
+    {
+      "file": "sealofcrusader_impact/d2-add.webp",
+      "bytes": 301192,
+      "sha256": "1eda39782e4eea23fc76b8d1f9c362a105631bc6bb8fba7ce31bcea579253951"
+    },
+    {
+      "file": "sealofcrusader_impact/d3-add.webp",
+      "bytes": 294248,
+      "sha256": "04165bdd92b0c353d4ebbdbeb9b661873a69908f24de5cbd867cd614dcc3a18e"
+    },
+    {
+      "file": "shadow_strikes_state_hand/effect.json",
+      "bytes": 1898,
+      "sha256": "3540626a8dbc5b50f2faebb7029e87190b49b2beebe092cb66d87d7a13f4ce5d"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d0-normal.webp",
+      "bytes": 17860,
+      "sha256": "07ac3f180cdd4946cc9e690c0a99eed90ee495557ba5406b79cb418009bee834"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d0-add.webp",
+      "bytes": 196980,
+      "sha256": "c6aca42c6f1ae64f7920ad5bccebf197830e16453e1b525bb4d53a285745f322"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d1-normal.webp",
+      "bytes": 18870,
+      "sha256": "938a4ee2b28f9a328252104f78606face39f610e15f2901a323a681bc1637645"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d1-add.webp",
+      "bytes": 195506,
+      "sha256": "fbaff24203f46bc40dcb8e833925312120cc408ccc6d12f453a7d2cd5bf750fb"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d2-normal.webp",
+      "bytes": 17970,
+      "sha256": "72a382be38e33d650673b05be981fad2ac948ef0a84b0f95df6c552dc519d2f7"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d2-add.webp",
+      "bytes": 196292,
+      "sha256": "dd31224c91c26d320852787934dd99013df2abc209fc4dd4a28835a08b28b031"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d3-normal.webp",
+      "bytes": 18634,
+      "sha256": "1fcd4a6fe4ae99796ba8dc8f19122268be1f189f9a5a0d0e8b2d7e1c4cb7cf4f"
+    },
+    {
+      "file": "shadow_strikes_state_hand/d3-add.webp",
+      "bytes": 196562,
+      "sha256": "7615ab4ead88d53a647ab0ac70d54544adbc4bd13a360cc28d6daa1105f66d42"
+    },
+    {
+      "file": "bloodlust_player_cast_head/effect.json",
+      "bytes": 1898,
+      "sha256": "f157be652d43d1cf5b8a7c996f5c0e569dda36e9464a36c0cc6330d77cd47913"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d0-normal.webp",
+      "bytes": 15648,
+      "sha256": "fe05324d737a0caf4f819574f0f748e3dfcf2e548b03b8e92410975e58efc0fe"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d0-add.webp",
+      "bytes": 164016,
+      "sha256": "34b2ed9b792041c78a475f8a01c6211287c60ec82a31eb502447ce5f86754974"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d1-normal.webp",
+      "bytes": 15648,
+      "sha256": "fe05324d737a0caf4f819574f0f748e3dfcf2e548b03b8e92410975e58efc0fe"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d1-add.webp",
+      "bytes": 163048,
+      "sha256": "54a85fb8debd0735808c95d1d7703fe73fe80b5ef9d516be3a38aca3bbddcf52"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d2-normal.webp",
+      "bytes": 15648,
+      "sha256": "fe05324d737a0caf4f819574f0f748e3dfcf2e548b03b8e92410975e58efc0fe"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d2-add.webp",
+      "bytes": 163260,
+      "sha256": "3a2bc232de08dce32d76ce51e467ee1f516329e1150d02f2fa4300851508f84a"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d3-normal.webp",
+      "bytes": 15648,
+      "sha256": "fe05324d737a0caf4f819574f0f748e3dfcf2e548b03b8e92410975e58efc0fe"
+    },
+    {
+      "file": "bloodlust_player_cast_head/d3-add.webp",
+      "bytes": 163118,
+      "sha256": "f934d31770117c04845b7aeb783f11af6cdf63cae4609b38632ee325d8459c84"
+    },
+    {
+      "file": "bloodlust_player_state_head/effect.json",
+      "bytes": 1898,
+      "sha256": "535b10fddbd9f1718397f59226010d69501e00df372a0e77cacbd56d38fb704a"
+    },
+    {
+      "file": "bloodlust_player_state_head/d0-normal.webp",
+      "bytes": 15668,
+      "sha256": "a5d0093340c3c24dfd113152673f02b0cc1376c94eb122fb3d904643aa0d4a69"
+    },
+    {
+      "file": "bloodlust_player_state_head/d0-add.webp",
+      "bytes": 157408,
+      "sha256": "64eee544fc039835b789d05f35bb49cf7edcb450165c5f2421a135e7c6935f82"
+    },
+    {
+      "file": "bloodlust_player_state_head/d1-normal.webp",
+      "bytes": 15668,
+      "sha256": "a5d0093340c3c24dfd113152673f02b0cc1376c94eb122fb3d904643aa0d4a69"
+    },
+    {
+      "file": "bloodlust_player_state_head/d1-add.webp",
+      "bytes": 157408,
+      "sha256": "64eee544fc039835b789d05f35bb49cf7edcb450165c5f2421a135e7c6935f82"
+    },
+    {
+      "file": "bloodlust_player_state_head/d2-normal.webp",
+      "bytes": 15668,
+      "sha256": "a5d0093340c3c24dfd113152673f02b0cc1376c94eb122fb3d904643aa0d4a69"
+    },
+    {
+      "file": "bloodlust_player_state_head/d2-add.webp",
+      "bytes": 157408,
+      "sha256": "64eee544fc039835b789d05f35bb49cf7edcb450165c5f2421a135e7c6935f82"
+    },
+    {
+      "file": "bloodlust_player_state_head/d3-normal.webp",
+      "bytes": 15668,
+      "sha256": "a5d0093340c3c24dfd113152673f02b0cc1376c94eb122fb3d904643aa0d4a69"
+    },
+    {
+      "file": "bloodlust_player_state_head/d3-add.webp",
+      "bytes": 157408,
+      "sha256": "64eee544fc039835b789d05f35bb49cf7edcb450165c5f2421a135e7c6935f82"
+    },
+    {
+      "file": "audio/tranquility.ogg",
+      "bytes": 35032,
+      "sha256": "eef0a49c77a4210a00492ee17fddaa695ae66579a6430f8d635377d85b0f3948"
+    },
+    {
+      "file": "audio/sealofcrusader_impact.ogg",
+      "bytes": 22116,
+      "sha256": "c4cbbc1c840616c32ec1944ebab16576c36693ec0380f956ec49865cd7765763"
+    },
+    {
+      "file": "audio/spell_shadowstrike_cast.ogg",
+      "bytes": 16401,
+      "sha256": "93f045360c70d9f25ed81459299e3ec264bbd67fb0938836ec28689adff2e512"
+    },
+    {
+      "file": "audio/bloodlust_player_cast_head.ogg",
+      "bytes": 18384,
+      "sha256": "2fa891e9b19f004ecd0212d9b3bb71f8643e2aad67f4958bf30d5cd135b0d188"
+    },
+    {
+      "file": "blessingofprotection_base/d0-add.webp",
+      "bytes": 67472,
+      "sha256": "088cdd3323afef8931c32b61470d59d41e7edadede8cbe4adbc27eb3386ae8cd"
+    },
+    {
+      "file": "blessingofprotection_base/d1-add.webp",
+      "bytes": 67494,
+      "sha256": "9c0c2154d333b73e2aa898dc169108df3bbc49043730fa2514f6434df2159f2e"
+    },
+    {
+      "file": "blessingofprotection_base/d2-add.webp",
+      "bytes": 66932,
+      "sha256": "0495e3399420258ba9e17b52a4f4afd7d264e8bd1d074c3cd91c4d2f6e63ec54"
+    },
+    {
+      "file": "blessingofprotection_base/d3-add.webp",
+      "bytes": 67464,
+      "sha256": "6ebe396e633b5ed65d14e242b93611b6a1020d99e3b69e8e89b9b6696d2d37ca"
+    },
+    {
+      "file": "blessingofprotection_base/effect.json",
+      "bytes": 1539,
+      "sha256": "747d83daefd32c59b8a823b20ae1a910d9901cab9c9cdd0f3bd8c19ed9ebf395"
+    },
+    {
+      "file": "blessingofprotection_base/preview.webp",
+      "bytes": 61050,
+      "sha256": "7316bce73d8ef48a0ebd92ded441292f5c3ffb000c6c26ea71723ed7e94821ce"
+    }
+  ],
+  "bytes": 4869143
+}

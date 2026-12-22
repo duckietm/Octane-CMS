@@ -1,0 +1,130 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "illidan-habbo-walk",
+  "source": "CREATURE\\Illidan\\illidan.m2",
+  "animation_id": 4,
+  "duration_ms": 1466,
+  "frame_count": 18,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "walk-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "walk-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "walk-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "walk-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 4,
+      "layers": [
+        {
+          "image": "walk-d4-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 5,
+      "layers": [
+        {
+          "image": "walk-d5-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 6,
+      "layers": [
+        {
+          "image": "walk-d6-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    },
+    {
+      "direction": 7,
+      "layers": [
+        {
+          "image": "walk-d7-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6601988222312365
+      ],
+      "model_units_per_pixel": 0.06400000565154557
+    }
+  ],
+  "style": "hitty_habbo_pixel",
+  "fidelity": "redesigned_geometry_original_animation_tracks"
+}

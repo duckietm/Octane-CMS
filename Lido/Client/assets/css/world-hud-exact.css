@@ -1,0 +1,163 @@
+/* Literal pieces extracted from the user's five close-ups. Native UI underneath. */
+@import url('/assets/css/world-hud-reference.css?v=8');
+.hitty-rpg{--rpg-chat:clamp(270px,28vw,550px);--rpg-aux:clamp(290px,27vw,530px);--rpg-dock:calc(100vw - var(--rpg-chat) - var(--rpg-aux) - 48px);--ui-dock-height:calc(var(--rpg-dock)*295/1228);--aux-height:calc(var(--rpg-aux)*303/918);--ui-slot:calc(var(--rpg-dock)*110/1228)}
+.rpg-identity,.rpg-dock,.rpg-auxiliary{container-type:size;border:0;border-image:none;padding:0;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 2px 1px #0008)}
+.rpg-identity{top:16px;left:12px;width:clamp(330px,23.4vw,450px);height:clamp(114.067px,8.0884vw,155.547px);display:block;background-image:url('/assets/images/habbo-rpg-exact/identity-panel.png');gap:0}
+.rpg-portrait{position:absolute;left:3.7%;top:9.3%;width:24.4%;height:72.6%;border:0;border-image:none;background:none;padding:0}
+.rpg-portrait img{left:7%;top:4%;width:86%;height:90%;object-fit:contain;image-rendering:pixelated}
+.rpg-level{left:50%;top:95.5%;bottom:auto;width:38.8%;height:38.46%;border:0;border-radius:0;box-shadow:none;background:url('/assets/images/habbo-rpg-exact/level-plate.png') center/100% 100% no-repeat;transform:translateX(-50%);font:700 6.1cqw HityHabbo,Ubuntu,sans-serif;color:#111008;text-shadow:1px 1px #b5850b;padding:0 0 3%}
+.rpg-identity-details{position:absolute;left:30.06%;top:5.58%;width:66.72%;height:90.23%}
+.rpg-player-name{position:absolute;left:0;top:0;width:84.3%;height:34%;margin:0;padding:0 2% 2% 3.8%;border:0;box-shadow:none;font:700 6.75cqw HityHabbo,Ubuntu,sans-serif;text-shadow:1px 2px 1px #000;letter-spacing:-.02em;line-height:1.1}
+.rpg-character-menu{position:absolute;left:87.13%;right:auto;top:6.51%;width:9.8%;height:28.37%;border:0;border-radius:0;box-shadow:none;background:url('/assets/images/habbo-rpg-exact/button-menu.png') center/100% 100% no-repeat;padding:0}
+.rpg-character-menu:after{display:none}
+.rpg-status-bar{position:absolute;left:14.45%;width:85.3%;height:25.7%;margin:0;border:0;border-radius:0;box-shadow:none;background-size:100% 100%;background-repeat:no-repeat;overflow:visible}
+.rpg-health{top:38.65%;background-image:url('/assets/images/habbo-rpg-exact/bar-empty-health.png')}
+.rpg-mana{top:68.04%;background-image:url('/assets/images/habbo-rpg-exact/bar-empty-mana.png')}
+.rpg-status-bar span{position:absolute;left:0;top:0;height:100%;border:0;border-radius:0;background:url('/assets/images/habbo-rpg-exact/bar-health.png') left center/56.91cqw 100% no-repeat}
+.rpg-mana span{background-image:url('/assets/images/habbo-rpg-exact/bar-mana.png')}
+.rpg-status-bar b{font:700 4.8cqw HityHabbo,Ubuntu,sans-serif;text-shadow:1px 2px #050a0d;-webkit-text-stroke:.4px #081014;line-height:1}
+.rpg-status-bar:before{left:-13.3%;top:5%;width:12.15%;height:86%;background:url('/assets/images/habbo-rpg-exact/icon-heart.png') center/contain no-repeat}
+.rpg-mana:before{background-image:url('/assets/images/habbo-rpg-exact/icon-mana.png');background-size:contain;height:92%;top:0;width:10.17%;left:-12.4%}
+/* Header, sky tile, chamfered rim and three SQUARE controls share one scale. */
+.rpg-minimap{container-type:size;right:12px;top:16px;width:clamp(235px,15vw,290px);height:clamp(239.062px,15.25926vw,295.012px);transform:none}
+.rpg-minimap header{position:absolute;left:2.22%;top:1.94%;width:96.54%;height:20.87%;margin:0;padding:0;border:0;border-image:none;background:url('/assets/images/habbo-rpg-exact/minimap-header.png') center/100% 100% no-repeat;display:block}
+.rpg-minimap header strong{position:absolute;left:8.44%;top:21%;width:67%;height:51%;padding:0;display:flex;align-items:center;font:700 7.9cqw HityHabbo,Ubuntu,sans-serif;text-shadow:1px 2px #000;letter-spacing:-.015em;white-space:nowrap;overflow:hidden}
+.rpg-world-clock{position:absolute;right:calc(100% + 8px);top:6.32%;height:10.64%;display:flex;align-items:center;font:700 7.2cqw HityHabbo,Ubuntu,sans-serif;font-variant-numeric:tabular-nums;color:#ffeab0;text-shadow:1px 2px #000,-1px -1px #000;white-space:nowrap;pointer-events:none}
+.rpg-daylight{position:absolute;left:79.03%;top:15.12%;width:18.41%;height:77.91%;margin:0;border:0;border-image:none;box-shadow:none;background:none;padding:0}
+.rpg-daylight img{width:100%;height:100%;image-rendering:auto}
+.rpg-compass-ring{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;display:block;background:none;pointer-events:none}
+.rpg-minimap-open{position:absolute;left:2.963%;top:19.175%;width:76.543%;height:77.913%;border:0;border-image:none;overflow:visible;background:none;padding:0;pointer-events:auto}
+.rpg-minimap-open:after{content:'';position:absolute;inset:0;background:url('/assets/images/habbo-rpg-exact/minimap-rim.png') center/100% 100% no-repeat;pointer-events:none}
+.rpg-minimap canvas{position:absolute;left:5.16%;top:3.1%;width:89.03%;height:91.3%;clip-path:polygon(5% 0,95% 0,100% 5%,100% 95%,95% 100%,5% 100%,0 95%,0 5%);image-rendering:auto}
+.rpg-zoom-in,.rpg-zoom-out,.rpg-mini-help{position:absolute;left:80%;right:auto;width:18.765%;height:18.932%;margin:0;border:0;border-image:none;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;font-size:0!important;text-shadow:none;pointer-events:auto}
+.rpg-zoom-in{top:24.029%;background-image:url('/assets/images/habbo-rpg-exact/button-zoom-in.png')}
+.rpg-zoom-out{top:43.932%;background-image:url('/assets/images/habbo-rpg-exact/button-zoom-out.png')}
+.rpg-mini-help{top:64.078%;background-image:url('/assets/images/habbo-rpg-exact/button-help.png')}
+.rpg-zoom-in:disabled,.rpg-zoom-out:disabled{filter:brightness(.65)}
+/* Two aligned rows; no achievements control and no row arrows. */
+.rpg-dock{left:calc(var(--rpg-chat) + 24px);bottom:12px;width:var(--rpg-dock);height:var(--ui-dock-height);display:block;background-image:url('/assets/images/habbo-rpg-exact/dock-panel.png')}
+.rpg-dock:before{content:'';position:absolute;left:10.423%;top:4.407%;width:1.059%;height:89.83%;background:url('/assets/images/habbo-rpg-exact/dock-divider.png') center/100% 100% no-repeat}
+.rpg-abilities,.rpg-navigation{position:absolute;left:11.482%;width:86.971%;height:37.627%;max-width:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.86%;align-items:start;justify-items:center}
+.rpg-abilities{top:6.441%}.rpg-navigation{top:53.898%}
+.rpg-slot,.rpg-empty-slot{border:0;border-image:none;background:none;padding:0;border-radius:0;box-shadow:none;max-width:none;aspect-ratio:1;filter:none}
+.rpg-abilities .rpg-slot{padding:0;border:0;filter:none}
+.rpg-slot img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.rpg-power-slot{position:relative;width:100%;aspect-ratio:1;touch-action:none;user-select:none}
+.rpg-power-slot>.rpg-slot{width:100%;height:100%;display:block;touch-action:none}
+.rpg-power-slot>.rpg-slot:disabled{pointer-events:none}
+.rpg-power-dragging{opacity:.45}
+.rpg-power-drop{outline:2px solid #ffe27a;outline-offset:2px;border-radius:8%}
+.rpg-power-drag-ghost{position:fixed;z-index:10001;pointer-events:none;object-fit:contain;opacity:.95;filter:drop-shadow(0 3px 4px #000);user-select:none}
+.rpg-slot kbd{bottom:-22%;font:700 2.7cqw HityHabbo,Ubuntu,sans-serif;text-shadow:1px 2px #000;line-height:1;padding:0}
+.rpg-empty-slot{background:url('/assets/images/habbo-rpg-exact/empty-slot.png') center/100% 100% no-repeat}
+.rpg-dock-inventory{position:absolute;left:1.14%;top:4.407%;width:9.283%;height:41.695%;aspect-ratio:auto}
+.rpg-dock-inventory img{object-fit:fill}
+.rpg-dock-inventory img{width:86%;height:86%;object-fit:contain;margin:auto;display:block}
+.rpg-dock-achievements,.rpg-dock-pages,.rpg-chat-expand{display:none!important}
+/* Literal integrated currency panels and the six complete framed nav tiles. */
+.rpg-auxiliary{right:12px;bottom:12px;width:var(--rpg-aux);height:var(--aux-height);display:block;background-image:url('/assets/images/habbo-rpg-exact/wallet-panel.png')}
+.rpg-auxiliary:before{display:none}
+.rpg-auxiliary .rpg-slot{position:absolute;top:42.245%;width:14.597%;height:46.865%;padding:0;max-width:none;aspect-ratio:auto;border:0;border-image:none}
+.rpg-auxiliary .rpg-slot{background:url('/assets/images/habbo-rpg-exact/empty-slot.png') center/100% 100% no-repeat}
+.rpg-auxiliary .rpg-slot img{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:fill;clip-path:inset(var(--glyph-crop,10%));transform:translate(var(--glyph-x,0%),var(--glyph-y,0%))}
+/* Crop the original baked frame and center the actual drawing, not its PNG canvas. */
+.rpg-auxiliary [data-icon=horse]{--glyph-crop:16.9014% 14.9254% 17.6056% 17.1642%;--glyph-x:-1.1194%;--glyph-y:.3521%}
+.rpg-auxiliary [data-icon=home]{--glyph-crop:18.3099% 19.4030% 18.3099% 17.9104%;--glyph-x:.7463%}
+.rpg-auxiliary [data-icon=party]{--glyph-crop:21.1268% 17.9104% 21.1268% 17.9104%}
+.rpg-auxiliary [data-icon=settings]{--glyph-crop:19.7183% 22.3881% 21.1268% 16.4179%;--glyph-x:2.9851%;--glyph-y:.7042%}
+.rpg-auxiliary [data-icon=trophy]{--glyph-crop:19.0141% 24.4444% 18.3099% 14.8148%;--glyph-x:4.8148%;--glyph-y:-.3521%}
+/* Five visible controls: the six outer/inner gaps each use 4.5025% of the panel. */
+.rpg-auxiliary .rpg-slot:nth-child(1){left:4.5025%}.rpg-auxiliary .rpg-slot:nth-child(2){left:23.602%}.rpg-auxiliary .rpg-slot:nth-child(3){left:42.7015%}.rpg-auxiliary .rpg-slot:nth-child(4){left:61.801%}.rpg-auxiliary .rpg-slot:nth-child(5){left:80.9005%}
+.hitty-rpg:not(.hitty-room-mode) .rpg-auxiliary [data-icon=catalog]{display:none!important}
+.rpg-auxiliary [data-icon=catalog]{background:url('/assets/images/habbo-rpg-exact/empty-slot.png') center/100% 100% no-repeat}
+.rpg-auxiliary [data-icon=catalog] img{position:absolute;inset:10%;width:80%;height:80%;object-fit:contain;clip-path:none;transform:none}
+.rpg-auxiliary .rpg-slot[aria-pressed=true]{filter:brightness(1.22)}
+.hitty-rpg .nitro-purse-container{right:calc(12px + var(--rpg-aux)*.02)!important;bottom:calc(12px + var(--aux-height) - var(--rpg-aux)*.1035)!important;width:calc(var(--rpg-aux)*.96)!important;height:calc(var(--rpg-aux)*.08)!important;gap:0!important;align-items:center!important}
+.hitty-rpg .nitro-purse-container>.nitro-purse-button{height:100%!important;min-height:0!important;flex:0 0 39.3%!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:0 calc(var(--rpg-aux)*.012)!important;gap:calc(var(--rpg-aux)*.012)!important;font:700 calc(var(--rpg-aux)*.036) HityHabbo,Ubuntu,sans-serif!important;text-shadow:1px 2px #000!important}
+.hitty-rpg .nitro-purse-container>.nitro-purse-button:nth-child(2){flex-basis:31.6%!important}.hitty-rpg .nitro-purse-container>.nitro-purse-button:nth-child(3){flex-basis:29.1%!important}
+.hitty-rpg .nitro-purse-button>.text-end{letter-spacing:-.02em;overflow:visible!important}
+.hitty-rpg .nitro-purse-currency{width:calc(var(--rpg-aux)*.074)!important;min-width:0!important;max-width:none!important;height:calc(var(--rpg-aux)*.078)!important;flex:0 0 calc(var(--rpg-aux)*.074)!important;box-shadow:none!important}
+.hitty-rpg .nitro-purse-currency .nitro-currency-icon{width:100%!important;height:100%!important;background-size:contain!important;border:0!important;box-shadow:none!important}
+.hitty-rpg .nitro-purse-button:nth-child(1) .nitro-currency-icon{background-image:url('/assets/images/volt-ui/credits.png?v=purse')!important}
+.hitty-rpg .nitro-purse-button:nth-child(2) .nitro-currency-icon{background-image:url('/assets/images/volt-ui/diamond.png?v=purse')!important}
+.hitty-rpg .nitro-purse-button:nth-child(3) .nitro-currency-icon{background-image:url('/assets/images/habbo-rpg-exact/icon-experience.png?v=2')!important}
+.hitty-rpg .nitro-purse-button:is(:nth-child(2),:nth-child(3)) .nitro-currency-icon{transform:translateX(calc(var(--rpg-aux)*.012))}
+.hitty-rpg .nitro-purse-container>.nitro-purse-button:before{content:''!important;order:-1;display:block!important;flex:0 0 calc(var(--rpg-aux)*.071)!important;width:calc(var(--rpg-aux)*.071)!important;height:calc(var(--rpg-aux)*.078)!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url('/assets/images/habbo-rpg-exact/icon-plus.png') center/100% 100% no-repeat!important}
+/* React keeps ownership of the input and selectors. The history arrow is gone. */
+.hitty-rpg #toolbar-chat-input-container{container-type:size;left:12px!important;bottom:12px!important;width:var(--rpg-chat)!important;height:calc(var(--rpg-chat)*162/665)!important;padding:0!important;border:0!important;border-image:none!important;background:url('/assets/images/habbo-rpg-exact/chat-panel.png') center/100% 100% no-repeat!important;box-shadow:none!important}
+.hitty-rpg .nitro-chat-input-container{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;padding:0!important;gap:0}
+.hitty-rpg .toolbar-chat-styles{position:absolute!important;left:9.473%!important;top:31.481%!important;width:9.173%!important;height:39.506%!important;margin:0!important;border:0!important;border-image:none!important;background:url('/assets/images/habbo-rpg-exact/button-chat.png') center/100% 100% no-repeat!important;box-shadow:none!important}
+.hitty-rpg .toolbar-chat-styles:before,.hitty-rpg .toolbar-chat-styles:after{display:none!important}
+.hitty-rpg .toolbar-chat-styles>div{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.hitty-rpg .nitro-chat-input-container .chat-input{position:absolute!important;left:20%!important;top:25.309%!important;width:65.714%!important;height:51.235%!important;min-height:0!important;max-width:none!important;padding:0 3%!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url('/assets/images/habbo-rpg-exact/chat-field.png') center/100% 100% no-repeat!important;color:#454c52!important;font:400 3.759cqw HityHabbo,Ubuntu,sans-serif!important;line-height:1!important}
+.hitty-rpg .nitro-chat-input-container .icon-emoji{position:absolute!important;left:87.068%!important;top:31.481%!important;width:9.173%!important;height:39.506%!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url('/assets/images/habbo-rpg-exact/button-emoji.png') center/100% 100% no-repeat!important}
+@media(max-width:1100px){.hitty-rpg{--rpg-chat:calc(40vw - 20px);--rpg-aux:calc(60vw - 28px);--rpg-dock:calc(100vw - 24px)}.rpg-dock{left:12px;bottom:calc(var(--aux-height) + 24px)}.hitty-rpg .nitro-infostand-container{bottom:calc(var(--aux-height) + var(--ui-dock-height) + 36px)!important}}
+@media(max-width:600px){.hitty-rpg{--rpg-chat:calc(100vw - 24px);--rpg-aux:calc(100vw - 24px);--rpg-dock:calc(100vw - 24px)}.rpg-identity{transform:scale(.68);transform-origin:top left;left:8px;top:8px}.rpg-minimap{transform:scale(.6);transform-origin:top right;top:8px;right:8px}.rpg-auxiliary{bottom:calc(var(--rpg-chat)*162/665 + 24px)}.rpg-dock{bottom:calc(var(--rpg-chat)*162/665 + var(--aux-height) + 36px)}.hitty-rpg .nitro-purse-container{bottom:calc(24px + var(--rpg-chat)*162/665 + var(--aux-height) - var(--rpg-aux)*.1035)!important}}
+/* All five approved blocks are 20% smaller, including their native controls. */
+.hitty-rpg{--hud-scale:.8;--hud-base-chat:clamp(270px,28vw,550px);--hud-base-aux:clamp(290px,27vw,530px);--hud-base-dock:calc(100vw - var(--hud-base-chat) - var(--hud-base-aux) - 48px);--rpg-chat:calc(var(--hud-base-chat)*var(--hud-scale));--rpg-aux:calc(var(--hud-base-aux)*var(--hud-scale));--rpg-dock:calc(var(--hud-base-dock)*var(--hud-scale))}
+.rpg-identity{width:clamp(264px,18.72vw,360px);height:clamp(91.254px,6.47072vw,124.438px)}
+.rpg-minimap{width:clamp(188px,12vw,232px);height:clamp(191.249px,12.20741vw,236.01px)}
+.rpg-dock{left:calc(50vw - var(--rpg-dock)/2)}
+.rpg-mini-logout{position:absolute;left:80%;top:84.078%;width:18.765%;height:18.932%;padding:0;border:0;background:url('/assets/images/habbo-rpg-exact/button-logout.png') center/100% 100% no-repeat;pointer-events:auto}
+.rpg-mini-logout img{display:block;width:48%;height:65%;margin:auto;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.rpg-mini-logout:hover{filter:brightness(1.18)}
+@media(max-width:1100px){.hitty-rpg{--hud-base-chat:calc(40vw - 20px);--hud-base-aux:calc(60vw - 28px);--hud-base-dock:calc(100vw - 24px)}}
+@media(max-width:600px){.hitty-rpg{--hud-base-chat:calc(100vw - 24px);--hud-base-aux:calc(100vw - 24px);--hud-base-dock:calc(100vw - 24px)}}
+/* Hotel landing (including idle return): the complete right dock remains available. */
+.hitty-landing .rpg-overlay{display:block!important;z-index:65}
+.hitty-landing .rpg-overlay>:not(.rpg-auxiliary){display:none!important}
+.hitty-landing .rpg-auxiliary{display:block!important;bottom:12px}
+.hitty-landing .nitro-purse-container{z-index:112!important;bottom:calc(12px + var(--aux-height) - var(--rpg-aux)*.1035)!important}
+/* Adapted white/yellow highlights and rotating spokes from the supplied sample. */
+.rpg-abilities .rpg-slot{position:relative;isolation:isolate;overflow:visible}
+.rpg-active-glow{position:absolute;inset:3%;border-radius:10%;padding:4px;pointer-events:none;opacity:0;z-index:2;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;transition:opacity .15s}
+.rpg-active-glow{display:none}
+.rpg-slot.is-casting .rpg-active-glow{display:block;opacity:1}
+.rpg-cooldown{display:none;position:absolute;inset:7%;z-index:3;border-radius:8%;pointer-events:none;background:conic-gradient(from 0deg,#260307d9 var(--cooldown-angle,360deg),transparent 0)}
+.rpg-slot.is-cooldown .rpg-cooldown{display:block}
+.rpg-slot.is-cooldown>img{filter:sepia(.65) saturate(2) hue-rotate(310deg) brightness(.8)}
+.rpg-slot.is-cooldown .rpg-active-glow{display:none;opacity:0}
+.rpg-active-glow .hlt{position:absolute;inset:2px;border-radius:10%}
+.rpg-active-glow .hlt-white{box-shadow:inset 0 0 4px 2px #fff,0 0 4px 2px #fff}
+.rpg-active-glow .hlt-yellow{box-shadow:inset 0 0 7px 4px #ffe02b,0 0 7px 4px #ffe02b}
+.rpg-active-glow .spk-wrap{position:absolute;inset:-35%;animation:hitty-spin-spokes 2s linear infinite;background:conic-gradient(transparent 0deg,#fffbd6 40deg,#ffe02b 65deg,transparent 110deg,transparent 180deg,#fffbd6 220deg,#ffe02b 245deg,transparent 290deg)}
+.rpg-active-glow .spk{position:absolute;top:50%;left:50%;width:3px;height:65%;background:#fff9a7;box-shadow:0 0 8px 3px #ffcb29;transform-origin:0 0;transform:rotate(calc(var(--spoke)*45deg));animation:hitty-spoke-pulse 1s ease-in-out infinite alternate;animation-delay:calc(var(--spoke)*-.1875s)}
+.rpg-abilities .rpg-slot.is-casting{filter:drop-shadow(0 0 3px #ffe54a)}
+@keyframes hitty-spin-spokes{to{transform:rotate(360deg)}}
+@keyframes hitty-spoke-pulse{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.rpg-active-glow .spk-wrap,.rpg-active-glow .spk{animation:none}}
+
+/* Equal outer margins and equal field gaps, retaining the approved sizes. */
+.hitty-rpg .toolbar-chat-styles{left:6.616%!important}
+.hitty-rpg .nitro-chat-input-container .chat-input{left:17.143%!important}
+.hitty-rpg .nitro-chat-input-container .icon-emoji{left:84.211%!important}
+/* Room navigation keeps five evenly centred controls; combat stays outdoors. */
+.hitty-room-mode .rpg-minimap,.hitty-room-mode .rpg-dock{display:none!important}
+/* A complete standalone frame avoids cutting through the world panel's joined edges. */
+.hitty-room-mode .rpg-identity{--room-identity-width:clamp(264px,18.72vw,360px);width:calc(var(--room-identity-width)*.297);background-image:url('/assets/images/habbo-rpg-exact/portrait-panel.svg');background-size:100% 100%}
+.hitty-room-mode .rpg-portrait{left:calc((100% - var(--room-identity-width)*.244)/2);width:calc(var(--room-identity-width)*.244)}
+.hitty-room-mode .rpg-level{font-size:calc(var(--room-identity-width)*.061)}
+.hitty-room-mode .rpg-identity-details,.hitty-room-mode .rpg-character-menu,.hitty-room-mode .rpg-actions-menu{display:none!important}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(1){display:none!important}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(2){left:4.5025%}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(3){left:23.602%}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(4){left:42.7015%}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(5){left:61.801%}
+.hitty-room-mode .rpg-auxiliary .rpg-slot:nth-child(6){left:80.9005%}
+/* Keep the world, own rooms, occupied rooms and create controls on one row. */
+.hitty-rpg .nitro-navigator .nitro-card-tabs{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr) 40px;gap:4px!important}
+.hitty-rpg .nitro-navigator .nitro-card-tabs>.btn{min-width:0!important;white-space:nowrap}
+.hitty-rpg .nitro-navigator .hitty-enter-world{min-width:0;margin-right:0;padding:6px 8px}
+.hitty-official-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 12px;flex-shrink:0}
+.hitty-official-game{display:flex;flex-direction:column;min-width:0;padding:3px;border:1px solid #758998;border-radius:5px;background:#d7e0e4;color:#172731;text-align:left;cursor:pointer;box-shadow:inset 1px 1px #fff}
+.hitty-official-game:hover{border-color:#1f98c4;background:#e7f7fc}.hitty-official-game:focus-visible{outline:2px solid #159bc8;outline-offset:1px}
+.hitty-official-art{display:flex;align-items:center;justify-content:center;width:100%;height:125px;overflow:hidden;border:1px solid #546d79;border-radius:3px;image-rendering:pixelated}
+.hitty-official-art img{display:block;width:94%;height:100%;object-fit:contain}
+.hitty-official-lido .hitty-official-art{background:linear-gradient(#a1dff5,#e6fcff 65%,#29a8bb)}
+.hitty-official-lido img{width:100%;object-fit:cover}
+.hitty-official-snowstorm .hitty-official-art{background:#eafaff url('/assets/snowstorm/bg_vista_1.png') center bottom/auto 100%}
+.hitty-official-battleball .hitty-official-art{background:#82c9dc url('/assets/battleball/bb_arena_1.png') center bottom/auto 100%}
+.hitty-official-name{display:block;padding:6px 2px 3px;font-weight:bold;font-size:12px;line-height:16px;white-space:nowrap}
+
+/* Suppress this entire transient notice style, including older HUD components. */
+.hitty-rpg .rpg-toast{display:none!important}

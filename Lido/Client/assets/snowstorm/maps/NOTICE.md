@@ -1,0 +1,1 @@
+Layouts imported from Quackster/Havana, commit b550f00f27788145d26723fd19e943aa63504a63. See HAVANA-LICENSE.txt. Original sprite identifiers and coordinates retained. Browser graphics are adapted from local Habbo resources; these are not the AIR arenas 8–12.

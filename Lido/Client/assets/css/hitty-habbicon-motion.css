@@ -1,0 +1,108 @@
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes hitty-reaction-38 {
+        0% { background-position: 0px -43.0769px; }
+        12.5% { background-position: -19.3846px -43.0769px; }
+        25% { background-position: -38.7692px -43.0769px; }
+        37.5% { background-position: 0px -21.5385px; }
+        50% { background-position: -19.3846px -21.5385px; }
+        62.5% { background-position: -38.7692px -21.5385px; }
+        75% { background-position: 0px 0px; }
+        87.5% { background-position: -19.3846px 0px; }
+        100% { background-position: -19.3846px 0px; }
+    }
+    .hitty-habbicon[data-reaction="38"]::after {
+        width: 18.8462px;
+        height: 21px;
+        background-image: url('/assets/images/volt-ui/reaction-38.png');
+        background-size: 58.1538px 64.6154px;
+        animation: hitty-reaction-38 800ms steps(1, end) infinite forwards;
+    }
+
+    @keyframes hitty-reaction-49 {
+        0% { background-position: 0px -63px; }
+        7.69231% { background-position: -21px -63px; }
+        15.3846% { background-position: -42px -63px; }
+        23.0769% { background-position: -63px -63px; }
+        30.7692% { background-position: 0px -42px; }
+        38.4615% { background-position: -21px -42px; }
+        46.1538% { background-position: -42px -42px; }
+        53.8462% { background-position: -63px -42px; }
+        61.5385% { background-position: 0px -21px; }
+        69.2308% { background-position: -21px -21px; }
+        76.9231% { background-position: -42px -21px; }
+        84.6154% { background-position: -63px -21px; }
+        92.3077% { background-position: 0px 0px; }
+        100% { background-position: 0px 0px; }
+    }
+    .hitty-habbicon[data-reaction="49"]::after {
+        width: 21px;
+        height: 21px;
+        background-image: url('/assets/images/volt-ui/reaction-49.png');
+        background-size: 84px 84px;
+        animation: hitty-reaction-49 1300ms steps(1, end) infinite forwards;
+    }
+
+    @keyframes hitty-reaction-60 {
+        0% { background-position: 0px -42px; }
+        11.1111% { background-position: -21px -42px; }
+        22.2222% { background-position: -42px -42px; }
+        33.3333% { background-position: 0px -21px; }
+        44.4444% { background-position: -21px -21px; }
+        55.5556% { background-position: -42px -21px; }
+        66.6667% { background-position: 0px 0px; }
+        77.7778% { background-position: -21px 0px; }
+        88.8889% { background-position: -42px 0px; }
+        100% { background-position: -42px 0px; }
+    }
+    .hitty-habbicon[data-reaction="60"]::after {
+        width: 21px;
+        height: 21px;
+        background-image: url('/assets/images/volt-ui/reaction-60.png');
+        background-size: 63px 63px;
+        animation: hitty-reaction-60 900ms steps(1, end) infinite forwards;
+    }
+
+    @keyframes hitty-reaction-71 {
+        0% { background-position: -19.3846px -21.5385px; }
+        25% { background-position: -38.7692px -21.5385px; }
+        50% { background-position: 0px 0px; }
+        75% { background-position: -19.3846px 0px; }
+        100% { background-position: -19.3846px 0px; }
+    }
+    .hitty-habbicon[data-reaction="71"]::after {
+        width: 18.8462px;
+        height: 21px;
+        background-image: url('/assets/images/volt-ui/reaction-71.png');
+        background-size: 58.1538px 43.0769px;
+        animation: hitty-reaction-71 400ms steps(1, end) infinite forwards;
+    }
+
+    @keyframes hitty-reaction-82 {
+        0% { background-position: 0px -64.6154px; }
+        5.55556% { background-position: -19.3846px -64.6154px; }
+        11.1111% { background-position: -38.7692px -64.6154px; }
+        16.6667% { background-position: -58.1538px -64.6154px; }
+        22.2222% { background-position: -77.5385px -64.6154px; }
+        27.7778% { background-position: 0px -43.0769px; }
+        33.3333% { background-position: -19.3846px -43.0769px; }
+        38.8889% { background-position: -38.7692px -43.0769px; }
+        44.4444% { background-position: -58.1538px -43.0769px; }
+        50% { background-position: -77.5385px -43.0769px; }
+        55.5556% { background-position: 0px -21.5385px; }
+        61.1111% { background-position: -19.3846px -21.5385px; }
+        66.6667% { background-position: -38.7692px -21.5385px; }
+        72.2222% { background-position: -58.1538px -21.5385px; }
+        77.7778% { background-position: -77.5385px -21.5385px; }
+        83.3333% { background-position: 0px 0px; }
+        88.8889% { background-position: -19.3846px 0px; }
+        94.4444% { background-position: -38.7692px 0px; }
+        100% { background-position: -58.1538px 0px; }
+    }
+    .hitty-habbicon[data-reaction="82"]::after {
+        width: 18.8462px;
+        height: 21px;
+        background-image: url('/assets/images/volt-ui/reaction-82.png');
+        background-size: 96.9231px 86.1538px;
+        animation: hitty-reaction-82 1800ms steps(1, end) 1 forwards;
+    }
+}

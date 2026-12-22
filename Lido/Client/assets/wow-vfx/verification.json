@@ -1,0 +1,1496 @@
+{
+  "textures_pixel_exact": 1902,
+  "models_source_hash_verified": 947,
+  "effects": [
+    {
+      "id": "cfx_hunter_aspectoftheturtle_casthead",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal_no_coll",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "earthshield_state_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 22,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 26,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 22,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 26,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 22,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 26,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 22,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 26,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "hunter_aspectofthefox_impact_01",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 16,
+          "nonempty_frames": 15,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "shadow_mend_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 39,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 47,
+          "nonempty_frames": 46,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 39,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 47,
+          "nonempty_frames": 46,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 39,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 47,
+          "nonempty_frames": 46,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 39,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 47,
+          "nonempty_frames": 46,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 1,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 80,
+          "nonempty_frames": 80,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofkings_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingoflight_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofmight_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofprotection_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofprotection_chest",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 11,
+          "nonempty_frames": 10,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofprotection_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofsacrifice_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofsalvation_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofsanctuary",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "blessingofwisdom_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 24,
+          "nonempty_frames": 23,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "bloodlust_player_cast_head",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 19,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 19,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 19,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 19,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 26,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "bloodlust_player_state_head",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 27,
+          "nonempty_frames": 27,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "sealofcommand_impact_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 38,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "sealofcrusader_impact",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 38,
+          "nonempty_frames": 37,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "sealoflight_impact_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 52,
+          "nonempty_frames": 50,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 52,
+          "nonempty_frames": 50,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 52,
+          "nonempty_frames": 50,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 52,
+          "nonempty_frames": 50,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "sealofwisdom_impact_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "shadow_nova_area",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "shadow_nova_area_no_projection",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 16,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 17,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "shadow_strikes_state_hand",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 20,
+          "nonempty_frames": 20,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "tranquility_area",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 34,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 34,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 34,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 34,
+          "nonempty_frames": 33,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "tranquility_impact_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 36,
+          "nonempty_frames": 35,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 36,
+          "nonempty_frames": 35,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 34,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 36,
+          "nonempty_frames": 35,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "warlock_atrocity",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 14,
+          "nonempty_frames": 13,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 34,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 14,
+          "nonempty_frames": 13,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 34,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 14,
+          "nonempty_frames": 13,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 33,
+          "nonempty_frames": 32,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 14,
+          "nonempty_frames": 13,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 35,
+          "nonempty_frames": 34,
+          "edge_pixels": 0
+        }
+      ]
+    },
+    {
+      "id": "watershield_state_base",
+      "layers": [
+        {
+          "direction": 0,
+          "blend": "normal",
+          "unique_frames": 18,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 0,
+          "blend": "add",
+          "unique_frames": 21,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "normal",
+          "unique_frames": 18,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 1,
+          "blend": "add",
+          "unique_frames": 21,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "normal",
+          "unique_frames": 18,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 2,
+          "blend": "add",
+          "unique_frames": 21,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "normal",
+          "unique_frames": 18,
+          "nonempty_frames": 17,
+          "edge_pixels": 0
+        },
+        {
+          "direction": 3,
+          "blend": "add",
+          "unique_frames": 21,
+          "nonempty_frames": 21,
+          "edge_pixels": 0
+        }
+      ]
+    }
+  ],
+  "audio_hash_verified": 32
+}

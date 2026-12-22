@@ -1,0 +1,115 @@
+/* Volt infostand geometry, with Arcturus preview and room actions. */
+.hitty-furni-info {
+    gap:7px !important;pointer-events:auto;color:#fefefe;
+    font:11px/1.2 HabboAirUbuntu,Ubuntu,sans-serif;
+}
+.hitty-rpg .nitro-infostand.hitty-furni-card,.hitty-furni-card {
+    position:relative;display:flex;isolation:isolate;resize:none;
+    width:min(190px,calc(100vw - 24px)) !important;min-width:0 !important;
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;background:none !important;
+    padding:0;overflow:hidden !important;color:#fefefe;
+}
+.hitty-furni-card::before {
+    content:'';position:absolute;inset:0;z-index:-1;border:6px solid transparent;
+    border-image:url('/assets/volt-panels/media/images/habbo-skin/slices/border-colorless-3d3d3d.png') 6 fill stretch;
+    pointer-events:none;
+}
+.hitty-furni-title {
+    position:relative;margin:7px 10px 0;padding:2px 16px 5px 3px;
+    border:0;border-bottom:1px solid #333;
+    color:#fefefe;font:700 9px/10px VoltWindow,monospace;overflow-wrap:anywhere;
+}
+.hitty-furni-close {
+    position:absolute;top:0;right:-5px;width:18px;height:16px;padding:0;border:0;
+    background:url('/assets/volt-panels/media/images/habbo-skin/slices/close-black.png') 0 0 / 15px 15px no-repeat;
+    image-rendering:pixelated;
+}
+.hitty-rpg .nitro-infostand.hitty-furni-card>.content-area,.hitty-furni-card>.content-area {
+    gap:5px !important;padding:5px 10px 10px !important;background:none !important;color:#fefefe !important;
+}
+.hitty-furni-preview {
+    display:block;width:auto;height:auto;min-height:0;max-width:min(140px,100%);max-height:200px;
+    object-fit:scale-down;image-rendering:var(--hitty-volt-pixels,auto);
+}
+.hitty-furni-description {
+    min-height:0;padding:5px 3px 0 !important;border-top:1px solid #333;background:none !important;color:#fff;
+}
+.hitty-furni-owner {
+    min-height:17px;align-items:center;gap:5px !important;padding-top:5px;
+    border-top:1px solid #333;background:none !important;color:#fff;
+}
+.hitty-furni-owner .infostand-icon-left {
+    width:15px !important;min-width:15px !important;height:13px !important;
+    padding:0 !important;background:none !important;border-radius:0 !important;
+}
+.hitty-furni-owner .small {font:400 9px/12px VoltWindow,monospace;}
+.hitty-furni-card .text-white,.hitty-furni-card .small {color:#fff !important}
+.hitty-furni-shopping .btn {
+    display:inline-flex;align-items:center;min-height:23px;padding:3px 8px;
+    border:1px solid #161616;border-radius:3px;background:#fff;color:#171717;box-shadow:none;
+    font:400 9px/13px VoltWindow,monospace;
+}
+.hitty-furni-id {
+    padding:5px 3px 0;border-top:1px solid #333;color:#fefefe;
+    font:700 9px/11px VoltWindow,monospace;
+}
+.hitty-furni-admin-details,.hitty-furni-card .content-area>div:has(>.hitty-furni-admin-details:only-child){display:none !important}
+.hitty-furni-actions {gap:7px !important;justify-content:flex-end !important;flex-wrap:wrap;pointer-events:auto}
+.hitty-rpg .hitty-furni-actions .btn,.hitty-furni-actions .btn {
+    min-height:25px;padding:5px 5px 3px 8px;border:1px solid #e0e0e0;border-radius:3px;background:#3d3d3d;
+    box-shadow:none;color:#fefefe;font:400 9px/1 VoltWindow,monospace;
+}
+.hitty-furni-shopping .btn:hover {background:#e7e7e7}
+.hitty-rpg .hitty-furni-actions .btn:hover {background:#515151}
+
+/* Volt's dark info frame and portrait well around the live Nitro room controls. */
+html body .nitro-infostand.hitty-volt-unit-info {
+    position:relative; isolation:isolate; width:min(190px,calc(100vw - 20px)); min-width:0;
+    padding:7px 9px 9px; border:0!important; border-image:none!important; border-radius:0!important;
+    background:transparent!important; box-shadow:none!important; color:#fefefe;
+    font:400 9px/12px VoltWindow,monospace;
+}
+.hitty-volt-unit-info::before {
+    position:absolute; z-index:-1; inset:0; content:''; pointer-events:none; border:6px solid transparent;
+    border-image:url('/assets/volt-panels/media/images/infostand/panel-bg.png') 6 fill stretch;
+}
+html body .nitro-infostand.hitty-volt-unit-info > .content-area {
+    padding:0!important; gap:4px!important; background:transparent!important; color:#fefefe!important;
+}
+html body .nitro-infostand.hitty-volt-unit-info .nitro-card-header {
+    position:relative; min-height:17px!important; height:auto!important; padding:0 18px 1px!important;
+    border:0!important; border-bottom:1px solid #292929!important; background:none!important; box-shadow:none!important;
+}
+.hitty-volt-unit-info .nitro-card-header-text {font:700 9px/13px VoltWindow,monospace!important; text-align:left!important;}
+.hitty-volt-unit-info .nitro-card-header .icon-eye {position:absolute;left:0;}
+html body .hitty-volt-unit-info :is(.nitro-card-header-close,.hitty-unit-close) {
+    width:15px!important; height:15px!important; padding:0!important; top:0!important; right:0!important;
+    border:0!important; box-shadow:none!important; color:transparent!important;
+    background:transparent url('/assets/volt-panels/media/images/habbo-skin/slices/close-black.png') center no-repeat!important;
+}
+.hitty-volt-unit-info :is(.nitro-card-header-close,.hitty-unit-close)>* {visibility:hidden;}
+.hitty-volt-unit-info .body-image {
+    flex:0 0 67px; width:67px!important; max-width:67px; height:130px; border-radius:0;
+    background:#303030 url('/assets/volt-panels/media/images/infostand/avatar-well.png') center no-repeat!important;
+}
+.hitty-volt-unit-info .body-image img {object-fit:scale-down;image-rendering:var(--hitty-volt-pixels,auto);}
+.hitty-volt-unit-info .badge-image {width:38px;height:40px;}
+.hitty-volt-unit-info .bg-hubGrey1D,.hitty-volt-unit-info .infostand-icon-left {background:none!important;}
+.hitty-volt-unit-info hr {color:#555;opacity:1;}
+.hitty-volt-unit-info .motto-input {padding-inline:0;color:#ddd;background:none;border:0;box-shadow:none;font:inherit;}
+.hitty-volt-unit-info .size-small,.hitty-volt-unit-info .text-white {font:inherit;color:inherit!important;}
+.hitty-volt-pet-wrapper > div:has(> .btn) {gap:4px!important;}
+.hitty-volt-pet-wrapper > div > .btn {font:400 9px/13px VoltWindow,monospace;background:#3d3d3d;color:#fefefe;border:1px solid #aaa;}
+.hitty-volt-unit-info .pet-stats {min-height:13px;border-radius:2px!important;}
+.hitty-volt-unit-info .pet-stats.bg-purple {background:#72569c!important;}
+.hitty-volt-pet-metrics {display:grid;gap:5px;margin-block:3px 5px;}
+.hitty-volt-pet-overview {display:grid;grid-template-columns:80px 1fr;align-items:start;gap:9px;}
+.hitty-volt-pet-overview span {margin-top:10px;}
+.hitty-volt-pet-image {display:grid;place-items:center;width:80px;height:83px;}
+.hitty-volt-pet-image img {max-width:80px;max-height:83px;object-fit:scale-down;image-rendering:var(--hitty-volt-pixels,auto);}
+.hitty-volt-pet-stat {display:grid;grid-template-columns:18px 1fr;gap:1px 2px;align-items:center;}
+.hitty-volt-pet-stat label {grid-column:2;margin:0;}
+.hitty-volt-pet-stat img {width:18px;height:18px;object-fit:scale-down;image-rendering:var(--hitty-volt-pixels,auto);}
+.hitty-volt-pet-meter {position:relative;height:16px;border:1px solid #dadada;background:#3a3a3a;text-align:center;}
+.hitty-volt-pet-meter i {position:absolute;inset:2px auto 1px 0;}
+.hitty-volt-pet-meter output {position:relative;display:block;color:#fff;line-height:14px;}

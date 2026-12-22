@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Fireball azul · comparación GPU</title>
+<style>body{background:#17232b;color:#edf3f6;font:16px system-ui;margin:30px;max-width:900px}h1{font-size:25px}section{display:flex;gap:24px;max-width:720px}article{background:#243a47;border:1px solid #667e8a;padding:14px}canvas{display:block;margin-top:10px;background:#354847}button,select{font:inherit;padding:8px;margin:10px 5px 10px 0}small{display:block;color:#b8cbd4}#status{white-space:pre-wrap}</style>
+<h1>Poder 1: Fireball azul</h1><p>El mismo efecto, comparado con la versión original.</p>
+<section><article>Original<canvas id="original" width="320" height="220"></canvas></article><article>Textura GPU<canvas id="gpu" width="320" height="220"></canvas></article></section>
+<label>Dirección <select id="direction"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label><button id="pause">Pausar</button><button id="verify">Comparar fotogramas</button>
+<small>La comparación conserva tamaño, duración, anclaje y composición de los brillos.</small><p id="status">Cargando…</p>
+<script type="module">
+import {WowVfxPlayer} from '../js/wow-vfx-player.js?v=2';
+import {FireballGpuPlayer} from '../js/world-fireball-gpu.js?v=2';
+import * as vendor from '../vendor.1856757d.js';
+import {g as Container,h as Sprite} from '../nitro-renderer.edf40803.js';
+vendor.s.SCALE_MODE=vendor.o.NEAREST;
+const source=await WowVfxPlayer.load('/assets/wow-combat/previews/166127/effect.json');
+window.bakeFireball=()=>{
+ const effect=source.effect,[w,h]=effect.frame_size,pad=2,stepX=w+2*pad,stepY=h+2*pad;
+ const frame=document.createElement('canvas');frame.width=w;frame.height=h;const ctx=frame.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const output=source.directions.map((f,d)=>{
+  const atlas=document.createElement('canvas');atlas.width=effect.columns*stepX;atlas.height=Math.ceil(effect.frame_count/effect.columns)*stepY;const dest=atlas.getContext('2d');dest.imageSmoothingEnabled=false;
+  for(let i=0;i<effect.frame_count;i++){
+   ctx.clearRect(0,0,w,h);source.draw(ctx,i*effect.duration_ms/effect.frame_count,{direction:d,x:f.anchor[0]*w,y:f.anchor[1]*h,repeat:true});
+   const x=i%effect.columns*stepX+pad,y=Math.floor(i/effect.columns)*stepY+pad;
+   dest.drawImage(frame,x,y);
+   // Extend the edge texels, matching a separate canvas texture's clamp-to-edge.
+   dest.drawImage(frame,0,0,1,h,x-pad,y,pad,h);dest.drawImage(frame,w-1,0,1,h,x+w,y,pad,h);
+   dest.drawImage(frame,0,0,w,1,x,y-pad,w,pad);dest.drawImage(frame,0,h-1,w,1,x,y+h,w,pad);
+   for(const [sx,sy,dx,dy] of [[0,0,x-pad,y-pad],[w-1,0,x+w,y-pad],[0,h-1,x-pad,y+h],[w-1,h-1,x+w,y+h]])dest.drawImage(frame,sx,sy,1,1,dx,dy,pad,pad);
+  }
+  return {image:`d${d}.png`,data:atlas.toDataURL('image/png').split(',')[1]};
+ });
+ return {manifest:{...effect,format:'hitty-vfx-gpu-v1',padding:pad,directions:source.directions.map((f,d)=>({direction:f.direction,anchor:f.anchor,model_units_per_pixel:f.model_units_per_pixel,image:`d${d}.png`}))},output};
+};
+window.fireballSource=source;window.fireballVendor=vendor;
+try{
+ const gpu=await FireballGpuPlayer.load();window.fireballGpu=gpu;
+ const app=new vendor.A({view:document.getElementById('gpu'),width:320,height:220,backgroundAlpha:0,antialias:false,resolution:1,preserveDrawingBuffer:true});app.stop();
+ const renderer=app.renderer;
+ window.fireballRenderer=renderer;
+ const stage=new Container(),sprite=new Sprite(gpu.frameAt(0,0));stage.addChild(sprite);window.fireballStage=stage;window.fireballSprite=sprite;
+ const originalApp=new vendor.A({view:document.getElementById('original'),width:320,height:220,backgroundAlpha:0,antialias:false,resolution:1});originalApp.stop();
+ const c=document.createElement('canvas');c.width=c.height=160;const fc=c.getContext('2d');fc.imageSmoothingEnabled=false;
+ const originalTexture=vendor.T.from(c),originalSprite=new Sprite(originalTexture);originalApp.stage.addChild(originalSprite);
+ let paused=false,elapsed=0,last=performance.now(),stamp='';
+ document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'Reanudar':'Pausar';};
+ document.getElementById('verify').onclick=async()=>{
+  const button=document.getElementById('verify');button.disabled=true;
+  try{const {verifyFireballGpu}=await import('./test-fireball-gpu.js?v=4');const result=await verifyFireballGpu({source,gpu,renderer,stage,sprite,Texture:vendor.T});
+   window.fireballVerification=result;document.getElementById('status').textContent='Coincidencia verificada: 64 fotogramas, 4 direcciones y 3 escalas. Cero píxeles distintos en el renderizado.';
+  }catch(error){document.getElementById('status').textContent='No se pudo confirmar la coincidencia: '+error.message;}finally{button.disabled=false;}
+ };
+ function draw(now){if(!paused)elapsed+=now-last;last=now;const d=Number(document.getElementById('direction').value),f=source.directions[d],scale=f.model_units_per_pixel*64*.25;
+  // Original world path: compose a 160px canvas and upload each changed frame.
+  const nextStamp=d+':'+Math.floor(elapsed%1000/1000*16);
+  if(stamp!==nextStamp){fc.clearRect(0,0,160,160);source.draw(fc,elapsed,{direction:d,x:f.anchor[0]*160,y:f.anchor[1]*160,repeat:true});originalTexture.baseTexture.update();stamp=nextStamp;}
+  originalSprite.anchor.set(...f.anchor);originalSprite.scale.set(scale);originalSprite.position.set(160,110);originalApp.renderer.render(originalApp.stage);
+  sprite.texture=gpu.frameAt(elapsed,d);sprite.anchor.set(...f.anchor);sprite.scale.set(scale);sprite.position.set(160,110);renderer.render(stage);requestAnimationFrame(draw);
+ }requestAnimationFrame(draw);
+ document.getElementById('status').textContent='GPU activa · 4 direcciones · 16 fotogramas · 1 segundo por ciclo';
+}catch(error){document.getElementById('status').textContent=error.message;console.error(error);}
+</script></html>

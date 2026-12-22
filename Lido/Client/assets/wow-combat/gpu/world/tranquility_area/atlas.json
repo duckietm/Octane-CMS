@@ -1,0 +1,70 @@
+{
+  "animation_id": 0,
+  "clipped_area": true,
+  "columns": 8,
+  "data_file": "frames.rgba.gz",
+  "data_format": "premultiplied-rgba8",
+  "directions": [
+    {
+      "anchor": [
+        0.520300355613092,
+        0.5837319674285367
+      ],
+      "data_offset": 0,
+      "direction": 0,
+      "frame_hashes": [
+        "8123c216413f82bbaa0339c27a43d9822c2a043e20662b27c97874429b996e9a",
+        "8123c216413f82bbaa0339c27a43d9822c2a043e20662b27c97874429b996e9a",
+        "8123c216413f82bbaa0339c27a43d9822c2a043e20662b27c97874429b996e9a",
+        "8123c216413f82bbaa0339c27a43d9822c2a043e20662b27c97874429b996e9a",
+        "3b33982fe113de6b1a078878a7298f619d55cc04b592af3de3e70832ce85da84",
+        "07e688f73f05ca0af20a9bb61fcacb12bde310fc879d8ed526a8e45f759a1b5c",
+        "d54b196251248707c9bb403de89ed3526a0f06cf3ddf2a3f74ff1b38220bf2f6",
+        "4fcca0c2c8752fb4ca8a0474edbf982b357a18a0f4e0e61b8292c5112bd25f69",
+        "78903e81eae660158959dc0113604df2cf69d43a19bde5d8aff8017b02acbf91",
+        "7bba06cbe1c5c1247b4ff2d5f12d57ffd591c0d1de2ca27d231fb542d87f4e88",
+        "856b24b66475dd4527ec3b31a456a7388baff13d412db3110e7ba086a254def2",
+        "4e93f94ed59c5ba0cb42022e0a851f4dfab8120af423e5e12310e0c2dd9da52b",
+        "f12db4e083b741c470d7e009bdbc6fffd8573062313e456a107d1616b8b09351",
+        "ef9b3e4340163bd19285f809d74e246c44a6ec72c4695936546a2db39db695e8",
+        "781f05a92a2df328f123673116a34ca344bd117e9e47f85e9e5dc2bef7caefa8",
+        "9c70ff2831c9db1ada2f3a76665b6ed484eb536e94c78fd1cc730091e7170491",
+        "8ec6f7f5f46ab11018a9739c12b25271475556b4730c9f0578501ac583a714ed",
+        "f005e70cbd585724bd7fa6712ae8541bbcd2b50ad0ff2485524e5ef0038992a4",
+        "b67ef561777fd687c04ac27bcc74080811021d17f6193edb7937ec0af4b3be13",
+        "1b4f49baea6fef65c6f3dfee193312162227f9bd51ee0d260df384a518c3f155",
+        "01d8f216d24d97485ea6efe7c9a1f6a440a05c25f5f3a068f4af7db63fbf4911",
+        "7a1545fbfa8df4b1311dd900b55d98b8a56d503fcf001e73235186b507a90100",
+        "b986d2255c8aea9b0c777f2dc6aeccdb71d975e3e14fba44de05809665361b41",
+        "7db5099a914fecb10e30af9908859e5fcdc417151c9c1a910ad3081ed667e438",
+        "8df43c7e364c8129873c8ca78aca4a5e36d340393b795081863bfc564663bdf7",
+        "6994ad51f9930f707cd70169301b13a45108e2f1c98090cd9aa7aafba5f7b0c7",
+        "d1c4840405bea41cbbf54364bf98492f94a2a9aa8b31e58624b59b04536aa64a",
+        "c527841d2734ca0f3a3f4b137efbda37cc1158f48a86c95f7e249c5e4a8e2894",
+        "40211559bfb5754dcd6f8dc664f1b14976b958cf28a2cd9d1a7a815ea98c4d6c",
+        "06c4271e36c5bcde47c4d90717a211bbd119cb9a1b7e741c74baf05ffb7ae8c4",
+        "793de7c4a11cd38229cf341d67b8e901f74bae8bafc49442bf43d48a7f775a97",
+        "36198631bcec75e78cc77715989a0b0b7bca82d40430211a9889f1d1b52ba6b9",
+        "32f3ca2e4d8b27f77448cc04a85b85c1b1fe29354f4ab778994dd2211bf49abd",
+        "07d068d046c5259c97fc511f0a93db5bf1cf6df74d2f7fcc48d3c8dd9d9cb7b7",
+        "ef3e79cd4a062acb2c585bee84bae7de0c41881828d8d0e330206c5b325cbe73",
+        "36ec3c0d37d342f8787dd4ec9916fd11af94a4b1caed719eb1137d549dbbd57e",
+        "f020eef3d378e8dece3d4b3e9ab5e5e5ee5aad4430a49a6ef930e4792c68d5a9"
+      ],
+      "model_units_per_pixel": 0.21525893383933367
+    }
+  ],
+  "duration_ms": 1867,
+  "fidelity": "independent_original_parameter_adaptation",
+  "format": "hitty-vfx-gpu-v1",
+  "frame_count": 37,
+  "frame_size": [
+    192,
+    192
+  ],
+  "id": "tranquility_area",
+  "loop": false,
+  "particle_seed": 1729,
+  "prepared_frames": 37,
+  "source": "Spells\\Tranquility_Area.m2"
+}

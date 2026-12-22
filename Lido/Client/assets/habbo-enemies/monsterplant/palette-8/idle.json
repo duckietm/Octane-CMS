@@ -1,0 +1,137 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "monsterplant-palette-8-idle",
+  "name": "monsterplant",
+  "source": "installed-native-pet:monsterplant.nitro",
+  "native_posture": "idle",
+  "frame_count": 2,
+  "duration_ms": 1600,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 2,
+  "rows": 1,
+  "directions": [
+    {
+      "layers": [
+        {
+          "image": "idle-d0-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 0,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d1-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 1,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d2-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 2,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d3-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 3,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d4-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 4,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d5-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 5,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d6-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 6,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "idle-d7-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 7,
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    }
+  ]
+}

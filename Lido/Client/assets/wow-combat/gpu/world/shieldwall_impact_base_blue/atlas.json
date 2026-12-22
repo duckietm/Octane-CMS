@@ -1,0 +1,129 @@
+{
+  "animation_id": 0,
+  "clipped_area": false,
+  "columns": 8,
+  "directions": [
+    {
+      "anchor": [
+        0.5077682165745927,
+        0.5592302508742046
+      ],
+      "direction": 0,
+      "frame_hashes": [
+        "90faa11073abb9286ac71a58b50ca8786660cdd8996540420df1b5ec3676dd37",
+        "e1834279fae0a9ab6fc0e5fd223a851f819b41f545a0c1be31835585b9c98d13",
+        "995c9829f81da12e64aa0c34235510eecb2f1608446d9e2ba1b96267e8c39b37",
+        "c208c39d9b673e88b86f2fe3e549f77639a04d114351e3250d21a2248e547d19",
+        "d204423ce608fd9ad8b2c5beaebb1dbda6e2eaee446777a9cfcfc0878f5a7dc8",
+        "bdf20084826b038cd27815f9880ab2ba8bd8636f35d391e0610da004c17a9768",
+        "7451d33da7399935408b736a1380180dc4f668998c68bb42a011bab0c195f3e2",
+        "8b8e0d7a82e3447886a2c3c065271eed70d3c136e7e5597f6bdec7c35f2378ea",
+        "89004aad1074d13450d61b157bab9461116fdabbed1233b4f564f22e638c4f02",
+        "fe109ada0d38112eeaa622b87346cfcc182a5a4aaf668e330d959c26be5e3f99",
+        "e7c5c7a5a4f777bd64eba38cf6f0d1f8bf3df547c99d1d142c67019eee3e66f0",
+        "cb75f4d6ae7b2476d2df2ef334c42b30a232030b345118f79cff61c837514d3c",
+        "f093ef1d1b67c5550e246c61737e118a98a9964dbb20f03f8308273face478a5",
+        "ea14b0ea219515300accb2201848fe14d5aca38e948bed571ca98ae56005b083",
+        "a9955446ffa681db191777de26474fdfabb96e19eef32056f97571b9cc4a78b8",
+        "e308f71ddfea6485a01f47bd90020a531aca13b64c957e46f086fea8acc76efa"
+      ],
+      "image": "d0.png",
+      "model_units_per_pixel": 0.02169324322357804
+    },
+    {
+      "anchor": [
+        0.4925745537177328,
+        0.4921969638573674
+      ],
+      "direction": 1,
+      "frame_hashes": [
+        "e19dedb8e843c4988d8f560a225eb5df134e272f56554d0f10b8ddff606ad682",
+        "55045ba8abe190626e54812ad721457419704f4edf3e97c566fe6713f36c0265",
+        "c7fbaf5ea33ca9fb3e27206163b86a8db762e4d45f576d343fa8a7472304fcaf",
+        "2eee6ef3227a1c2c546e42460a5cf523cd175ef66d0a5e5077b51bc24785841d",
+        "321c3af188677dfaba964b03ede48bbea6c77c69996a10b70fc00030f4cc02d5",
+        "b741012c9f87282c86488e109a4defbb6d77494aff605e294e5f57c48c555b11",
+        "bfd46921bc08f997f6dc0410479fdc531f6d56ab5a7fed74fed01e8950aebf93",
+        "92d785c46edf1929c5af7533de2a1df6dee61336251761d5b6dc0474f1c70a99",
+        "eee363ce850c77a81e28811f96fcec86d6900294c0c781391ee35a869da4e52a",
+        "e2d209b6f26b9e1a0ecb76dfdb71f31410ed9b4d5206ea596c04e5e5c9311e52",
+        "a924246e3b241e08ea5257de14681fb85ae8c1297918b259ef2e719e24c53c02",
+        "591497b7b4f7f1c26d0cc5f3f3a6504516ea10bf5b9f74013f151438111e1d99",
+        "e71c5a8a6646c5d8f7945486ed8314ad434a4e47d522514c066d44ff84269c1a",
+        "442afcc7af61797bf9bd75acb8a4699de1c53ab036cd4e8340cd8e7aa2ed0234",
+        "3031a42d2b96755d7ac4e58f1ff4a7371a840c40f7047fe9d832587dc31a82b7",
+        "e32abea8c89deb6092556a6ee75f939c1065be3655b359361221ad1dbb5c69cf"
+      ],
+      "image": "d1.png",
+      "model_units_per_pixel": 0.01978390648330445
+    },
+    {
+      "anchor": [
+        0.4914815299601184,
+        0.48652188119300693
+      ],
+      "direction": 2,
+      "frame_hashes": [
+        "64336354bf3033da070012e655695bd90330a2e5b0128773e5550da073e74798",
+        "47468d931744fb578a6975e74774f2a162bc0c6f33f7ce40462a5f8233bb9ed6",
+        "bac08707c02de6d00f53f803d2d934de2a37e148931ec071b46bca67bbd68744",
+        "75c6d220d0feadb66120f884095bdfda354b8be408adeb2c8fc25e47371c2c1c",
+        "1fa2e19f9070fe42197da8307edf5b413bb0f62dc73ad9d7df595bde880840ed",
+        "35027cff085cdf63fbf83a40f00687c57687b5cac0edcadf9e5c0c7597f694dc",
+        "9d474fa52a89a7e063c8d81a20fdbd3f54d7c7fc53db3dc47785c0d0772540e9",
+        "926307d1241b1215f3821206c9324a2666c918bdb147efca796c03e4502bb352",
+        "d89297f8541015acf455246b69dfe4218fcf1bb5b9c6703997d033bd3b66afee",
+        "f7c84bf259b5ccf252a5f29932ea9262c60defca3162b5721a0d69875a7afd9d",
+        "94775691c4f07e48b1ae63c29c7a705bc0e06e6853ee1a19ed9f11bb5d9ecc1f",
+        "f7c167b5a13233d4383cb0d12d00dcc9ec0551f60dd53ce3d53199259aa731ac",
+        "cb5533d92b91d4ac4fad17ccfa04a16ddee646b1435aad202dcf9e49abeba012",
+        "27c4834dd3d8c5efa7d04287c306284cf620549cd8acc58e7da5fdcbd0a9b68d",
+        "2781b7fb4dde7a413adfc72e392f993a86c885ac009baeaafb49dc0a424f25fc",
+        "e669beea6bc26a25a262f483f4597cf80f5062bfbc29d20745541a8a39d967a5"
+      ],
+      "image": "d2.png",
+      "model_units_per_pixel": 0.019782607044372905
+    },
+    {
+      "anchor": [
+        0.5067108343676968,
+        0.5554255251218302
+      ],
+      "direction": 3,
+      "frame_hashes": [
+        "d81e5bf1229cff2024293dd6d777a7e125871be6c89cc60a66bbd57211a072e2",
+        "0ea8301c917477b3dec8ee969992bb3c4b91c424c312856388be9e5255577ffd",
+        "17bb3086755dbb5011ca3d895935253390c5f80f0460d07efa1dcc5fcc36f0a3",
+        "4e313d52ae9dbdbb7d6797677f5c03d2d65627445e94f9272ff5142991dec202",
+        "8c66d40875c42273aa5261ae4b5839f5d8f1971399ba157fb327f5be3045175e",
+        "674e4b22ab6b25d7ceae33046bc9ef824f750f88c8666a9426991439de2ce267",
+        "26876b520f8bfe68d10f8fe40bbe017ea84f310f63d4a5ae073952467eeb6293",
+        "95b8a9d39bb15b77554446cbc44c68c0c47210b1d8a5f7933be26a3972128d72",
+        "cf0f197cd3e5ee2e78b459c0181a63a45cb176c9a745946855e9da3df3e5b496",
+        "d64e3bc7667a00eb712165b7e19ca9104a0e23b767142a7359a248eb439df4f4",
+        "895c844b57d10fecc70e6bf81fce5019cc62805393411c9607b743826e28ef05",
+        "01424283d153c74d056db5f79c76f6e8632cac17e3d2222c3538479f92e2d0f4",
+        "ee674a70349eb5d3fc687ec0b3666bf1ef55e55f4ae1094971abe2d3c7590fbf",
+        "0d9c3a087dc21bbb01695d50315be84f9b50fcbd3e23cc71d0dd8a7bd51600e1",
+        "fc552659943f52f1b2d2fd306026a55b3e689d450e64a41cb6591defb6528565",
+        "fc0789ce44141812f0b2c771dd4b7f46505755c73dbbce76413065f7e0729be0"
+      ],
+      "image": "d3.png",
+      "model_units_per_pixel": 0.021890661122578307
+    }
+  ],
+  "duration_ms": 1000,
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation",
+  "format": "hitty-vfx-gpu-v1",
+  "frame_count": 16,
+  "frame_size": [
+    160,
+    160
+  ],
+  "id": "241027",
+  "loop": true,
+  "padding": 2,
+  "prepared_frames": 16,
+  "source": "shieldwall_impact_base_blue",
+  "warnings": []
+}

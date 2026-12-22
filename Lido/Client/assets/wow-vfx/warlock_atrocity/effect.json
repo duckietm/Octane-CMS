@@ -1,0 +1,90 @@
+{
+  "id": "warlock_atrocity",
+  "source": "Spells\\Warlock_Atrocity.m2",
+  "animation_id": 0,
+  "duration_ms": 1900,
+  "frame_count": 38,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5032360327825116,
+        0.49314898001248464
+      ],
+      "model_units_per_pixel": 0.30254215226781306
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5393325480133516,
+        0.5424798452453392
+      ],
+      "model_units_per_pixel": 0.2596132819018779
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49676396721748833,
+        0.5468689675050563
+      ],
+      "model_units_per_pixel": 0.30254215226781306
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4503212517722242,
+        0.5257207964495836
+      ],
+      "model_units_per_pixel": 0.20554567575839625
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

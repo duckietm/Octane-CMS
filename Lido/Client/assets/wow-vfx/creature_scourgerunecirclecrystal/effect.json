@@ -1,0 +1,90 @@
+{
+  "id": "creature_scourgerunecirclecrystal",
+  "source": "SPELLS\\Creature_ScourgeRuneCircleCrystal.m2",
+  "animation_id": 0,
+  "duration_ms": 3333,
+  "frame_count": 80,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5013207837781226,
+        0.5001067413448159
+      ],
+      "model_units_per_pixel": 0.08826114772379486
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.502017011451183,
+        0.5017733693643585
+      ],
+      "model_units_per_pixel": 0.0885230467854698
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4986792162218774,
+        0.5021297379142541
+      ],
+      "model_units_per_pixel": 0.0882611477237949
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49798298854881695,
+        0.5004564931791704
+      ],
+      "model_units_per_pixel": 0.0885230467854698
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

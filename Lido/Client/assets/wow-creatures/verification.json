@@ -1,0 +1,280 @@
+{
+  "original_hashes": 1578,
+  "lossless_textures": 880,
+  "decoded_models": 163,
+  "clips": [
+    {
+      "actor": "arthas",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "arthas",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "arthas",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "arthas",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "arthas",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "dragondarkshade",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragondarkshade",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragondarkshade",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragondarkshade",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragondarkshade",
+      "clip": "death",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "clip": "death",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "drakedarkshade",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "drakedarkshade",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "drakedarkshade",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "drakedarkshade",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "drakedarkshade",
+      "clip": "death",
+      "directions": 4,
+      "layers": 8
+    },
+    {
+      "actor": "illidan",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "illidan",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "illidan",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "illidan",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "illidan",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "lasher_sunflower",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "lasher_sunflower",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "lasher_sunflower",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "lasher_sunflower",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "lasher_sunflower",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "zuljin",
+      "clip": "idle",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "zuljin",
+      "clip": "walk",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "zuljin",
+      "clip": "attack",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "zuljin",
+      "clip": "cast",
+      "directions": 4,
+      "layers": 4
+    },
+    {
+      "actor": "zuljin",
+      "clip": "death",
+      "directions": 4,
+      "layers": 4
+    }
+  ],
+  "spell_hashes": 232,
+  "spell_textures_pixel_exact": 114,
+  "combat_audio_decoded": 25
+}

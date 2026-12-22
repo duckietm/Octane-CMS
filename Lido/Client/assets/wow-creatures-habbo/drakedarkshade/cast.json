@@ -1,0 +1,130 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "drakedarkshade-habbo-cast",
+  "source": "CREATURE\\DrakeDarkshade\\drakedarkshade.m2",
+  "animation_id": 53,
+  "duration_ms": 1000,
+  "frame_count": 12,
+  "frame_size": [
+    224,
+    224
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "cast-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "cast-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "cast-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "cast-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 4,
+      "layers": [
+        {
+          "image": "cast-d4-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 5,
+      "layers": [
+        {
+          "image": "cast-d5-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 6,
+      "layers": [
+        {
+          "image": "cast-d6-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    },
+    {
+      "direction": 7,
+      "layers": [
+        {
+          "image": "cast-d7-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6537828902692281
+      ],
+      "model_units_per_pixel": 0.11686442031134826
+    }
+  ],
+  "style": "hitty_habbo_pixel",
+  "fidelity": "redesigned_geometry_original_animation_tracks"
+}

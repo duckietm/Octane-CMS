@@ -1,0 +1,76 @@
+{
+  "id": "165796",
+  "source": "cleave_cast_base",
+  "animation_id": 0,
+  "duration_ms": 1233,
+  "frame_count": 20,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5489637397848885,
+        0.7112720071735202
+      ],
+      "model_units_per_pixel": 0.03708082850666664
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49031875788960433,
+        0.7385237496928078
+      ],
+      "model_units_per_pixel": 0.03237742219175295
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4510362602151114,
+        0.7139895084905821
+      ],
+      "model_units_per_pixel": 0.03708082850666664
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5096812421103957,
+        0.6868681082005549
+      ],
+      "model_units_per_pixel": 0.03237742219175295
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

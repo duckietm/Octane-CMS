@@ -1,0 +1,74 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "arthas-death",
+  "source": "CREATURE\\Arthas\\Arthas.m2",
+  "animation_id": 1,
+  "duration_ms": 2000,
+  "frame_count": 24,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "death-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6515000931655965
+      ],
+      "model_units_per_pixel": 0.022272968501931365
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "death-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6515000931655965
+      ],
+      "model_units_per_pixel": 0.022272968501931365
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "death-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6515000931655965
+      ],
+      "model_units_per_pixel": 0.022272968501931365
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "death-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.6515000931655965
+      ],
+      "model_units_per_pixel": 0.022272968501931365
+    }
+  ],
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

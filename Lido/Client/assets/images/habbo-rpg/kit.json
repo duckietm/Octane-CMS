@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "palette": {
+    "ink": "#080e14",
+    "steel": "#263440",
+    "light": "#a6b8c7",
+    "yellow": "#ffd638"
+  },
+  "frames": [
+    "panel-slate",
+    "panel-gold",
+    "button-gold",
+    "slot-slate"
+  ],
+  "icons": [
+    "heart",
+    "lightning",
+    "mana",
+    "fire",
+    "water",
+    "nature",
+    "arcane",
+    "heal",
+    "frost",
+    "earth",
+    "shield",
+    "backpack",
+    "trophy",
+    "star",
+    "home",
+    "party",
+    "settings",
+    "map",
+    "horse",
+    "hotel",
+    "chat",
+    "smile",
+    "sun",
+    "moon",
+    "menu",
+    "tools"
+  ],
+  "format": "32px crispEdges SVG; 8px nine-slice frames"
+}

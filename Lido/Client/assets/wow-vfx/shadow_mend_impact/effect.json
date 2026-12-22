@@ -1,0 +1,90 @@
+{
+  "id": "shadow_mend_impact",
+  "source": "Spells\\Shadow_Mend_Impact.m2",
+  "animation_id": 0,
+  "duration_ms": 2000,
+  "frame_count": 48,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5025797173481643,
+        0.6040233606358469
+      ],
+      "model_units_per_pixel": 0.02876184079594075
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49185975894163564,
+        0.6166841573044581
+      ],
+      "model_units_per_pixel": 0.027539922382281826
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49739199454458055,
+        0.6110625051758412
+      ],
+      "model_units_per_pixel": 0.02844987134219605
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5082401915743724,
+        0.6082396002349988
+      ],
+      "model_units_per_pixel": 0.027205873176254905
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

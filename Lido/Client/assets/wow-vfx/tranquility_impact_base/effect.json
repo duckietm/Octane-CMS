@@ -1,0 +1,74 @@
+{
+  "id": "tranquility_impact_base",
+  "source": "Spells\\Tranquility_Impact_Base.m2",
+  "animation_id": 0,
+  "duration_ms": 1867,
+  "frame_count": 37,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.532163577955661,
+        1.0294487938526462
+      ],
+      "model_units_per_pixel": 0.017975877838965686
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4684132266095856,
+        1.0292961177904911
+      ],
+      "model_units_per_pixel": 0.01721627561317623
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4694487453354137,
+        0.95975554700452
+      ],
+      "model_units_per_pixel": 0.018924543510325954
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5298330369374408,
+        0.9803454504812772
+      ],
+      "model_units_per_pixel": 0.01822833516951911
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

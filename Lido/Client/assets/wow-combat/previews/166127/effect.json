@@ -1,0 +1,92 @@
+{
+  "id": "166127",
+  "source": "fireball_blue_missile_high",
+  "animation_id": 0,
+  "duration_ms": 1000,
+  "frame_count": 16,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5236234603679338,
+        0.5039863136811213
+      ],
+      "model_units_per_pixel": 0.017279142350687678
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5006636004638155,
+        0.4923123384248558
+      ],
+      "model_units_per_pixel": 0.018068645693583244
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4762568345749807,
+        0.4642143749610267
+      ],
+      "model_units_per_pixel": 0.01719202672459269
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49933639953618447,
+        0.4853601409450496
+      ],
+      "model_units_per_pixel": 0.018068645693583244
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

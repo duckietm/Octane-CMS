@@ -1,0 +1,74 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "babymoonkin_ne-idle",
+  "source": "CREATURE\\BabyMoonkin\\BabyMoonkin_NE.M2",
+  "animation_id": 0,
+  "duration_ms": 2667,
+  "frame_count": 32,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "idle-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5882792586189854
+      ],
+      "model_units_per_pixel": 0.047296390609796915
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "idle-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5882792586189854
+      ],
+      "model_units_per_pixel": 0.047296390609796915
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "idle-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5882792586189854
+      ],
+      "model_units_per_pixel": 0.047296390609796915
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "idle-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5882792586189854
+      ],
+      "model_units_per_pixel": 0.047296390609796915
+    }
+  ],
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

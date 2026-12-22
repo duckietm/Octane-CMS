@@ -1,0 +1,723 @@
+@import url('/assets/css/hitty-habbicon-motion.css');
+
+:root {
+    --hitty-corner: 8px;
+    --hitty-cut: polygon(var(--hitty-corner) 0, calc(100% - var(--hitty-corner)) 0, 100% var(--hitty-corner), 100% calc(100% - var(--hitty-corner)), calc(100% - var(--hitty-corner)) 100%, var(--hitty-corner) 100%, 0 calc(100% - var(--hitty-corner)), 0 var(--hitty-corner));
+    --hitty-panel: url('/assets/images/hitty-godot/panels/identity-panel.png');
+    --hitty-button-well: url('/assets/images/hitty-godot/buttons/button-well.png');
+    --hitty-header: linear-gradient(#424b3d, #323b30 70%, #263128);
+}
+
+.hitty-window-frame {
+    clip-path: var(--hitty-cut);
+}
+.nitro-card.hitty-window-frame {
+    border: 7px solid transparent !important;
+    border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch !important;
+    background-clip: padding-box !important;
+    border-radius: 0 !important;
+}
+.nitro-card.hitty-window-frame :is(.nitro-card-header,.nitro-card-header-shell),
+.hitty-window-frame.equipment-panel > header {
+    position: relative;
+    min-height: 38px;
+    background: var(--hitty-header) !important;
+    color: #f4f6f7 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: inset 0 1px #a99b70, inset 0 -2px #202820 !important;
+}
+.equipment-fitting-preview { width: 76px; height: 96px; object-fit: contain; image-rendering: pixelated; margin: auto; }
+.nitro-card.hitty-window-frame :is(.nitro-card-header,.nitro-card-header-shell)::before,
+.nitro-card.hitty-window-frame :is(.nitro-card-header,.nitro-card-header-shell)::after { content: none !important; }
+.hitty-window-frame .nitro-card-header .nitro-card-title {
+    min-width: 0;
+    max-width: calc(100% - 104px);
+    margin-inline: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    color: inherit;
+}
+.nitro-navigator .hitty-navigator-help {
+    position: absolute; top: 50%; right: 36px; transform: translateY(-50%);
+    width: 23px; height: 23px; border: 1px solid #0c1f2a; border-radius: 3px;
+    background: linear-gradient(#466d83,#223f51); box-shadow: inset 0 1px #8cabbc;
+    color: #fff; font-weight: 700; padding: 0; cursor: pointer;
+}
+
+html.hitty-touch-web .nitro-navigator.nitro-card .nitro-card-tabs {
+    display: flex !important;
+    align-items: stretch;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 3px !important;
+    min-width: 0;
+    height: auto;
+}
+
+html.hitty-touch-web .nitro-navigator.nitro-card .nitro-card-tabs > * {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 30px;
+    height: auto;
+    margin: 0;
+    padding: 2px 3px;
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: normal;
+}
+
+html.hitty-touch-web .nitro-navigator.nitro-card .nitro-card-tabs > :nth-child(-n+2) {
+    flex-grow: 1.15;
+}
+
+html.hitty-touch-web .nitro-navigator.nitro-card .nitro-card-tabs > :last-child {
+    flex: 0 0 30px;
+    padding-inline: 0;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    html.hitty-touch-web .draggable-window:has(> .nitro-navigator) { top: 6px !important; }
+}
+
+.hitty-mobile-game {
+    position: fixed;
+    inset: 0;
+    z-index: 20020;
+    overflow: hidden;
+    isolation: isolate;
+    background: #102b42;
+    overscroll-behavior: none;
+}
+
+.hitty-mobile-game::backdrop { background: #102b42; }
+
+.hitty-mobile-game-surface {
+    --game-width: 100dvw;
+    --game-height: 100dvh;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--game-width);
+    height: var(--game-height);
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+}
+
+@media (orientation: portrait) {
+    .hitty-mobile-game-surface {
+        --game-width: 100dvh;
+        --game-height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
+}
+
+.hitty-mobile-game-surface > :is(.snow-shell,.bb-shell,.lido-room) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.hitty-mobile-game-surface .bb-shell > .bb-panel {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.hitty-mobile-game-surface .bb-selection .bb-queue-scene {
+    height: clamp(150px, calc(var(--game-height) - 155px), 500px);
+}
+
+.hitty-mobile-game-surface .lido-room .lido-window-close {
+    width: 36px;
+    height: 28px;
+    top: 1px;
+}
+
+.hitty-mobile-game-surface .snow-shell > .snow-lobby {
+    width: min(410px, calc(var(--game-width) - 12px));
+    max-height: calc(var(--game-height) - 12px);
+}
+
+.hitty-mobile-game-surface .snow-shell > .snow-prepare {
+    padding: 8px 12px 12px;
+    overflow-x: hidden;
+}
+
+.hitty-mobile-game-surface .snow-prepare .snow-stage-logo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    width: min(100%, 470px);
+    max-width: none;
+    transform: none;
+}
+
+.hitty-mobile-game-surface .snow-prepare .snow-stage-logo .snow-logo,
+.hitty-mobile-game-surface .snow-prepare .snow-team-glove img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.hitty-mobile-game-surface .snow-prepare .snow-team-glove {
+    width: clamp(42px, calc(var(--game-height) * .17), 80px);
+    height: auto;
+}
+
+.hitty-mobile-game-surface .snow-prepare .snow-stage-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+    margin-bottom: 6px;
+}
+
+.hitty-mobile-game-surface .snow-prepare :is(.snow-team-list,.snow-stage-center) { width: auto; }
+.hitty-mobile-game-surface .snow-prepare .snow-stage-center { order: 0; padding: 0 3px; }
+.hitty-mobile-game-surface .snow-prepare .snow-stage-center h1 { margin: 3px 0; font-size: 20px; }
+.hitty-mobile-game-surface .snow-prepare .snow-stage-center > p { margin: 4px 0; font-size: 15px; }
+.hitty-mobile-game-surface .snow-prepare .snow-carousel {
+    --snow-card-width: min(250px, calc(var(--game-width) * .30));
+    height: clamp(66px, calc(var(--game-height) * .30), 130px);
+}
+.hitty-mobile-game-surface .snow-prepare .snow-map-card {
+    height: clamp(64px, calc(var(--game-height) * .30 - 2px), 125px);
+}
+.nitro-friends.hitty-window-frame { font-family: HityHabbo, Ubuntu, sans-serif; font-size: 13px; }
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-header {
+    min-height: 28px;
+    background: linear-gradient(#e6edf0, #b7cad5) !important;
+    border-bottom: 1px solid #8ea5b3;
+    color: #162e40 !important;
+}
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-content { background: #f0f4f5; }
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-content .icon-follow {
+    background: url('/assets/images/volt-ui/follow.png') center no-repeat;
+}
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-content .icon-chat {
+    background: url('/assets/images/volt-ui/message.png') center no-repeat;
+}
+.nitro-friends.hitty-window-frame .nitro-friends-footer { display: none !important; }
+.nitro-friends.hitty-window-frame .hitty-friends-footer {
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+    border-top: 1px solid #92a6b0;
+    background: #dbe5eb;
+    color: #123143;
+}
+.nitro-friends.hitty-window-frame .hitty-friends-control {
+    display: grid; place-items: center; width: 32px; height: 31px; padding: 0;
+    border: 1px solid #7a93a1; border-radius: 3px; background: linear-gradient(#f6f8f9,#d3e0e6);
+}
+.nitro-friends.hitty-window-frame .hitty-friends-control[data-action=settings] { margin-inline-start: auto; }
+.nitro-friends.hitty-window-frame .hitty-friends-control img { display: block; max-width: 19px; max-height: 16px; object-fit: contain; image-rendering: pixelated; }
+.nitro-friends.hitty-window-frame .hitty-friends-control:disabled img { opacity: .36; }
+.nitro-friends.hitty-window-frame .hitty-friends-control:focus-visible { outline: 2px solid #2b6c8d; outline-offset: -2px; }
+.nitro-achievements .hitty-achievement-count {
+    inset: auto auto 4px 50% !important; width: max-content !important; min-width: 54px;
+    transform: translateX(-50%); padding: 1px 5px; border: 1px solid #7596a6; border-radius: 3px;
+    background: #213946; color: #fff !important; font-variant-numeric: tabular-nums; line-height: 15px;
+}
+
+.hitty-rpg:not(.hitty-classic-room-hud) .nitro-purse-container > .nitro-purse-button:nth-child(n+3) { display: none !important; }
+.hitty-rpg:not(.hitty-classic-room-hud) .nitro-purse-container > .nitro-purse-button:nth-child(-n+2) {
+    flex: 1 1 50% !important;
+    background: transparent !important;
+}
+.hitty-rpg:not(.hitty-classic-room-hud) .nitro-purse-container > .nitro-purse-button:nth-child(-n+2)::before { display: none !important; }
+html.hitty-rpg:not(.hitty-classic-room-hud) .rpg-auxiliary {
+    background: none;
+    border-image: url('/assets/images/hitty-godot/panels/wallet-panel.png') 7 fill / 7px / 0 stretch;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 3px;
+    padding: calc(var(--rpg-aux)*.115) calc(var(--rpg-aux)*.04) calc(var(--rpg-aux)*.035);
+}
+html.hitty-rpg:not(.hitty-classic-room-hud) .rpg-auxiliary .rpg-slot {
+    background: none; position: relative; inset: auto; width: 100%; height: 100%;
+}
+.hitty-rpg:not(.hitty-classic-room-hud) .rpg-auxiliary .rpg-slot img {
+    position: absolute; inset: 50% auto auto 50%; width: 70%; height: 86%; max-width: 54px; margin: 0;
+    object-fit: contain; clip-path: none; transform: translate(-50%, -50%); image-rendering: pixelated;
+}
+.hitty-rpg .rpg-identity { background: none; border-image: url('/assets/images/hitty-godot/panels/identity-panel.png') 7 fill / 7px / 0 stretch; }
+.hitty-rpg .rpg-dock { background: none; border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch; }
+.hitty-rpg .rpg-portrait::before { background-image: url('/assets/images/hitty-godot/panels/portrait-panel.png'); }
+.hitty-rpg .rpg-abilities .rpg-slot, .hitty-rpg .rpg-empty-slot, .hitty-rpg .rpg-dock .rpg-dock-lead, .hitty-rpg .rpg-dock .rpg-dock-horse {
+    background: none;
+    border-image: url('/assets/images/hitty-godot/buttons/empty-slot.png') 7 fill / 7px / 0 stretch;
+}
+.hitty-rpg .rpg-dock::before { left: 10.423%; top: 8.3%; width: .4%; height: 84%; background: #151c1b; box-shadow: 1px 0 #6b705c; }
+.hitty-rpg .rpg-dock :is(.rpg-abilities,.rpg-navigation) { align-items: stretch; }
+.hitty-rpg .rpg-dock :is(.rpg-power-slot,.rpg-empty-slot) { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
+.hitty-rpg .rpg-abilities .rpg-slot img { display: block; width: 100%; height: 100%; padding: 3px; object-fit: contain; image-rendering: pixelated; }
+.hitty-rpg .rpg-abilities .rpg-slot kbd { bottom: -22%; }
+.hitty-rpg .rpg-dock-horse { position: absolute; left: 1.14%; top: 53%; width: 9.283%; height: 41.695%; aspect-ratio: auto; }
+.hitty-rpg .rpg-dock :is(.rpg-dock-horse,.rpg-dock-inventory) img { display: block; width: 87%; height: 87%; margin: auto; object-fit: contain; image-rendering: pixelated; }
+.hitty-rpg .rpg-dock-horse[aria-pressed=true] img { filter: drop-shadow(0 0 3px #f4ce5f); }
+.hitty-rpg .rpg-character-menu { background: var(--hitty-button-well) center / 100% 100% no-repeat; }
+.hitty-rpg .rpg-character-menu img { display: block; margin: auto; width: 68%; height: 68%; object-fit: contain; image-rendering: pixelated; }
+.hitty-rpg .rpg-minimap header { left: 0; top: 0; width: 79%; height: 18%; background: none; border-image: url('/assets/images/hitty-godot/panels/minimap-header.png') 7 fill / 7px / 0 stretch; }
+.hitty-rpg .rpg-minimap header strong { left: 8%; top: 0; height: 100%; width: 84%; }
+.hitty-rpg .rpg-minimap .rpg-daylight,
+.hitty-rpg .rpg-compass-ring > button:not(.rpg-minimap-open) {
+    position: absolute; left: 81%; width: 18%; height: 17%;
+    background: var(--hitty-button-well) center / 100% 100% no-repeat;
+    border: 0; padding: 0; display: grid; place-items: center;
+}
+.hitty-rpg .rpg-minimap .rpg-daylight { top: 1%; }
+.hitty-rpg .rpg-compass-ring > .rpg-zoom-in { top: 20%; }
+.hitty-rpg .rpg-compass-ring > .rpg-zoom-out { top: 40%; }
+.hitty-rpg .rpg-compass-ring > .rpg-mini-help { top: 60%; }
+.hitty-rpg .rpg-compass-ring > .rpg-mini-logout { top: 80%; }
+.hitty-rpg .rpg-minimap :is(.rpg-daylight, .rpg-zoom-in, .rpg-zoom-out, .rpg-mini-help, .rpg-mini-logout) :is(img, svg) {
+    display: block; width: 20px; height: 20px; max-width: 72%; max-height: 72%; margin: 0; object-fit: contain; image-rendering: pixelated; pointer-events: none; color: #ffe2a0;
+}
+.hitty-rpg .rpg-minimap-open { left: 0; top: 20%; width: 79%; height: 78%; }
+.hitty-rpg .rpg-minimap-open::after { background: none; border-image: url('/assets/images/hitty-godot/panels/minimap-rim.png') 7 / 7px / 0 stretch; }
+
+html.hitty-classic-room-hud :is(.rpg-identity,.rpg-auxiliary,.nitro-purse-container,.nitro-toolbar,.hitty-avatar-dock) { display: none !important; }
+.hitty-room-dock {
+    position: fixed; z-index: 76; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+    color: #fff; display: flex; align-items: center; gap: 3px; padding: 6px;
+    border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch;
+}
+.hitty-room-dock[hidden], .hitty-room-actions[hidden], .hitty-room-portrait img[hidden] { display: none !important; }
+.hitty-room-actions { display: flex; align-items: center; gap: 4px; }
+.hitty-room-dock button { color: inherit; cursor: pointer; border: none; background: transparent; padding: 0; }
+.hitty-room-dock button:focus-visible { outline: 2px solid #f8c167; outline-offset: -2px; }
+.hitty-room-dock button:hover img { filter: brightness(1.25); }
+.hitty-room-action { display: grid; place-items: center; width: 43px; height: 44px; }
+.hitty-room-action img { display: block; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+.hitty-room-dock .hitty-room-toggle { width: 24px; min-height: 44px; display: grid; place-items: center; }
+.hitty-room-toggle::before { content: ''; width: 10px; height: 14px; background: linear-gradient(#ffd96d, #ec8217); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.hitty-room-toggle[aria-expanded='true']::before { transform: rotate(180deg); }
+.hitty-room-dock .hitty-room-portrait {
+    display: grid; place-items: center; width: 62px; height: 62px;
+    border-image: url('/assets/images/hitty-godot/panels/portrait-panel.png') 7 / 7px / 0 stretch;
+}
+.hitty-room-portrait img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.hitty-room-dock :focus-visible { outline: 2px solid #fac15b; }
+.hitty-catalog-balances { display:flex; align-items:center; justify-content:center; gap:3px 12px; flex-wrap:wrap; min-height:30px; color:#152b37; font-size:12px; }
+.nitro-catalog .hitty-catalog-balances { width:max-content; max-width:100%; margin:0 auto; padding:2px 9px; color:#152b37; }
+.hitty-catalog-balances span { display: flex; align-items: center; gap: 3px; }
+.hitty-catalog-balances img { width: auto; height: auto; max-width: 24px; max-height: 20px; object-fit: contain; image-rendering: pixelated; }
+.hitty-catalog-balances + .catalog-navigation-spacer { display: none; }
+.hitty-payday-dismissed { display: none !important; }
+.equipment-avatar .equipment-appearance-toggle.equipment-pet-toggle { top: 40px; }
+.hitty-chat-icons {
+    position: fixed; z-index: 240; width: min(218px, calc(100vw - 10px));
+    max-height: min(305px, 42dvh); overflow: auto; overscroll-behavior: contain;
+    padding: 10px; color: #f5f4e8; border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch;
+}
+.hitty-chat-icons[hidden] { display: none; }
+.hitty-chat-icons strong { display: block; margin: 0 0 6px; }
+.hitty-chat-icons { width: min(252px, calc(100vw - 10px)); background: #30392f; }
+.hitty-chat-icons nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 6px; }
+.hitty-chat-icons nav input { min-width: 0; padding: 3px 5px; }
+.hitty-chat-icons nav button { padding: 3px 8px; min-height: 29px; color: inherit; }
+.hitty-emoticon-sections h3 { font-size: 11px; margin: 7px 0 3px; }
+.hitty-emoticon-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.hitty-emoticon-tiles button[aria-pressed="true"] { outline: 1px solid #ffd45e; }
+.hitty-chat-icons button { display: grid; place-items: center; min-height: 38px; background: var(--hitty-button-well) center / 100% 100% no-repeat; border: 0; }
+.hitty-chat-icons button:focus-visible { outline: 2px solid #f7d56c; }
+.hitty-window-frame :is(.nitro-card-header-close,.nitro-card-close-button) {
+    top: 50% !important;
+    bottom: auto !important;
+    margin-block: 0 !important;
+    transform: translateY(-50%) !important;
+    display: grid;
+    place-items: center;
+}
+.hitty-window-frame .equipment-close {
+    flex: 0 0 28px;
+    align-self: center;
+    margin: 0 !important;
+    display: grid;
+    place-items: center;
+    line-height: 1 !important;
+}
+.snow-shell .snow-close,
+.bb-shell .bb-title button[data-close],
+.lido-room.lido-room .lido-window-close {
+    top: 50% !important;
+    transform: translateY(-50%);
+}
+.hitty-chat-glyph { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -.21em; image-rendering: pixelated; object-fit: contain; }
+.hitty-chat-icons .hitty-chat-glyph { width: 25px; height: 25px; }
+.hitty-habbicon {
+    --hab-size: 21px;
+    display: inline-block; width: var(--hab-size); height: var(--hab-size); vertical-align: -.33em;
+    background: url('/assets/images/volt-ui/habbicons.png') no-repeat;
+    background-size: calc(8 * var(--hab-size)) calc(7 * var(--hab-size));
+    background-position: calc(-1 * var(--hab-x) * var(--hab-size)) calc(-1 * var(--hab-y) * var(--hab-size));
+    image-rendering: pixelated;
+}
+.hitty-chat-icons .hitty-habbicon { --hab-size: 28px; }
+.hitty-chat-icons {
+    width: min(224px, calc(100vw - 10px));
+    border: 1px solid #827958;
+    border-radius: 6px;
+    border-image: none;
+    clip-path: none;
+    background: #212321f5;
+    padding: 6px;
+}
+.hitty-emoticon-tiles button { background: #373a36; border-radius: 6px; min-height: 34px; }
+.hitty-habbicon { background-image: url('/assets/images/volt-ui/habbicons-ducks.png'); background-size: calc(7 * var(--hab-size)) calc(7 * var(--hab-size)); }
+.hitty-emoticon-gallery {
+    position: fixed; z-index: 1200; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    width: min(610px, calc(100vw - 16px)); max-height: min(620px, calc(100dvh - 16px));
+    overflow: auto; background: #ece7d8; color: #252920; border: 2px solid #827958;
+}
+.hitty-emoticon-gallery header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--hitty-header); color: white; font-weight: 700; }
+.hitty-emoticon-gallery header button { border: 1px solid #492019; background: #a23525; color: white; width: 26px; height: 26px; }
+.hitty-emoticon-gallery nav { display: flex; padding: 10px 12px 0; gap: 6px; }
+.hitty-emoticon-gallery > div { padding: 8px 12px 16px; }
+.hitty-emoticon-gallery button { padding: 3px 8px; }
+.hitty-emoticon-gallery .hitty-habbicon { --hab-size: 36px; }
+.hitty-emoticon-gallery .hitty-emoticon-tiles button { min-height: 48px; }
+.hitty-emoticon-gallery [aria-pressed="true"] { outline: 2px solid #a78037; }
+html .nitro-inventory .nitro-card-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100%;
+}
+html .nitro-inventory .nitro-card-tabs > .btn {
+    min-width: max-content !important;
+    flex: 0 0 auto !important;
+    padding-inline: 6px !important;
+}
+html .nitro-inventory .nitro-card-tabs:has(> :nth-child(5)) > .btn {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-inline: 3px !important;
+}
+html .nitro-inventory .nitro-card-tabs:has(> :nth-child(5)) > .btn > div {
+    min-width: 0;
+    flex-shrink: 1 !important;
+    white-space: nowrap;
+}
+@media (max-width: 560px) {
+    .nitro-inventory .nitro-card-tabs > .nav-item { padding-inline: 4px !important; font-size: 11px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .hitty-habbicon[data-reaction] { position: relative; background-image: none; }
+    .hitty-habbicon[data-reaction]::after {
+        content: ''; position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%); background-repeat: no-repeat;
+    }
+}
+
+.hitty-room-transition {
+    position: fixed; inset: 0; z-index: 100000; margin: 0; display: grid; place-content: center;
+    background: #101821; color: #f6f9fc; text-align: center;
+    font: 600 14px Ubuntu, sans-serif;
+}
+.hitty-room-transition[hidden] { display: none; }
+.hitty-transition-panel { padding: 22px 16px 14px; }
+.hitty-transition-panel strong { display: block; margin-bottom: 14px; color: #ffe4a1; font: bold 25px HityHabbo,Ubuntu,sans-serif; letter-spacing: .1em; text-shadow: 2px 2px #080a0b; }
+.hitty-room-transition progress { appearance: none; display: block; width: min(365px, 78vw); height: 14px; margin-inline: auto; border: 2px solid #7792a0; border-radius: 2px; background: #090e16; }
+.hitty-room-transition progress::-webkit-progress-bar { background: #090e16; }
+.hitty-room-transition progress::-webkit-progress-value { background: repeating-linear-gradient(90deg,#0000 0 7px,#422c21 7px 8px),linear-gradient(#ffe8a9,#e99627); }
+.hitty-room-transition progress::-moz-progress-bar { background: repeating-linear-gradient(90deg,#0000 0 7px,#422c21 7px 8px),linear-gradient(#ffe8a9,#e99627); }
+.hitty-room-transition p { padding-top: 6px; }
+.hitty-room-transition button { margin-inline: auto; color: #142735; background: #f0b349; padding: 7px 12px; border: 0; }
+html:is(.hitty-room-loading,.hitty-landing) :is(.rpg-overlay,.rpg-fps,.rpg-fps-text,.hitty-room-dock,.nitro-toolbar,.nitro-purse-container,#toolbar-chat-input-container,.hitty-avatar-dock),
+html:has(.nitro-hotel-view) :is(.rpg-overlay,.rpg-fps,.rpg-fps-text,.hitty-room-dock,.nitro-toolbar,.nitro-purse-container,#toolbar-chat-input-container,.hitty-avatar-dock,.landing-view-session) {
+    display: none !important;
+}
+html:has(.nitro-hotel-view) :is(.nitro-card,.equipment-panel,.hitty-chat-icons) {
+    display: none !important;
+}
+html.hitty-rpg #toolbar-chat-input-container {
+    background: transparent !important;
+    border: 0 !important;
+    border-image: url('/assets/images/hitty-godot/panels/chat-panel.png') 8 fill / 12px / 0 stretch !important;
+}
+html.hitty-rpg.hitty-classic-room-hud #toolbar-chat-input-container {
+    border-image:none !important;
+    box-shadow:none !important;
+}
+html.hitty-rpg #toolbar-chat-input-container .chat-input {
+    background: transparent !important;
+    border: 0 !important;
+    border-image: url('/assets/images/hitty-godot/panels/chat-field.png') 8 fill / 9px / 0 stretch !important;
+    color: #342719 !important;
+}
+html.hitty-rpg #toolbar-chat-input-container .chat-input::placeholder { color: #5a4738; }
+html.hitty-rpg #toolbar-chat-input-container :is(.toolbar-chat-styles,.icon-emoji) {
+    top: 30% !important; width: 10.5% !important; height: 42% !important;
+    background: var(--chat-glyph) center/58% 58% no-repeat,var(--hitty-button-well) center/100% 100% no-repeat !important;
+    image-rendering: pixelated;
+}
+html.hitty-rpg #toolbar-chat-input-container .toolbar-chat-styles { --chat-glyph: url('/assets/images/hitty-godot/icons/icon-chat.png'); left: 3.8% !important; }
+html.hitty-rpg #toolbar-chat-input-container .icon-emoji { --chat-glyph: url('/assets/images/hitty-godot/icons/icon-emoji.png'); left: 85.7% !important; }
+.rpg-touch-attack, .snow-touch-aim, .lido-touch-dive, .lido-touch-dive[hidden] { display: none; }
+html:is(.hitty-lido-mode,.hitty-battleball-mode) .hitty-room-dock, html:has(.snow-game) .hitty-room-dock { display: none !important; }
+
+@media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
+    .hitty-window-frame:where(.nitro-card,.equipment-panel,.lido-window,.snowstorm-window,.battleball-window) {
+        max-width: calc(100vw - 12px) !important;
+        max-height: calc(100dvh - 12px) !important;
+    }
+    .hitty-window-frame .nitro-card-content { min-width: 0; }
+    .nitro-catalog .catalog-navigation { width: min(38vw, 172px) !important; min-width: 0 !important; }
+    .nitro-catalog .catalog-page-layout { min-width: 0; }
+    .nitro-catalog .nitro-card-tabs { display: flex !important; flex-wrap: nowrap; overflow-x: auto; }
+    .nitro-catalog .nitro-card-tabs > * { flex: 0 0 auto !important; min-height: 38px; }
+    .hitty-room-dock { gap: 0; padding: 4px; }
+    .hitty-room-actions { gap: 0; }
+    .hitty-room-action { width: clamp(35px, 10vw, 43px); }
+    .hitty-room-action img { width: min(30px, 8vw); height: min(30px, 8vw); }
+    .hitty-room-dock .hitty-room-portrait { width: 48px; height: 48px; }
+    .hitty-room-portrait img { width: 37px; height: 37px; }
+    .hitty-rpg.hitty-classic-room-hud #toolbar-chat-input-container { bottom: 71px !important; }
+    .hitty-rpg:not(.hitty-classic-room-hud) .rpg-identity { transform: scale(.57); }
+    .hitty-rpg:not(.hitty-classic-room-hud) .rpg-minimap { transform: scale(.53); }
+}
+
+@media (pointer: coarse) {
+    .rpg-fps-text, .rpg-fps { display: none !important; }
+    html.hitty-rpg:not(.hitty-room-mode) #root canvas { touch-action: none; }
+    html.hitty-rpg:not(.hitty-room-mode) .rpg-touch-attack {
+        display: block; position: absolute; right: max(12px,env(safe-area-inset-right));
+        bottom: calc(var(--aux-height) + 30px); min-height: 44px; pointer-events: auto;
+        padding: 4px 12px; color: #fff3d6; font: 700 13px Ubuntu,sans-serif;
+        border: 0; border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch;
+        clip-path: polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
+    }
+    .snow-game .snow-touch-aim {
+        display: block; position: absolute; right: 10px; bottom: max(24px,env(safe-area-inset-bottom)); z-index: 5;
+        min-height: 44px; padding: 0 12px; border: 2px solid #162d48; border-radius: 6px;
+        background: #347aa2; color: #fff;
+    }
+    .snow-game .snow-touch-aim[aria-pressed='true'] { background: #a24422; }
+    .lido-room .lido-touch-dive:not([hidden]) {
+        position: absolute; z-index: 10; left: 50%; transform: translateX(-50%);
+        bottom: 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .lido-room .lido-touch-dive button { min-height: 44px; touch-action: none; }
+    .lido-room .lido-maneuvers kbd { display: none; }
+    .lido-room:has(.lido-touch-dive:not([hidden])) .lido-maneuvers { bottom: 62px; }
+}
+
+html.hitty-outdoor-hud .nitro-purse-container,
+html:is(.hitty-outdoor-hud,.hitty-touch-web) .hitty-furni-info { display: none !important; }
+
+html.hitty-rpg .rpg-overlay .hitty-world-profile {
+    position: fixed; inset: auto max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) auto;
+    width: max-content; max-width: calc(100vw - 20px); height: auto;
+    transform: none; filter: none; container-type: normal; display: grid; gap: 0;
+    justify-items: center; padding: 0; border-image: none; pointer-events: none;
+}
+.hitty-world-profile-upper, .hitty-world-profile-lower {
+    box-sizing: border-box; border-image: var(--hitty-panel) 7 fill / 7px / 0 stretch;
+    pointer-events: auto;
+}
+.hitty-world-profile-upper {
+    display: grid; justify-items: center; padding: 2px 7px 5px;
+}
+.hitty-world-profile-upper:has(.rpg-auxiliary[hidden]) { padding-bottom: 2px; }
+.hitty-world-profile-lower {
+    display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(clamp(185px, 16vw, 248px) + 82px); max-width: calc(100vw - 20px);
+    gap: 6px; padding: 7px;
+}
+html.hitty-rpg .hitty-world-profile .hitty-room-toggle {
+    grid-column: 1 / -1; justify-self: center; width: 44px; min-height: 22px;
+}
+.hitty-world-profile .hitty-room-toggle::before { transform: rotate(-90deg); }
+.hitty-world-profile .hitty-room-toggle[aria-expanded='true']::before { transform: rotate(90deg); }
+html.hitty-rpg .hitty-world-profile .rpg-identity-details {
+    display: grid; align-content: center; gap: 3px;
+    position: static; width: auto; min-width: 0; height: auto;
+}
+html.hitty-rpg .hitty-world-profile [hidden] { display: none !important; }
+.hitty-world-profile :is(.rpg-player-name,.rpg-character-menu,.rpg-location) { display: none !important; }
+.hitty-world-profile .rpg-status-bar {
+    position: relative; left: 19px; top: auto; width: calc(100% - 19px); height: 14px;
+    border: 1px solid #1b221d; border-radius: 2px; background: #131b1e;
+    box-shadow: inset 0 0 0 1px #686c5b;
+}
+.hitty-world-profile .rpg-status-bar span { background: linear-gradient(#66cd42,#25871a); height: 100%; }
+.hitty-world-profile .rpg-mana span { background: linear-gradient(#51c6ef,#1667a5); }
+.hitty-world-profile .rpg-status-bar b { font: 700 11px/12px HityHabbo,Ubuntu,sans-serif; }
+.hitty-world-profile .rpg-status-bar::before {
+    left: -19px; top: -1px; width: 16px; height: 15px; background: url('/assets/images/habbo-rpg/icon-heart.svg') center/contain no-repeat;
+}
+.hitty-world-profile .rpg-mana::before { background-image: url('/assets/images/habbo-rpg/icon-mana.svg'); }
+.hitty-world-profile .rpg-portrait { position: relative; inset: auto; flex: 0 0 auto; }
+.hitty-world-profile .rpg-portrait::before { content: none; }
+.hitty-world-profile .rpg-portrait img { position: static; width: 78%; height: 78%; }
+.hitty-world-profile .rpg-level {
+    top: auto; bottom: -1px; right: -1px; left: auto; transform: none; width: 16px; height: 15px; padding: 0;
+    font: 700 10px/14px HityHabbo,Ubuntu,sans-serif;
+}
+html.hitty-rpg .hitty-world-profile .rpg-auxiliary {
+    position: static; container-type: normal; background: none; border: 0; border-image: none;
+    grid-column: 1 / -1; justify-content: center;
+    display: flex; width: auto; height: auto; gap: 4px; padding: 0; filter: none;
+}
+html.hitty-rpg:not(.hitty-touch-web) .hitty-world-profile .rpg-portrait { width: 62px; height: 62px; }
+html.hitty-rpg:not(.hitty-touch-web) .hitty-world-profile .rpg-portrait img { width: 48px; height: 48px; object-fit: contain; }
+html.hitty-rpg:not(.hitty-touch-web) .hitty-world-profile .rpg-status-bar { height: 17px; }
+html.hitty-rpg:not(.hitty-touch-web) .hitty-world-profile .rpg-status-bar b { font-size: 13px; }
+html.hitty-rpg .rpg-dock :is(.rpg-dock-inventory,.rpg-dock-horse) {
+    border: 0; border-image: none; background: none; box-shadow: none;
+}
+.hitty-world-chat-toggle,.hitty-power-aim { display: none; }
+
+.hitty-chat-styles-popover {
+    position: fixed !important; top: auto !important; right: auto !important; transform: none !important;
+    z-index: 235 !important; width: max-content; max-width: calc(100vw - 10px);
+}
+.hitty-chat-styles-popover > .nitro-chat-style-selector-container {
+    position: relative !important; inset: auto !important; transform: none !important; overflow: auto;
+    max-width: calc(100vw - 10px); box-sizing: border-box;
+}
+
+/* The desktop uses the same controls with their existing layout. */
+.hitty-world-dock-layout { display: contents; }
+
+html.hitty-touch-web.hitty-outdoor-hud {
+    --hitty-touch-edge: max(8px, env(safe-area-inset-bottom));
+    --hitty-touch-right: max(8px, env(safe-area-inset-right));
+    --hitty-touch-left: max(8px, env(safe-area-inset-left));
+}
+.hitty-world-left,.hitty-touch-powers,.rpg-overlay > .rpg-buffs { display: none; }
+html.hitty-touch-web.hitty-outdoor-hud .rpg-overlay > .rpg-buffs:not(:empty) {
+    inset: max(12px,env(safe-area-inset-top)) auto auto var(--hitty-touch-left);
+    z-index: 2; display: flex; flex-wrap: wrap; max-width: min(45vw,220px);
+}
+html.hitty-touch-web.hitty-outdoor-hud .rpg-overlay .rpg-dock { display: none !important; }
+html.hitty-touch-web.hitty-outdoor-hud .rpg-overlay .hitty-world-profile {
+    bottom: var(--hitty-touch-edge); right: var(--hitty-touch-right);
+    box-sizing: border-box;
+    height: auto;
+    padding: 0;
+    gap: 0;
+    filter: none;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile-lower {
+    width: calc(57px + 4 * clamp(20px, (100vw - var(--hitty-touch-left) - var(--hitty-touch-right) - 180px) / 4, 40px) + 6px);
+    min-width: 166px; padding: 6px; gap: 4px;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-portrait { width: 41px; height: 41px; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-identity-details { gap: 6px; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-auxiliary { gap: 2px; justify-content: center; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-status-bar {
+    left: 24px; width: calc(100% - 24px); height: 15px; overflow: visible;
+    border: 1px solid #68776a; background: #16221b; box-shadow: none;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-status-bar b {
+    color: #fff; font: 700 11px/1 HityHabbo,Ubuntu,sans-serif;
+    white-space: nowrap; text-shadow: none; -webkit-text-stroke: 0;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-status-bar::before {
+    left: -24px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+    filter: none; image-rendering: pixelated;
+    background: url('/assets/images/hitty-godot/icons/icon-heart.png') center / 16px 16px no-repeat;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-health span { background: #237c28; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-mana span { background: #076b9f; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-profile .rpg-mana::before {
+    background-image: url('/assets/images/hitty-godot/icons/icon-mana.png');
+}
+
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-left {
+    display: flex; gap: 4px; align-items: center;
+    position: absolute; left: var(--hitty-touch-left); bottom: calc(var(--hitty-touch-edge) + 8px);
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-left button {
+    position: relative; inset: auto; display: grid; place-items: center;
+    width: 40px; height: 42px; padding: 0; margin: 0; border: 2px solid #978360; border-image: none;
+    background: linear-gradient(180deg,#465245 0,#293630 48%,#1d2926 100%);
+    box-shadow: inset 0 0 0 1px #161d19,inset 0 3px #617062,inset 0 -3px #111916;
+    clip-path: polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+    pointer-events: auto;
+}
+html.hitty-touch-web.hitty-outdoor-hud .hitty-world-left button:is(:active,[aria-expanded=true],[aria-pressed=true]) {
+    border-color: #dfbb70;
+    background: linear-gradient(#53604a,#2c3c31);
+}
+.hitty-world-left button img { display: block; position: static; width: 26px; height: 26px; margin: 0; object-fit: contain; image-rendering: pixelated; }
+html.hitty-touch-web.hitty-outdoor-hud:not(.hitty-world-chat-open) #toolbar-chat-input-container { display: none !important; }
+html.hitty-touch-web.hitty-outdoor-hud.hitty-world-chat-open #toolbar-chat-input-container {
+    left: var(--hitty-touch-left) !important;
+    bottom: max(calc(var(--hitty-touch-edge) + 60px), calc(var(--hitty-keyboard-gap,0px) + 6px)) !important;
+    width: calc(100vw - var(--hitty-touch-left) - var(--hitty-touch-right)) !important;
+    height: 40px !important;
+    padding: 0 !important; border: 0 !important; border-image: none !important;
+    background: none !important; box-shadow: none !important;
+}
+html.hitty-touch-web.hitty-outdoor-hud #toolbar-chat-input-container :is(.toolbar-chat-styles,.icon-emoji),
+html.hitty-touch-web.hitty-outdoor-hud :is(.hitty-chat-styles-popover,.hitty-chat-icons),
+html.hitty-world-chat-open .hitty-touch-powers { display: none !important; }
+html.hitty-touch-web.hitty-outdoor-hud #toolbar-chat-input-container .chat-input {
+    inset: 0 !important; width: 100% !important; height: 100% !important;
+    padding: 0 10px !important; font-size: 16px !important;
+    border: 1px solid #7c8b79 !important; border-radius: 4px !important; border-image: none !important;
+    background: #202b24 !important; color: #faf1d9 !important;
+}
+html.hitty-touch-web.hitty-outdoor-hud #toolbar-chat-input-container .chat-input::placeholder { visibility: hidden; color: transparent !important; }
+
+html.hitty-touch-web.hitty-outdoor-hud .hitty-touch-powers {
+    position: absolute; inset: 0; display: block; pointer-events: none; z-index: 2;
+}
+.hitty-touch-powers [hidden] { display: none !important; }
+.hitty-touch-powers :is(.hitty-quick-powers,#hitty-power-wheel) { position: absolute; inset: 0; pointer-events: none; }
+.hitty-touch-powers :is(.hitty-power-orb,.hitty-power-pearl) {
+    position: absolute; transform: translate(-50%,-50%);
+    display: grid; place-items: center; pointer-events: auto;
+    border-radius: 50%; overflow: hidden; padding: 0; border: 2px solid #a58243;
+    background: radial-gradient(circle at 37% 30%, #566244, #233227 72%);
+    box-shadow: inset 0 0 0 2px #171f1a, 0 1px 4px #0009;
+    touch-action: none; user-select: none;
+}
+.hitty-touch-powers .hitty-power-orb { width: 51px; height: 51px; z-index: 2; }
+.hitty-touch-powers .hitty-power-pearl { width: 36px; height: 36px; }
+.hitty-touch-powers :is(.hitty-power-orb,.hitty-power-pearl) img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    image-rendering: pixelated; pointer-events: none;
+}
+.hitty-touch-powers :is(.hitty-power-orb,.hitty-power-pearl)::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #171f1a; pointer-events: none;
+}
+.hitty-touch-powers .is-unavailable img { opacity: .5; }
+.hitty-touch-powers :is(.is-aimed,.is-active,[aria-pressed=true]) { border-color: #ffe38c; }
+html.hitty-touch-web.hitty-outdoor-hud .hitty-power-aim:not([hidden]) {
+    display: block; position: absolute; inset: auto var(--hitty-touch-right) calc(var(--hitty-touch-edge) + 122px) auto;
+    width: max-content; max-width: calc(100vw - 24px); padding: 5px 8px; border: 1px solid #a28c57;
+    border-radius: 4px; background: #172a27; color: #fff4d1; font: 600 12px Ubuntu,sans-serif;
+}
+.hitty-rpg .rpg-abilities .rpg-slot.is-aimed { outline: 2px solid #ffdb65; outline-offset: -2px; }
+.hitty-equipment .hitty-equipment-balances[hidden] { display: none !important; }
+.hitty-equipment.equipment-store footer:has(.hitty-equipment-balances) { display: flex; align-items: center; gap: 6px; }
+.hitty-equipment .hitty-equipment-balances {
+    margin-inline-start: auto; gap: 6px; min-height: 23px; width: max-content; padding: 2px 6px;
+    border: 1px solid #657778; border-radius: 3px; background: #16282b; color: #f8ecd7;
+    font: 600 11px Ubuntu,sans-serif;
+}
+.hitty-equipment .hitty-equipment-balances img { max-width: 19px; max-height: 15px; }
+@media (max-width: 420px) {
+    html.hitty-rpg .hitty-world-profile .rpg-auxiliary { gap: 1px; }
+    .hitty-room-dock .hitty-room-action { width: 38px; height: 41px; }
+    .hitty-room-dock .hitty-room-action img { width: 28px; height: 28px; }
+}

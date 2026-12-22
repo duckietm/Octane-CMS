@@ -1,0 +1,330 @@
+{
+  "format": "hitty-native-enemies-v1",
+  "speciesChance": {
+    "gnome": 50,
+    "monsterplant": 50
+  },
+  "variants": [
+    {
+      "species": "gnome",
+      "variant": "red",
+      "weight": 50,
+      "palettes": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "clips": {
+        "idle": "gnome\\red\\idle.json",
+        "walk": "gnome\\red\\walk.json",
+        "attack": "gnome\\red\\attack.json",
+        "death": "gnome\\red\\death.json"
+      }
+    },
+    {
+      "species": "gnome",
+      "variant": "blue",
+      "weight": 25,
+      "palettes": [
+        1,
+        8,
+        11,
+        10,
+        9
+      ],
+      "clips": {
+        "idle": "gnome\\blue\\idle.json",
+        "walk": "gnome\\blue\\walk.json",
+        "attack": "gnome\\blue\\attack.json",
+        "death": "gnome\\blue\\death.json"
+      }
+    },
+    {
+      "species": "gnome",
+      "variant": "brown",
+      "weight": 12,
+      "palettes": [
+        6,
+        12,
+        17,
+        21,
+        25
+      ],
+      "clips": {
+        "idle": "gnome\\brown\\idle.json",
+        "walk": "gnome\\brown\\walk.json",
+        "attack": "gnome\\brown\\attack.json",
+        "death": "gnome\\brown\\death.json"
+      }
+    },
+    {
+      "species": "gnome",
+      "variant": "green",
+      "weight": 8,
+      "palettes": [
+        7,
+        15,
+        19,
+        22,
+        27
+      ],
+      "clips": {
+        "idle": "gnome\\green\\idle.json",
+        "walk": "gnome\\green\\walk.json",
+        "attack": "gnome\\green\\attack.json",
+        "death": "gnome\\green\\death.json"
+      }
+    },
+    {
+      "species": "gnome",
+      "variant": "grey",
+      "weight": 4,
+      "palettes": [
+        28,
+        13,
+        16,
+        4,
+        26
+      ],
+      "clips": {
+        "idle": "gnome\\grey\\idle.json",
+        "walk": "gnome\\grey\\walk.json",
+        "attack": "gnome\\grey\\attack.json",
+        "death": "gnome\\grey\\death.json"
+      }
+    },
+    {
+      "species": "gnome",
+      "variant": "gold",
+      "weight": 1,
+      "palettes": [
+        30,
+        31,
+        32,
+        23,
+        34
+      ],
+      "clips": {
+        "idle": "gnome\\gold\\idle.json",
+        "walk": "gnome\\gold\\walk.json",
+        "attack": "gnome\\gold\\attack.json",
+        "death": "gnome\\gold\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-0",
+      "weight": 25,
+      "palettes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-0\\idle.json",
+        "walk": "monsterplant\\palette-0\\walk.json",
+        "attack": "monsterplant\\palette-0\\attack.json",
+        "death": "monsterplant\\palette-0\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-1",
+      "weight": 18,
+      "palettes": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-1\\idle.json",
+        "walk": "monsterplant\\palette-1\\walk.json",
+        "attack": "monsterplant\\palette-1\\attack.json",
+        "death": "monsterplant\\palette-1\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-2",
+      "weight": 15,
+      "palettes": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-2\\idle.json",
+        "walk": "monsterplant\\palette-2\\walk.json",
+        "attack": "monsterplant\\palette-2\\attack.json",
+        "death": "monsterplant\\palette-2\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-3",
+      "weight": 12,
+      "palettes": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-3\\idle.json",
+        "walk": "monsterplant\\palette-3\\walk.json",
+        "attack": "monsterplant\\palette-3\\attack.json",
+        "death": "monsterplant\\palette-3\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-4",
+      "weight": 9,
+      "palettes": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-4\\idle.json",
+        "walk": "monsterplant\\palette-4\\walk.json",
+        "attack": "monsterplant\\palette-4\\attack.json",
+        "death": "monsterplant\\palette-4\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-5",
+      "weight": 7,
+      "palettes": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-5\\idle.json",
+        "walk": "monsterplant\\palette-5\\walk.json",
+        "attack": "monsterplant\\palette-5\\attack.json",
+        "death": "monsterplant\\palette-5\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-6",
+      "weight": 5,
+      "palettes": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-6\\idle.json",
+        "walk": "monsterplant\\palette-6\\walk.json",
+        "attack": "monsterplant\\palette-6\\attack.json",
+        "death": "monsterplant\\palette-6\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-7",
+      "weight": 4,
+      "palettes": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-7\\idle.json",
+        "walk": "monsterplant\\palette-7\\walk.json",
+        "attack": "monsterplant\\palette-7\\attack.json",
+        "death": "monsterplant\\palette-7\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-8",
+      "weight": 2,
+      "palettes": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-8\\idle.json",
+        "walk": "monsterplant\\palette-8\\walk.json",
+        "attack": "monsterplant\\palette-8\\attack.json",
+        "death": "monsterplant\\palette-8\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-9",
+      "weight": 2,
+      "palettes": [
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-9\\idle.json",
+        "walk": "monsterplant\\palette-9\\walk.json",
+        "attack": "monsterplant\\palette-9\\attack.json",
+        "death": "monsterplant\\palette-9\\death.json"
+      }
+    },
+    {
+      "species": "monsterplant",
+      "variant": "palette-10",
+      "weight": 1,
+      "palettes": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "clips": {
+        "idle": "monsterplant\\palette-10\\idle.json",
+        "walk": "monsterplant\\palette-10\\walk.json",
+        "attack": "monsterplant\\palette-10\\attack.json",
+        "death": "monsterplant\\palette-10\\death.json"
+      }
+    },
+    {
+      "species": "demonmonkey",
+      "variant": "native",
+      "weight": 0,
+      "palettes": [
+        0,
+        0
+      ],
+      "clips": {
+        "idle": "demonmonkey/native/idle.json",
+        "walk": "demonmonkey/native/walk.json",
+        "attack": "demonmonkey/native/attack.json",
+        "death": "demonmonkey/native/death.json"
+      }
+    }
+  ]
+}

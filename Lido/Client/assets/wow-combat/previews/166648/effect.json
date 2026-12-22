@@ -1,0 +1,77 @@
+{
+  "id": "166648",
+  "source": "poisonshot_missile",
+  "animation_id": 0,
+  "duration_ms": 167,
+  "frame_count": 3,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4242119293392606,
+        0.3356683985042366
+      ],
+      "model_units_per_pixel": 0.00880210848164088
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4314156746809515,
+        0.2958880673591253
+      ],
+      "model_units_per_pixel": 0.010320076851802142
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5660059638148238,
+        0.30076068674205925
+      ],
+      "model_units_per_pixel": 0.010106588259787618
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5824108875016408,
+        0.34239103910051594
+      ],
+      "model_units_per_pixel": 0.008588619889626357
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "1 ribbon emitters are not rendered in this preview profile",
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

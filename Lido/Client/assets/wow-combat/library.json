@@ -1,0 +1,1793 @@
+{
+  "format": "hitty-combat-source-catalog-v1",
+  "game_integration": false,
+  "spells": [
+    {
+      "id": 165576,
+      "name": "arcaneexplosion_base",
+      "path": "spells/arcaneexplosion_base.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165576",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 7,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 767,
+          "duration_ms": 767
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165576/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated",
+        "Multi-texture shaders use the first texture in this preview"
+      ]
+    },
+    {
+      "id": 165577,
+      "name": "arcaneexplosion_boss_base",
+      "path": "spells/arcaneexplosion_boss_base.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165577",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1034,
+          "duration_ms": 1034
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165577/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165578,
+      "name": "arcaneexplosion_impact_chest",
+      "path": "spells/arcaneexplosion_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165578",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 7,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 500,
+          "duration_ms": 500
+        }
+      ],
+      "particle_emitters": 6,
+      "ribbon_emitters": 0,
+      "model_version": 274,
+      "format": "MD21",
+      "preview_error": "Rendered frames are transparent",
+      "preview": "previews/165578/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165716,
+      "name": "blizzard_impact_base",
+      "path": "spells/blizzard_impact_base.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165716",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3300,
+          "duration_ms": 3300
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview_error": "Rendered frames are transparent",
+      "preview": "previews/165716/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165779,
+      "name": "chainlightning_fel_impact_chest",
+      "path": "spells/chainlightning_fel_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165779",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 8,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3734,
+          "duration_ms": 3734
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165779/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165780,
+      "name": "chainlightning_impact_chest",
+      "path": "spells/chainlightning_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165780",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 7,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3734,
+          "duration_ms": 3734
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165780/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165784,
+      "name": "chargetrail",
+      "path": "spells/chargetrail.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165784",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 334,
+          "duration_ms": 334
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 333,
+          "duration_ms": 333
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 1,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165784/effect.json",
+      "preview_warnings": [
+        "1 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165796,
+      "name": "cleave_cast_base",
+      "path": "spells/cleave_cast_base.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165796",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1233,
+          "duration_ms": 1233
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165796/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165797,
+      "name": "cleave_cast_base_purple",
+      "path": "spells/cleave_cast_base_purple.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165797",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1233,
+          "duration_ms": 1233
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165797/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165798,
+      "name": "cleave_impact_chest",
+      "path": "spells/cleave_impact_chest.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165798",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1600,
+          "duration_ms": 1600
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165798/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 165818,
+      "name": "consecration_impact_base",
+      "path": "spells/consecration_impact_base.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165818",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 12400,
+          "duration_ms": 12400
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/165818/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166127,
+      "name": "fireball_blue_missile_high",
+      "path": "spells/fireball_blue_missile_high.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166127",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166127/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166128,
+      "name": "fireball_missile_high",
+      "path": "spells/fireball_missile_high.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166128",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 5,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166128/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166129,
+      "name": "fireball_missile_low",
+      "path": "spells/fireball_missile_low.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166129",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166129/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166214,
+      "name": "frostbolt",
+      "path": "spells/frostbolt.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166214",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 2,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166214/effect.json",
+      "preview_warnings": [
+        "2 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166400,
+      "name": "immolate_blue_state_base",
+      "path": "spells/immolate_blue_state_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166400",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1500,
+          "duration_ms": 1500
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 4500,
+          "duration_ms": 4500
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166400/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166401,
+      "name": "immolate_impact_chest",
+      "path": "spells/immolate_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166401",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1500,
+          "duration_ms": 1500
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 0,
+      "model_version": 274,
+      "format": "MD21",
+      "preview": "previews/166401/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166402,
+      "name": "immolate_state",
+      "path": "spells/immolate_state.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166402",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 2,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 667,
+          "duration_ms": 667
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3000,
+          "duration_ms": 3000
+        },
+        {
+          "id": 159,
+          "name": "Decay",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3000,
+          "duration_ms": 3000
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166402/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166403,
+      "name": "immolate_state_base",
+      "path": "spells/immolate_state_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166403",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1500,
+          "duration_ms": 1500
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 4500,
+          "duration_ms": 4500
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166403/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166496,
+      "name": "lightningbolt_impact_chest",
+      "path": "spells/lightningbolt_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166496",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 9,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3734,
+          "duration_ms": 3734
+        }
+      ],
+      "particle_emitters": 6,
+      "ribbon_emitters": 0,
+      "model_version": 274,
+      "format": "MD21",
+      "preview": "previews/166496/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166497,
+      "name": "lightningbolt_missile",
+      "path": "spells/lightningbolt_missile.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166497",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 3,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166497/effect.json",
+      "preview_warnings": [
+        "3 ribbon emitters are not rendered in this preview profile"
+      ]
+    },
+    {
+      "id": 166642,
+      "name": "poison_cloud_grobbulus",
+      "path": "spells/poison_cloud_grobbulus.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166642",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 60000,
+          "duration_ms": 60000
+        },
+        {
+          "id": 1,
+          "name": "Death",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2333,
+          "duration_ms": 2333
+        },
+        {
+          "id": 4,
+          "name": "Walk",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2133,
+          "duration_ms": 2133
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166642/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166643,
+      "name": "poison_impact_chest",
+      "path": "spells/poison_impact_chest.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166643",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3000,
+          "duration_ms": 3000
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 4000,
+          "duration_ms": 4000
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166643/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166647,
+      "name": "poisonshield_state_base",
+      "path": "spells/poisonshield_state_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166647",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3000,
+          "duration_ms": 3000
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166647/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166648,
+      "name": "poisonshot_missile",
+      "path": "spells/poisonshot_missile.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166648",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 167,
+          "duration_ms": 167
+        },
+        {
+          "id": 144,
+          "name": "InFlight",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 166,
+          "duration_ms": 166
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 1,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166648/effect.json",
+      "preview_warnings": [
+        "1 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166677,
+      "name": "rainoffire_impact_base",
+      "path": "spells/rainoffire_impact_base.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166677",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 8,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3300,
+          "duration_ms": 3300
+        }
+      ],
+      "particle_emitters": 6,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview_error": "Rendered frames are transparent",
+      "preview": "previews/166677/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166678,
+      "name": "rainoffire_missile",
+      "path": "spells/rainoffire_missile.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166678",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 9,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3300,
+          "duration_ms": 3300
+        }
+      ],
+      "particle_emitters": 9,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166678/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166814,
+      "name": "shadowbolt_chest_impact",
+      "path": "spells/shadowbolt_chest_impact.m2",
+      "category": "target_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166814",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 7,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 667,
+          "duration_ms": 667
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 2,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166814/effect.json",
+      "preview_warnings": [
+        "2 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166815,
+      "name": "shadowbolt_missile",
+      "path": "spells/shadowbolt_missile.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166815",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 667,
+          "duration_ms": 667
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 2,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166815/effect.json",
+      "preview_warnings": [
+        "2 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166816,
+      "name": "shadowbolt_missile_noribbon",
+      "path": "spells/shadowbolt_missile_noribbon.m2",
+      "category": "projectile",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166816",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 667,
+          "duration_ms": 667
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166816/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166841,
+      "name": "shieldbash_impact_chest",
+      "path": "spells/shieldbash_impact_chest.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166841",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2000,
+          "duration_ms": 2000
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166841/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 166842,
+      "name": "shieldwall_impact_base",
+      "path": "spells/shieldwall_impact_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166842",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166842/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 166843,
+      "name": "shieldwallwar_impact_base",
+      "path": "spells/shieldwallwar_impact_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166843",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/166843/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 167199,
+      "name": "whirlwind_state_base",
+      "path": "spells/whirlwind_state_base.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167199",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2066,
+          "duration_ms": 2066
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2066,
+          "duration_ms": 2066
+        },
+        {
+          "id": 159,
+          "name": "Decay",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2200,
+          "duration_ms": 2200
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/167199/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 167200,
+      "name": "whirlwindgeo1",
+      "path": "spells/whirlwindgeo1.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167200",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 2,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2066,
+          "duration_ms": 2066
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2200,
+          "duration_ms": 2200
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/167200/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 167201,
+      "name": "whirlwindgeo2",
+      "path": "spells/whirlwindgeo2.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167201",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 2,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2066,
+          "duration_ms": 2066
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2200,
+          "duration_ms": 2200
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/167201/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 167202,
+      "name": "whirlwindgeowhite",
+      "path": "spells/whirlwindgeowhite.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167202",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 2,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 3333,
+          "duration_ms": 3333
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/167202/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 241027,
+      "name": "shieldwall_impact_base_blue",
+      "path": "spells/shieldwall_impact_base_blue.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=241027",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/241027/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 241028,
+      "name": "shieldwall_impact_base_red",
+      "path": "spells/shieldwall_impact_base_red.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=241028",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 3,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1000,
+          "duration_ms": 1000
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/241028/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 309825,
+      "name": "blizzard_spawn",
+      "path": "spells/blizzard_spawn.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=309825",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2000,
+          "duration_ms": 2000
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2100,
+          "duration_ms": 2100
+        },
+        {
+          "id": 159,
+          "name": "Decay",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1900,
+          "duration_ms": 1900
+        }
+      ],
+      "particle_emitters": 3,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/309825/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 660316,
+      "name": "cleave_circle_frost",
+      "path": "spells/cleave_circle_frost.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=660316",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/660316/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 660318,
+      "name": "cleave_circle_weapon",
+      "path": "spells/cleave_circle_weapon.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=660318",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 1,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/660318/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 660400,
+      "name": "cleave_circle_fire",
+      "path": "spells/cleave_circle_fire.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=660400",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 7,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 6,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/660400/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 660533,
+      "name": "cleave_circle_wind",
+      "path": "spells/cleave_circle_wind.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=660533",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 5,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/660533/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 876213,
+      "name": "cleave_circle_shadow",
+      "path": "spells/cleave_circle_shadow.m2",
+      "category": "melee_impact",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=876213",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/876213/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 915269,
+      "name": "cleave_circle_arcane",
+      "path": "spells/cleave_circle_arcane.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=915269",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/915269/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 915271,
+      "name": "cleave_circle_holy",
+      "path": "spells/cleave_circle_holy.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=915271",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 6,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 4,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/915271/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 915273,
+      "name": "cleave_circle_lightning",
+      "path": "spells/cleave_circle_lightning.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=915273",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 5,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2667,
+          "duration_ms": 2667
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 4,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/915273/effect.json",
+      "preview_warnings": [
+        "4 ribbon emitters are not rendered in this preview profile",
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 978575,
+      "name": "shield_state_purple",
+      "path": "spells/shield_state_purple.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=978575",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 767,
+          "duration_ms": 767
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 767,
+          "duration_ms": 767
+        },
+        {
+          "id": 159,
+          "name": "Decay",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1133,
+          "duration_ms": 1133
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 274,
+      "format": "MD21",
+      "preview": "previews/978575/effect.json",
+      "preview_warnings": []
+    },
+    {
+      "id": 1006465,
+      "name": "poison_impact_areasplash",
+      "path": "spells/poison_impact_areasplash.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=1006465",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 12,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 2000,
+          "duration_ms": 2000
+        }
+      ],
+      "particle_emitters": 8,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/1006465/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 1058979,
+      "name": "consecration_impact_base_pulse",
+      "path": "spells/consecration_impact_base_pulse.m2",
+      "category": "area",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=1058979",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 967,
+          "duration_ms": 967
+        }
+      ],
+      "particle_emitters": 2,
+      "ribbon_emitters": 0,
+      "model_version": 272,
+      "format": "MD21",
+      "preview": "previews/1058979/effect.json",
+      "preview_warnings": [
+        "Advanced multi-texture particle shader parameters are not simulated"
+      ]
+    },
+    {
+      "id": 1412725,
+      "name": "shield_state_blue",
+      "path": "spells/shield_state_blue.m2",
+      "category": "aura_passive",
+      "original_url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=1412725",
+      "status": "animated_preview",
+      "missing_ids": [],
+      "dependency_count": 4,
+      "animations": [
+        {
+          "id": 0,
+          "name": "Stand",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 767,
+          "duration_ms": 767
+        },
+        {
+          "id": 158,
+          "name": "Hold",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 767,
+          "duration_ms": 767
+        },
+        {
+          "id": 159,
+          "name": "Decay",
+          "variation": 0,
+          "start_ms": 0,
+          "end_ms": 1133,
+          "duration_ms": 1133
+        }
+      ],
+      "particle_emitters": 0,
+      "ribbon_emitters": 0,
+      "model_version": 274,
+      "format": "MD21",
+      "preview": "previews/1412725/effect.json",
+      "preview_warnings": []
+    }
+  ],
+  "audio": [
+    {
+      "name": "blizzardimpact1f",
+      "file": "audio/568128-blizzardimpact1f.ogg",
+      "category": "spell",
+      "source": "sound/spells/blizzardimpact1f.ogg",
+      "sha256": "25d722b4f5f1ad95e64fe8f0a9f23b9436bd5ad3b604d51c605d82a41b6edcc8"
+    },
+    {
+      "name": "rainoffireimpact03",
+      "file": "audio/568138-rainoffireimpact03.ogg",
+      "category": "spell",
+      "source": "sound/spells/rainoffireimpact03.ogg",
+      "sha256": "7fa3d00089d49ec0c7580ffa6e33aa2c403c670ed8fe362b6819a2cb64aa0903"
+    },
+    {
+      "name": "whirlwindloop",
+      "file": "audio/568214-whirlwindloop.ogg",
+      "category": "spell",
+      "source": "sound/spells/whirlwindloop.ogg",
+      "sha256": "3b049e241ac528c9cb5426a590350fcbf1885cc4df6c42e2642f2ba8f0acd5ca"
+    },
+    {
+      "name": "cleavetarget",
+      "file": "audio/568227-cleavetarget.ogg",
+      "category": "spell",
+      "source": "sound/spells/cleavetarget.ogg",
+      "sha256": "db550feba24a4f663e4301975612989b137a85c7cfa3536a0218ae6e368bd2a9"
+    },
+    {
+      "name": "rainoffireimpact02",
+      "file": "audio/568351-rainoffireimpact02.ogg",
+      "category": "spell",
+      "source": "sound/spells/rainoffireimpact02.ogg",
+      "sha256": "2aa1a0a3aff297f1ed38df9aa4bb8f0da897fd5e97046a4ef932796a2e3411da"
+    },
+    {
+      "name": "fireballimpactb",
+      "file": "audio/568429-fireballimpactb.ogg",
+      "category": "spell",
+      "source": "sound/spells/fireballimpactb.ogg",
+      "sha256": "82dbced2a47e2cc33e8384673b1794d89e99027875ad5c0243b0c79b96c3a0b1"
+    },
+    {
+      "name": "fireballimpacta",
+      "file": "audio/568461-fireballimpacta.ogg",
+      "category": "spell",
+      "source": "sound/spells/fireballimpacta.ogg",
+      "sha256": "f2d9e89ecbc4243df0cd9b5e46d4d2232172039599625ac1bdbf6dd34da0a82c"
+    },
+    {
+      "name": "blizzardimpact1c",
+      "file": "audio/568493-blizzardimpact1c.ogg",
+      "category": "spell",
+      "source": "sound/spells/blizzardimpact1c.ogg",
+      "sha256": "a78556236634600ec6edaed0dbfb4cb2ecf59ec1a0f7e58bc71933fc4a7d5ae4"
+    },
+    {
+      "name": "lightningboltimpact",
+      "file": "audio/568516-lightningboltimpact.ogg",
+      "category": "spell",
+      "source": "sound/spells/lightningboltimpact.ogg",
+      "sha256": "633bb01e096c49fdcb5b4c8afee8f1c19cbe0b2bc5009506ea58d3a542d72af5"
+    },
+    {
+      "name": "whirlwindshort",
+      "file": "audio/568519-whirlwindshort.ogg",
+      "category": "spell",
+      "source": "sound/spells/whirlwindshort.ogg",
+      "sha256": "d1ef08f63c718b4a2811a91f338e4a1251db13b4de4edfb1418b2fcdbf74275d"
+    },
+    {
+      "name": "immolate",
+      "file": "audio/569153-immolate.ogg",
+      "category": "spell",
+      "source": "sound/spells/immolate.ogg",
+      "sha256": "7f2176ac132f4b3db6e8e23e76bf83444baee7607ad844ca6afa505911d38034"
+    },
+    {
+      "name": "lightningbolt_saurfang_03",
+      "file": "audio/598400-lightningbolt_saurfang_03.ogg",
+      "category": "spell",
+      "source": "sound/spells/lightningbolt_saurfang_03.ogg",
+      "sha256": "80d3ae134c960e690c4040e8dc8dbba839229c6319495e536e907f23ac8ef737"
+    },
+    {
+      "name": "Akama · BLCKTMPLE_Akama_Attack01",
+      "file": "audio/akama-BLCKTMPLE_Akama_Attack01.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\Akama\\BLCKTMPLE_Akama_Attack01.wav",
+      "sha256": "788979451fc0b85509bccef72181e98541e5a90be00ae44b7e2f8ba6401f00ad"
+    },
+    {
+      "name": "Akama · BLCKTMPLE_Akama_Attack02",
+      "file": "audio/akama-BLCKTMPLE_Akama_Attack02.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\Akama\\BLCKTMPLE_Akama_Attack02.wav",
+      "sha256": "4178b8143dc7f3e36c20f7f4fdcd660998325ef6001781984985bb177113034d"
+    },
+    {
+      "name": "ArcaneGolem · ArcaneGolemAttackA",
+      "file": "audio/arcanegolem-ArcaneGolemAttackA.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolem\\ArcaneGolemAttackA.wav",
+      "sha256": "233f881b774dbb3b141622e0aa2c83c03a562a8bc9a7da0fc4c044f42d1823d1"
+    },
+    {
+      "name": "ArcaneGolem · ArcaneGolemAttackB",
+      "file": "audio/arcanegolem-ArcaneGolemAttackB.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolem\\ArcaneGolemAttackB.wav",
+      "sha256": "48e25f993d6bdbdc6a7669a9cc9e0a4b63f6115ffa14093baa7b0cc4ccb08fab"
+    },
+    {
+      "name": "ArcaneGolem · ArcaneGolemDeath",
+      "file": "audio/arcanegolem-ArcaneGolemDeath.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolem\\ArcaneGolemDeath.wav",
+      "sha256": "52d1ed5710fa3b8f42ca22f731aa9ed9bc8a947a2ad7bcc49d51d7753367ec4c"
+    },
+    {
+      "name": "ArcaneGolemBroken · ArcaneGolemSmall_Attack01",
+      "file": "audio/arcanegolembroken-ArcaneGolemSmall_Attack01.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolemBroken\\ArcaneGolemSmall_Attack01.wav",
+      "sha256": "f653bca88bd3e9766ff8c7048f7d914fb53eaf209940183dd2fea63e405b5c49"
+    },
+    {
+      "name": "ArcaneGolemBroken · ArcaneGolemSmall_Attack02",
+      "file": "audio/arcanegolembroken-ArcaneGolemSmall_Attack02.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolemBroken\\ArcaneGolemSmall_Attack02.wav",
+      "sha256": "dd0ee1bcf8550492db80f1d06c13b422d6432bf5cd986cc9f900f3fe9b2a346c"
+    },
+    {
+      "name": "ArcaneGolemBroken · ArcaneGolemSmall_Death",
+      "file": "audio/arcanegolembroken-ArcaneGolemSmall_Death.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\ArcaneGolemBroken\\ArcaneGolemSmall_Death.wav",
+      "sha256": "4ca29ce905682cc513f8047e80b7d8eb094cb805f52b426edcdab241be406da1"
+    },
+    {
+      "name": "DeathKnight · DeathKnightAttackA",
+      "file": "audio/deathknight-DeathKnightAttackA.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\DeathKnight\\DeathKnightAttackA.wav",
+      "sha256": "e7f13700ead92d04aaa22564d363ed5861184bb36cd0fdb350556f88116d730c"
+    },
+    {
+      "name": "DeathKnight · DeathKnightAttackB",
+      "file": "audio/deathknight-DeathKnightAttackB.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\DeathKnight\\DeathKnightAttackB.wav",
+      "sha256": "eb9a844f4efcebd3a1629f7ea00dc5ffeb1ff484ecac7901ec36ca854fc5cd69"
+    },
+    {
+      "name": "DeathKnight · DeathKnightDeath",
+      "file": "audio/deathknight-DeathKnightDeath.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\DeathKnight\\DeathKnightDeath.wav",
+      "sha256": "21eaedd5b1eb6777625cde1eebc4a2a1217efae676477bce848224417ccde4e8"
+    },
+    {
+      "name": "Illidan · BLACK_Illidan_Attack01",
+      "file": "audio/illidan-BLACK_Illidan_Attack01.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\Illidan\\BLACK_Illidan_Attack01.wav",
+      "sha256": "2d4c34656601fa035d8a119a746c104cd375218fc6f74ac365d45eae02f81a34"
+    },
+    {
+      "name": "Illidan · BLACK_Illidan_Attack02",
+      "file": "audio/illidan-BLACK_Illidan_Attack02.ogg",
+      "category": "creature",
+      "source": "Sound\\Creature\\Illidan\\BLACK_Illidan_Attack02.wav",
+      "sha256": "dca03239331359a142c7eeff18eff083f341ac478f0dcd8401c707fcc529299b"
+    }
+  ],
+  "creature_originals": 163,
+  "creature_sequences": 8839,
+  "note": "Modern spell originals are preserved with dependencies; not yet baked for the Hitty web player."
+}

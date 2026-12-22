@@ -1,0 +1,466 @@
+[
+  {
+    "id": 165576,
+    "status": "baked",
+    "particles": 1,
+    "frames": 12,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated",
+      "Multi-texture shaders use the first texture in this preview"
+    ]
+  },
+  {
+    "id": 165577,
+    "status": "baked",
+    "particles": 1,
+    "frames": 17,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165578,
+    "status": "baked",
+    "particles": 6,
+    "frames": 8,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165716,
+    "status": "baked",
+    "particles": 2,
+    "frames": 53,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165779,
+    "status": "baked",
+    "particles": 2,
+    "frames": 60,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165780,
+    "status": "baked",
+    "particles": 2,
+    "frames": 60,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165784,
+    "status": "baked",
+    "particles": 1,
+    "frames": 5,
+    "warnings": [
+      "1 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165796,
+    "status": "baked",
+    "particles": 3,
+    "frames": 20,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165797,
+    "status": "baked",
+    "particles": 3,
+    "frames": 20,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165798,
+    "status": "baked",
+    "particles": 2,
+    "frames": 26,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 165818,
+    "status": "baked",
+    "particles": 2,
+    "frames": 198,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166127,
+    "status": "baked",
+    "particles": 4,
+    "frames": 16,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166128,
+    "status": "baked",
+    "particles": 5,
+    "frames": 16,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166129,
+    "status": "baked",
+    "particles": 4,
+    "frames": 16,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166214,
+    "status": "baked",
+    "particles": 3,
+    "frames": 16,
+    "warnings": [
+      "2 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166400,
+    "status": "baked",
+    "particles": 2,
+    "frames": 24,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166401,
+    "status": "baked",
+    "particles": 3,
+    "frames": 24,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166402,
+    "status": "baked",
+    "particles": 1,
+    "frames": 11,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166403,
+    "status": "baked",
+    "particles": 2,
+    "frames": 24,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166496,
+    "status": "baked",
+    "particles": 6,
+    "frames": 60,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166497,
+    "status": "baked",
+    "particles": 0,
+    "frames": 16,
+    "warnings": [
+      "3 ribbon emitters are not rendered in this preview profile"
+    ]
+  },
+  {
+    "id": 166642,
+    "status": "baked",
+    "particles": 4,
+    "frames": 240,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166643,
+    "status": "baked",
+    "particles": 3,
+    "frames": 48,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166647,
+    "status": "baked",
+    "particles": 2,
+    "frames": 48,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166648,
+    "status": "baked",
+    "particles": 4,
+    "frames": 3,
+    "warnings": [
+      "1 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166677,
+    "status": "baked",
+    "particles": 6,
+    "frames": 53,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166678,
+    "status": "baked",
+    "particles": 9,
+    "frames": 53,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166814,
+    "status": "baked",
+    "particles": 3,
+    "frames": 11,
+    "warnings": [
+      "2 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166815,
+    "status": "baked",
+    "particles": 1,
+    "frames": 11,
+    "warnings": [
+      "2 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166816,
+    "status": "baked",
+    "particles": 1,
+    "frames": 11,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166841,
+    "status": "baked",
+    "particles": 2,
+    "frames": 32,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 166842,
+    "status": "baked",
+    "particles": 0,
+    "frames": 16,
+    "warnings": []
+  },
+  {
+    "id": 166843,
+    "status": "baked",
+    "particles": 0,
+    "frames": 16,
+    "warnings": []
+  },
+  {
+    "id": 167199,
+    "status": "baked",
+    "particles": 2,
+    "frames": 33,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 167200,
+    "status": "baked",
+    "particles": 0,
+    "frames": 33,
+    "warnings": []
+  },
+  {
+    "id": 167201,
+    "status": "baked",
+    "particles": 0,
+    "frames": 33,
+    "warnings": []
+  },
+  {
+    "id": 167202,
+    "status": "baked",
+    "particles": 0,
+    "frames": 53,
+    "warnings": []
+  },
+  {
+    "id": 241027,
+    "status": "baked",
+    "particles": 0,
+    "frames": 16,
+    "warnings": []
+  },
+  {
+    "id": 241028,
+    "status": "baked",
+    "particles": 0,
+    "frames": 16,
+    "warnings": []
+  },
+  {
+    "id": 309825,
+    "status": "baked",
+    "particles": 3,
+    "frames": 32,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 660316,
+    "status": "baked",
+    "particles": 4,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 660318,
+    "status": "baked",
+    "particles": 1,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 660400,
+    "status": "baked",
+    "particles": 6,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 660533,
+    "status": "baked",
+    "particles": 5,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 876213,
+    "status": "baked",
+    "particles": 4,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 915269,
+    "status": "baked",
+    "particles": 4,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 915271,
+    "status": "baked",
+    "particles": 4,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 915273,
+    "status": "baked",
+    "particles": 2,
+    "frames": 43,
+    "warnings": [
+      "4 ribbon emitters are not rendered in this preview profile",
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 978575,
+    "status": "baked",
+    "particles": 0,
+    "frames": 12,
+    "warnings": []
+  },
+  {
+    "id": 1006465,
+    "status": "baked",
+    "particles": 8,
+    "frames": 32,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 1058979,
+    "status": "baked",
+    "particles": 2,
+    "frames": 15,
+    "warnings": [
+      "Advanced multi-texture particle shader parameters are not simulated"
+    ]
+  },
+  {
+    "id": 1412725,
+    "status": "baked",
+    "particles": 0,
+    "frames": 12,
+    "warnings": []
+  }
+]

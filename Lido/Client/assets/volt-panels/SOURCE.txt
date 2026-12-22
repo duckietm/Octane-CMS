@@ -1,0 +1,3 @@
+Volt React panels and styles, GPL-3.0. Upstream https://github.com/plus-emulator/Volt/tree/2921a3a
+Room reaction timing adapted from Volt Renderer, GPL-3.0. Upstream https://github.com/plus-emulator/Volt-Renderer/tree/a841ad5
+Hitty build sources and integration: herramientas/build-volt-panels.mjs and herramientas/volt-panels/.

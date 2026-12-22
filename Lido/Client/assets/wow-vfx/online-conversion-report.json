@@ -1,0 +1,527 @@
+{
+  "effects": [
+    {
+      "id": "blessingoffreedom_state",
+      "source": "Spells\\BlessingofFreedom_State.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "blessingofkings_base",
+      "source": "Spells\\BlessingofKings_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofkings_base/effect.json",
+      "poster": "blessingofkings_base/poster.png"
+    },
+    {
+      "id": "blessingoflight_impact",
+      "source": "Spells\\BlessingofLight_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingoflight_impact/effect.json",
+      "poster": "blessingoflight_impact/poster.png"
+    },
+    {
+      "id": "blessingofmight_base",
+      "source": "Spells\\BlessingofMight_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofmight_base/effect.json",
+      "poster": "blessingofmight_base/poster.png"
+    },
+    {
+      "id": "blessingofprotection_base",
+      "source": "Spells\\BlessingofProtection_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 14,
+      "descriptor": "blessingofprotection_base/effect.json",
+      "poster": "blessingofprotection_base/poster.png"
+    },
+    {
+      "id": "blessingofprotection_chest",
+      "source": "Spells\\BlessingofProtection_Chest.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 14,
+      "descriptor": "blessingofprotection_chest/effect.json",
+      "poster": "blessingofprotection_chest/poster.png"
+    },
+    {
+      "id": "blessingofprotection_impact",
+      "source": "Spells\\BlessingofProtection_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofprotection_impact/effect.json",
+      "poster": "blessingofprotection_impact/poster.png"
+    },
+    {
+      "id": "blessingofsacrifice_impact",
+      "source": "Spells\\BlessingofSacrifice_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsacrifice_impact/effect.json",
+      "poster": "blessingofsacrifice_impact/poster.png"
+    },
+    {
+      "id": "blessingofsalvation_impact",
+      "source": "Spells\\BlessingofSalvation_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsalvation_impact/effect.json",
+      "poster": "blessingofsalvation_impact/poster.png"
+    },
+    {
+      "id": "blessingofsanctuary",
+      "source": "Spells\\BlessingofSanctuary.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsanctuary/effect.json",
+      "poster": "blessingofsanctuary/poster.png"
+    },
+    {
+      "id": "blessingofwisdom_base",
+      "source": "Spells\\BlessingofWisdom_Base.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofwisdom_base/effect.json",
+      "poster": "blessingofwisdom_base/poster.png"
+    },
+    {
+      "id": "bloodlust_player_cast_head",
+      "source": "Spells\\BloodLust_Player_Cast_Head.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 27,
+      "descriptor": "bloodlust_player_cast_head/effect.json",
+      "poster": "bloodlust_player_cast_head/poster.png"
+    },
+    {
+      "id": "bloodlust_player_state_head",
+      "source": "Spells\\BloodLust_Player_State_Head.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 27,
+      "descriptor": "bloodlust_player_state_head/effect.json",
+      "poster": "bloodlust_player_state_head/poster.png"
+    },
+    {
+      "id": "cfx_hunter_aspectoftheturtle_casthead",
+      "source": "Spells\\cfx_hunter_aspectoftheturtle_casthead.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 13,
+      "descriptor": "cfx_hunter_aspectoftheturtle_casthead/effect.json",
+      "poster": "cfx_hunter_aspectoftheturtle_casthead/poster.png"
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal_no_coll",
+      "source": "Spells\\Creature_ScourgeRuneCircleCrystal_No_Coll.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 67,
+      "descriptor": "creature_scourgerunecirclecrystal_no_coll/effect.json",
+      "poster": "creature_scourgerunecirclecrystal_no_coll/poster.png"
+    },
+    {
+      "id": "druid_berserk",
+      "source": "Spells\\Druid_Berserk.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Some mesh batches use more than one texture; bake profile uses first texture"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "earthshield_impact_base",
+      "source": "Spells\\EarthShield_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "earthshield_state_base",
+      "source": "Spells\\EarthShield_State_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 21,
+      "descriptor": "earthshield_state_base/effect.json",
+      "poster": "earthshield_state_base/poster.png"
+    },
+    {
+      "id": "hunter_aspectofthefox_impact_01",
+      "source": "Spells\\hunter_aspectofthefox_impact_01.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 13,
+      "descriptor": "hunter_aspectofthefox_impact_01/effect.json",
+      "poster": "hunter_aspectofthefox_impact_01/poster.png"
+    },
+    {
+      "id": "sealofblood_impact_base",
+      "source": "Spells\\SealofBlood_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "sealofcommand_impact_base",
+      "source": "Spells\\SealofCommand_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofcommand_impact_base/effect.json",
+      "poster": "sealofcommand_impact_base/poster.png"
+    },
+    {
+      "id": "sealofcrusader_impact",
+      "source": "Spells\\SealofCrusader_Impact.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofcrusader_impact/effect.json",
+      "poster": "sealofcrusader_impact/poster.png"
+    },
+    {
+      "id": "sealoflight_impact_base",
+      "source": "Spells\\SealofLight_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 57,
+      "descriptor": "sealoflight_impact_base/effect.json",
+      "poster": "sealoflight_impact_base/poster.png"
+    },
+    {
+      "id": "sealofvengeance_impact_base",
+      "source": "Spells\\SealofVengeance_Impact_Base.M2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "sealofwisdom_impact_base",
+      "source": "Spells\\SealOfWisdom_Impact_Base.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofwisdom_impact_base/effect.json",
+      "poster": "sealofwisdom_impact_base/poster.png"
+    },
+    {
+      "id": "shadow_mend_impact",
+      "source": "Spells\\Shadow_Mend_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 40,
+      "descriptor": "shadow_mend_impact/effect.json",
+      "poster": "shadow_mend_impact/poster.png"
+    },
+    {
+      "id": "shadow_nova_area",
+      "source": "Spells\\Shadow_Nova_area.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 17,
+      "descriptor": "shadow_nova_area/effect.json",
+      "poster": "shadow_nova_area/poster.png"
+    },
+    {
+      "id": "shadow_nova_area_no_projection",
+      "source": "Spells\\Shadow_Nova_area_no_Projection.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 17,
+      "descriptor": "shadow_nova_area_no_projection/effect.json",
+      "poster": "shadow_nova_area_no_projection/poster.png"
+    },
+    {
+      "id": "shadow_strikes_state_hand",
+      "source": "Spells\\Shadow_Strikes_State_Hand.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 20,
+      "descriptor": "shadow_strikes_state_hand/effect.json",
+      "poster": "shadow_strikes_state_hand/poster.png"
+    },
+    {
+      "id": "shadowshield_impact",
+      "source": "Spells\\ShadowShield_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "shadowshield_state_base",
+      "source": "Spells\\ShadowShield_State_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "tranquility_area",
+      "source": "Spells\\Tranquility_Area.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 37,
+      "descriptor": "tranquility_area/effect.json",
+      "poster": "tranquility_area/poster.png"
+    },
+    {
+      "id": "tranquility_impact_base",
+      "source": "Spells\\Tranquility_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 37,
+      "descriptor": "tranquility_impact_base/effect.json",
+      "poster": "tranquility_impact_base/poster.png"
+    },
+    {
+      "id": "warlock_atrocity",
+      "source": "Spells\\Warlock_Atrocity.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "warlock_atrocity/effect.json",
+      "poster": "warlock_atrocity/poster.png"
+    },
+    {
+      "id": "watershield_impact_base",
+      "source": "Spells\\WaterShield_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "watershield_state_base",
+      "source": "Spells\\WaterShield_State_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 21,
+      "descriptor": "watershield_state_base/effect.json",
+      "poster": "watershield_state_base/poster.png"
+    },
+    {
+      "id": "wellofsouls_base",
+      "source": "Spells\\WellOfSouls_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [
+        "Ribbon simulation is not implemented in this conversion profile"
+      ],
+      "status": "decoded_unsupported_render_features"
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal",
+      "source": "SPELLS\\Creature_ScourgeRuneCircleCrystal.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 67,
+      "descriptor": "creature_scourgerunecirclecrystal/effect.json",
+      "poster": "creature_scourgerunecirclecrystal/poster.png"
+    }
+  ],
+  "audio": [
+    {
+      "source": "Sound\\spells\\bloodlust_player_cast_head.wav",
+      "file": "audio/bloodlust_player_cast_head.ogg",
+      "sha256": "e96f9148970084b4bb845ff24f145400027949726a3755020d2c34974aa7c49c"
+    },
+    {
+      "source": "Sound\\spells\\deadly_throw_impact_chest.wav",
+      "file": "audio/deadly_throw_impact_chest.ogg",
+      "sha256": "96044ad801245d03db18bef340e461c925e35d76cb609d009381aa0cbc5142f0"
+    },
+    {
+      "source": "Sound\\spells\\Druid_FeralCharge.wav",
+      "file": "audio/druid_feralcharge.ogg",
+      "sha256": "c0a1e6446a42367beaf34856f4befbc93b6fdc4d5cb584c3fe87241669f8864c"
+    },
+    {
+      "source": "Sound\\spells\\Druid_Pounce.wav",
+      "file": "audio/druid_pounce.ogg",
+      "sha256": "15f6c766b49745330d03f6b6cb662690359b722ac4d4c6b54fc7edb972a5c7c8"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact01.wav",
+      "file": "audio/druid_savageroar_impact01.ogg",
+      "sha256": "90dae6b26f6d36d20fca52edeb4a608951684b17237564b94e19d6775cb2bb73"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact02.wav",
+      "file": "audio/druid_savageroar_impact02.ogg",
+      "sha256": "03a76d093ee9498ca48587221af257c4fb65d6c89a522feddddb2bce0aeb7cf3"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact03.wav",
+      "file": "audio/druid_savageroar_impact03.ogg",
+      "sha256": "8016594069e05a17b45851d2aef96e205288755093a09caff51505dfbe728271"
+    },
+    {
+      "source": "Sound\\spells\\earthshield_impact_base.wav",
+      "file": "audio/earthshield_impact_base.ogg",
+      "sha256": "c525f33be606cb56218b825dee61afbca347e54f1ec9ef47328ecfdc0c269f4a"
+    },
+    {
+      "source": "Sound\\spells\\Ice_Lance_Impact1.wav",
+      "file": "audio/ice_lance_impact1.ogg",
+      "sha256": "b91bf4640ec6548fec27a3bc274df079265e047237dda934baca646da6563c03"
+    },
+    {
+      "source": "Sound\\spells\\incinerate_impact_base.wav",
+      "file": "audio/incinerate_impact_base.ogg",
+      "sha256": "59ff3f67c3f81e5ca7dd21a94f08b597eb2f829a8ad2b74a157cd464e9459e28"
+    },
+    {
+      "source": "Sound\\spells\\Incinerate_Low_Base.wav",
+      "file": "audio/incinerate_low_base.ogg",
+      "sha256": "866ce0ec39507cc6da3a7693b3e6975fc181e5ff68f834920ad560bd48a10a81"
+    },
+    {
+      "source": "Sound\\spells\\Lacerate_Impact.wav",
+      "file": "audio/lacerate_impact.ogg",
+      "sha256": "042bd0a8d1eae85bd70c1580f7608f7de84623fad912a2a565b80cafda3e7e8e"
+    },
+    {
+      "source": "Sound\\spells\\Mangle_Impact.wav",
+      "file": "audio/mangle_impact.ogg",
+      "sha256": "e1b821d0c60de44d1d1a7d63c6db30a0c619869322cb63709028139e01965ee8"
+    },
+    {
+      "source": "Sound\\spells\\mutilate_impact_chest.wav",
+      "file": "audio/mutilate_impact_chest.ogg",
+      "sha256": "e2373277bfeccccceaaadc2031765509a1b424efb45483165745167f83a71662"
+    },
+    {
+      "source": "Sound\\spells\\OwlkinFrenzy.wav",
+      "file": "audio/owlkinfrenzy.ogg",
+      "sha256": "52fa4fcb11344914f2f22c9bf708576b7b8a88680a56ab307ef80457439e3333"
+    },
+    {
+      "source": "Sound\\spells\\ParachuteLoop.wav",
+      "file": "audio/parachuteloop.ogg",
+      "sha256": "8dad3a01a18ee258928a0e67e6a8bc7410fcc621ce10321cf0b21eeb083981d6"
+    },
+    {
+      "source": "Sound\\spells\\RockBiterImpact.wav",
+      "file": "audio/rockbiterimpact.ogg",
+      "sha256": "31eb7f573386a221364251368e381859bf142442e38a8bae3fde7e24ce0ad801"
+    },
+    {
+      "source": "Sound\\spells\\Shadow_Mend_Impact.wav",
+      "file": "audio/shadow_mend_impact.ogg",
+      "sha256": "70db2eb50ece94bede718220355a34ca517e83831594e655a631cc0c24f6f63a"
+    },
+    {
+      "source": "Sound\\spells\\Shaman_FeralSpiritImpact.wav",
+      "file": "audio/shaman_feralspiritimpact.ogg",
+      "sha256": "4d719ec1a266aca42dccba0340f2cd9b82a8d6fc76e944f85ba67aff334a6a59"
+    },
+    {
+      "source": "Sound\\spells\\SoulShatter_Cast.wav",
+      "file": "audio/soulshatter_cast.ogg",
+      "sha256": "d5733036c4646bbbd5bd30be076c3d4fcb1e64f0cd8a0350947acdca179bea3e"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick1.wav",
+      "file": "audio/summonbroomstick1.ogg",
+      "sha256": "edc3a54a25522a82487d9bf273a21e3319948c72513dcca18b4cbfdac7a4dd06"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick2.wav",
+      "file": "audio/summonbroomstick2.ogg",
+      "sha256": "2839cbeda2743c5c36ce6df91c513f27210dd1cc935ae9f8006cb8879b55c93a"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick3.wav",
+      "file": "audio/summonbroomstick3.ogg",
+      "sha256": "5eae3fa9476bbda3d1366626adda2e04849c92c42e1cbb58744a31b4de261821"
+    },
+    {
+      "source": "Sound\\spells\\SummonGyrocopter.wav",
+      "file": "audio/summongyrocopter.ogg",
+      "sha256": "22e090eb956bf5e81a6296e3475058ca37013640ea0039c92b3c9527f96e25e5"
+    },
+    {
+      "source": "Sound\\spells\\SummonReindeer.wav",
+      "file": "audio/summonreindeer.ogg",
+      "sha256": "42af6ffb035b28896a209921c8bc4828584489b7face83ae9c40357a16810f19"
+    },
+    {
+      "source": "Sound\\spells\\SummonRidingTalbuk.wav",
+      "file": "audio/summonridingtalbuk.ogg",
+      "sha256": "dfb0824a548b4dd4d6f8772dd6ffc13da4a6d33cd750d844923a053bd448e975"
+    },
+    {
+      "source": "Sound\\spells\\Warlock_Atrocity.wav",
+      "file": "audio/warlock_atrocity.ogg",
+      "sha256": "0e563ba753dac06d39031a8694518eeea2663a19735386f3a830f63cce827616"
+    },
+    {
+      "source": "Sound\\spells\\watershield_impact_base.wav",
+      "file": "audio/watershield_impact_base.ogg",
+      "sha256": "407f9f90cf037152e77654abdb7bb110f47020683baf79c9708a1bc6b53ff846"
+    }
+  ],
+  "profile": {
+    "projection": "orthographic_isometric",
+    "elevation_degrees": 30,
+    "fps": 20,
+    "frame_size": 192,
+    "directions": 4,
+    "simulation_step_hz": 120,
+    "renderer": "independent_original_parameter_adaptation",
+    "perfect_wow_capture": false
+  }
+}

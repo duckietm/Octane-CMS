@@ -1,0 +1,91 @@
+{
+  "animation_id": 0,
+  "clipped_area": false,
+  "columns": 8,
+  "directions": [
+    {
+      "anchor": [
+        0.5116785287108867,
+        0.5001772941356301
+      ],
+      "direction": 0,
+      "frame_hashes": [
+        "dec4ec47a6208a8f2793ace44268bd7287dc0db5fdc2915dc503d59c38431075",
+        "b7e619fa2167bd3c2c85fae33fca57a4e050ef5ff9dc5ce681cced98c546ee6f",
+        "1fdcb7b01194e5a9089f0744b6f5d8b4b6cb908926f00ebb73a9c1f5016f6d45",
+        "1c51fa70c3392b38baf82ba863789ead8bc8b97a4b589391e96c1073fcef29a1",
+        "c079e1b366791dfd4a0f90069e7bb8708e1435dbfaee4030709f726843493de1",
+        "5b1412beaab28e40cf1998eaf08f2e28a2b3fdb341f78b17b730aa8481b14818"
+      ],
+      "image": "d0.png",
+      "model_units_per_pixel": 0.22097904100103713
+    },
+    {
+      "anchor": [
+        0.4953965897744534,
+        0.4984485909116509
+      ],
+      "direction": 1,
+      "frame_hashes": [
+        "5e954fac682bdfa85c4e8877ffa3eb5f1d9887196ada43d4a668af6f4b483466",
+        "bc4bc2d83cc29b48b7b6b862b2fb1936d5d1e3a052e0bc348b113f427103a597",
+        "fe77a7e7dc91ed7b9d1eeddf1f669ee068356397171d1ccd724a73f5b219c17e",
+        "dcc938eeea3d13b2cfba5c4be2987af2a1be1e61604848b82bf656d8bceb9af0",
+        "d224c559d4890f75e20a283e0a52ac4825205b071881b700b912e56c23399a61",
+        "3d2317757fe51a96639fe144efbe52aeef9308d8450796f012af0b07e3498b38"
+      ],
+      "image": "d1.png",
+      "model_units_per_pixel": 0.2152441574117146
+    },
+    {
+      "anchor": [
+        0.4878473361754973,
+        0.5053294916585978
+      ],
+      "direction": 2,
+      "frame_hashes": [
+        "cf6c1bac6534659dbc85d9d17b2dabe773479f1b537324e980f741b8d4250c7b",
+        "e579ac1dfc2f28882bb16e113846b92a4f4dd3382717e4a93c305ec9acadec4f",
+        "3f5ea40a4cccfc34772fc8d132854e4efbd2e90b7d03e521748f683f76273f57",
+        "6a18f35214d3be0d5e51b42d7636d15ea7d4837ab0a3fac2678acbc7a71a3bf9",
+        "a6770376b4920156b051c490ddf0448588f9641848b18fb653d18fe4607b900a",
+        "4e772ba9e9abaa23c33c9400a58fd6e43abbb4428a6d019feb8c693cf3d07653"
+      ],
+      "image": "d2.png",
+      "model_units_per_pixel": 0.2123575630909401
+    },
+    {
+      "anchor": [
+        0.5046048640692038,
+        0.49739892432506366
+      ],
+      "direction": 3,
+      "frame_hashes": [
+        "07bc2d82ee9a7e3b7cb2c6fb6d641a8b99619fabe2906f498cb33eab9c62e09f",
+        "0b2dd2196108d4b3c2f593a5b91d948f6311a55e05f5ff5fdc692e966770a77b",
+        "17dc18058b50688c93847c99dd50e38c3968a7f652c1c9fb21372aea256d2011",
+        "3ea8839b9b34086b2dd2e0c79a840bc354401d21e2bcc60cd79d90052760ff15",
+        "970c74a45d3edc50f7cb5ddfa6f9ff6839fe21e5ad7a2e0e57e02d60bfff8ac6",
+        "5faefba4f5cf4ebe07845b873ba5a00510ee7d85e8e8c2663762080c96fab012"
+      ],
+      "image": "d3.png",
+      "model_units_per_pixel": 0.2151762007145575
+    }
+  ],
+  "duration_ms": 60000,
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation",
+  "format": "hitty-vfx-gpu-v1",
+  "frame_count": 240,
+  "frame_size": [
+    160,
+    160
+  ],
+  "id": "166642",
+  "loop": true,
+  "padding": 2,
+  "prepared_frames": 6,
+  "source": "poison_cloud_grobbulus",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ]
+}

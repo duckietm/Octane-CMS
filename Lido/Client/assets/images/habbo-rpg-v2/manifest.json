@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "icons": [
+    "water",
+    "nature",
+    "fire",
+    "arcane",
+    "heal",
+    "lightning",
+    "frost",
+    "earth",
+    "shield",
+    "backpack",
+    "star",
+    "horse",
+    "home",
+    "party",
+    "settings",
+    "trophy",
+    "map",
+    "coin",
+    "diamond",
+    "experience",
+    "chat",
+    "smile",
+    "sun",
+    "moon",
+    "heart"
+  ],
+  "source": "sprite-atlas.png",
+  "frames": "96px SVG, slice 12; chamfered corners"
+}

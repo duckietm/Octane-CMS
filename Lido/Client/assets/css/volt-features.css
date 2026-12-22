@@ -1,0 +1,137 @@
+.volt-icon-picker {
+    position:fixed; z-index:1100; max-width:calc(100vw - 10px);
+}
+.volt-icon-picker[hidden] { display:none; }
+.volt-icon-picker .habbicon-selector-item > .volt-icon-glyph {
+    position:absolute; inset:0; margin:auto; pointer-events:none;
+}
+.volt-icon-picker .habbicon-selector-sections { scrollbar-width:thin; }
+.volt-icon-picker .volt-icon-status { color:#fff; }
+.nitro-chat-input-container .volt-icon-trigger {
+    background:transparent url('../images/volt-port/habbicons/use_habbicon_duck_only.png') center / contain no-repeat !important;
+    image-rendering:pixelated;
+}
+.volt-icon-glyph { display:inline-block; vertical-align:middle; flex:none; overflow:hidden; }
+.volt-icon-glyph > span { display:block; transform-origin:top left; image-rendering:pixelated; background-repeat:no-repeat; }
+.volt-room-emoticon { position:fixed; top:0; left:0; z-index:42; width:42px; height:42px; pointer-events:none; }
+.volt-room-emoticon-motion { display:grid; width:100%; height:100%; animation:volt-room-reaction-rise 180ms linear both; }
+.volt-room-emoticon-motion > * { grid-area:1 / 1; }
+.volt-room-emoticon-motion > .volt-icon-glyph { animation:volt-room-reaction-source 3000ms linear both; }
+.volt-room-emoticon-outline { filter:url(#volt-reaction-outline); animation:volt-room-reaction-outline 3350ms linear both; }
+.volt-reaction-mirrored .volt-room-emoticon-motion > * { transform:scaleX(-1); }
+@keyframes volt-room-reaction-rise { from { transform:translateY(12px); } to { transform:translateY(0); } }
+@keyframes volt-room-reaction-source { 0%,100% { opacity:0; } 5%,88.333% { opacity:1; } }
+@keyframes volt-room-reaction-outline { 0%,100% { opacity:0; } 4.478%,84.179% { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .volt-room-emoticon-motion { animation:none; } }
+.volt-window-title {
+    position:relative; padding:9px 40px; min-height:33px; color:#fff; text-align:center;
+    font-weight:bold; background:var(--hitty-header, linear-gradient(#424b3d,#263128));
+    box-shadow:inset 0 1px #a99b70,inset 0 -2px #202820;
+}
+.volt-window-close {
+    position:absolute; inset:4px 7px auto auto; width:25px; height:25px; padding:0;
+    background:#a52f24; border:2px solid #50190f; border-radius:3px; color:#fff; line-height:20px;
+}
+.volt-wired-calendar {
+    padding:0; border:3px solid #537d91; border-radius:8px; color:#262825;
+    font:14px Ubuntu,Arial,sans-serif; overflow:auto; max-height:94dvh;
+}
+.volt-wired-calendar {
+    border:7px solid transparent;
+    border-image:var(--hitty-panel) 7 fill / 7px / 0 stretch;
+    border-radius:0;
+    clip-path:var(--hitty-cut);
+    background-clip:padding-box;
+}
+.volt-wired-calendar::backdrop { background:#0005; }
+.volt-wired-calendar { width:min(470px,94vw); background:#e5eef1; color:#1a303b; }
+.volt-wired-calendar form { display:grid; gap:9px; padding:12px; }
+.volt-wired-calendar fieldset { border:1px solid #7e9aa6; border-radius:4px; background:#f5f8f5; }
+.volt-wired-calendar form :is(input:not([type=checkbox],[type=hidden]),select,textarea) {
+    max-width:100%; color:#1a303b; background:#f7faf7; border:1px solid #78939f; border-radius:3px;
+}
+.volt-wired-calendar fieldset { display:flex; flex-wrap:wrap; gap:7px; margin:0; }
+.volt-wired-calendar input[type=number] { width:72px; }
+.volt-wired-calendar form > label { display:grid; gap:4px; }
+.volt-wired-calendar [role=status]:empty { display:none; }
+.volt-wired-calendar.volt-wired-editor {
+    width:min(300px,calc(100vw - 16px)); max-width:none; max-height:calc(100dvh - 16px);
+    border:0; border-image:none; clip-path:none; background:transparent; padding:0;
+    color:#101a1e; overflow:visible;
+}
+.volt-wired-editor::backdrop { background:transparent; }
+.volt-wired-editor .nitro-wired { width:100%; max-height:calc(100dvh - 16px); resize:none; overflow:hidden; }
+.volt-wired-editor .nitro-card-header { display:grid; place-items:center; }
+.volt-wired-editor .volt-wired-editor-content {
+    display:grid; gap:8px; padding:5px; overflow:auto; background:#e6eff0; color:#161d20;
+    font:inherit; line-height:1.35;
+}
+.volt-wired-editor .volt-wired-editor-name { display:flex; align-items:center; gap:4px; line-height:1.25; }
+.volt-wired-editor-name .icon { flex:none; }
+.volt-wired-editor hr { margin:3px 0; border:0; border-top:1px solid #8b9ba1; opacity:1; }
+.volt-wired-editor fieldset { min-width:0; padding:0 0 5px; border:0; border-bottom:1px solid #a5b0b3; border-radius:0; background:none; }
+.volt-wired-editor legend { float:none; margin:0; padding:0; font-size:inherit; font-weight:700; width:auto; }
+.volt-wired-editor form label { display:grid; gap:3px; min-width:0; }
+.volt-wired-editor form label:has(input[type=checkbox]) { display:flex; align-items:flex-start; gap:5px; font-weight:400; }
+.volt-wired-editor label .form-check-input { flex:none; }
+.volt-wired-editor form :is(input:not([type=checkbox],[type=hidden]),select,textarea) { min-height:24px; padding:1px 4px; font:inherit; }
+.volt-wired-editor form textarea { resize:vertical; }
+.volt-wired-editor .volt-wired-furniture { display:grid; gap:4px; }
+.volt-wired-editor .volt-wired-furniture[hidden] { display:none; }
+.volt-wired-editor .volt-wired-furniture p { margin:0; font-size:.9em; }
+.volt-wired-editor .volt-wired-pick { justify-self:start; padding:2px 8px; border:1px solid #78939f; }
+.volt-wired-editor .volt-wired-pick[aria-pressed=true] { color:#fff; background:#216985; }
+.volt-wired-editor .volt-wired-neighborhood { display:grid; grid-template-columns:repeat(21,minmax(0,1fr)); gap:1px; width:100%; }
+.volt-wired-neighborhood button { appearance:none; aspect-ratio:1; min-width:0; padding:0; border:1px solid #a0aeb0; background:#f7faf7; }
+.volt-wired-neighborhood button[aria-pressed=true] { background:#267696; border-color:#1b5065; }
+.volt-wired-neighborhood button.volt-wired-grid-center { box-shadow:inset 0 0 0 1px #9b5e22; border-color:#9b5e22; }
+.volt-wired-neighborhood button:focus-visible { outline:2px solid #b65820; outline-offset:-1px; }
+.volt-wired-editor .volt-wired-editor-actions { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.volt-wired-editor-actions .btn { min-width:0; border:2px solid #19201c; border-radius:3px; padding:2px 4px; font-weight:700; }
+.volt-wired-editor-actions .btn-success { background:#599e2e; color:#fff; }
+.volt-wired-editor-actions .btn-secondary { background:#efd149; color:#15160c; }
+.hitty-room-settings-tools { display:grid; gap:5px; margin-top:4px; padding-top:8px; border-top:1px solid #9faeaa; }
+.hitty-room-settings-tools .room-thumbnail { position:relative; justify-self:center; width:112px; height:94px; background:#adb1a9; }
+.hitty-room-settings-tools .room-thumbnail img { width:100%; height:100%; object-fit:cover; }
+.hitty-room-settings-tools .hitty-thumbnail-camera { position:absolute; right:3px; bottom:3px; display:grid; place-items:center; width:24px; height:22px; padding:0; }
+.hitty-room-settings-tools > .btn { min-height:27px; white-space:normal; }
+.hitty-chest-pack-number { position:absolute; right:3px; bottom:3px; width:15px; height:15px; background:#355c4b; border:1px solid #ead78a; border-radius:50%; color:#fff; font:bold 10px/13px Ubuntu,sans-serif; text-align:center; pointer-events:none; }
+.volt-wired-visual-layer { position:fixed; inset:0; z-index:20; pointer-events:none; }
+.volt-wired-visual { position:absolute; inset:0 auto auto 0; }
+.volt-wired-visual > :first-child { margin-right:5px; }
+.volt-wired-visual { translate:-50% -100%; min-width:max-content; max-width:240px; padding:4px 8px; border:1px solid #8ea391;
+    border-radius:5px; background:#26352df2; color:#fff; font:700 12px Ubuntu,sans-serif; }
+.volt-wired-visual progress { width:68px; height:9px; vertical-align:middle; margin-inline:3px; accent-color:#e6ba46; }
+.volt-wired-visual-health progress { accent-color:#66b853; }
+.volt-wired-visual-boss { border-color:#c05b53; }
+.volt-wired-visual-boss progress { width:104px; accent-color:#e86652; }
+.volt-wired-visual-level { background:#5c431ef2; }
+.volt-wired-visual-label { white-space:pre-wrap; min-width:0; max-width:210px; }
+.volt-icon-status { margin:0; }
+.volt-icon-status:not(:empty) { padding:5px; }
+.hitty-volt-load-error { position:fixed; z-index:1200; bottom:10%; left:50%; transform:translateX(-50%); padding:8px 12px; background:#f5e6d0; color:#50291c; }
+.volt-chest-inventory {
+    display: grid;
+    max-height: 12rem;
+    overflow-y: auto;
+}
+.volt-chest-inventory label { display: flex; gap: .45rem; align-items: center; }
+.volt-wired-context-options {
+    position: fixed;
+    z-index: 120;
+    display: grid;
+    max-width: 15rem;
+    border: 1px solid #50636b;
+    border-radius: 4px;
+    padding: 3px;
+    background: #263628;
+}
+.volt-wired-context-options button {
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #f5f4eb;
+    padding: .32rem .65rem;
+}
+.volt-wired-context-options button:disabled { opacity: .5; }
+.volt-wired-context-options button:hover:not(:disabled) { background: #465647; }

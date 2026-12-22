@@ -1,0 +1,92 @@
+{
+  "id": "166677",
+  "source": "rainoffire_impact_base",
+  "animation_id": 0,
+  "duration_ms": 3300,
+  "frame_count": 53,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.42173056585952606,
+        0.7037060719901003
+      ],
+      "model_units_per_pixel": 0.1220218114909217
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.6033385660222733,
+        0.7108869094650863
+      ],
+      "model_units_per_pixel": 0.12612482232075753
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5664431380396413,
+        0.7385845832700499
+      ],
+      "model_units_per_pixel": 0.14374062423860762
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4066615508510092,
+        0.733123483480953
+      ],
+      "model_units_per_pixel": 0.1396376134087718
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

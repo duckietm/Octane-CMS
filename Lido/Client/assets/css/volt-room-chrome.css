@@ -1,0 +1,272 @@
+/* Room-window presentation adapted from the GPL-3.0 Volt FriendsList and WiredView skins. */
+@font-face { font-family:VoltWindow; src:url('/assets/volt-panels/media/webfonts/Volter.ttf') format('truetype'); font-weight:400; }
+@font-face { font-family:VoltWindow; src:url('/assets/volt-panels/media/webfonts/Volter-b.ttf') format('truetype'); font-weight:700; }
+:root { --hitty-volt-pixels:auto; }
+@media (resolution:1dppx), (resolution:2dppx), (resolution:3dppx) {
+    :root { --hitty-volt-pixels:pixelated; }
+}
+
+html .nitro-friends.hitty-volt-friends {
+    position:relative; width:230px; height:367px; max-width:calc(100vw - 14px);
+    max-height:calc(100dvh - 14px); min-width:0;min-height:0;padding:1px 1px 34px;
+    background:transparent !important; border:0 !important; border-image:none !important;
+    border-radius:8px !important; clip-path:none !important; overflow:hidden; resize:none;
+    color:#000; font:400 9px/13px VoltWindow,Ubuntu,sans-serif;
+}
+.nitro-friends.hitty-volt-friends::before,
+.nitro-friends.hitty-volt-friends::after { position:absolute; inset:0; content:''; pointer-events:none; z-index:1; }
+.nitro-friends.hitty-volt-friends::before { border:13px solid transparent; border-image:url('/assets/volt-panels/media/images/friends/swf/friends-blue-frame-tinted.png') 13 fill stretch; z-index:0; }
+.nitro-friends.hitty-volt-friends::after { border:8px solid transparent; border-image:url('/assets/volt-panels/media/images/friends/swf/friends-blue-frame-shine.png') 8 stretch; }
+html .nitro-friends.hitty-volt-friends .nitro-card-header {
+    flex:none; height:25px !important; min-height:25px !important; padding:0 !important;
+    border:0 !important; background:transparent !important; box-shadow:none !important;
+}
+.nitro-friends.hitty-volt-friends .nitro-card-header::before {
+    content:''; position:absolute; inset:5px 5px 5px;
+    background:url('/assets/volt-panels/media/images/friends/swf/friends-blue-header.png') center repeat-x;
+}
+html .nitro-friends.hitty-volt-friends .nitro-card-header-text { position:relative; padding:0 8px; color:#fff; background:#418db0; font:700 9px/15px VoltWindow,Ubuntu,sans-serif; text-shadow:none }
+html .nitro-friends.hitty-volt-friends .nitro-card-header-close {
+    top:5px !important; right:5px !important; width:15px !important; height:15px !important;
+    background:transparent url('/assets/volt-panels/media/images/friends/swf/friends-blue-close-default.png') center / contain no-repeat !important;
+    border:0 !important; box-shadow:none !important;
+}
+.nitro-friends.hitty-volt-friends .nitro-card-header-close:hover {background-image:url('/assets/volt-panels/media/images/friends/swf/friends-blue-close-hover.png') !important}
+.nitro-friends.hitty-volt-friends .nitro-card-header-close:active {background-image:url('/assets/volt-panels/media/images/friends/swf/friends-blue-close-pressed.png') !important}
+.nitro-friends.hitty-volt-friends .nitro-card-header-close > * { visibility:hidden; }
+.hitty-friends-base {position:absolute;z-index:2;inset:auto 6px 4px;height:29px;background:#4088a8;pointer-events:none}
+.hitty-friends-category {
+    z-index:3; position:relative; flex:none; height:18px; color:#000; padding:1px 5px;
+    font:400 9px/13px VoltWindow,Ubuntu,sans-serif; background:#67c7f3 url('/assets/volt-panels/media/images/friends/swf/header_friends.png') center / auto 100% repeat-x;
+    border-block:1px solid #276681;
+}
+.hitty-friends-category summary { cursor:pointer; list-style:none; display:flex; align-items:center; height:100%; padding-top:2px; }
+.hitty-friends-category summary::after { content:''; display:inline-block; width:10px; height:6px; margin-left:6px; background:url('/assets/volt-panels/media/images/friends/swf/arrow_down_black.png') center no-repeat; }
+.hitty-friends-category-option { position:relative; display:block; z-index:4; width:140px; text-align:left; padding:5px 7px; background:#f2f2f2; border:1px solid #aaa; font:inherit; }
+html .nitro-friends.hitty-volt-friends :is(.nitro-card-content,.content-area) { z-index:1; min-height:0; padding:5px 5px 18px !important; background:#fff !important; }
+html .nitro-friends.hitty-volt-friends .nitro-card-accordion-set { flex:0 0 auto; min-height:0; }
+html .nitro-friends.hitty-volt-friends .nitro-card-accordion-set.active { height:auto !important; flex:0 1 auto; overflow:auto; border-bottom:0; scrollbar-width:none }
+html .nitro-friends.hitty-volt-friends .nitro-card-accordion-set-header {
+    justify-content:flex-start !important; align-items:center!important; gap:3px; min-height:20px; height:20px; padding:2px 3px 0 !important;
+    border:0 !important; background:#eee !important; color:#000 !important; font:700 9px/13px VoltWindow,Ubuntu,sans-serif;
+}
+html .nitro-friends.hitty-volt-friends .accordion-grey .nitro-card-accordion-set-header { background:#eee !important; }
+.nitro-friends.hitty-volt-friends .nitro-card-accordion-set-header > :first-child { color:inherit !important; }
+html .nitro-friends.hitty-volt-friends .nitro-card-accordion-set-content { flex:0 1 auto; height:auto !important; background:#fff; scrollbar-width:none;}
+.nitro-friends.hitty-volt-friends .accordion-dark-grey { position:absolute; inset:auto 1px 34px; z-index:4; flex-direction:column-reverse !important; }
+html .nitro-friends.hitty-volt-friends .accordion-dark-grey .nitro-card-accordion-set-header {
+    height:18px;min-height:18px;color:#fff !important;background:#5a5b58 url('/assets/volt-panels/media/images/friends/swf/header_search.png') center / auto 100% repeat-x !important;
+}
+.nitro-friends.hitty-volt-friends .accordion-dark-grey .nitro-card-accordion-set-content { max-height:calc(min(390px,100dvh - 14px) - 100px); box-shadow:0 -1px #777; }
+.nitro-friends.hitty-volt-friends .accordion-orange {position:absolute;inset:auto 1px 52px;z-index:4;flex-direction:column-reverse!important}
+.nitro-friends.hitty-volt-friends:has(.accordion-orange) > :is(.nitro-card-content,.content-area) {padding-bottom:36px !important}
+.nitro-friends.hitty-volt-friends .accordion-orange .nitro-card-accordion-set-header {
+    background:#e98b09 url('/assets/volt-panels/media/images/friends/swf/header_friend_requests.png') center / auto 100% repeat-x !important;
+    color:white !important;height:18px;min-height:18px;
+}
+.hitty-volt-friends .nitro-card-accordion-set-content :is(.overflow-auto,.overflow-scroll,.overflow-y-auto) {scrollbar-width:none}
+.nitro-friends.hitty-volt-friends .nitro-card-accordion-set-content .bg-primary {background:#73c4ed !important;color:#000 !important}
+.nitro-friends.hitty-volt-friends .nitro-friends-footer {display:none !important}
+.hitty-volt-friends :is(.accordion-blue,.accordion-grey) .nitro-card-accordion-set-content > div {
+    min-height:20px; padding-block:0 !important; padding-inline:20px 3px !important; align-items:center; gap:4px !important;
+}
+.hitty-volt-friends :is(.accordion-blue,.accordion-grey) .nitro-card-accordion-set-content :is(.text-truncate,.text-black,.small) {font:inherit}
+.hitty-volt-friends .hitty-friend-name {font:400 9px/13px VoltWindow,Arial,sans-serif!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitty-volt-friends .nitro-card-accordion-set-content .hitty-friend-relation {display:none}
+.hitty-volt-friends .nitro-card-accordion-set-content .bg-primary .hitty-friend-relation,
+.hitty-volt-friends .nitro-card-accordion-set-content .hitty-friend-relation:focus-within {display:flex}
+.hitty-volt-friends .nitro-card-accordion-set-content :is(.icon-follow,.icon-chat) {width:16px;height:15px;flex:0 0 16px}
+html .nitro-friends.hitty-volt-friends .hitty-friends-footer {
+    flex:none; display:flex; gap:4px; padding:3px; margin:1px 0; border:1px solid #8b8b8b;
+    border-radius:6px; background:#d6d6d6; color:#000;
+}
+html .nitro-friends.hitty-volt-friends .hitty-friends-control {
+    display:grid; place-items:center; width:27px; height:22px; padding:0;
+    border:1px solid #777; border-radius:4px; box-shadow:inset 0 1px #fff;
+    background:linear-gradient(#fff,#dadada); color:#000;
+}
+html .nitro-friends.hitty-volt-friends .hitty-friends-control[data-action=search] { margin-inline-start:auto; }
+.nitro-friends.hitty-volt-friends .nitro-card-accordion-set-content .icon-follow { background:url('/assets/volt-panels/media/images/friends/swf/follow_friend.png') center no-repeat; }
+.nitro-friends.hitty-volt-friends .nitro-card-accordion-set-content .icon-chat { background:url('/assets/volt-panels/media/images/friends/swf/start_chat.png') center no-repeat; }
+.nitro-friends.hitty-volt-friends .nitro-card-accordion-set-content .icon-eye {width:15px;height:11px;background:url('/assets/volt-panels/media/images/friends/native-list-atlas.png') -36px 0 no-repeat}
+.hitty-furni-owner .icon-eye {width:13px;height:11px;background:url('/assets/volt-panels/media/images/friends/friends-spritesheet.png') -51px -91px no-repeat}
+
+html dialog.volt-wired-editor { position:fixed; inset:0; height:max-content; z-index:1250; }
+html .volt-wired-editor .nitro-wired,
+html .nitro-wired.hitty-wired-native {
+    --wired-banner: url('/assets/volt-panels/media/images/wired/wired_bg_left.png'), url('/assets/volt-panels/media/images/wired/wired_bg_right.png');
+    border:4px solid transparent !important;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_border_frame.png') 4 4 7 4 fill / 4px 4px 7px 4px stretch !important;
+    background:#dfdfdf !important; border-radius:7px !important; clip-path:none !important;
+    color:#161616; font:14px/1.2 HabboAirUbuntu,Ubuntu,Arial,sans-serif; box-shadow:none !important;
+}
+html .nitro-wired.hitty-wired-native {width:min(240px,calc(100vw - 12px));max-height:calc(100dvh - 12px);resize:none}
+html dialog.volt-wired-calendar.volt-wired-editor {width:min(240px,calc(100vw - 12px))}
+html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header {
+    position:relative; display:flex; flex-direction:column; flex:none; justify-content:flex-start; align-items:stretch;
+    min-height:33px !important; height:auto !important; padding:5px 7px 4px !important;
+    border:0 !important; box-shadow:none !important; background:#ccc !important;
+    cursor:move; touch-action:none; border-bottom:1px solid #adadad !important; isolation:isolate;
+}
+:is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header::before {
+    content:''; position:absolute; inset:0;z-index:-1;pointer-events:none;
+    background:var(--wired-banner);background-position:left top,right -19px;background-repeat:no-repeat;opacity:.13;
+}
+html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header-text {
+    display:block; text-align:center; margin-inline:24px; color:#111 !important; text-shadow:none !important;
+    font:700 10px/21px HabboAirUbuntu,Ubuntu,Arial,sans-serif !important;
+}
+html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header-close,
+.hitty-wired-menu-toggle { position:absolute; width:24px !important; height:24px !important; top:5px !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
+html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header-close {
+    right:5px !important; background:transparent url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_frame_close.png') 0 0 no-repeat !important;
+}
+html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header-close > * { visibility:hidden; }
+.hitty-wired-menu-toggle { left:5px; background:transparent url('/assets/volt-panels/media/images/wired/illumina_light_button_frame_menu.png') 0 0 no-repeat !important; }
+.hitty-wired-menu-toggle:hover, html :is(.volt-wired-editor,.hitty-wired-native) .nitro-card-header-close:hover { background-position:-52px 0 !important; }
+.hitty-wired-menu { position:fixed; inset:auto; margin:0; width:min(176px,calc(100vw - 12px)); padding:3px 6px; background:#d6d6d6; border:1px solid #151515; border-radius:0; box-shadow:inset 0 0 0 1px #eee; font:11px/1.2 HabboAirUbuntu,Ubuntu,Arial,sans-serif; }
+.hitty-wired-menu:not([hidden]) { display:grid; gap:1px; }
+.hitty-wired-menu button { background:none; border:0; padding:3px 3px 3px 27px; text-align:left; font:inherit; color:#171717; }
+.hitty-wired-menu button:enabled:is(:hover,:focus-visible) { background:#ececec; }
+.hitty-wired-menu button:disabled { opacity:.45; }
+.hitty-wired-menu button[aria-checked] {position:relative}
+.hitty-wired-menu button[aria-checked]::before { content:'';position:absolute;left:2px;top:2px;width:17px;height:17px;background:#fff;border:1px solid #a1a1a1;border-radius:4px;text-align:center }
+.hitty-wired-menu button[aria-checked=true]::before { content:'✓'; }
+.hitty-wired-menu hr {width:100%;margin:0;border:0;border-top:1px solid #979797}
+.hitty-wired-tools {padding:12px;border:1px solid #888;border-radius:5px;background:#e0e0e0;color:#111;max-width:calc(100vw - 12px)}
+.hitty-wired-tools div {display:grid;gap:4px;max-height:55dvh;overflow:auto;margin:8px 0}
+:is(.volt-wired-editor,.hitty-wired-native) .volt-wired-editor-name { display:flex; flex-direction:column; padding:3px 5px 7px; align-items:start; align-self:stretch;gap:1px; }
+:is(.volt-wired-editor,.hitty-wired-native) .volt-wired-editor-name b { font-size:11px; color:#050505; text-transform:uppercase; }
+:is(.volt-wired-editor,.hitty-wired-native) .volt-wired-editor-name strong { color:#4a4a4a; font-size:11px; }
+html :is(.volt-wired-editor,.hitty-wired-native) :is(.nitro-card-content,.content-area) { gap:6px; background:#e0e0e0 !important; color:#171717 !important; padding:7px 8px !important; box-shadow:inset 0 1px #fff; font:11px/1.18 HabboAirUbuntu,Ubuntu,Arial,sans-serif; }
+html :is(.volt-wired-editor,.hitty-wired-native) :is(.nitro-card-content,.content-area) :is(input,textarea,select,h1,h2,h3,h4,div,p,span,label) {font-size:inherit;line-height:inherit;color:inherit}
+html :is(.volt-wired-editor,.hitty-wired-native) :is(input,textarea,select):not([type=range],[type=checkbox],[type=radio]) {min-height:24px;width:100%;border:1px solid #a7a7a7;border-radius:3px;background:#f8f8f8;color:#161616;box-shadow:none}
+html :is(.volt-wired-editor,.hitty-wired-native) input:is([type=checkbox],[type=radio]) {width:17px;height:17px;accent-color:#5a727c}
+.hitty-wired-native-original-title { display:none !important; }
+.hitty-wired-native-original-title + hr {display:none}
+.hitty-wired-native-status:empty { display:none; }
+.hitty-wired-native .hitty-wired-native-picks{padding-block:2px 3px}
+.hitty-wired-native .hitty-wired-native-picks .small{color:#494949}
+.hitty-wired-delay {
+    display:grid;gap:6px;padding:6px 0 2px;border-top:1px solid #a7a7a7;box-shadow:inset 0 1px #fff;
+}
+.hitty-wired-delay-head,.hitty-wired-delay-track {
+    display:flex;align-items:center;gap:6px;justify-content:space-between;
+}
+.hitty-wired-delay-head label {display:flex;gap:7px;align-items:center}
+html .hitty-wired-native .hitty-wired-delay-head input[type=number] {width:48px;height:20px;min-height:20px;border-radius:6px;padding:0 4px;}
+.hitty-wired-delay-track {padding-inline:8px 9px}
+.hitty-wired-delay-track button,.hitty-wired-delay-mode {
+    flex:0 0 20px;width:20px;height:20px;padding:0;color:#676767;
+    border:0;background:transparent center / contain no-repeat;image-rendering:pixelated;
+}
+.hitty-wired-delay-mode {background-image:url('/assets/volt-panels/media/images/wired/native/delay_standard.png')}
+.hitty-wired-delay-mode[aria-pressed=true] {background-image:url('/assets/volt-panels/media/images/wired/native/delay_precise.png')}
+.hitty-wired-delay-track button {border:1px solid #9a9a9a;border-radius:6px;background:linear-gradient(#fff 47%,#d3d3d3 48%)}
+.hitty-wired-delay-track input[type=range] {
+    appearance:none;flex:1;min-width:0;height:21px;margin:0;padding:0;background:none;
+}
+.hitty-wired-delay-track input::-webkit-slider-runnable-track {
+    height:7px;background:url('/assets/volt-panels/media/images/wired/native/slider_track.png') center / 100% 7px no-repeat;
+}
+.hitty-wired-delay-track input::-webkit-slider-thumb {
+    appearance:none;width:12px;height:16px;margin-top:-5px;background:url('/assets/volt-panels/media/images/wired/native/slider_obj.png') center / contain no-repeat;
+}
+.hitty-wired-native-advanced {text-align:center;}
+.hitty-wired-native-advanced summary {padding:4px 0;cursor:pointer;list-style:none;text-decoration:underline}
+.hitty-wired-native-advanced div {display:grid;gap:4px;padding:5px;background:#eee}
+.hitty-wired-native-actions {border-top:1px solid #a7a7a7;box-shadow:inset 0 1px #fff;padding-top:6px}
+html :is(.volt-wired-editor,.hitty-wired-native) :is(.nitro-card-content,.content-area) .btn {
+    min-height:21px; border:1px solid #8a8a8a !important; border-radius:5px !important;
+    background:linear-gradient(#f9f9f9 0 46%,#d9d9d9 47% 100%) !important;
+    color:#0d0d0d !important; font:700 10px/1.15 HabboAirUbuntu,Ubuntu,sans-serif !important; box-shadow:inset 0 1px #fff;
+}
+html :is(.volt-wired-editor,.hitty-wired-native) :is(.nitro-card-content,.content-area) .btn:hover { background:linear-gradient(#fff,#c8d8e1) !important; }
+html .volt-wired-editor fieldset { border-bottom-color:#a8a8a8; box-shadow:0 1px #fff; }
+html .volt-wired-editor form :is(input:not([type=hidden],[type=checkbox]),select,textarea) { border-color:#a7a7a7; background:#f6f6f6; color:#161616; }
+html .volt-wired-editor form .hitty-wired-area-controls { display:grid; gap:6px; }
+.hitty-wired-area-controls p { margin:0; color:#444; }
+.hitty-wired-area-controls p:last-child { font-size:11px; }
+.hitty-wired-area-preview, .hitty-wired-area-input { position:fixed; inset:0; width:100%; height:100%; }
+.hitty-wired-area-preview { z-index:1001; pointer-events:none; }
+.hitty-wired-area-preview path { fill:#fff8; }
+dialog.hitty-wired-selecting { visibility:hidden; }
+.hitty-wired-area-input { z-index:1251; cursor:crosshair; touch-action:none; }
+.hitty-wired-area-input[hidden] { display:none; }
+.hitty-wired-area-input button { position:absolute; right:12px; bottom:12px; border:1px solid #777; border-radius:4px; color:#151515; background:#efefef; padding:6px 10px; }
+
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container {
+    width:min(468px,calc(100vw - 24px)) !important;height:38px !important;
+    background:none !important;border:0 !important;border-image:none !important;container-type:normal;
+    padding:0 !important;filter:none !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .nitro-chat-input-container {
+    position:relative !important;display:block !important;height:38px !important;margin:0 !important;padding:0 !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .chat-input {
+    position:absolute !important;top:0 !important;left:50px !important;width:calc(100% - 107px) !important;height:38px !important;
+    border:10px solid transparent !important;
+    border-image:url('/assets/volt-panels/media/images/habbo-skin/slices/border-ubuntu-8.png') 20 fill stretch !important;
+    background:none !important;box-shadow:none !important;
+    padding:0 1px !important;color:#222 !important;font:17px/24px HabboAirUbuntu,Ubuntu,sans-serif !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .chat-input::placeholder {color:#777}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container :is(.toolbar-chat-styles,.icon-emoji) {
+    position:absolute !important;top:0 !important;height:38px !important;border:0 !important;border-image:none !important;
+    box-shadow:none !important;background-clip:border-box !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container :is(.toolbar-chat-styles,.icon-emoji)::before,
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container :is(.toolbar-chat-styles,.icon-emoji)::after {content:none !important}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .toolbar-chat-styles {
+    left:0 !important;width:57px !important;z-index:2;
+    background:url('/assets/volt-panels/media/images/chat-input-swf/chat_style_block.png') center / 57px 38px no-repeat !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .toolbar-chat-styles > .chatstyles-icon {
+    display:block !important;width:100%;height:100%;opacity:1 !important;
+    background:url('/assets/volt-panels/media/images/chat-input-swf/chat_styles.png') 25px 10px no-repeat,
+        url('/assets/volt-panels/media/images/chat-input-swf/chat_style_arrow.png') 10px 17px no-repeat !important;
+}
+html.hitty-rpg:not(.hitty-mobile-app,.hitty-touch-web) body #toolbar-chat-input-container .icon-emoji {
+    left:auto !important;right:0 !important;width:41px !important;
+    background:url('/assets/volt-panels/media/images/chat-input-swf/clip.png') 23px 2px no-repeat,
+        url('/assets/volt-panels/media/images/chat-input-swf/sticky_note2.png') 24px 26px no-repeat,
+        url('/assets/volt-panels/media/images/chat-input-swf/sticky_note.png') 0 0 no-repeat !important;
+}
+.volt-chat-trigger-glyph {position:absolute;left:4px;top:4px;pointer-events:none;filter:drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff)}
+
+.hitty-room-settings-tools .room-thumbnail {width:114px;height:114px;background:transparent;border-radius:0}
+.hitty-room-settings-tools .room-thumbnail img {border-radius:50%}
+.hitty-room-settings-tools .hitty-thumbnail-camera {background:transparent !important;border:0 !important;box-shadow:none !important;right:0;bottom:0}
+.hitty-thumbnail-camera .hitty-volt-room-camera {width:18px;height:16px;background:url('/assets/volt-panels/media/images/icons/camera-small.png') center/contain no-repeat}
+.hitty-rpg .hitty-room-action img[src*="/images/toolbar/"] {
+    width:auto!important;height:auto!important;max-width:100%;max-height:100%;
+    margin:auto!important;object-fit:scale-down!important;clip-path:none!important;transform:none!important;image-rendering:var(--hitty-volt-pixels);
+}
+.volt-source-wheel {display:grid;grid-template-columns:21px minmax(0,1fr) 21px;align-items:center;gap:7px;min-height:35px;text-align:center}
+.volt-source-wheel .btn {padding:0 2px;display:grid;place-items:center}
+.volt-source-wheel img,.volt-neighborhood-tools img {max-width:15px;height:auto;image-rendering:pixelated}
+.volt-neighborhood-tools {display:flex;gap:4px;margin-block:5px}
+.volt-neighborhood-tools button {padding:1px 3px}
+.volt-neighborhood-tools button:last-child {margin-left:auto}
+.volt-neighborhood-tools button[aria-pressed=true] {outline:1px solid #5e7890}
+.volt-neighborhood-board {width:100%;height:auto;display:block;background:#c9c9c9;border-radius:5px;touch-action:none;cursor:crosshair}
+.volt-neighborhood-board {image-rendering:pixelated}
+.volt-neighborhood-focus {display:none;fill:none;stroke:#fff0a4;stroke-width:1;pointer-events:none}
+.volt-neighborhood-board:focus-visible .volt-neighborhood-focus {display:block}
+.volt-neighborhood-coordinates {display:flex;justify-content:end;gap:5px;margin-block:4px}
+.volt-neighborhood-coordinates label {display:flex!important;align-items:center;gap:4px}
+.volt-neighborhood-coordinates input[type=number] {width:43px!important}
+.volt-neighborhood-footer {background:#ccc;padding:4px}
+.volt-neighborhood-footer>label {display:flex!important;align-items:center;gap:6px}
+.volt-neighborhood-footer>label select {flex:1}
+.volt-chest-operators {display:flex;justify-content:space-between;gap:2px;min-height:24px}
+.volt-chest-operators label {display:flex!important;align-items:center;gap:2px!important}
+.volt-chest-operators input[type=radio] {width:12px!important;height:12px!important}
+.volt-chest-variable summary {cursor:pointer;text-decoration:underline}
+.volt-wired-editor .volt-chase-delay-label {display:flex;align-items:center;gap:4px}
+.volt-chase-delay-label input[type=number] {width:47px!important;border-radius:5px}
+.volt-chase-delay-label button {margin-left:auto}
+.volt-chase-delay {display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:5px}
+.volt-chase-delay input[type=range] {width:100%;min-width:0;margin:0}
+.volt-chase-delay button {padding:0}
+.volt-wired-native-advanced>fieldset {background:#ccc;padding:4px!important;text-align:left}

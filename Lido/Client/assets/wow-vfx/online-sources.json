@@ -1,0 +1,664 @@
+{
+  "source": "https://wowtools.work/files/",
+  "toolReviewed": "https://github.com/Kruithne/wow.export",
+  "dependencies": [
+    {
+      "path": "CREATURE\\GHOST\\GHOST2.BLP",
+      "status": "downloaded",
+      "fileDataID": 124156,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=124156",
+      "bytes": 3940,
+      "sha256": "9fa5ba428507dcc34b569f6889eb1fd5b4902f133daa0536cbb6ff67c30b508e"
+    },
+    {
+      "path": "CREATURE\\GOLEMHARVEST\\RED_GLOW3.BLP",
+      "status": "downloaded",
+      "fileDataID": 124242,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=124242",
+      "bytes": 2564,
+      "sha256": "ac416630eba337c34616f5f0b3df0b2da234fc70863560fc8bc58c02bc05f52d"
+    },
+    {
+      "path": "CREATURE\\SPELLS\\PURPLE_GLOW_DIM.BLP",
+      "status": "downloaded",
+      "fileDataID": 126027,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=126027",
+      "bytes": 1868,
+      "sha256": "d3ce3c7c578d3b3c404bed1c12ee2047a6d064e6bcac77948d73d7297b87a4c1"
+    },
+    {
+      "path": "CREATURE\\WISP\\STAR2_32.BLP",
+      "status": "downloaded",
+      "fileDataID": 126481,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=126481",
+      "bytes": 1868,
+      "sha256": "86bc8d227fd8104bc4dc7c561a44dcf5a9ea10ba57a62255e6e121f781839b57"
+    },
+    {
+      "path": "ITEM\\OBJECTCOMPONENTS\\AMMO\\BLUE_GLOW2.BLP",
+      "status": "downloaded",
+      "fileDataID": 137243,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=137243",
+      "bytes": 1868,
+      "sha256": "dc81da74a65a3d904efc448e055599a5345e898eae40a1168a0ca64a45a6ba43"
+    },
+    {
+      "path": "ITEM\\OBJECTCOMPONENTS\\SHOULDER\\LIGHTNINGBOLTBLUE02.BLP",
+      "status": "downloaded",
+      "fileDataID": 143128,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=143128",
+      "bytes": 44876,
+      "sha256": "672a6b464a3844a549e06ee566610e6fdfb213270582dd6e39052eb8c75d4ea1"
+    },
+    {
+      "path": "PARTICLES\\RIBBONBLUR1B.BLP",
+      "status": "downloaded",
+      "fileDataID": 165439,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165439",
+      "bytes": 3916,
+      "sha256": "e9135e8dd8b170384b4169d367143ba172338868374b9fe16bc18f23c92faa84"
+    },
+    {
+      "path": "SPELLS\\AURARUNE1.BLP",
+      "status": "downloaded",
+      "fileDataID": 165624,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165624",
+      "bytes": 88580,
+      "sha256": "57238e92493e263138732d276e838799c092b5e78e4fe1c62c369b1d1754e8e6"
+    },
+    {
+      "path": "SPELLS\\AURARUNE3.BLP",
+      "status": "downloaded",
+      "fileDataID": 165632,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165632",
+      "bytes": 88580,
+      "sha256": "ae437562fd9a67436cb6f63a48fef4b821bd515b47bf2c3260a07c9ea8592856"
+    },
+    {
+      "path": "SPELLS\\AURARUNE8.BLP",
+      "status": "downloaded",
+      "fileDataID": 165635,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165635",
+      "bytes": 88580,
+      "sha256": "7ecf688e5e38cf337dc6ec657db6d742704c21f3249be2eaa445fdc8e7e84361"
+    },
+    {
+      "path": "SPELLS\\AURARUNE9.BLP",
+      "status": "downloaded",
+      "fileDataID": 165637,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165637",
+      "bytes": 88580,
+      "sha256": "d60f985085b8fe3943d5b87a921003ac8bb72065d6d0f30c38cc5c6ffe97061e"
+    },
+    {
+      "path": "SPELLS\\AURARUNE_A.BLP",
+      "status": "downloaded",
+      "fileDataID": 165638,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165638",
+      "bytes": 44876,
+      "sha256": "a124653f22c513b1b503b57e0dbb4dfdc4da96ec7b18aca5c00c0d4ef702092b"
+    },
+    {
+      "path": "SPELLS\\AURARUNE_D.BLP",
+      "status": "downloaded",
+      "fileDataID": 165641,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165641",
+      "bytes": 12124,
+      "sha256": "5acf7949dc91430eb532193b67d620e73dcdf285e2af90e5b2e4c4f4f44813e3"
+    },
+    {
+      "path": "SPELLS\\BEERBUBBLE.BLP",
+      "status": "downloaded",
+      "fileDataID": 165677,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165677",
+      "bytes": 6660,
+      "sha256": "87876c06c52dc4b9662b9c2f84b12103c09bfdf19cbe55a33be00455bd04f2fb"
+    },
+    {
+      "path": "SPELLS\\CIRCLE.BLP",
+      "status": "downloaded",
+      "fileDataID": 165793,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165793",
+      "bytes": 44876,
+      "sha256": "967751e1beb0010e70574cfd2172803b8c52809e5ae57afbf28f15471b101810"
+    },
+    {
+      "path": "SPELLS\\CLOUDS8X8.BLP",
+      "status": "downloaded",
+      "fileDataID": 165805,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165805",
+      "bytes": 350724,
+      "sha256": "48a8aec4bf62ac2d24ef8ce4d32a226cdd03d8c91fdd4c64403af4ab4c5b08ba"
+    },
+    {
+      "path": "SPELLS\\DEMONRUNE6.BLP",
+      "status": "downloaded",
+      "fileDataID": 165928,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165928",
+      "bytes": 3916,
+      "sha256": "1718e294adcaef03cf9aade7c2a61456d7cc7c6a488d1e80bbff482d187cd410"
+    },
+    {
+      "path": "SPELLS\\FIRERING1A.BLP",
+      "status": "downloaded",
+      "fileDataID": 166152,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166152",
+      "bytes": 23044,
+      "sha256": "e63ab586d3ed71633da7fe819d73beb2d9c28cc6545797b751785bc96d731055"
+    },
+    {
+      "path": "SPELLS\\GENERICGLOW2B.BLP",
+      "status": "downloaded",
+      "fileDataID": 166225,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166225",
+      "bytes": 23044,
+      "sha256": "43bc719d0c68f84ba13b24a8a999a7dce26c172e3aa7590eae80c33658826835"
+    },
+    {
+      "path": "SPELLS\\GENERICGLOW2_64_BLUE.BLP",
+      "status": "downloaded",
+      "fileDataID": 166224,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166224",
+      "bytes": 6660,
+      "sha256": "2de24c65e7d6e84459cdf5c8ce71f2aaabfc06ba3c2c42e92a187e493b92838c"
+    },
+    {
+      "path": "SPELLS\\GENERICGLOWFADED.BLP",
+      "status": "downloaded",
+      "fileDataID": 166234,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166234",
+      "bytes": 23044,
+      "sha256": "a98c3b52fe7c2f3dd510258315990c052da191f23f4e66fde6f75cd882a91355"
+    },
+    {
+      "path": "SPELLS\\GENERICGLOW_BLACK.BLP",
+      "status": "downloaded",
+      "fileDataID": 166233,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166233",
+      "bytes": 2564,
+      "sha256": "5a98c459bf727b9925077a8f10880b0017c5af6c1d7b3f7e2a1bb10ae8587890"
+    },
+    {
+      "path": "SPELLS\\GHOST2PURPLE.BLP",
+      "status": "downloaded",
+      "fileDataID": 166236,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166236",
+      "bytes": 3940,
+      "sha256": "8a67d2046e64175f392efe6f665dfe24fa4b1e249714237c799d4ba06c68b26f"
+    },
+    {
+      "path": "SPELLS\\GRAD2B.BLP",
+      "status": "downloaded",
+      "fileDataID": 166257,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166257",
+      "bytes": 6660,
+      "sha256": "f2f16523162a2c24e9afd1625b98384a8508a3e139fd5b7b85d0eff58785bd2a"
+    },
+    {
+      "path": "SPELLS\\GRAD2DB.BLP",
+      "status": "downloaded",
+      "fileDataID": 166260,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166260",
+      "bytes": 6652,
+      "sha256": "fc45e594c64e57d3cf52f81e533ac599a02cec307a7ba3d4e30b276d95e752bb"
+    },
+    {
+      "path": "SPELLS\\GRAD6.BLP",
+      "status": "downloaded",
+      "fileDataID": 166262,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166262",
+      "bytes": 6660,
+      "sha256": "f7dea3a50f00ba9d94c90c51557393fe5be15b2a8d106239fca7794d08a07236"
+    },
+    {
+      "path": "SPELLS\\GRADIENT64FLIPA.BLP",
+      "status": "downloaded",
+      "fileDataID": 166266,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166266",
+      "bytes": 6660,
+      "sha256": "ae014692a462d221e57ee9559b170ccf7103737e52b53762a7a5bc978c4cc8dd"
+    },
+    {
+      "path": "SPELLS\\LEAFGREEN_A.BLP",
+      "status": "downloaded",
+      "fileDataID": 240945,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=240945",
+      "bytes": 6660,
+      "sha256": "0eb29a1107390bb184a8077159fec53f7de00a054781b4edce62e8b66b76ae08"
+    },
+    {
+      "path": "SPELLS\\LENSFLARE1A.BLP",
+      "status": "downloaded",
+      "fileDataID": 166462,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166462",
+      "bytes": 3916,
+      "sha256": "cbd9760fede3b5a5f63a6c4b048b079644a7865689792cca5f28ca3e414f8e43"
+    },
+    {
+      "path": "SPELLS\\PURPLE_GLOW.BLP",
+      "status": "downloaded",
+      "fileDataID": 166668,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166668",
+      "bytes": 2564,
+      "sha256": "6b8b23f26ca580e0c7439e0e7e21939c54d766c3041e38d0cf1b9e5885ee1409"
+    },
+    {
+      "path": "SPELLS\\RIBBONBLUR1BEA_BLUE.BLP",
+      "status": "downloaded",
+      "fileDataID": 166716,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166716",
+      "bytes": 6652,
+      "sha256": "aad2da589ff2c66c925b4ab0edb318a6bbf53b040e04efd849bcb66e1527640c"
+    },
+    {
+      "path": "SPELLS\\RIBBONBLUR1BEA_GOLD.BLP",
+      "status": "downloaded",
+      "fileDataID": 166717,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166717",
+      "bytes": 6652,
+      "sha256": "108872316f0be354a9fb2c51bf2a00414da501df492062b7e1c5bcabc7771c74"
+    },
+    {
+      "path": "SPELLS\\RIBBONBLUR1BEA_PURPLE2.BLP",
+      "status": "downloaded",
+      "fileDataID": 166720,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166720",
+      "bytes": 12132,
+      "sha256": "8047d559294b5f1eee47b8c698655cdc4392cf35595d39c05ca588c284f21d56"
+    },
+    {
+      "path": "SPELLS\\RIBBONMAGIC2.BLP",
+      "status": "downloaded",
+      "fileDataID": 166726,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166726",
+      "bytes": 6652,
+      "sha256": "88a752034de4fa2607ad7cfa7090ff363a2a966c75ab13d89481991643d57996"
+    },
+    {
+      "path": "SPELLS\\RIBBONNE1_BLUE.BLP",
+      "status": "downloaded",
+      "fileDataID": 166727,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166727",
+      "bytes": 3940,
+      "sha256": "1a642378b1f50acc4d83f589a8257d32ef7455986fb92de16028d670fc0d500a"
+    },
+    {
+      "path": "SPELLS\\RIBBONNE1_RED.BLP",
+      "status": "downloaded",
+      "fileDataID": 166728,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166728",
+      "bytes": 2556,
+      "sha256": "a6d6817c3ed44216b3d63684712b0a0531c7a2a5a4ce88f2453338cc3440809b"
+    },
+    {
+      "path": "SPELLS\\RIBBONNE1_RED2.BLP",
+      "status": "downloaded",
+      "fileDataID": 166729,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166729",
+      "bytes": 2556,
+      "sha256": "d1b1f70f13bf450ee29fc399d2f65a85051299e666535bc13d25e06fb93f6db7"
+    },
+    {
+      "path": "SPELLS\\SHOCKRINGCRESCENT.BLP",
+      "status": "downloaded",
+      "fileDataID": 166846,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166846",
+      "bytes": 3916,
+      "sha256": "2f859a9436181812baf0925e28a063985d69eed3e89c9927a144aab7d2c1693f"
+    },
+    {
+      "path": "SPELLS\\STAR1.BLP",
+      "status": "downloaded",
+      "fileDataID": 166956,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166956",
+      "bytes": 12108,
+      "sha256": "dc1cba5d01ffb66ddb1062ef1e136e496dd4d7ff419a9a998351af7c9e2434cd"
+    },
+    {
+      "path": "SPELLS\\STAR32.BLP",
+      "status": "downloaded",
+      "fileDataID": 166960,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166960",
+      "bytes": 1868,
+      "sha256": "ab1d44905849a5f342a618b0d638f5ee124fd910ec8ed9d190605f2ba8e8b39c"
+    },
+    {
+      "path": "SPELLS\\STAR4.BLP",
+      "status": "downloaded",
+      "fileDataID": 166961,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166961",
+      "bytes": 12108,
+      "sha256": "81c21e3ce590a768e78b065a0cb3cf56b15310f6353fe8294d4742c454df46e8"
+    },
+    {
+      "path": "SPELLS\\STAR4_32.BLP",
+      "status": "downloaded",
+      "fileDataID": 166962,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166962",
+      "bytes": 2564,
+      "sha256": "7503e14370a94df760791b027d9d2ca47142d90189ba66593363eb6916728a2d"
+    },
+    {
+      "path": "SPELLS\\TELEPORTTARGET.BLP",
+      "status": "downloaded",
+      "fileDataID": 167095,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167095",
+      "bytes": 88580,
+      "sha256": "be2e7c8eafe1c42a29a955851cfc4f8baa3d01fa530ade5dc94e8b48a4f9c72a"
+    },
+    {
+      "path": "SPELLS\\T_VFX_FLARE05_A.BLP",
+      "status": "downloaded",
+      "fileDataID": 167037,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167037",
+      "bytes": 23044,
+      "sha256": "572699fe1566b04a0708dec45d433fff8d04a6b52a9081d8b712565590bf8e7b"
+    },
+    {
+      "path": "SPELLS\\T_VFX_FLARE06.BLP",
+      "status": "downloaded",
+      "fileDataID": 167040,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167040",
+      "bytes": 12108,
+      "sha256": "02d21756994d5bab5d4e1041e7be21d309e6decdeda7b36991745d3874fda15e"
+    },
+    {
+      "path": "SPELLS\\T_VFX_FLAR_BLUR_64.BLP",
+      "status": "downloaded",
+      "fileDataID": 167034,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167034",
+      "bytes": 3916,
+      "sha256": "ce09ebf4b23d22a7b53db389526e352020820c2da4352a51b79ccee87966e7f8"
+    },
+    {
+      "path": "SPELLS\\T_VFX_HERO_AURA_GLOB.BLP",
+      "status": "downloaded",
+      "fileDataID": 167058,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167058",
+      "bytes": 12108,
+      "sha256": "71c5cbd3f2bcd954728b2e4c2188f5bcfc93a44855269d42143a9ac8e3754a05"
+    },
+    {
+      "path": "SPELLS\\T_VFX_RING_DARK_FF.BLP",
+      "status": "downloaded",
+      "fileDataID": 167073,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167073",
+      "bytes": 6660,
+      "sha256": "8212f7152d415e5cc64c27c28b369043094b7bfe7104b99691a2d75163b2e5cb"
+    },
+    {
+      "path": "SPELLS\\T_VFX_RING_FF.BLP",
+      "status": "downloaded",
+      "fileDataID": 167074,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167074",
+      "bytes": 44876,
+      "sha256": "1ffde2fa9b77747ae199810f9f71f9e157727795c72c25739df40d87abbe2162"
+    },
+    {
+      "path": "SPELLS\\T_VFX_SMOKE_CIGARETTE2.BLP",
+      "status": "downloaded",
+      "fileDataID": 167082,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167082",
+      "bytes": 88580,
+      "sha256": "1eceede00e06a110f69be6f553a183ac53ebb9e4b35c36c7cf3fd60ba86119d4"
+    },
+    {
+      "path": "SPELLS\\YELLOW_GLOW.BLP",
+      "status": "downloaded",
+      "fileDataID": 167215,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167215",
+      "bytes": 1868,
+      "sha256": "6772f54405a619e48d4de33f425d5106aa2ccda7ac7db378eed85c8b4d668c6f"
+    },
+    {
+      "path": "SPELLS\\YELLOW_GLOW3.BLP",
+      "status": "downloaded",
+      "fileDataID": 167217,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=167217",
+      "bytes": 1868,
+      "sha256": "f67e594c5f2cf0efae5855e234559e76283b418f056037b07f48ed76b547870a"
+    },
+    {
+      "path": "Spells\\star1.blp",
+      "status": "downloaded",
+      "fileDataID": 166956,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=166956",
+      "bytes": 12108,
+      "sha256": "dc1cba5d01ffb66ddb1062ef1e136e496dd4d7ff419a9a998351af7c9e2434cd"
+    },
+    {
+      "path": "WORLD\\GENERIC\\HUMAN\\PASSIVE DOODADS\\BOOKS\\BOOKS.BLP",
+      "status": "downloaded",
+      "fileDataID": 198034,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=198034",
+      "bytes": 44876,
+      "sha256": "ff4a76deff238003a6b092abe74a14c788c7a4f515dc185a395c21c342627cbb"
+    },
+    {
+      "path": "WORLD\\GENERIC\\NIGHTELF\\PASSIVE DOODADS\\MAGICALIMPLEMENTS\\GLOW.BLP",
+      "status": "downloaded",
+      "fileDataID": 198784,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=198784",
+      "bytes": 2564,
+      "sha256": "020677b62d1e424fbb9243b3ba337b893672b4be3472fb2396140240effe6b67"
+    },
+    {
+      "path": "WORLD\\GOOBER\\RIBBONBLUR1BEA_RED.BLP",
+      "status": "downloaded",
+      "fileDataID": 201171,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=201171",
+      "bytes": 6652,
+      "sha256": "adfd9b2fe1be7b5c705b127243cf57a297b230c6d3a17b84a08b37d6e77d2e3f"
+    },
+    {
+      "path": "WORLD\\GOOBER\\SHOCKWAVE1WHITE.BLP",
+      "status": "downloaded",
+      "fileDataID": 201177,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=201177",
+      "bytes": 23044,
+      "sha256": "6f1954030342e55e62206833b95507109eadea3279b7d69e504c545d83c22028"
+    },
+    {
+      "path": "WORLD\\GOOBER\\WATERBLOBS1.BLP",
+      "status": "downloaded",
+      "fileDataID": 201186,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=201186",
+      "bytes": 6660,
+      "sha256": "a196abfe1535f9f5f067fcee9ec0bf82a56e6a4ca87b31d1436150d1fa4747c3"
+    },
+    {
+      "path": "WORLD\\LORDAERON\\ALTERACMOUNTAINS\\PASSIVEDOODADS\\FRUITBUCKETS\\APPLE_BUCKET03.BLP",
+      "status": "downloaded",
+      "fileDataID": 203606,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=203606",
+      "bytes": 23036,
+      "sha256": "fe31799a4a85f8986868713ff44be096483bafc3c88f9d0340dfd4fc0d85859f"
+    },
+    {
+      "path": "WORLD\\WMO\\OUTLAND\\DARKPORTAL\\EYES.BLP",
+      "status": "downloaded",
+      "fileDataID": 219758,
+      "build": "10.0.2.47067",
+      "buildConfig": "dde09127e064d66d0fcbbd2f82edf420",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=219758",
+      "bytes": 2556,
+      "sha256": "31233955f9497d6f28827cd9a60d6b5ae86c8d323f9e751e66959dccd6f04cce"
+    }
+  ],
+  "resources": [
+    {
+      "name": "frizqt__.ttf",
+      "fileDataID": 615960,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=615960",
+      "sha256": "73de74d5d63690f29c7f97a9225edc8bd6f89e5103806af3714e4d7bfb9474e9",
+      "bytes": 37952,
+      "status": "downloaded"
+    },
+    {
+      "name": "ui-tooltip-border.blp",
+      "fileDataID": 137057,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=137057",
+      "sha256": "6a6a1946032606c1237fce51746411282383869e021bacdf4043d4b8a11c84fc",
+      "bytes": 3940,
+      "status": "downloaded"
+    },
+    {
+      "name": "earthshield_state_base.m2",
+      "fileDataID": 165986,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=165986",
+      "sha256": "a798704bacb98bb323a4aecfb7689b293cbce769d7d83eaefbd31be0fe3770e3",
+      "bytes": 15144,
+      "status": "downloaded"
+    },
+    {
+      "name": "earthshield_impact_base.ogg",
+      "fileDataID": 568743,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568743",
+      "sha256": "1d3f66259b0f560b6a84ebb86dc45a6f0aa487e93e9cc490f28d6608f28c8062",
+      "bytes": 26186,
+      "status": "downloaded"
+    },
+    {
+      "name": "tranquility.ogg",
+      "fileDataID": 568379,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568379",
+      "sha256": "eef0a49c77a4210a00492ee17fddaa695ae66579a6430f8d635377d85b0f3948",
+      "bytes": 35032,
+      "status": "downloaded"
+    },
+    {
+      "name": "sealofcrusader_impact.ogg",
+      "fileDataID": 568504,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568504",
+      "sha256": "c4cbbc1c840616c32ec1944ebab16576c36693ec0380f956ec49865cd7765763",
+      "bytes": 22116,
+      "status": "downloaded"
+    },
+    {
+      "name": "spell_shadowstrike_cast.ogg",
+      "fileDataID": 569384,
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=569384",
+      "sha256": "93f045360c70d9f25ed81459299e3ec264bbd67fb0938836ec28689adff2e512",
+      "bytes": 16401,
+      "status": "downloaded"
+    }
+  ]
+}

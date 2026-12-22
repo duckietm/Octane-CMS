@@ -1,0 +1,74 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "illidan-cast",
+  "source": "CREATURE\\Illidan\\illidan.m2",
+  "animation_id": 53,
+  "duration_ms": 667,
+  "frame_count": 8,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "cast-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.7199296674298175
+      ],
+      "model_units_per_pixel": 0.12158088204000368
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "cast-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.7199296674298175
+      ],
+      "model_units_per_pixel": 0.12158088204000368
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "cast-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.7199296674298175
+      ],
+      "model_units_per_pixel": 0.12158088204000368
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "cast-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.7199296674298175
+      ],
+      "model_units_per_pixel": 0.12158088204000368
+    }
+  ],
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

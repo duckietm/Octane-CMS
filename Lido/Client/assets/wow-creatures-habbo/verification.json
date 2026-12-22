@@ -1,0 +1,824 @@
+{
+  "actors": 9,
+  "clips": [
+    {
+      "actor": "arthas",
+      "kind": "idle",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "actor": "arthas",
+      "kind": "walk",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "arthas",
+      "kind": "attack",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "arthas",
+      "kind": "cast",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "arthas",
+      "kind": "death",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "kind": "idle",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "kind": "walk",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ]
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "kind": "attack",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "kind": "cast",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "babymoonkin_ne",
+      "kind": "death",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        47,
+        46,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    {
+      "actor": "dragondarkshade",
+      "kind": "idle",
+      "frame_size": [
+        288,
+        288
+      ],
+      "unique_frames_by_direction": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "actor": "dragondarkshade",
+      "kind": "walk",
+      "frame_size": [
+        288,
+        288
+      ],
+      "unique_frames_by_direction": [
+        67,
+        67,
+        67,
+        67,
+        67,
+        67,
+        67,
+        67
+      ]
+    },
+    {
+      "actor": "dragondarkshade",
+      "kind": "attack",
+      "frame_size": [
+        288,
+        288
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "dragondarkshade",
+      "kind": "cast",
+      "frame_size": [
+        288,
+        288
+      ],
+      "unique_frames_by_direction": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    },
+    {
+      "actor": "dragondarkshade",
+      "kind": "death",
+      "frame_size": [
+        288,
+        288
+      ],
+      "unique_frames_by_direction": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ]
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "kind": "idle",
+      "frame_size": [
+        256,
+        256
+      ],
+      "unique_frames_by_direction": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "kind": "walk",
+      "frame_size": [
+        256,
+        256
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "kind": "attack",
+      "frame_size": [
+        256,
+        256
+      ],
+      "unique_frames_by_direction": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "kind": "cast",
+      "frame_size": [
+        256,
+        256
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "dragonspawnarmoreddarkshade",
+      "kind": "death",
+      "frame_size": [
+        256,
+        256
+      ],
+      "unique_frames_by_direction": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "kind": "idle",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "kind": "walk",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "kind": "attack",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "kind": "cast",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "actor": "dragonwhelpdarkshade",
+      "kind": "death",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "actor": "drakedarkshade",
+      "kind": "idle",
+      "frame_size": [
+        224,
+        224
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "drakedarkshade",
+      "kind": "walk",
+      "frame_size": [
+        224,
+        224
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "drakedarkshade",
+      "kind": "attack",
+      "frame_size": [
+        224,
+        224
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "drakedarkshade",
+      "kind": "cast",
+      "frame_size": [
+        224,
+        224
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "drakedarkshade",
+      "kind": "death",
+      "frame_size": [
+        224,
+        224
+      ],
+      "unique_frames_by_direction": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        43,
+        44
+      ]
+    },
+    {
+      "actor": "illidan",
+      "kind": "idle",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    {
+      "actor": "illidan",
+      "kind": "walk",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "actor": "illidan",
+      "kind": "attack",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    {
+      "actor": "illidan",
+      "kind": "cast",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "actor": "illidan",
+      "kind": "death",
+      "frame_size": [
+        160,
+        160
+      ],
+      "unique_frames_by_direction": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ]
+    },
+    {
+      "actor": "lasher_sunflower",
+      "kind": "idle",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "lasher_sunflower",
+      "kind": "walk",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ]
+    },
+    {
+      "actor": "lasher_sunflower",
+      "kind": "attack",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "lasher_sunflower",
+      "kind": "cast",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "actor": "lasher_sunflower",
+      "kind": "death",
+      "frame_size": [
+        128,
+        128
+      ],
+      "unique_frames_by_direction": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "actor": "zuljin",
+      "kind": "idle",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "actor": "zuljin",
+      "kind": "walk",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "actor": "zuljin",
+      "kind": "attack",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "actor": "zuljin",
+      "kind": "cast",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "actor": "zuljin",
+      "kind": "death",
+      "frame_size": [
+        192,
+        192
+      ],
+      "unique_frames_by_direction": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    }
+  ],
+  "directions_checked": 360,
+  "transparent_frame_edges": true,
+  "fixed_actor_scale_and_anchor": true,
+  "original_animation_ids_and_durations": false,
+  "authored_sprite_actors": [
+    "zuljin",
+    "dragonwhelpdarkshade"
+  ],
+  "game_integration": true
+}

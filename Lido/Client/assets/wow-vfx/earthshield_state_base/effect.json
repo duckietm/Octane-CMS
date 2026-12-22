@@ -1,0 +1,90 @@
+{
+  "id": "earthshield_state_base",
+  "source": "Spells\\EarthShield_State_Base.m2",
+  "animation_id": 0,
+  "duration_ms": 1067,
+  "frame_count": 26,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.44457586306656444,
+        0.864082920162444
+      ],
+      "model_units_per_pixel": 0.015976029389912067
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49030361861467864,
+        0.811592305632711
+      ],
+      "model_units_per_pixel": 0.01745883748288148
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5554241518986632,
+        0.8629548518551555
+      ],
+      "model_units_per_pixel": 0.01597602934964013
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.509696394289255,
+        0.8536969396810794
+      ],
+      "model_units_per_pixel": 0.017458837442366936
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

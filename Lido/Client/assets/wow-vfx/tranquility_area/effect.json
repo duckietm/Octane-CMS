@@ -1,0 +1,74 @@
+{
+  "id": "tranquility_area",
+  "source": "Spells\\Tranquility_Area.m2",
+  "animation_id": 0,
+  "duration_ms": 1867,
+  "frame_count": 37,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.520300355613092,
+        0.5837319674285367
+      ],
+      "model_units_per_pixel": 0.21525893383933367
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4941169237827229,
+        0.5993873953745633
+      ],
+      "model_units_per_pixel": 0.2208264229083463
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.47969964438690804,
+        0.5502409385536384
+      ],
+      "model_units_per_pixel": 0.21525893383933367
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.505883076217277,
+        0.5887055447802877
+      ],
+      "model_units_per_pixel": 0.22082642290834634
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

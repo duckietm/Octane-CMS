@@ -1,0 +1,595 @@
+{
+  "version": 1,
+  "method": "Literal reference crops; no generated replacement icons",
+  "removed_strips": {
+    "chat": [
+      650,
+      714
+    ],
+    "powers": [
+      1218,
+      1278
+    ]
+  },
+  "parts": {
+    "identity-panel": {
+      "reference": "identity",
+      "crop": [
+        7,
+        10,
+        629,
+        225
+      ],
+      "size": [
+        622,
+        215
+      ]
+    },
+    "button-menu": {
+      "reference": "identity",
+      "crop": [
+        549,
+        24,
+        610,
+        85
+      ],
+      "size": [
+        61,
+        61
+      ]
+    },
+    "icon-heart": {
+      "reference": "identity",
+      "crop": [
+        207,
+        100,
+        250,
+        143
+      ],
+      "size": [
+        43,
+        43
+      ]
+    },
+    "icon-mana": {
+      "reference": "identity",
+      "crop": [
+        210,
+        156,
+        246,
+        202
+      ],
+      "size": [
+        36,
+        46
+      ]
+    },
+    "level-plate": {
+      "reference": "identity",
+      "crop": [
+        74,
+        179,
+        133,
+        239
+      ],
+      "size": [
+        59,
+        60
+      ]
+    },
+    "bar-health": {
+      "reference": "identity",
+      "crop": [
+        254,
+        97,
+        608,
+        147
+      ],
+      "size": [
+        354,
+        50
+      ]
+    },
+    "bar-empty-health": {
+      "reference": "identity",
+      "crop": [
+        254,
+        97,
+        608,
+        147
+      ],
+      "size": [
+        354,
+        50
+      ]
+    },
+    "bar-mana": {
+      "reference": "identity",
+      "crop": [
+        254,
+        154,
+        608,
+        204
+      ],
+      "size": [
+        354,
+        50
+      ]
+    },
+    "bar-empty-mana": {
+      "reference": "identity",
+      "crop": [
+        254,
+        154,
+        608,
+        204
+      ],
+      "size": [
+        354,
+        50
+      ]
+    },
+    "minimap-header": {
+      "reference": "minimap",
+      "crop": [
+        9,
+        8,
+        400,
+        94
+      ],
+      "size": [
+        391,
+        86
+      ]
+    },
+    "minimap-rim": {
+      "reference": "minimap",
+      "crop": [
+        12,
+        79,
+        322,
+        400
+      ],
+      "size": [
+        310,
+        321
+      ]
+    },
+    "button-zoom-in": {
+      "reference": "minimap",
+      "crop": [
+        324,
+        99,
+        400,
+        177
+      ],
+      "size": [
+        76,
+        78
+      ]
+    },
+    "button-zoom-out": {
+      "reference": "minimap",
+      "crop": [
+        324,
+        181,
+        400,
+        259
+      ],
+      "size": [
+        76,
+        78
+      ]
+    },
+    "button-help": {
+      "reference": "minimap",
+      "crop": [
+        324,
+        264,
+        400,
+        342
+      ],
+      "size": [
+        76,
+        78
+      ]
+    },
+    "button-sun": {
+      "reference": "minimap",
+      "crop": [
+        318,
+        21,
+        390,
+        88
+      ],
+      "size": [
+        72,
+        67
+      ]
+    },
+    "button-moon": {
+      "reference": "minimap",
+      "crop": [
+        318,
+        21,
+        390,
+        88
+      ],
+      "size": [
+        72,
+        67
+      ],
+      "crescent_reference": "night-source.png",
+      "crescent_crop": [
+        1860,
+        41,
+        1887,
+        74
+      ]
+    },
+    "chat-panel": {
+      "reference": "chat",
+      "crop": [
+        10,
+        13,
+        739,
+        175
+      ],
+      "size": [
+        665,
+        162
+      ]
+    },
+    "button-chat": {
+      "reference": "chat",
+      "crop": [
+        35,
+        45,
+        131,
+        146
+      ],
+      "size": [
+        96,
+        101
+      ]
+    },
+    "button-emoji": {
+      "reference": "chat",
+      "crop": [
+        589,
+        64,
+        650,
+        128
+      ],
+      "size": [
+        61,
+        64
+      ]
+    },
+    "chat-field": {
+      "reference": "chat",
+      "crop": [
+        143,
+        54,
+        580,
+        137
+      ],
+      "size": [
+        437,
+        83
+      ]
+    },
+    "dock-divider": {
+      "reference": "powers",
+      "crop": [
+        136,
+        25,
+        149,
+        290
+      ],
+      "size": [
+        13,
+        265
+      ]
+    },
+    "dock-panel": {
+      "reference": "powers",
+      "crop": [
+        8,
+        12,
+        1296,
+        307
+      ],
+      "size": [
+        1228,
+        295
+      ]
+    },
+    "icon-water": {
+      "reference": "powers",
+      "crop": [
+        150,
+        31,
+        258,
+        139
+      ],
+      "size": [
+        108,
+        108
+      ]
+    },
+    "icon-nature": {
+      "reference": "powers",
+      "crop": [
+        269,
+        31,
+        379,
+        139
+      ],
+      "size": [
+        110,
+        108
+      ]
+    },
+    "icon-fire": {
+      "reference": "powers",
+      "crop": [
+        389,
+        31,
+        499,
+        139
+      ],
+      "size": [
+        110,
+        108
+      ]
+    },
+    "icon-arcane": {
+      "reference": "powers",
+      "crop": [
+        508,
+        31,
+        620,
+        139
+      ],
+      "size": [
+        112,
+        108
+      ]
+    },
+    "icon-heal": {
+      "reference": "powers",
+      "crop": [
+        630,
+        31,
+        739,
+        139
+      ],
+      "size": [
+        109,
+        108
+      ]
+    },
+    "icon-lightning": {
+      "reference": "powers",
+      "crop": [
+        749,
+        31,
+        859,
+        139
+      ],
+      "size": [
+        110,
+        108
+      ]
+    },
+    "icon-frost": {
+      "reference": "powers",
+      "crop": [
+        869,
+        31,
+        980,
+        139
+      ],
+      "size": [
+        111,
+        108
+      ]
+    },
+    "icon-earth": {
+      "reference": "powers",
+      "crop": [
+        988,
+        31,
+        1100,
+        139
+      ],
+      "size": [
+        112,
+        108
+      ]
+    },
+    "icon-shield": {
+      "reference": "powers",
+      "crop": [
+        1107,
+        31,
+        1217,
+        139
+      ],
+      "size": [
+        110,
+        108
+      ]
+    },
+    "empty-slot": {
+      "reference": "powers",
+      "crop": [
+        149,
+        171,
+        259,
+        282
+      ],
+      "size": [
+        110,
+        111
+      ]
+    },
+    "icon-backpack": {
+      "reference": "powers",
+      "crop": [
+        22,
+        25,
+        136,
+        148
+      ],
+      "size": [
+        114,
+        123
+      ]
+    },
+    "wallet-panel": {
+      "reference": "wallet",
+      "crop": [
+        8,
+        15,
+        926,
+        318
+      ],
+      "size": [
+        918,
+        303
+      ]
+    },
+    "icon-horse": {
+      "reference": "wallet",
+      "crop": [
+        42,
+        143,
+        176,
+        285
+      ],
+      "size": [
+        134,
+        142
+      ]
+    },
+    "icon-home": {
+      "reference": "wallet",
+      "crop": [
+        201,
+        143,
+        335,
+        285
+      ],
+      "size": [
+        134,
+        142
+      ]
+    },
+    "icon-party": {
+      "reference": "wallet",
+      "crop": [
+        346,
+        143,
+        480,
+        285
+      ],
+      "size": [
+        134,
+        142
+      ]
+    },
+    "icon-settings": {
+      "reference": "wallet",
+      "crop": [
+        493,
+        143,
+        627,
+        285
+      ],
+      "size": [
+        134,
+        142
+      ]
+    },
+    "icon-trophy": {
+      "reference": "wallet",
+      "crop": [
+        633,
+        143,
+        768,
+        285
+      ],
+      "size": [
+        135,
+        142
+      ]
+    },
+    "icon-map": {
+      "reference": "wallet",
+      "crop": [
+        777,
+        143,
+        912,
+        285
+      ],
+      "size": [
+        135,
+        142
+      ]
+    },
+    "icon-coin": {
+      "reference": "wallet",
+      "crop": [
+        30,
+        39,
+        99,
+        111
+      ],
+      "size": [
+        69,
+        72
+      ]
+    },
+    "icon-diamond": {
+      "reference": "wallet",
+      "crop": [
+        390,
+        43,
+        458,
+        110
+      ],
+      "size": [
+        68,
+        67
+      ]
+    },
+    "icon-experience": {
+      "reference": "wallet",
+      "crop": [
+        681,
+        39,
+        754,
+        111
+      ],
+      "size": [
+        73,
+        72
+      ]
+    },
+    "icon-plus": {
+      "reference": "wallet",
+      "crop": [
+        292,
+        39,
+        359,
+        112
+      ],
+      "size": [
+        67,
+        73
+      ]
+    }
+  }
+}

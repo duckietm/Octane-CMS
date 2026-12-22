@@ -1,0 +1,1 @@
+var e=`group_badge`,t=`group_badge`,n={type:e,name:t};export{n as default,t as name,e as type};

@@ -1,0 +1,74 @@
+{
+  "id": "166842",
+  "source": "shieldwall_impact_base",
+  "animation_id": 0,
+  "duration_ms": 1000,
+  "frame_count": 16,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5961534386172501,
+        0.8804533248755084
+      ],
+      "model_units_per_pixel": 0.02169324316215723
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.56268590147013,
+        0.9279344559524189
+      ],
+      "model_units_per_pixel": 0.019783905902825413
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.394559900995323,
+        0.908885174325762
+      ],
+      "model_units_per_pixel": 0.019782607005601534
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.44334697964514513,
+        0.861639551297317
+      ],
+      "model_units_per_pixel": 0.021890661517965142
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

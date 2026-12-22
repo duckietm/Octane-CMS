@@ -1,0 +1,74 @@
+{
+  "id": "blessingofprotection_chest",
+  "source": "Spells\\BlessingofProtection_Chest.m2",
+  "animation_id": 0,
+  "duration_ms": 700,
+  "frame_count": 14,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4998407482045026,
+        0.4755613090602309
+      ],
+      "model_units_per_pixel": 0.016318795595497013
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5001592131189058,
+        0.47556129103676836
+      ],
+      "model_units_per_pixel": 0.01631879591104959
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5001592517818889,
+        0.47572052509769003
+      ],
+      "model_units_per_pixel": 0.01631879698998178
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49984078689162076,
+        0.4757205452751733
+      ],
+      "model_units_per_pixel": 0.016318796989981784
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

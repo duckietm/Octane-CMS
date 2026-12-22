@@ -1,0 +1,76 @@
+{
+  "id": "309825",
+  "source": "blizzard_spawn",
+  "animation_id": 0,
+  "duration_ms": 2000,
+  "frame_count": 32,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5143481178403158
+      ],
+      "model_units_per_pixel": 0.14033124989741577
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5136821638755721
+      ],
+      "model_units_per_pixel": 0.14033124989741574
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5136547683319113
+      ],
+      "model_units_per_pixel": 0.14033124989741577
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.5143207222966549
+      ],
+      "model_units_per_pixel": 0.14033124989741574
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

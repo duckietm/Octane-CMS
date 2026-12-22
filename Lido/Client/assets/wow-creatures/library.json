@@ -1,0 +1,400 @@
+{
+  "format": "hitty-creature-library-v1",
+  "game_integration": false,
+  "actors": [
+    {
+      "id": "arthas",
+      "source": "CREATURE\\Arthas\\Arthas.m2",
+      "boss_candidate": true,
+      "sequence_count": 144,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "arthas/idle.json",
+          "preview": "arthas/idle-preview.webp",
+          "poster": "arthas/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "arthas/walk.json",
+          "preview": "arthas/walk-preview.webp",
+          "poster": "arthas/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "arthas/attack.json",
+          "preview": "arthas/attack-preview.webp",
+          "poster": "arthas/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "arthas/cast.json",
+          "preview": "arthas/cast-preview.webp",
+          "poster": "arthas/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "arthas/death.json",
+          "preview": "arthas/death-preview.webp",
+          "poster": "arthas/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "babymoonkin_ne",
+      "source": "CREATURE\\BabyMoonkin\\BabyMoonkin_NE.M2",
+      "boss_candidate": false,
+      "sequence_count": 109,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "babymoonkin_ne/idle.json",
+          "preview": "babymoonkin_ne/idle-preview.webp",
+          "poster": "babymoonkin_ne/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "babymoonkin_ne/walk.json",
+          "preview": "babymoonkin_ne/walk-preview.webp",
+          "poster": "babymoonkin_ne/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "babymoonkin_ne/attack.json",
+          "preview": "babymoonkin_ne/attack-preview.webp",
+          "poster": "babymoonkin_ne/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "babymoonkin_ne/cast.json",
+          "preview": "babymoonkin_ne/cast-preview.webp",
+          "poster": "babymoonkin_ne/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "babymoonkin_ne/death.json",
+          "preview": "babymoonkin_ne/death-preview.webp",
+          "poster": "babymoonkin_ne/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "dragondarkshade",
+      "source": "CREATURE\\DragonDarkshade\\dragondarkshade.m2",
+      "boss_candidate": false,
+      "sequence_count": 36,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragondarkshade/idle.json",
+          "preview": "dragondarkshade/idle-preview.webp",
+          "poster": "dragondarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragondarkshade/walk.json",
+          "preview": "dragondarkshade/walk-preview.webp",
+          "poster": "dragondarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragondarkshade/attack.json",
+          "preview": "dragondarkshade/attack-preview.webp",
+          "poster": "dragondarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "dragondarkshade/cast.json",
+          "preview": "dragondarkshade/cast-preview.webp",
+          "poster": "dragondarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragondarkshade/death.json",
+          "preview": "dragondarkshade/death-preview.webp",
+          "poster": "dragondarkshade/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "dragonspawnarmoreddarkshade",
+      "source": "CREATURE\\DragonSpawnArmoredDarkshade\\dragonspawnarmoreddarkshade.m2",
+      "boss_candidate": false,
+      "sequence_count": 20,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragonspawnarmoreddarkshade/idle.json",
+          "preview": "dragonspawnarmoreddarkshade/idle-preview.webp",
+          "poster": "dragonspawnarmoreddarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragonspawnarmoreddarkshade/walk.json",
+          "preview": "dragonspawnarmoreddarkshade/walk-preview.webp",
+          "poster": "dragonspawnarmoreddarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragonspawnarmoreddarkshade/attack.json",
+          "preview": "dragonspawnarmoreddarkshade/attack-preview.webp",
+          "poster": "dragonspawnarmoreddarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "dragonspawnarmoreddarkshade/cast.json",
+          "preview": "dragonspawnarmoreddarkshade/cast-preview.webp",
+          "poster": "dragonspawnarmoreddarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragonspawnarmoreddarkshade/death.json",
+          "preview": "dragonspawnarmoreddarkshade/death-preview.webp",
+          "poster": "dragonspawnarmoreddarkshade/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "dragonwhelpdarkshade",
+      "source": "CREATURE\\DragonWhelpDarkshade\\dragonwhelpdarkshade.m2",
+      "boss_candidate": false,
+      "sequence_count": 14,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragonwhelpdarkshade/idle.json",
+          "preview": "dragonwhelpdarkshade/idle-preview.webp",
+          "poster": "dragonwhelpdarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragonwhelpdarkshade/walk.json",
+          "preview": "dragonwhelpdarkshade/walk-preview.webp",
+          "poster": "dragonwhelpdarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragonwhelpdarkshade/attack.json",
+          "preview": "dragonwhelpdarkshade/attack-preview.webp",
+          "poster": "dragonwhelpdarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 32,
+          "descriptor": "dragonwhelpdarkshade/cast.json",
+          "preview": "dragonwhelpdarkshade/cast-preview.webp",
+          "poster": "dragonwhelpdarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragonwhelpdarkshade/death.json",
+          "preview": "dragonwhelpdarkshade/death-preview.webp",
+          "poster": "dragonwhelpdarkshade/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "drakedarkshade",
+      "source": "CREATURE\\DrakeDarkshade\\drakedarkshade.m2",
+      "boss_candidate": false,
+      "sequence_count": 15,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "drakedarkshade/idle.json",
+          "preview": "drakedarkshade/idle-preview.webp",
+          "poster": "drakedarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "drakedarkshade/walk.json",
+          "preview": "drakedarkshade/walk-preview.webp",
+          "poster": "drakedarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "drakedarkshade/attack.json",
+          "preview": "drakedarkshade/attack-preview.webp",
+          "poster": "drakedarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "drakedarkshade/cast.json",
+          "preview": "drakedarkshade/cast-preview.webp",
+          "poster": "drakedarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "drakedarkshade/death.json",
+          "preview": "drakedarkshade/death-preview.webp",
+          "poster": "drakedarkshade/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "illidan",
+      "source": "CREATURE\\Illidan\\illidan.m2",
+      "boss_candidate": true,
+      "sequence_count": 54,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "illidan/idle.json",
+          "preview": "illidan/idle-preview.webp",
+          "poster": "illidan/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "illidan/walk.json",
+          "preview": "illidan/walk-preview.webp",
+          "poster": "illidan/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "illidan/attack.json",
+          "preview": "illidan/attack-preview.webp",
+          "poster": "illidan/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "illidan/cast.json",
+          "preview": "illidan/cast-preview.webp",
+          "poster": "illidan/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "illidan/death.json",
+          "preview": "illidan/death-preview.webp",
+          "poster": "illidan/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "lasher_sunflower",
+      "source": "CREATURE\\Lashersunflower\\Lasher_Sunflower.m2",
+      "boss_candidate": false,
+      "sequence_count": 13,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "lasher_sunflower/idle.json",
+          "preview": "lasher_sunflower/idle-preview.webp",
+          "poster": "lasher_sunflower/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "lasher_sunflower/walk.json",
+          "preview": "lasher_sunflower/walk-preview.webp",
+          "poster": "lasher_sunflower/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "lasher_sunflower/attack.json",
+          "preview": "lasher_sunflower/attack-preview.webp",
+          "poster": "lasher_sunflower/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 32,
+          "descriptor": "lasher_sunflower/cast.json",
+          "preview": "lasher_sunflower/cast-preview.webp",
+          "poster": "lasher_sunflower/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "lasher_sunflower/death.json",
+          "preview": "lasher_sunflower/death-preview.webp",
+          "poster": "lasher_sunflower/death-poster.png"
+        }
+      ]
+    },
+    {
+      "id": "zuljin",
+      "source": "CREATURE\\zuljin\\zuljin.m2",
+      "boss_candidate": true,
+      "sequence_count": 138,
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "zuljin/idle.json",
+          "preview": "zuljin/idle-preview.webp",
+          "poster": "zuljin/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "zuljin/walk.json",
+          "preview": "zuljin/walk-preview.webp",
+          "poster": "zuljin/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "zuljin/attack.json",
+          "preview": "zuljin/attack-preview.webp",
+          "poster": "zuljin/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "zuljin/cast.json",
+          "preview": "zuljin/cast-preview.webp",
+          "poster": "zuljin/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "zuljin/death.json",
+          "preview": "zuljin/death-preview.webp",
+          "poster": "zuljin/death-poster.png"
+        }
+      ]
+    }
+  ],
+  "profile": {
+    "fps": 12,
+    "frame_size": 160,
+    "directions": 4,
+    "projection": "orthographic_isometric",
+    "fidelity": "independent_original_parameter_adaptation"
+  }
+}

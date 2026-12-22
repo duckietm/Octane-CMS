@@ -1,0 +1,90 @@
+{
+  "id": "bloodlust_player_state_head",
+  "source": "Spells\\BloodLust_Player_State_Head.M2",
+  "animation_id": 0,
+  "duration_ms": 1333,
+  "frame_count": 27,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5039898135633726,
+        0.588685105783449
+      ],
+      "model_units_per_pixel": 0.01512336361456521
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.507888857442359,
+        0.588685105783449
+      ],
+      "model_units_per_pixel": 0.01512336361456521
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5078888574423589,
+        0.5906346277229422
+      ],
+      "model_units_per_pixel": 0.01512336361456521
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5039898135633726,
+        0.5906346277229422
+      ],
+      "model_units_per_pixel": 0.01512336361456521
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

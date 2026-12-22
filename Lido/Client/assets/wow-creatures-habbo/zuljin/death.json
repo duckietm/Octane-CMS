@@ -1,0 +1,131 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "zuljin-habbo-death",
+  "source": "sprite-source-v4.png",
+  "animation_id": 1,
+  "duration_ms": 1000,
+  "frame_count": 10,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "death-v5-d0-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "death-v5-d1-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "death-v5-d2-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "death-v5-d3-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 4,
+      "layers": [
+        {
+          "image": "death-v5-d4-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 5,
+      "layers": [
+        {
+          "image": "death-v5-d5-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 6,
+      "layers": [
+        {
+          "image": "death-v5-d6-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    },
+    {
+      "direction": 7,
+      "layers": [
+        {
+          "image": "death-v5-d7-normal.webp",
+          "blend": "normal"
+        }
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "model_units_per_pixel": 0.015625
+    }
+  ],
+  "style": "hitty_habbo_pixel",
+  "fidelity": "Production illustrated pixel sprites, eight directions, aligned authored movement/attack poses",
+  "build_version": 4
+}

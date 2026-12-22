@@ -1,0 +1,57 @@
+{
+  "animation_id": 0,
+  "columns": 8,
+  "directions": [
+    {
+      "anchor": [
+        0.5236234603679338,
+        0.5039863136811213
+      ],
+      "direction": 0,
+      "image": "d0.png",
+      "model_units_per_pixel": 0.017279142350687678
+    },
+    {
+      "anchor": [
+        0.5006636004638155,
+        0.4923123384248558
+      ],
+      "direction": 1,
+      "image": "d1.png",
+      "model_units_per_pixel": 0.018068645693583244
+    },
+    {
+      "anchor": [
+        0.4762568345749807,
+        0.4642143749610267
+      ],
+      "direction": 2,
+      "image": "d2.png",
+      "model_units_per_pixel": 0.01719202672459269
+    },
+    {
+      "anchor": [
+        0.49933639953618447,
+        0.4853601409450496
+      ],
+      "direction": 3,
+      "image": "d3.png",
+      "model_units_per_pixel": 0.018068645693583244
+    }
+  ],
+  "duration_ms": 1000,
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation",
+  "format": "hitty-vfx-gpu-v1",
+  "frame_count": 16,
+  "frame_size": [
+    160,
+    160
+  ],
+  "id": "166127",
+  "loop": true,
+  "padding": 2,
+  "source": "fireball_blue_missile_high",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ]
+}

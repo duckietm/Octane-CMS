@@ -1,0 +1,76 @@
+{
+  "id": "165780",
+  "source": "chainlightning_impact_chest",
+  "animation_id": 0,
+  "duration_ms": 3734,
+  "frame_count": 60,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4876233412367289,
+        0.5167493268844153
+      ],
+      "model_units_per_pixel": 0.0387436842716059
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4889021776435263,
+        0.5030124758910122
+      ],
+      "model_units_per_pixel": 0.0387436842716059
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.512376653932047,
+        0.4976470464272469
+      ],
+      "model_units_per_pixel": 0.0387436842716059
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5110978175252496,
+        0.5152749379311834
+      ],
+      "model_units_per_pixel": 0.03874368427160589
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

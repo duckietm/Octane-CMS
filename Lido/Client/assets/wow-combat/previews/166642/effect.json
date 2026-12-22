@@ -1,0 +1,76 @@
+{
+  "id": "166642",
+  "source": "poison_cloud_grobbulus",
+  "animation_id": 0,
+  "duration_ms": 60000,
+  "frame_count": 240,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5116785287108867,
+        0.5001772941356301
+      ],
+      "model_units_per_pixel": 0.22097904100103713
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4953965897744534,
+        0.4984485909116509
+      ],
+      "model_units_per_pixel": 0.2152441574117146
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4878473361754973,
+        0.5053294916585978
+      ],
+      "model_units_per_pixel": 0.2123575630909401
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5046048640692038,
+        0.49739892432506366
+      ],
+      "model_units_per_pixel": 0.21517620071455754
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

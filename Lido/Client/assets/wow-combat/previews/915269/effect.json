@@ -1,0 +1,77 @@
+{
+  "id": "915269",
+  "source": "cleave_circle_arcane",
+  "animation_id": 0,
+  "duration_ms": 2667,
+  "frame_count": 43,
+  "frame_size": [
+    160,
+    160
+  ],
+  "columns": 8,
+  "loop": true,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4996201211515359,
+        0.582226940719622
+      ],
+      "model_units_per_pixel": 0.0786982835208242
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5000759811251907,
+        0.5486154227720346
+      ],
+      "model_units_per_pixel": 0.0786982835208242
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5003798788484641,
+        0.5445753210681757
+      ],
+      "model_units_per_pixel": 0.0786982835208242
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49992401887480936,
+        0.5824548707064493
+      ],
+      "model_units_per_pixel": 0.0786982835208242
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "warnings": [
+    "4 ribbon emitters are not rendered in this preview profile",
+    "Advanced multi-texture particle shader parameters are not simulated"
+  ],
+  "fidelity": "Original mesh, bone tracks and particle lifetime tracks; isometric preview adaptation"
+}

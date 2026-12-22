@@ -1,0 +1,154 @@
+/* Ajustes locales: interfaz económica y navegador simplificados. */
+.habhub {
+    background-image: url('/assets/img/logo-habboworld.png') !important;
+}
+
+.icon.icon-habhub {
+    background-image: url('/assets/img/favicon-habboworld.png') !important;
+}
+
+.icon.icon-modtools {
+    background-image: url('/assets/img/mod-tool-habboworld.png') !important;
+}
+
+.local-hidden-nav-tab {
+    display: none !important;
+}
+
+.local-create-room-button {
+    min-width: 108px !important;
+    padding: 5px 12px !important;
+    border: 1px solid #154f2d !important;
+    border-radius: 5px !important;
+    background: linear-gradient(#42c979, #21894e) !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3), 0 2px rgba(0, 0, 0, .35) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px #174529 !important;
+}
+
+.local-create-room-button .fa-icon {
+    display: none !important;
+}
+
+.local-create-room-label {
+    white-space: nowrap;
+}
+
+/* Este build entrega las pestañas en este orden: Público, salas, Eventos, mundo, crear. */
+.nitro-navigator .nav-tabs > :nth-child(1),
+.nitro-navigator .nav-tabs > :nth-child(3) {
+    display: none !important;
+}
+
+.nitro-navigator .nav-tabs > :last-child,
+.nitro-navigator .nav-tabs > :last-child .nav-link {
+    min-width: 108px !important;
+    padding: 5px 12px !important;
+    border: 1px solid #154f2d !important;
+    border-radius: 5px !important;
+    background: linear-gradient(#42c979, #21894e) !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3), 0 2px rgba(0, 0, 0, .35) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px #174529 !important;
+}
+
+.nitro-navigator .nav-tabs > :last-child .fa-icon {
+    display: none !important;
+}
+
+.nitro-navigator .nav-tabs > :last-child .nav-link::after,
+.nitro-navigator .nav-tabs > .nav-link:last-child::after {
+    content: 'Crear sala';
+    white-space: nowrap;
+}
+
+.nitro-navigator .nav-tabs .local-create-room-button::after {
+    content: none !important;
+}
+
+.nitro-navigator .nitro-card-tabs > :last-child {
+    min-width: 108px !important;
+    padding: 5px 12px !important;
+    border: 1px solid #154f2d !important;
+    border-radius: 5px !important;
+    background: linear-gradient(#42c979, #21894e) !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3), 0 2px rgba(0, 0, 0, .35) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px #174529 !important;
+}
+
+/* HUD simplificado: la navegación principal se muestra arriba junto al encabezado web. */
+.nitro-toolbar {
+    top: 8px !important;
+    bottom: auto !important;
+    left: 154px !important;
+    height: 52px !important;
+    padding: 2px 8px 2px 2px !important;
+    border: 1px solid #12121599 !important;
+    border-left: 0 !important;
+    border-radius: 0 20px 20px 0 !important;
+    background: rgba(28, 28, 32, .95) !important;
+    box-shadow: none !important;
+}
+
+.nitro-toolbar .toolbar-navigation-list {
+    height: 46px !important;
+    padding: 0 2px !important;
+    align-items: center !important;
+    border-left: 0 !important;
+}
+
+.nitro-toolbar .local-toolbar-navigation-branch {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+}
+
+.nitro-toolbar .local-toolbar-navigation-branch::before,
+.nitro-toolbar .toolbar-navigation-list::before {
+    display: none !important;
+    content: none !important;
+}
+
+.nitro-toolbar .local-hidden-toolbar-control {
+    display: none !important;
+}
+
+.nitro-toolbar .toolbar-navigation-list .navigation-item {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    margin: 0 2px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: scale(.86);
+    transform-origin: center;
+}
+
+.nitro-toolbar .toolbar-navigation-list .navigation-item:hover {
+    transform: translate(-1px, -1px) scale(.86) !important;
+}
+
+/* The web client does not show level, XP, reward or other notification bubbles. */
+html:not(.hitty-mobile-app) .nitro-notification-bubble {
+    display: none !important;
+    pointer-events: none !important;
+}
+
+.nitro-toolbar .navigation-item.icon-habhub,
+.nitro-toolbar .icon-habhub {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .nitro-toolbar {
+        top: 4px !important;
+        left: 106px !important;
+        max-width: calc(100% - 74px) !important;
+    }
+}

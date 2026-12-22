@@ -1,0 +1,320 @@
+.nitro-card.nitro-friends.hitty-window-frame {
+    width: min(300px, calc(100vw - 16px));
+}
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-header {
+    padding-inline: 8px;
+    background: linear-gradient(#ecf1ed,#c7d2c8) !important;
+    border-color: #a2b2a2;
+}
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-content {
+    background: #f4f6f2;
+}
+.nitro-friends.hitty-window-frame .nitro-card-accordion-set-content .bg-primary {
+    background: #425642 !important;
+}
+.nitro-friends.hitty-window-frame .hitty-friends-footer {
+    background: #e4eae2;
+    border-color: #a2b2a2;
+}
+
+.nitro-card.nitro-friends-messenger.hitty-window-frame {
+    width: min(360px, calc(100vw - 16px));
+    height: min(450px, calc(100dvh - 16px));
+    min-width: 0;
+    min-height: 0;
+}
+.nitro-friends-messenger.hitty-window-frame .nitro-card-content {
+    min-height: 0;
+}
+.nitro-friends-messenger .nitro-friends-messenger-header {
+    display: flex;
+    align-items: center;
+    min-height: 51px;
+    flex-shrink: 0;
+    gap: 4px;
+    padding: 4px 7px !important;
+    background: #e4eae2;
+    border-bottom: 1px solid #9faa9d;
+}
+.nitro-friends-messenger .nitro-friends-messenger-header .open-chat-entry {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    box-sizing: border-box;
+    height: 41px;
+    width: 44px;
+    padding: 0;
+    overflow: hidden;
+    color: #263629;
+    background: #f2f5ef;
+    border: 1px solid #a0afa0;
+    border-radius: 4px;
+}
+.nitro-friends-messenger .open-chat-entry.active {
+    border-color: #697c64;
+    background: #c5d3bf;
+    box-shadow: inset 0 -2px #6c815e;
+}
+.nitro-friends-messenger .open-chat-entry.unread-thread::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #97392b;
+}
+.nitro-friends-messenger .participant-info {
+    min-height: 35px;
+    flex-shrink: 0;
+    color: #263629;
+    border-block-end: 1px solid #b8c3b6;
+    background: #edf2e9;
+}
+.nitro-friends-messenger .hitty-chat-tool {
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #b1baad;
+    background: #f8faf5;
+    border-radius: 3px;
+    color: #5a352e;
+    font-size: 16px;
+}
+.nitro-friends-messenger .hitty-chat-tool-follow {
+    background: #f8faf5 url('/assets/images/volt-ui/follow.png') center / auto no-repeat;
+    image-rendering: pixelated;
+}
+.nitro-friends-messenger .chat-messages {
+    min-height: 0;
+    background: #f9fbf7;
+}
+.nitro-friends-messenger .chat-messages > div {
+    min-height: 0;
+    padding: 5px 7px;
+}
+.nitro-friends-messenger .hitty-private-message {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-self: start;
+    gap: 7px;
+    max-width: 92%;
+    padding: 4px 7px;
+    color: #26332a;
+    background: #e8eee5;
+    border: 1px solid #cad5c6;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.nitro-friends-messenger .own-chat .hitty-private-message {
+    align-self: end;
+    background: #f5edd6;
+    border-color: #dacfaa;
+}
+.hitty-private-message time { color: #52634f; font-size: 10px; }
+.nitro-friends-messenger .nitro-friends-footer {
+    border-top: 1px solid #b8c3b6;
+    background: #e4eae2;
+}
+.nitro-friends-messenger .hitty-private-compose {
+    display: flex;
+    align-items: end;
+    gap: 5px;
+}
+.nitro-friends-messenger .hitty-private-compose .messenger-input {
+    height: 40px;
+    min-width: 0;
+    padding: 6px 7px;
+    border: 1px solid #9baa97;
+    border-radius: 3px;
+    background: #fff;
+    color: #213228;
+    resize: none;
+}
+.nitro-friends-messenger .hitty-private-send {
+    min-height: 32px;
+    padding: 4px 9px;
+    border: 1px solid #2d4934;
+    border-radius: 5px;
+    background: linear-gradient(#e8efdb 0 46%, #c9d8b8 46% 100%);
+    box-shadow: inset 0 1px #fff, 0 1px 2px #43543a55;
+    color: #24352c;
+    font-weight: 700;
+}
+.nitro-friends-messenger .hitty-private-send:disabled { opacity: .5; }
+.nitro-friends-messenger .hitty-private-emoticons {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 32px;
+    border: 1px solid #80917d;
+    border-radius: 5px;
+    background: #f2f6ed url('/assets/images/volt-port/habbicons/use_habbicon_duck_only.png') center / 24px auto no-repeat;
+    image-rendering: pixelated;
+}
+.hitty-private-emoticons:hover, .hitty-private-emoticons[aria-expanded='true'] { border-color: #344d40; }
+.hitty-dm-glyph { display: grid; place-items: center; min-width: 64px; min-height: 64px; }
+
+.nitro-card.user-profile.hitty-window-frame:not(.small-profile) {
+    width: min(530px, calc(100vw - 16px));
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 16px);
+}
+.user-profile.hitty-window-frame > .nitro-card-content {
+    overflow: auto !important;
+    padding: 9px;
+    background: #eff3ed;
+    color: #243229;
+}
+.user-profile .hitty-profile-head {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,.9fr);
+    gap: 10px !important;
+    align-items: start;
+}
+.user-profile .hitty-profile-head > * { width: auto !important; min-width: 0; }
+.user-profile .hitty-profile-identity { align-items: center; min-height: 105px; }
+.user-profile .hitty-profile-identity .avatar-container { flex: 0 0 64px; }
+.user-profile .hitty-profile-identity .hitty-profile-name { font-size: 16px; }
+.user-profile .hitty-profile-relationships {
+    min-height: 118px;
+    padding-left: 10px;
+    border-left: 1px solid #bec8ba;
+}
+.user-profile .hitty-profile-relationship-row { align-items: center; min-height: 31px; gap: 5px !important; }
+.user-profile .hitty-profile-relationship-row .user-relationship.bg-white {
+    min-height: 27px;
+    border: 1px solid #c6d1c0;
+    background: #f9fbf7 !important;
+}
+.user-profile .hitty-profile-empty-note { color: #566451; margin: 4px 0 0; font-size: 11px; }
+.user-profile .hitty-profile-own-relation { padding: 4px 6px; border-radius: 4px; background: #dce8d6; font-size: 12px; }
+.user-profile .rooms-button-container { border-color: #b7c3b4; margin-top: 9px; }
+
+.nitro-card.hitty-volt-messenger {
+    width:min(282px,calc(100vw - 12px)); height:min(385px,calc(100dvh - 12px));
+    min-width:0; min-height:0; padding:4px; gap:0;
+    border:4px solid transparent !important; border-radius:6px !important; background:#e0e0e0 !important;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_border_frame.png') 4 4 7 4 fill stretch !important;
+    box-shadow:none !important;
+    color:#111; font:11px/1.2 HabboAirUbuntu,Ubuntu,sans-serif;
+}
+.nitro-card.hitty-volt-messenger .nitro-card-header {height:29px;min-height:29px;align-items:flex-start !important;background:transparent !important;border:0 !important;box-shadow:none !important;padding-inline:0}
+.nitro-card.hitty-volt-messenger .nitro-card-header-text {margin:0 !important;width:100%;color:#111 !important;text-align:left !important;font:700 10px/14px HabboAirUbuntu,Ubuntu,sans-serif !important;text-shadow:none !important}
+.nitro-card.hitty-volt-messenger .nitro-card-header-close {
+    width:20px;height:20px;top:1px;right:0;
+    background:url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_frame_minimize.png') 0 0 / auto 20px no-repeat !important;
+    border:0 !important;box-shadow:none !important;
+}
+.hitty-volt-messenger .nitro-card-header-close>* {visibility:hidden}
+.hitty-volt-messenger .nitro-card-header-close:hover {background-position:-52px 0 !important}
+.hitty-volt-messenger :is(.nitro-card-content,.nitro-card-content>.bg-white,.nitro-friends-messenger-header,.chat-messages,.nitro-friends-footer) {background:#e0e0e0 !important;border:0 !important;box-shadow:none !important}
+.hitty-volt-messenger .nitro-card-content {min-height:0}
+.hitty-volt-messenger .nitro-friends-messenger-header {min-height:40px;padding-inline:8px !important}
+.hitty-volt-messenger .nitro-friends-messenger-header .open-chat-entry {
+    flex-basis:35px;width:35px;height:35px;background:linear-gradient(#dadada,#eee);
+    border:1px solid #bdbdbd;box-shadow:inset 0 1px 2px #bdbdbd;border-radius:6px;
+}
+.hitty-volt-messenger .open-chat-entry .friend-head {transform:scale(.68);transform-origin:center;pointer-events:none}
+.hitty-volt-messenger .open-chat-entry.active {border-color:#aaa;box-shadow:inset 0 1px 3px #aaa}
+.hitty-volt-messenger .hitty-chat-thread-header {background:#e0e0e0 !important;border:0 !important;box-shadow:none !important}
+.hitty-chat-thread-name {display:flex;gap:6px;align-items:center;color:#444;font-weight:700;font-size:10px;line-height:15px;background:transparent}
+.hitty-chat-thread-name::before,.hitty-chat-thread-name::after {flex:1;content:'';border-block:1px solid #f8f8f8}
+.hitty-volt-messenger .participant-info {display:flex;align-items:center;gap:4px;background:transparent !important;border:0 !important;min-height:24px;padding:0 0 3px}
+.hitty-volt-messenger :is(.hitty-chat-thread-header,.participant-info) {outline:none;box-shadow:none !important;}
+.hitty-volt-messenger :is(.hitty-chat-tool,.hitty-private-send,.hitty-private-emoticons) {
+    position:relative;isolation:isolate;border:0;border-radius:0;background:transparent;color:#111;
+    box-shadow:none;cursor:pointer;font:700 10px/13px HabboAirUbuntu,Ubuntu,sans-serif;
+}
+.hitty-volt-messenger :is(.hitty-chat-tool,.hitty-private-send,.hitty-private-emoticons):not(.hitty-chat-tool-close)::after,
+.volt-icon-picker.hitty-private-picker .habbicon-selector-book-button::after {
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border:solid transparent;border-width:8px 4px 8px 6px;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_plain_default.png') 8 4 8 6 fill stretch;
+}
+.hitty-volt-messenger :is(.hitty-chat-tool,.hitty-private-send,.hitty-private-emoticons):hover::after,
+.volt-icon-picker.hitty-private-picker .habbicon-selector-book-button:hover::after {border-image-source:url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_plain_hover.png')}
+.hitty-volt-messenger :is(.hitty-chat-tool,.hitty-private-send,.hitty-private-emoticons):active::after,
+.volt-icon-picker.hitty-private-picker .habbicon-selector-book-button:active::after {border-image-source:url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_plain_pressed.png')}
+.hitty-volt-messenger .hitty-chat-tool {width:21px;height:20px;flex:0 0 21px;}
+.hitty-volt-messenger :is(.hitty-chat-tool-follow,.hitty-chat-tool-profile,.hitty-private-emoticons)::before {content:'';display:block;width:100%;height:100%;background-position:center;background-repeat:no-repeat;}
+.hitty-volt-messenger .hitty-chat-tool-follow::before {background-image:url('/assets/volt-panels/media/images/friends/swf/messenger_visit_icon.png')}
+.hitty-volt-messenger .hitty-chat-tool-profile {width:30px;flex-basis:30px}
+.hitty-volt-messenger .hitty-chat-tool-profile::before {background-image:url('/assets/volt-panels/media/images/friends/swf/messenger_profile_icon.png')}
+.hitty-volt-messenger .hitty-chat-tool-close {margin-inline-start:auto;color:transparent;background:url('/assets/volt-panels/media/images/friends/swf/illumina_light_button_frame_close.png') 0 0 / auto 20px no-repeat;}
+.hitty-volt-messenger .hitty-chat-tool-report {width:auto;flex:0 0 auto;padding:0 7px;}
+.hitty-volt-messenger .chat-messages>div {padding:1px 3px}
+.hitty-chat-safety {display:flex;align-items:flex-start;gap:10px;width:100%;padding:13px 12px 8px;border:1px solid #909090;border-radius:5px;background:#fff;color:#111;font:11px/1.18 HabboAirUbuntu,Ubuntu,sans-serif}
+.hitty-volt-messenger .hitty-private-message,.hitty-volt-messenger .own-chat .hitty-private-message {background:#f6f6f6;border-color:#bdbdbd;color:#111}
+.hitty-volt-messenger .hitty-private-message time {color:#555}
+.hitty-volt-messenger .hitty-private-compose {position:relative;align-items:center;gap:5px}
+.hitty-volt-messenger .hitty-private-compose .messenger-input {height:27px;padding:6px 69px 2px 5px;border-color:#939393;color:#111;font:11px/14px HabboAirUbuntu,Ubuntu,sans-serif}
+.hitty-volt-messenger .hitty-private-send {position:absolute;bottom:4px;right:35px;width:65px;min-height:19px;padding:0 3px}
+.hitty-volt-messenger .hitty-private-emoticons {
+    height:27px;width:29px;flex-basis:29px;padding:0;
+}
+.hitty-volt-messenger .hitty-private-emoticons::before {background-image:url('/assets/volt-panels/media/images/habbicons/1905_habbicons_dm_png.png');}
+.volt-icon-picker.hitty-private-picker {
+    width:min(256px,calc(100vw - 12px));padding:0 1px 1px;background:transparent !important;
+    border:solid transparent;border-width:10px 5px 5px;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_balloon.png') 10 5 5 5 fill stretch;
+    border-radius:0;box-shadow:none;color:#111;font:10px/13px HabboAirUbuntu,Ubuntu,sans-serif;
+}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-controls {display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:9px;height:28px;margin-bottom:6px}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-search {
+    border:solid transparent;border-width:8px 5px 4px;height:24px;background:transparent;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_input_fill.png') 8 5 4 5 fill stretch;
+}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-search input {position:relative;top:-5px;height:17px;padding:0;border:0;color:#333;background:transparent;font:11px/17px HabboAirUbuntu,Ubuntu,sans-serif}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-book-button {position:relative;isolation:isolate;height:24px;color:#111;background:transparent;border:0;font:700 10px/13px HabboAirUbuntu,Ubuntu,sans-serif}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-section-title {height:16px;margin:0;color:#111;font:10px/13px HabboAirUbuntu,Ubuntu,sans-serif}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-grid {grid-template-columns:repeat(5,minmax(0,44px));gap:2px}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-item {
+    width:100%;height:45px;min-height:45px;display:grid;place-content:center;padding:0;
+    border:solid transparent;border-width:4px 4px 5px;
+    border-image:url('/assets/volt-panels/media/images/friends/swf/illumina_light_border_raised_edge.png') 4 4 5 4 stretch;
+    border-radius:0;background:#fffd;box-shadow:none;
+}
+.volt-icon-picker.hitty-private-picker .habbicon-selector-item.empty {pointer-events:none;background:#ddd6}
+.volt-icon-picker.hitty-private-picker .volt-icon-glyph > span {image-rendering:auto;}
+
+.nitro-card.user-profile:not(.small-profile) {
+    width:min(650px,calc(100vw - 16px));max-height:calc(100dvh - 16px);
+    height:auto;min-width:0;min-height:0;padding:0;overflow:hidden;
+    border:1px solid #599bb0 !important;border-radius:7px !important;background:#e9e8df !important;color:#111;
+    border-image:none !important;box-shadow:inset 0 -3px #faf9f1 !important;
+    font:14px/1.25 HabboAirUbuntu,Ubuntu,sans-serif;
+}
+.nitro-card.user-profile:not(.small-profile) .nitro-card-header {height:39px;min-height:39px;background:#34758e !important;color:white;padding:0 10px;box-shadow:none !important;border:0 !important;border-bottom:1px solid #285368 !important}
+.nitro-card.user-profile:not(.small-profile) .nitro-card-header-text {color:white;text-shadow:none !important;font:700 14px/1.25 HabboAirUbuntu,Ubuntu,sans-serif !important}
+.nitro-card.user-profile:not(.small-profile)>:is(.nitro-card-content,.content-area) {min-height:0;overflow:auto !important;padding:16px 9px 9px;background:#e9e8df !important;color:#111}
+.user-profile .hitty-profile-head {grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important}
+.user-profile .hitty-profile-head>* {grid-column:auto !important}
+.nitro-card.user-profile:not(.small-profile) .user-container {border:0}
+.user-profile .hitty-profile-identity {align-items:start;min-height:0}
+.hitty-profile-dates {margin:6px 0;line-height:1.45}
+.hitty-profile-links {display:flex;gap:14px;flex-wrap:wrap;margin:2px 0}
+.hitty-profile-links button,.hitty-profile-empty-groups button {background:none;border:0;padding:0;color:#181818;text-decoration:underline}
+.user-profile .hitty-profile-head .badge-container {display:grid !important;min-height:62px;background:#aaa !important;border:1px solid #838383;border-radius:8px !important}
+.user-profile .hitty-profile-relationships {min-height:100%;padding-left:10px;border-color:#a9aaa4}
+.user-profile .hitty-profile-relationship-row {align-items:start;min-height:35px}
+.user-profile .hitty-profile-relationship-row .user-relationship.bg-white {min-height:25px;border-color:#a4a4a2;background:#fff !important}
+.user-profile .hitty-profile-relationship-row .avatar-image-container {height:24px}
+.user-profile .hitty-profile-empty-note {padding-left:7px;color:#65655e;font-size:13px;font-style:italic}
+.hitty-profile-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 12px;border:1px solid #a8a9a5}
+.hitty-profile-summary>* {display:flex;justify-content:center;align-items:center;gap:6px;padding:5px;border:0;border-right:1px solid #a8a9a5;background:none;color:#141414;font-weight:700;line-height:1.2}
+.hitty-profile-summary>*:last-child {border-right:0}
+.hitty-profile-summary img {width:32px;height:30px;object-fit:contain;image-rendering:pixelated}
+.hitty-profile-groups {display:grid;grid-template-columns:minmax(75px,.25fr) minmax(0,1fr);gap:8px}
+.hitty-profile-empty-groups {display:grid;justify-items:center;gap:7px;background:#aaa;border:1px solid #888;border-radius:8px;padding:7px}
+.hitty-profile-group-art {width:min(388px,100%);aspect-ratio:388/170;background:url('/assets/volt-panels/media/images/user-profile/swf/ext_profile_grouppic.png') center / contain no-repeat;image-rendering:pixelated}
+
+@media (max-width: 470px) {
+    .user-profile .hitty-profile-head { grid-template-columns: minmax(0,1fr) !important; }
+    .user-profile .hitty-profile-relationships { min-height: 0; padding: 8px 0 0; border-left: 0; border-top: 1px solid #bec8ba; }
+}

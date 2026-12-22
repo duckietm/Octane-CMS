@@ -1,0 +1,90 @@
+{
+  "id": "shadow_nova_area_no_projection",
+  "source": "Spells\\Shadow_Nova_area_no_Projection.m2",
+  "animation_id": 0,
+  "duration_ms": 867,
+  "frame_count": 17,
+  "frame_size": [
+    192,
+    192
+  ],
+  "columns": 8,
+  "loop": false,
+  "directions": [
+    {
+      "direction": 0,
+      "layers": [
+        {
+          "image": "d0-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d0-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.49427473578892966,
+        0.6355089920694341
+      ],
+      "model_units_per_pixel": 0.1602700552959586
+    },
+    {
+      "direction": 1,
+      "layers": [
+        {
+          "image": "d1-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d1-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.4930882430704903,
+        0.6087601099619878
+      ],
+      "model_units_per_pixel": 0.16069724796838822
+    },
+    {
+      "direction": 2,
+      "layers": [
+        {
+          "image": "d2-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d2-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5057252642110703,
+        0.6255419241272396
+      ],
+      "model_units_per_pixel": 0.16027005529595859
+    },
+    {
+      "direction": 3,
+      "layers": [
+        {
+          "image": "d3-normal.webp",
+          "blend": "normal"
+        },
+        {
+          "image": "d3-add.webp",
+          "blend": "add"
+        }
+      ],
+      "anchor": [
+        0.5069117569295097,
+        0.6207037290211525
+      ],
+      "model_units_per_pixel": 0.16069724796838822
+    }
+  ],
+  "format": "hitty-vfx-atlas-v1",
+  "fidelity": "independent_original_parameter_adaptation",
+  "particle_seed": 1729
+}

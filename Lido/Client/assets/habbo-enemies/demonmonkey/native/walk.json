@@ -1,0 +1,137 @@
+{
+  "format": "hitty-vfx-atlas-v1",
+  "id": "demonmonkey-native-walk",
+  "name": "Mono diab\u00f3lico",
+  "source": "installed-native-pet:demonmonkey.nitro",
+  "native_posture": "mv",
+  "frame_count": 4,
+  "duration_ms": 650,
+  "frame_size": [
+    68,
+    80
+  ],
+  "columns": 4,
+  "rows": 1,
+  "directions": [
+    {
+      "layers": [
+        {
+          "image": "walk-d0-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 0,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d1-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 1,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d2-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 2,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d3-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 3,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d4-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 4,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d5-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 5,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d6-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 6,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    },
+    {
+      "layers": [
+        {
+          "image": "walk-d7-v1.webp",
+          "blend": "normal"
+        }
+      ],
+      "direction": 7,
+      "anchor": [
+        0.5,
+        0.8625
+      ],
+      "model_units_per_pixel": 0.015625,
+      "preview_bounds": null
+    }
+  ]
+}

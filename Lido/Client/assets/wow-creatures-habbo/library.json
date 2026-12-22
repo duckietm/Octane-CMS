@@ -1,0 +1,602 @@
+{
+  "format": "hitty-creature-library-v1",
+  "game_integration": true,
+  "asset_base": "assets/wow-creatures-habbo/",
+  "profile": {
+    "style": "hitty_habbo_pixel",
+    "fps": 12,
+    "frame_size": "per_actor",
+    "directions": 8,
+    "projection": "orthographic_isometric",
+    "fidelity": "redesigned_geometry_original_animation_tracks",
+    "ambient_glow": false
+  },
+  "actors": [
+    {
+      "id": "arthas",
+      "source": "CREATURE\\Arthas\\Arthas.m2",
+      "boss_candidate": true,
+      "sequence_count": 144,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "arthas/idle.json",
+          "poster": "arthas/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "arthas/walk.json",
+          "poster": "arthas/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "arthas/attack.json",
+          "poster": "arthas/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "arthas/cast.json",
+          "poster": "arthas/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "arthas/death.json",
+          "poster": "arthas/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head": 16,
+        "torso": 4,
+        "hip": 3,
+        "arms": [
+          [
+            17,
+            25,
+            30
+          ],
+          [
+            18,
+            26,
+            32
+          ]
+        ],
+        "legs": [
+          [
+            6,
+            14,
+            19
+          ],
+          [
+            7,
+            15,
+            21
+          ]
+        ],
+        "skin": "#cebea5",
+        "cloth": "#315278",
+        "dark": "#172838",
+        "trim": "#cfa54b",
+        "hair": "#b49a57"
+      },
+      "build_version": 2,
+      "frame_size": [
+        128,
+        128
+      ],
+      "standing_height_px": 72,
+      "preview_bounds": [
+        -54.0,
+        -79.15750173484055,
+        54.0,
+        36.84249826515945
+      ]
+    },
+    {
+      "id": "babymoonkin_ne",
+      "source": "CREATURE\\BabyMoonkin\\BabyMoonkin_NE.M2",
+      "boss_candidate": false,
+      "build_version": 3,
+      "frame_size": [
+        160,
+        160
+      ],
+      "standing_height_px": 72,
+      "sequence_count": 109,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "babymoonkin_ne/idle.json",
+          "poster": "babymoonkin_ne/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "babymoonkin_ne/walk.json",
+          "poster": "babymoonkin_ne/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "babymoonkin_ne/attack.json",
+          "poster": "babymoonkin_ne/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "babymoonkin_ne/cast.json",
+          "poster": "babymoonkin_ne/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "babymoonkin_ne/death.json",
+          "poster": "babymoonkin_ne/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 12,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -60.0,
+        -72.20080218214437,
+        60.0,
+        43.79919781785563
+      ]
+    },
+    {
+      "id": "dragondarkshade",
+      "source": "CREATURE\\DragonDarkshade\\dragondarkshade.m2",
+      "boss_candidate": false,
+      "build_version": 3,
+      "frame_size": [
+        288,
+        288
+      ],
+      "standing_height_px": 84,
+      "sequence_count": 36,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragondarkshade/idle.json",
+          "poster": "dragondarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragondarkshade/walk.json",
+          "poster": "dragondarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragondarkshade/attack.json",
+          "poster": "dragondarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "dragondarkshade/cast.json",
+          "poster": "dragondarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragondarkshade/death.json",
+          "poster": "dragondarkshade/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 54,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -125.0,
+        -139.57973430585835,
+        125.0,
+        46.42026569414165
+      ]
+    },
+    {
+      "id": "dragonspawnarmoreddarkshade",
+      "source": "CREATURE\\DragonSpawnArmoredDarkshade\\dragonspawnarmoreddarkshade.m2",
+      "boss_candidate": false,
+      "build_version": 3,
+      "frame_size": [
+        256,
+        256
+      ],
+      "standing_height_px": 84,
+      "sequence_count": 20,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragonspawnarmoreddarkshade/idle.json",
+          "poster": "dragonspawnarmoreddarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragonspawnarmoreddarkshade/walk.json",
+          "poster": "dragonspawnarmoreddarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragonspawnarmoreddarkshade/attack.json",
+          "poster": "dragonspawnarmoreddarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "dragonspawnarmoreddarkshade/cast.json",
+          "poster": "dragonspawnarmoreddarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragonspawnarmoreddarkshade/death.json",
+          "poster": "dragonspawnarmoreddarkshade/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 10,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -89.0,
+        -82.07843251028669,
+        93.0,
+        54.92156748971331
+      ]
+    },
+    {
+      "id": "dragonwhelpdarkshade",
+      "source": "CREATURE\\DragonWhelpDarkshade\\dragonwhelpdarkshade.m2",
+      "boss_candidate": false,
+      "build_version": 4,
+      "frame_size": [
+        192,
+        192
+      ],
+      "standing_height_px": 58,
+      "sequence_count": 14,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "dragonwhelpdarkshade/idle.json",
+          "poster": "dragonwhelpdarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "dragonwhelpdarkshade/walk.json",
+          "poster": "dragonwhelpdarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "dragonwhelpdarkshade/attack.json",
+          "poster": "dragonwhelpdarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 32,
+          "descriptor": "dragonwhelpdarkshade/cast.json",
+          "poster": "dragonwhelpdarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "dragonwhelpdarkshade/death.json",
+          "poster": "dragonwhelpdarkshade/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 21,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -32.0,
+        -63.0,
+        60.0,
+        31.0
+      ],
+      "art_source": "dragonwhelpdarkshade/sprite-source-v4.png"
+    },
+    {
+      "id": "drakedarkshade",
+      "source": "CREATURE\\DrakeDarkshade\\drakedarkshade.m2",
+      "boss_candidate": false,
+      "build_version": 3,
+      "frame_size": [
+        224,
+        224
+      ],
+      "standing_height_px": 84,
+      "sequence_count": 15,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "drakedarkshade/idle.json",
+          "poster": "drakedarkshade/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "drakedarkshade/walk.json",
+          "poster": "drakedarkshade/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "drakedarkshade/attack.json",
+          "poster": "drakedarkshade/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "drakedarkshade/cast.json",
+          "poster": "drakedarkshade/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "drakedarkshade/death.json",
+          "poster": "drakedarkshade/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 37,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -88.0,
+        -119.4473674203071,
+        88.0,
+        50.5526325796929
+      ]
+    },
+    {
+      "id": "illidan",
+      "source": "CREATURE\\Illidan\\illidan.m2",
+      "boss_candidate": true,
+      "sequence_count": 54,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "illidan/idle.json",
+          "poster": "illidan/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "illidan/walk.json",
+          "poster": "illidan/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "illidan/attack.json",
+          "poster": "illidan/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "illidan/cast.json",
+          "poster": "illidan/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "illidan/death.json",
+          "poster": "illidan/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head": 25,
+        "torso": 12,
+        "hip": 3,
+        "arms": [
+          [
+            21,
+            26,
+            43
+          ],
+          [
+            23,
+            28,
+            49
+          ]
+        ],
+        "legs": [
+          [
+            5,
+            9,
+            13
+          ],
+          [
+            6,
+            11,
+            15
+          ]
+        ],
+        "skin": "#8d769e",
+        "cloth": "#473451",
+        "dark": "#20252e",
+        "trim": "#78bd53",
+        "hair": "#24232b"
+      },
+      "build_version": 2,
+      "frame_size": [
+        160,
+        160
+      ],
+      "standing_height_px": 72,
+      "preview_bounds": [
+        -65.0,
+        -81.63181155699783,
+        66.0,
+        30.36818844300217
+      ]
+    },
+    {
+      "id": "lasher_sunflower",
+      "source": "CREATURE\\Lashersunflower\\Lasher_Sunflower.m2",
+      "boss_candidate": false,
+      "build_version": 3,
+      "frame_size": [
+        128,
+        128
+      ],
+      "standing_height_px": 72,
+      "sequence_count": 13,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "lasher_sunflower/idle.json",
+          "poster": "lasher_sunflower/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "lasher_sunflower/walk.json",
+          "poster": "lasher_sunflower/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "lasher_sunflower/attack.json",
+          "poster": "lasher_sunflower/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 32,
+          "descriptor": "lasher_sunflower/cast.json",
+          "poster": "lasher_sunflower/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "lasher_sunflower/death.json",
+          "poster": "lasher_sunflower/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head_bone": 36,
+        "head_scale": 1.38
+      },
+      "preview_bounds": [
+        -57.0,
+        -74.64131596530801,
+        57.0,
+        25.35868403469199
+      ]
+    },
+    {
+      "id": "zuljin",
+      "source": "CREATURE\\zuljin\\zuljin.m2",
+      "boss_candidate": true,
+      "sequence_count": 138,
+      "style": "hitty_habbo_pixel",
+      "clips": [
+        {
+          "kind": "idle",
+          "animation_id": 0,
+          "descriptor": "zuljin/idle.json",
+          "poster": "zuljin/idle-poster.png"
+        },
+        {
+          "kind": "walk",
+          "animation_id": 4,
+          "descriptor": "zuljin/walk.json",
+          "poster": "zuljin/walk-poster.png"
+        },
+        {
+          "kind": "attack",
+          "animation_id": 16,
+          "descriptor": "zuljin/attack.json",
+          "poster": "zuljin/attack-poster.png"
+        },
+        {
+          "kind": "cast",
+          "animation_id": 53,
+          "descriptor": "zuljin/cast.json",
+          "poster": "zuljin/cast-poster.png"
+        },
+        {
+          "kind": "death",
+          "animation_id": 1,
+          "descriptor": "zuljin/death.json",
+          "poster": "zuljin/death-poster.png"
+        }
+      ],
+      "rig_profile": {
+        "head": 20,
+        "torso": 6,
+        "hip": 2,
+        "arms": [
+          [
+            18,
+            23,
+            30
+          ]
+        ],
+        "legs": [
+          [
+            4,
+            7,
+            15
+          ],
+          [
+            5,
+            8,
+            17
+          ]
+        ],
+        "skin": "#568d82",
+        "cloth": "#745086",
+        "dark": "#45352e",
+        "trim": "#c99a56",
+        "hair": "#d3d0b7"
+      },
+      "build_version": 4,
+      "frame_size": [
+        192,
+        192
+      ],
+      "standing_height_px": 76,
+      "preview_bounds": [
+        -38.0,
+        -76.0,
+        76.0,
+        35.0
+      ],
+      "art_source": "zuljin/sprite-source-v4.png"
+    }
+  ],
+  "active_actors": [
+    "zuljin",
+    "dragonwhelpdarkshade"
+  ]
+}

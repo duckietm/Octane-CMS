@@ -1,0 +1,477 @@
+{
+  "format": "hitty-vfx-library-v1",
+  "effects": [
+    {
+      "id": "cfx_hunter_aspectoftheturtle_casthead",
+      "source": "Spells\\cfx_hunter_aspectoftheturtle_casthead.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 16,
+      "descriptor": "cfx_hunter_aspectoftheturtle_casthead/effect.json",
+      "poster": "cfx_hunter_aspectoftheturtle_casthead/poster.png"
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal_no_coll",
+      "source": "Spells\\Creature_ScourgeRuneCircleCrystal_No_Coll.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 80,
+      "descriptor": "creature_scourgerunecirclecrystal_no_coll/effect.json",
+      "poster": "creature_scourgerunecirclecrystal_no_coll/poster.png"
+    },
+    {
+      "id": "earthshield_state_base",
+      "source": "Spells\\EarthShield_State_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 26,
+      "descriptor": "earthshield_state_base/effect.json",
+      "poster": "earthshield_state_base/poster.png"
+    },
+    {
+      "id": "hunter_aspectofthefox_impact_01",
+      "source": "Spells\\hunter_aspectofthefox_impact_01.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 16,
+      "descriptor": "hunter_aspectofthefox_impact_01/effect.json",
+      "poster": "hunter_aspectofthefox_impact_01/poster.png"
+    },
+    {
+      "id": "shadow_mend_impact",
+      "source": "Spells\\Shadow_Mend_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 48,
+      "descriptor": "shadow_mend_impact/effect.json",
+      "poster": "shadow_mend_impact/poster.png"
+    },
+    {
+      "id": "creature_scourgerunecirclecrystal",
+      "source": "SPELLS\\Creature_ScourgeRuneCircleCrystal.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 80,
+      "descriptor": "creature_scourgerunecirclecrystal/effect.json",
+      "poster": "creature_scourgerunecirclecrystal/poster.png"
+    },
+    {
+      "id": "blessingofkings_base",
+      "source": "Spells\\BlessingofKings_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofkings_base/effect.json",
+      "poster": "blessingofkings_base/poster.png"
+    },
+    {
+      "id": "blessingoflight_impact",
+      "source": "Spells\\BlessingofLight_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingoflight_impact/effect.json",
+      "poster": "blessingoflight_impact/poster.png"
+    },
+    {
+      "id": "blessingofmight_base",
+      "source": "Spells\\BlessingofMight_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofmight_base/effect.json",
+      "poster": "blessingofmight_base/poster.png"
+    },
+    {
+      "id": "blessingofprotection_base",
+      "source": "Spells\\BlessingofProtection_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 14,
+      "descriptor": "blessingofprotection_base/effect.json",
+      "poster": "blessingofprotection_base/poster.png"
+    },
+    {
+      "id": "blessingofprotection_chest",
+      "source": "Spells\\BlessingofProtection_Chest.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 14,
+      "descriptor": "blessingofprotection_chest/effect.json",
+      "poster": "blessingofprotection_chest/poster.png"
+    },
+    {
+      "id": "blessingofprotection_impact",
+      "source": "Spells\\BlessingofProtection_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofprotection_impact/effect.json",
+      "poster": "blessingofprotection_impact/poster.png"
+    },
+    {
+      "id": "blessingofsacrifice_impact",
+      "source": "Spells\\BlessingofSacrifice_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsacrifice_impact/effect.json",
+      "poster": "blessingofsacrifice_impact/poster.png"
+    },
+    {
+      "id": "blessingofsalvation_impact",
+      "source": "Spells\\BlessingofSalvation_Impact.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsalvation_impact/effect.json",
+      "poster": "blessingofsalvation_impact/poster.png"
+    },
+    {
+      "id": "blessingofsanctuary",
+      "source": "Spells\\BlessingofSanctuary.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofsanctuary/effect.json",
+      "poster": "blessingofsanctuary/poster.png"
+    },
+    {
+      "id": "blessingofwisdom_base",
+      "source": "Spells\\BlessingofWisdom_Base.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "blessingofwisdom_base/effect.json",
+      "poster": "blessingofwisdom_base/poster.png"
+    },
+    {
+      "id": "bloodlust_player_cast_head",
+      "source": "Spells\\BloodLust_Player_Cast_Head.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 27,
+      "descriptor": "bloodlust_player_cast_head/effect.json",
+      "poster": "bloodlust_player_cast_head/poster.png"
+    },
+    {
+      "id": "bloodlust_player_state_head",
+      "source": "Spells\\BloodLust_Player_State_Head.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 27,
+      "descriptor": "bloodlust_player_state_head/effect.json",
+      "poster": "bloodlust_player_state_head/poster.png"
+    },
+    {
+      "id": "sealofcommand_impact_base",
+      "source": "Spells\\SealofCommand_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofcommand_impact_base/effect.json",
+      "poster": "sealofcommand_impact_base/poster.png"
+    },
+    {
+      "id": "sealofcrusader_impact",
+      "source": "Spells\\SealofCrusader_Impact.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofcrusader_impact/effect.json",
+      "poster": "sealofcrusader_impact/poster.png"
+    },
+    {
+      "id": "sealoflight_impact_base",
+      "source": "Spells\\SealofLight_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 57,
+      "descriptor": "sealoflight_impact_base/effect.json",
+      "poster": "sealoflight_impact_base/poster.png"
+    },
+    {
+      "id": "sealofwisdom_impact_base",
+      "source": "Spells\\SealOfWisdom_Impact_Base.M2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "sealofwisdom_impact_base/effect.json",
+      "poster": "sealofwisdom_impact_base/poster.png"
+    },
+    {
+      "id": "shadow_nova_area",
+      "source": "Spells\\Shadow_Nova_area.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 17,
+      "descriptor": "shadow_nova_area/effect.json",
+      "poster": "shadow_nova_area/poster.png"
+    },
+    {
+      "id": "shadow_nova_area_no_projection",
+      "source": "Spells\\Shadow_Nova_area_no_Projection.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 17,
+      "descriptor": "shadow_nova_area_no_projection/effect.json",
+      "poster": "shadow_nova_area_no_projection/poster.png"
+    },
+    {
+      "id": "shadow_strikes_state_hand",
+      "source": "Spells\\Shadow_Strikes_State_Hand.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 20,
+      "descriptor": "shadow_strikes_state_hand/effect.json",
+      "poster": "shadow_strikes_state_hand/poster.png"
+    },
+    {
+      "id": "tranquility_area",
+      "source": "Spells\\Tranquility_Area.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 37,
+      "descriptor": "tranquility_area/effect.json",
+      "poster": "tranquility_area/poster.png"
+    },
+    {
+      "id": "tranquility_impact_base",
+      "source": "Spells\\Tranquility_Impact_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 37,
+      "descriptor": "tranquility_impact_base/effect.json",
+      "poster": "tranquility_impact_base/poster.png"
+    },
+    {
+      "id": "warlock_atrocity",
+      "source": "Spells\\Warlock_Atrocity.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 38,
+      "descriptor": "warlock_atrocity/effect.json",
+      "poster": "warlock_atrocity/poster.png"
+    },
+    {
+      "id": "watershield_state_base",
+      "source": "Spells\\WaterShield_State_Base.m2",
+      "missing_dependencies": [],
+      "warnings": [],
+      "status": "baked",
+      "frames": 21,
+      "descriptor": "watershield_state_base/effect.json",
+      "poster": "watershield_state_base/poster.png"
+    }
+  ],
+  "audio": [
+    {
+      "source": "Sound\\spells\\bloodlust_player_cast_head.wav",
+      "file": "audio/bloodlust_player_cast_head.ogg",
+      "sha256": "2fa891e9b19f004ecd0212d9b3bb71f8643e2aad67f4958bf30d5cd135b0d188"
+    },
+    {
+      "source": "Sound\\spells\\deadly_throw_impact_chest.wav",
+      "file": "audio/deadly_throw_impact_chest.ogg",
+      "sha256": "10e7ffa4f022e743bc00400b2d438128aba05edff9fbf792dde240d4ab85c704"
+    },
+    {
+      "source": "Sound\\spells\\Druid_FeralCharge.wav",
+      "file": "audio/druid_feralcharge.ogg",
+      "sha256": "277f099d1a37db7ba49cbdd90941666f1206d94878ae6dd82bdea8fe239c7113"
+    },
+    {
+      "source": "Sound\\spells\\Druid_Pounce.wav",
+      "file": "audio/druid_pounce.ogg",
+      "sha256": "b9d1b94a56a88d7bbb3b5c2172b849e1300fa63c716e9d79f3bfaf322178476b"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact01.wav",
+      "file": "audio/druid_savageroar_impact01.ogg",
+      "sha256": "992502e3d749b39f1810b84d9da3f83ef255bb2726235265f4d5ae74ce988b74"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact02.wav",
+      "file": "audio/druid_savageroar_impact02.ogg",
+      "sha256": "31e00a0614da3320072c5e0fc8744bfdd7d0126b10c14c0037ce5825af793b1f"
+    },
+    {
+      "source": "Sound\\spells\\Druid_SavageRoar_Impact03.wav",
+      "file": "audio/druid_savageroar_impact03.ogg",
+      "sha256": "1df9b48fbbef189d9a8669211cc9a5035c1f0374887f1f9987dfe9c029025e6c"
+    },
+    {
+      "source": "Sound\\spells\\earthshield_impact_base.wav",
+      "file": "audio/earthshield_impact_base.ogg",
+      "sha256": "2d1cb9792f26c2357b5f4a454a6d8dbdb6773d7c55da0b596944c8285ef93eae"
+    },
+    {
+      "source": "Sound\\spells\\Ice_Lance_Impact1.wav",
+      "file": "audio/ice_lance_impact1.ogg",
+      "sha256": "6736a06673d1b84c68cde24b0288b9c300217d07fc54e9a1e748c6aa84b124be"
+    },
+    {
+      "source": "Sound\\spells\\incinerate_impact_base.wav",
+      "file": "audio/incinerate_impact_base.ogg",
+      "sha256": "969afefcd565e13e41a289059e854c437f550abc2ad4fc2f2435bb342ce2a569"
+    },
+    {
+      "source": "Sound\\spells\\Incinerate_Low_Base.wav",
+      "file": "audio/incinerate_low_base.ogg",
+      "sha256": "643990bf7a99952805b9905918fa6f2871314c6c84571c8e69b9c3118263b425"
+    },
+    {
+      "source": "Sound\\spells\\Lacerate_Impact.wav",
+      "file": "audio/lacerate_impact.ogg",
+      "sha256": "c2afe2292a3e172177dbab37806a95c05e701bc51bf223b5be490106d930d5d6"
+    },
+    {
+      "source": "Sound\\spells\\Mangle_Impact.wav",
+      "file": "audio/mangle_impact.ogg",
+      "sha256": "23ddcc9da027aeb0779640ac423da036fe390489ec93f820662c428934a696d1"
+    },
+    {
+      "source": "Sound\\spells\\mutilate_impact_chest.wav",
+      "file": "audio/mutilate_impact_chest.ogg",
+      "sha256": "986e800b5b3403bed5dad288ce0399c37bb45be24666b0cd5a3ed2db1a32e620"
+    },
+    {
+      "source": "Sound\\spells\\OwlkinFrenzy.wav",
+      "file": "audio/owlkinfrenzy.ogg",
+      "sha256": "72d5f2534b30129e122ad4cf9e9631707fbae6ee00ff0802e110ef9459b14bad"
+    },
+    {
+      "source": "Sound\\spells\\ParachuteLoop.wav",
+      "file": "audio/parachuteloop.ogg",
+      "sha256": "0ad6d27f37e553058de0d9764ee5289ca596f6853adfeafa204090a92043d66b"
+    },
+    {
+      "source": "Sound\\spells\\RockBiterImpact.wav",
+      "file": "audio/rockbiterimpact.ogg",
+      "sha256": "cd65a903969ee175fcc0f00abbf087113cdd9f4d310b29d55e40abab92108ee3"
+    },
+    {
+      "source": "Sound\\spells\\Shadow_Mend_Impact.wav",
+      "file": "audio/shadow_mend_impact.ogg",
+      "sha256": "870a0fe4ba1887b4f39d00c916c931b35b585463c1d022d9c6a3bce3413f8853"
+    },
+    {
+      "source": "Sound\\spells\\Shaman_FeralSpiritImpact.wav",
+      "file": "audio/shaman_feralspiritimpact.ogg",
+      "sha256": "308f1abdba850c19d5de1fb6cfe048be8e19dca4d44d6a6e2dc0d602f25d0992"
+    },
+    {
+      "source": "Sound\\spells\\SoulShatter_Cast.wav",
+      "file": "audio/soulshatter_cast.ogg",
+      "sha256": "685d00b8671056afb9144808b234a8739212b0c560bd4a658bfe6363399f65c4"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick1.wav",
+      "file": "audio/summonbroomstick1.ogg",
+      "sha256": "d67902b3a25675234b7a76cca6b997482ba9aae7fb31a8514f63c6beadb9b7c7"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick2.wav",
+      "file": "audio/summonbroomstick2.ogg",
+      "sha256": "a9d362b79cb84c302e2ebf7f7440000314ff30d0331648e7f687f62dd6cc3a1f"
+    },
+    {
+      "source": "Sound\\spells\\SummonBroomStick3.wav",
+      "file": "audio/summonbroomstick3.ogg",
+      "sha256": "d5d69ac292c80d983e78386f8355f714adccfee97ed17e6d9a9a8573cb2cc5b7"
+    },
+    {
+      "source": "Sound\\spells\\SummonGyrocopter.wav",
+      "file": "audio/summongyrocopter.ogg",
+      "sha256": "fc1d2a2b704bfe8902b932f11a813c2d7c2097a6850c682b49bf0310dbb1247a"
+    },
+    {
+      "source": "Sound\\spells\\SummonReindeer.wav",
+      "file": "audio/summonreindeer.ogg",
+      "sha256": "b6eace82c4413db0b7e3a9d0bc112320003f47d9f59eeb5b09fdbed004740e27"
+    },
+    {
+      "source": "Sound\\spells\\SummonRidingTalbuk.wav",
+      "file": "audio/summonridingtalbuk.ogg",
+      "sha256": "4ec82dd917ec3cfbe418035b52bc92fcb93c1ea2e2e806b02007b047d6645d0c"
+    },
+    {
+      "source": "Sound\\spells\\Warlock_Atrocity.wav",
+      "file": "audio/warlock_atrocity.ogg",
+      "sha256": "206143f839c3346094b68bb545a76734812f72033f1089ae8b827efd9266b6eb"
+    },
+    {
+      "source": "Sound\\spells\\watershield_impact_base.wav",
+      "file": "audio/watershield_impact_base.ogg",
+      "sha256": "f034bdc1289c86e30a64b186289ad06d2c2cda5857f12a6a226ae95efb8ca76a"
+    },
+    {
+      "source": "earthshield_impact_base.ogg",
+      "file": "audio/earthshield_impact_base_retail.ogg",
+      "sha256": "1d3f66259b0f560b6a84ebb86dc45a6f0aa487e93e9cc490f28d6608f28c8062",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568743",
+      "fileDataID": 568743
+    },
+    {
+      "source": "sound/spells/tranquility.ogg",
+      "file": "audio/tranquility.ogg",
+      "sha256": "eef0a49c77a4210a00492ee17fddaa695ae66579a6430f8d635377d85b0f3948",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568379",
+      "fileDataID": 568379
+    },
+    {
+      "source": "sound/spells/sealofcrusader_impact.ogg",
+      "file": "audio/sealofcrusader_impact.ogg",
+      "sha256": "c4cbbc1c840616c32ec1944ebab16576c36693ec0380f956ec49865cd7765763",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=568504",
+      "fileDataID": 568504
+    },
+    {
+      "source": "sound/spells/spell_shadowstrike_cast.ogg",
+      "file": "audio/spell_shadowstrike_cast.ogg",
+      "sha256": "93f045360c70d9f25ed81459299e3ec264bbd67fb0938836ec28689adff2e512",
+      "url": "https://wowtools.work/files/api/download?build=dde09127e064d66d0fcbbd2f82edf420&id=569384",
+      "fileDataID": 569384
+    }
+  ],
+  "profile": {
+    "projection": "orthographic_isometric",
+    "elevation_degrees": 30,
+    "fps": 24,
+    "frame_size": 192,
+    "directions": 4,
+    "simulation_step_hz": 120,
+    "renderer": "independent_original_parameter_adaptation",
+    "perfect_wow_capture": false
+  },
+  "onlineSource": "https://wowtools.work/files/",
+  "onlineConversionReport": "online-conversion-report.json"
+}

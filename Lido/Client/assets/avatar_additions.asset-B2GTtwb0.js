@@ -1,0 +1,1 @@
+var e=`avatar_additions`,t=`avatar_additions`,n={type:e,name:t};export{n as default,t as name,e as type};
