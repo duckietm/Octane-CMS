@@ -1,4 +1,4 @@
-import { LIDO, LIDO_DRY, LIDO_BOOTHS, LIDO_JURY, lidoPoint, lidoTileAt, lidoTrickOf, lidoWhere, pressLidoDive, stepLidoDive, type LidoArea, type LidoBest, type LidoCut, type LidoDive, type LidoPlayerView, type LidoResult, type LidoTile, type LidoView } from './lidoDiving';
+import { LIDO, LIDO_DRY, LIDO_BOOTHS, LIDO_CROWD, LIDO_JURY, LIDO_SEATS, lidoHeight, lidoPoint, lidoTileAt, lidoTrickOf, lidoWhere, pressLidoDive, stepLidoDive, type LidoArea, type LidoBest, type LidoCut, type LidoDive, type LidoPlayerView, type LidoResult, type LidoTile, type LidoView } from './lidoDiving';
 import { LIDO_ALIASES, LIDO_PICTURES, LIDO_SPLASH_MIDDLE, LIDO_SPRITES } from './lidoDivingArt';
 import { LIDO_ROOMS } from './lidoDivingRooms';
 
@@ -157,8 +157,8 @@ export class LidoStage {
 
 	// ---- the swimmers
 
-	/** A swimmer with the feet at (x, y), if asked with both hands up in the air. */
-	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2, handsUp = false): void {
+	/** A swimmer with the feet at (x, y); `hands` is one of the two pictures of both hands up in the air, null for not. */
+	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2, hands: 0 | 1 | null = null): void {
 		if (!this.ready) return;
 		const [cast, mirrored] = FACING[direction];
 		// In the middle of a flip the head is round before the body is.
@@ -184,9 +184,9 @@ export class LidoStage {
 			if (found) turned(mirrored, () => this.sprite(ctx, found, 10, 52, { colour: name === 'ch' ? swimmer.suit : colour }));
 		};
 		// Only one raised arm is drawn: the other is the same one, mirrored, at the other shoulder.
-		const raised = (at: number, flip: boolean) => turned(mirrored, () => this.sprite(ctx, `sh_wav_lh_s01_${cast}_0`, at, 52, { colour, mirrored: flip }));
+		const raised = (at: number, flip: boolean) => turned(mirrored, () => this.sprite(ctx, `sh_wav_lh_s01_${cast}_${hands}`, at, 52, { colour, mirrored: flip }));
 		part('bd');
-		if (handsUp) raised(10, false);
+		if (hands !== null) raised(10, false);
 		else part('lh');
 		const head = this.head(swimmer.look, headCast);
 		const standing = LIDO_SPRITES[`sh_std_bd_s01_${headCast}_0`];
@@ -198,15 +198,15 @@ export class LidoStage {
 			turned(headMirrored, () => ctx.drawImage(head, left, top, head.naturalWidth / 2, head.naturalHeight / 2));
 		}
 		part('ch');
-		if (handsUp) raised(42, true);
+		if (hands !== null) raised(42, true);
 		else part('rh');
 		ctx.restore();
 	}
 
 	/** A player in their own clothes, with the feet at (x, y). */
-	private clothed(ctx: CanvasRenderingContext2D, look: string, x: number, y: number, direction: number, frame: number | null): void {
+	private clothed(ctx: CanvasRenderingContext2D, look: string, x: number, y: number, direction: number, frame: number | null, sits = false): void {
 		const [cast, mirrored] = FACING[direction];
-		const query = (walking: number | null) => `${look}&direction=${cast}&head_direction=${cast}&size=n${walking === null ? '' : `&action=wlk&frame=${walking}`}`;
+		const query = (walking: number | null) => `${look}&direction=${cast}&head_direction=${cast}&size=n${walking === null ? (sits ? '&action=sit' : '') : `&action=wlk&frame=${walking}`}`;
 		const image = (frame === null ? null : this.avatar(query(frame))) ?? this.avatar(query(null));
 		if (!image) return;
 		ctx.save();
@@ -234,21 +234,24 @@ export class LidoStage {
 		if (player.suit) {
 			const swimmer = { look: player.look, suit: player.suit, cut: player.cut };
 			if (at.z < LIDO_DRY - 0.5) {
-				// In the water up to the chest, with a ring around.
+				// In the water up to the chest, with a ring around who floats still.
 				ctx.save();
 				ctx.beginPath();
 				ctx.rect(x - 42, y - 100, 84, 82);
 				ctx.clip();
 				this.pose(ctx, swimmer, x, y, at.moving ? 'swm' : 'sws', at.moving ? frame : Math.floor(now / 250) % 4, true, at.direction);
 				ctx.restore();
-				ctx.strokeStyle = 'rgb(200 246 250 / 0.75)';
-				ctx.lineWidth = 1;
-				ctx.beginPath();
-				ctx.ellipse(x, y - 18, 13 + Math.sin(now / 250), 3, 0, 0, Math.PI * 2);
-				ctx.stroke();
-			} else this.pose(ctx, swimmer, x, y, at.moving ? 'wlk' : 'std', at.moving ? frame : 0, true, at.direction);
-		} else this.clothed(ctx, player.look, x, y, at.direction, at.moving ? frame : null);
-		this.name(ctx, player.name, x, y - 54, you);
+				if (!at.moving) {
+					ctx.strokeStyle = 'rgb(200 246 250 / 0.75)';
+					ctx.lineWidth = 1;
+					ctx.beginPath();
+					ctx.ellipse(x, y - 18, 13 + Math.sin(now / 250), 3, 0, 0, Math.PI * 2);
+					ctx.stroke();
+				}
+			} else if (at.sits) this.pose(ctx, swimmer, x, y + 1, 'sit', 0, true, at.direction);
+			else this.pose(ctx, swimmer, x, y, at.moving ? 'wlk' : 'std', at.moving ? frame : 0, true, at.direction);
+		} else this.clothed(ctx, player.look, x, y, at.direction, at.moving ? frame : null, at.sits);
+		this.name(ctx, player.name, x, y - (at.sits ? 48 : 54), you);
 	}
 
 	/** One of the jury on their bench, with the sign up in both hands once they have made up their mind. */
@@ -258,7 +261,16 @@ export class LidoStage {
 		const shown = last && now >= last.at + this.juryAt(index) && now < last.until;
 		// The sign first: the hands go around it and the pole is behind the head.
 		if (shown) this.sprite(ctx, SIGNS[last.jury[index]] ?? POOR_SIGN, x - 24, y + 12 - Math.min(6, (now - last.at - this.juryAt(index)) / 40));
-		this.pose(ctx, judge, x, y + 1, 'sit', 0, true, judge.direction, Boolean(shown));
+		this.pose(ctx, judge, x, y + 1, 'sit', 0, true, judge.direction, shown ? 0 : null);
+	}
+
+	/** One of the spectators: once the first sign is up they wave and bounce; for a poor dive only half of them. */
+	private spectator(ctx: CanvasRenderingContext2D, index: number, last: LidoResult | null, now: number): void {
+		const { x: tileX, y: tileY, direction, ...swimmer } = LIDO_CROWD[index];
+		const [x, y] = lidoPoint('diving', tileX, tileY, lidoHeight('diving', tileX, tileY) ?? 8);
+		const cheers = last && now >= last.at + this.juryAt(0) + index * 60 && now < Math.min(last.until, last.at + this.juryAt(LIDO_JURY.length) + 4500) && (last.score >= 5 || index % 2 === 0);
+		const beat = now / 150 + index * 1.7;
+		this.pose(ctx, swimmer, x, y + 1 - (cheers ? Math.abs(Math.sin(beat)) * 4 : 0), 'sit', 0, true, direction, cheers ? ((Math.floor(beat) % 2) as 0 | 1) : null);
 	}
 
 	/** How long after the splash each of the jury holds up the sign. */
@@ -350,9 +362,11 @@ export class LidoStage {
 		for (const player of view.players) {
 			if (player.area !== area || player.id === dive?.userId) continue;
 			const at = lidoWhere(player, now);
-			things.push({ depth: (at.x + at.y) * 1000 + 500, paint: () => this.player(ctx, player, player.id === userId, now) });
+			// Who sits is between the seat and its back.
+			things.push({ depth: (at.x + at.y) * 1000 + (at.sits ? 0.5 : 500), paint: () => this.player(ctx, player, player.id === userId, now) });
 		}
 		if (area === 'diving') LIDO_JURY.forEach((judge, index) => things.push({ depth: (judge.x + judge.y) * 1000 + 600, paint: () => this.jury(ctx, index, view.last, now) }));
+		if (area === 'diving') LIDO_CROWD.forEach((each, index) => things.push({ depth: (each.x + each.y) * 1000 + 600, paint: () => this.spectator(ctx, index, view.last, now) }));
 		for (const thing of things.sort((one, other) => one.depth - other.depth)) thing.paint();
 
 		if (area !== 'diving') return;
@@ -437,7 +451,7 @@ export class LidoStage {
 			y -= 25;
 			// The jury holds up its signs: a small screen looks there, unless you walk on.
 			const last = view.pool?.last;
-			if (last && you.area === 'diving' && !at.moving && now > last.at + 800 && now < last.at + 6500) [x, y] = [430, 110];
+			if (last && you.area === 'diving' && !at.moving && now > last.at + 800 && now < last.at + 6500) [x, y] = [405, 110];
 		}
 		const within = (middle: number, seen: number, all: number) => (seen >= all ? (all - seen) / 2 : Math.max(0, Math.min(all - seen, middle - seen / 2)));
 		// The thumbs are on the lower part: what matters stays above them.
@@ -479,7 +493,16 @@ export class LidoStage {
 		if (Math.abs(x - signX) < 22 && Math.abs(y - signY) < 26) return { tile: [0, 0], door: true };
 		// The doorway of the lift.
 		if (this.scene === 'diving' && x >= 540 && x <= 580 && y >= 165 && y <= 222) return { tile: [26, 4], door: false };
-		const tile = lidoTileAt(this.scene, x, y);
+		// A seat stands up from its tile: the one in front that is pointed at.
+		const area = this.scene;
+		const seat = LIDO_SEATS[area]
+			.filter((each) => {
+				const [seatX, seatY] = lidoPoint(area, each.x, each.y, lidoHeight(area, each.x, each.y) ?? 0);
+				return Math.abs(x - seatX) <= 13 && y >= seatY - 25 && y <= seatY + 5;
+			})
+			.sort((one, other) => other.x + other.y - one.x - one.y)[0];
+		if (seat) return { tile: [seat.x, seat.y], door: false };
+		const tile = lidoTileAt(area, x, y);
 		return tile && { tile, door: false };
 	}
 

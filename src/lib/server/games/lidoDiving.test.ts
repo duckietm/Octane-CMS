@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIDO, LIDO_JURY, LIDO_QUEUE, LIDO_TRICKS, lidoHeight, lidoPath, lidoWalkable, lidoWhere, newLidoDive, pressLidoDive, stepLidoDive, type LidoAction, type LidoView } from '#lib/games/lidoDiving.ts';
+import { LIDO, LIDO_JURY, LIDO_QUEUE, LIDO_TRICKS, lidoHeight, lidoPath, LIDO_SEATS, lidoSeatAt, lidoWalkable, lidoWhere, newLidoDive, pressLidoDive, stepLidoDive, type LidoAction, type LidoView } from '#lib/games/lidoDiving.ts';
 import { LidoPools, LidoRefusal, type LidoScore } from './lidoDiving';
 
 const ANN = { id: 1, name: 'Ann', look: 'hd-1' };
@@ -68,6 +68,19 @@ describe('the rooms of the Lido', () => {
 			[x, y] = [nx, ny];
 		}
 		expect(lidoPath('pool', [2, 25], [0, 0], true)).toBeNull();
+	});
+
+	it('has a way to every seat, never through another, and none to those of the jury and the spectators', () => {
+		for (const [area, from] of [['pool', [2, 25]], ['diving', [9, 21]]] as const) {
+			for (const { x, y } of LIDO_SEATS[area]) {
+				const way = lidoPath(area, [...from], [x, y], false);
+				expect(way?.at(-1), `${area} ${x},${y}`).toEqual([x, y]);
+				for (const [wx, wy] of way!.slice(0, -1)) expect(lidoWalkable(area, wx, wy)).toBe(true);
+				expect(lidoPath(area, [x, y], [...from], false)).not.toBeNull();
+			}
+		}
+		expect(lidoPath('diving', [9, 21], [16, 6], false)).toBeNull();
+		expect(lidoPath('diving', [9, 21], [14, 12], false)).toBeNull();
 	});
 
 	it('has the whole queue on the floor, each place next to the one before', () => {
@@ -241,6 +254,23 @@ describe('Lido Diving', () => {
 		expect(view().pool!.dive!.runUntil).toBe(0);
 	});
 
+	it('lets one sit on each chair, facing its way', () => {
+		const { act, view, wait, refused } = setup();
+		act(ANN, 'join');
+		act(BOB, 'join');
+		act(ANN, 'move', { x: 10, y: 34 });
+		// Not when another is still on the way to it either.
+		expect(refused(() => act(BOB, 'move', { x: 10, y: 34 }))).toBe('seat_taken');
+		wait(9000, ANN, BOB);
+		const ann = () => view().pool!.players.find((player) => player.id === ANN.id)!;
+		expect(lidoWhere(ann(), view().now)).toMatchObject({ x: 10, y: 34, sits: true, moving: false, direction: 4 });
+		expect(refused(() => act(BOB, 'move', { x: 10, y: 34 }))).toBe('seat_taken');
+		act(ANN, 'move', { x: 2, y: 25 });
+		act(BOB, 'move', { x: 10, y: 34 });
+		wait(9000, ANN, BOB);
+		expect(lidoWhere(ann(), view().now)).toMatchObject({ x: 2, y: 25, sits: false });
+	});
+
 	it('lets nobody keep the board by hopping on it', () => {
 		const { toBoard, act, view, wait } = setup();
 		toBoard();
@@ -311,7 +341,7 @@ describe('Lido Diving', () => {
 			for (const { players, queue } of pools.pools.map((pool) => pool.view(ANN.id, time())!).filter(Boolean)) {
 				expect(new Set(queue).size).toBe(queue.length);
 				for (const player of players) {
-					expect(lidoWalkable(player.area, player.x, player.y)).toBe(true);
+					expect(lidoWalkable(player.area, player.x, player.y) || !!lidoSeatAt(player.area, player.x, player.y)).toBe(true);
 					if (!player.suit) expect(lidoHeight(player.area, player.x, player.y)!).toBeGreaterThanOrEqual(7);
 				}
 			}

@@ -309,6 +309,8 @@
 			if (last && at < last.until && me?.area === 'diving') {
 				const up = LIDO_JURY.filter((_, index) => at >= last.at + stage!.juryAt(index)).length;
 				if (up > signs) {
+					// The spectators start with the first sign.
+					if (!signs && at - last.at < 4000) sound('cheer');
 					if (signs < up && at - last.at < 4000) sound(up === LIDO_JURY.length ? (last.score >= LIDO.greatScore ? 'great' : 'cheer') : 'sign');
 					signs = up;
 				}
@@ -456,7 +458,7 @@
 						<li><img src="/assets/games/lidodiving/lido-help-tricks.png" alt="" draggable="false" /><span>{t('In the air, show as many different tricks as you can. Hold each for a moment: a trick shown too short does not count.')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-dive.png" alt="" draggable="false" /><span>{touch ? t('Go into the water well: head first and stretched is the best (Somersault, then Dive), a cannonball makes a big splash. Still turning is a belly flop!') : t('Go into the water well: head first and stretched is the best (S, then X), a cannonball (D) makes a big splash. Still turning is a belly flop!')}</span></li>
 						<li><img src="/assets/games/lidodiving/lido-help-jury.png" alt="" draggable="false" /><span>{t('The jury on the benches gives up to 10 points: 3 for the jump, 4 for the tricks, 3 for the entry. The other visitors can rate you too.')}</span></li>
-						<li><img src="/assets/games/lidodiving/lido-help-walk.png" alt="" draggable="false" /><span>{t('Click or tap where you want to walk or swim. In the water you need swimwear.')}</span></li>
+						<li><img src="/assets/games/lidodiving/lido-help-walk.png" alt="" draggable="false" /><span>{t('Click or tap where you want to walk, swim or sit. In the water you need swimwear.')}</span></li>
 					</ul>
 					<h4>{t('Tricks')}</h4>
 					<ul class="ld-tricklist">{#each LIDO_TRICKS as trick (trick)}<li>{#if !touch}<kbd>{trick.toUpperCase()}</kbd> {/if}{t(LIDO_TRICK_NAMES[trick])}</li>{/each}</ul>

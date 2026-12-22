@@ -64,6 +64,7 @@ export const LIDO_REFUSALS: Record<string, string> = {
 	in_water: 'Get out of the water to change.',
 	queue_full: 'The queue for the diving board is full. Try again in a moment.',
 	no_way: 'You can not get there from here.',
+	seat_taken: 'Somebody already sits there. Choose another seat.',
 	no_vote: 'This dive can not be rated any more.'
 };
 
@@ -74,6 +75,17 @@ export const LIDO_JURY = [
 	{ name: 'Captain Duck', look: 'hr-828-45.hd-180-1.ch-3215-92.lg-3023-110.sh-305-62', suit: '#5cab49', cut: 'trunks', x: 18.5, y: 3, direction: 4 },
 	{ name: 'Coral', look: 'hr-890-45.hd-600-1.ch-665-92.lg-720-82.sh-907-62', suit: '#ef7fb2', cut: 'swimsuit', x: 16, y: 5.5, direction: 2 },
 	{ name: 'Old Finn', look: 'hr-100-61.hd-180-3.ch-210-66.lg-270-82.sh-290-91', suit: '#f08a2c', cut: 'trunks', x: 16, y: 9.5, direction: 2 }
+] as const;
+
+/** The spectators on the other benches, who cheer when the jury shows its points. The free places are for the players. */
+export const LIDO_CROWD = [
+	{ look: 'hr-893-37.hd-180-10', suit: '#de3d35', cut: 'trunks', x: 14, y: 9, direction: 2 },
+	{ look: 'hr-515-45.hd-600-8', suit: '#5cab49', cut: 'swimsuit', x: 14, y: 10, direction: 2 },
+	{ look: 'hr-100-42.hd-180-1', suit: '#48a9df', cut: 'trunks', x: 14, y: 12, direction: 2 },
+	{ look: 'hr-890-61.hd-600-1', suit: '#9c5ec4', cut: 'swimsuit', x: 14, y: 14, direction: 2 },
+	{ look: 'hr-515-61.hd-600-10', suit: '#f08a2c', cut: 'swimsuit', x: 16, y: 7, direction: 2 },
+	{ look: 'hr-828-33.hd-180-8', suit: '#e8cd36', cut: 'trunks', x: 16, y: 11, direction: 2 },
+	{ look: 'hr-890-33.hd-600-3', suit: '#ef7fb2', cut: 'swimsuit', x: 16, y: 14, direction: 2 }
 ] as const;
 
 // ---- the rooms
@@ -128,6 +140,19 @@ const ladders = Object.fromEntries((['pool', 'diving'] as const).map((area) => [
 
 export const lidoWalkable = (area: LidoArea, x: number, y: number): boolean => lidoHeight(area, x, y) !== null && !blocked[area].has(`${x},${y}`);
 
+/** The chairs and benches a player can sit on, with the way each faces; not those of the jury and the spectators. */
+export const LIDO_SEATS = Object.fromEntries(
+	(['pool', 'diving'] as const).map((area) => [
+		area,
+		LIDO_ROOMS[area].furniture
+			.filter(([sprite, x, y]) => /^pool_(chair|2sofa)/.test(sprite) && (area === 'pool' || ![...LIDO_JURY, ...LIDO_CROWD].some((other) => Math.abs(other.x - x) < 1 && Math.abs(other.y - y) < 1)))
+			.map(([, x, y, , direction]) => ({ x, y, direction }))
+	])
+) as Record<LidoArea, { x: number; y: number; direction: number }[]>;
+
+/** The seat on a tile; undefined where there is none. */
+export const lidoSeatAt = (area: LidoArea, x: number, y: number) => LIDO_SEATS[area].find((seat) => seat.x === x && seat.y === y);
+
 const STEPS: LidoTile[] = [
 	[0, -1],
 	[1, 0],
@@ -139,12 +164,13 @@ const STEPS: LidoTile[] = [
 	[-1, -1]
 ];
 
-/** The shortest way to a tile, without the tile one is on; null when there is none. Into the water only in swimwear, and by the steps. */
+/** The shortest way to a tile, without the tile one is on; null when there is none. Into the water only in swimwear, and by the steps; onto a seat only to sit there. */
 export const lidoPath = (area: LidoArea, from: LidoTile, to: LidoTile, swimwear: boolean): LidoTile[] | null => {
 	const [tx, ty] = to;
 	const target = lidoHeight(area, tx, ty);
 	if (same(from, to)) return [];
-	if (target === null || !lidoWalkable(area, tx, ty) || (!swimwear && target < LIDO_DRY)) return null;
+	const seat = lidoSeatAt(area, tx, ty) !== undefined;
+	if (target === null || !(seat || lidoWalkable(area, tx, ty)) || (!swimwear && target < LIDO_DRY)) return null;
 
 	const before = new Map<string, LidoTile | null>([[from.join(), null]]);
 	const open: LidoTile[] = [from];
@@ -155,7 +181,7 @@ export const lidoPath = (area: LidoArea, from: LidoTile, to: LidoTile, swimwear:
 		for (const [dx, dy] of STEPS) {
 			const next: LidoTile = [x + dx, y + dy];
 			const key = next.join();
-			if (before.has(key) || !lidoWalkable(area, next[0], next[1])) continue;
+			if (before.has(key) || !(lidoWalkable(area, next[0], next[1]) || (seat && same(next, to)))) continue;
 			const there = lidoHeight(area, next[0], next[1]) ?? 0;
 			if (!swimwear && there < LIDO_DRY) continue;
 			if (Math.abs(height - there) > 1 && !ladders[area].has(`${x},${y}`) && !ladders[area].has(key)) continue;
@@ -433,18 +459,20 @@ export interface LidoView {
 	best: LidoBest[];
 }
 
-/** Where a player is on the way at a moment. */
-export const lidoWhere = (player: LidoPlayerView, now: number): { x: number; y: number; z: number; direction: number; moving: boolean } => {
+/** Where a player is on the way at a moment, and whether they sit there. */
+export const lidoWhere = (player: LidoPlayerView, now: number): { x: number; y: number; z: number; direction: number; moving: boolean; sits: boolean } => {
 	const gone = Math.max(0, now - player.stepAt);
 	const steps = Math.min(player.path.length, Math.floor(gone / LIDO.walkMs));
 	const [x, y] = steps ? player.path[steps - 1] : [player.x, player.y];
 	const next = player.path[steps];
 	const z = lidoHeight(player.area, x, y) ?? 0;
 	if (!next) {
+		const seat = lidoSeatAt(player.area, x, y);
+		if (seat) return { x, y, z, direction: seat.direction, moving: false, sits: true };
 		const before = steps > 1 ? player.path[steps - 2] : [player.x, player.y];
-		return { x, y, z, direction: steps ? lidoDirection(x - before[0], y - before[1], player.direction) : player.direction, moving: false };
+		return { x, y, z, direction: steps ? lidoDirection(x - before[0], y - before[1], player.direction) : player.direction, moving: false, sits: false };
 	}
 	const part = (gone - steps * LIDO.walkMs) / LIDO.walkMs;
 	const nextZ = lidoHeight(player.area, next[0], next[1]) ?? z;
-	return { x: x + (next[0] - x) * part, y: y + (next[1] - y) * part, z: z + (nextZ - z) * part, direction: lidoDirection(next[0] - x, next[1] - y, player.direction), moving: true };
+	return { x: x + (next[0] - x) * part, y: y + (next[1] - y) * part, z: z + (nextZ - z) * part, direction: lidoDirection(next[0] - x, next[1] - y, player.direction), moving: true, sits: false };
 };

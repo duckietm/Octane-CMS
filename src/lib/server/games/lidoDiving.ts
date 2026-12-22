@@ -16,6 +16,7 @@ import {
 	lidoHeight,
 	lidoPath,
 	lidoPoints,
+	lidoSeatAt,
 	lidoTileAt,
 	lidoWalkable,
 	newLidoDive,
@@ -179,6 +180,8 @@ export class LidoPool {
 		const x = whole(input.x, 0, 48);
 		const y = whole(input.y, 0, 48);
 		if (x === null || y === null) return;
+		// One on a seat, also when they are still on their way to it.
+		if (lidoSeatAt(player.area, x, y) && [...this.players.values()].some((other) => other.id !== player.id && other.area === player.area && (other.path.at(-1) ?? other.at).join() === `${x},${y}`)) throw new LidoRefusal('seat_taken');
 		if (!this.walk(player, [x, y], now)) throw new LidoRefusal('no_way');
 		player.goal = null;
 		player.changing = false;
