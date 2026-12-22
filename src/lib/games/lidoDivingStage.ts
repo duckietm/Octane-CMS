@@ -103,9 +103,9 @@ export class LidoStage {
 		return look ? this.avatar(`${look}&headonly=1&direction=${cast}&head_direction=${cast}&size=n`) : null;
 	}
 
-	/** The colour of a player's skin: the most seen colour of their bare head. */
+	/** The colour of a player's skin: the most seen colour of their bare head (the last one of a look counts, as in the hotel). */
 	private skin(look: string): string {
-		const bare = look.split('.').find((part) => part.startsWith('hd-')) ?? '';
+		const bare = look.split('.').findLast((part) => part.startsWith('hd-')) ?? '';
 		const known = this.skins.get(bare);
 		if (known) return known;
 		const image = bare ? this.head(bare, 2) : null;
