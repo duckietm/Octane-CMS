@@ -461,3 +461,18 @@
 		display: none;
 	}
 }
+
+/* A phone: more room for the game itself. */
+@media (max-width: 560px) {
+	.gm.is-embedded {
+		padding: 6px;
+	}
+
+	.gm-box {
+		padding: 0.6rem;
+	}
+
+	.gm-hs-banner {
+		margin: -0.6rem -0.6rem 0.8rem;
+	}
+}
