@@ -41,6 +41,9 @@ export const battlePassOn = (themeSettings: Record<string, Record<string, string
 /** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
 export const gamesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.games === '1';
 
+/** Whether the theme in use has the livecam switched on (housekeeping: Theme settings → Livecam). */
+export const livecamOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.livecam === '1';
+
 /** Whether the theme in use shows the help articles as the help center (housekeeping: Theme settings → Help articles). */
 export const helpArticlesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.help_articles === '1';
 
@@ -94,8 +97,10 @@ export type SettingsSessionLogsData = LayoutData & Loaded<typeof sessionLoad>;
 export type SettingsSessionLogsForm = ActionResult<typeof sessionActions.endOthers> | null;
 
 import type { load as gameLoad } from '../routes/(bare)/game/nitro/+page.server';
+import type { load as livecamLoad } from '../routes/(site)/community/livecam/+page.server';
 
 export type GameData = LayoutData & Loaded<typeof gameLoad>;
+export type LivecamData = LayoutData & Loaded<typeof livecamLoad>;
 
 import type { load as articlesLoad } from '../routes/(site)/community/articles/+page.server';
 import type { actions as articleActions, load as articleLoad } from '../routes/(site)/community/article/[slug]/+page.server';
