@@ -275,6 +275,7 @@ export interface SnowPlayerView {
 	path: SnowTile[];
 	direction: number;
 	health: number;
+	/** Your own only: how many another holds is not told (0). */
 	balls: number;
 	doing: SnowDoing;
 	/** When that ends (0: it does not). */
