@@ -157,8 +157,8 @@ export class LidoStage {
 
 	// ---- the swimmers
 
-	/** A swimmer with the feet at (x, y); `drop` lets them down for sitting. */
-	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2): void {
+	/** A swimmer with the feet at (x, y), if asked with both hands up in the air. */
+	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2, handsUp = false): void {
 		if (!this.ready) return;
 		const [cast, mirrored] = FACING[direction];
 		// In the middle of a flip the head is round before the body is.
@@ -183,8 +183,11 @@ export class LidoStage {
 			const found = nameOf(name);
 			if (found) turned(mirrored, () => this.sprite(ctx, found, 10, 52, { colour: name === 'ch' ? swimmer.suit : colour }));
 		};
+		// Only one raised arm is drawn: the other is the same one, mirrored, at the other shoulder.
+		const raised = (at: number, flip: boolean) => turned(mirrored, () => this.sprite(ctx, `sh_wav_lh_s01_${cast}_0`, at, 52, { colour, mirrored: flip }));
 		part('bd');
-		part('lh');
+		if (handsUp) raised(10, false);
+		else part('lh');
 		const head = this.head(swimmer.look, headCast);
 		const standing = LIDO_SPRITES[`sh_std_bd_s01_${headCast}_0`];
 		if (head && standing) {
@@ -195,7 +198,8 @@ export class LidoStage {
 			turned(headMirrored, () => ctx.drawImage(head, left, top, head.naturalWidth / 2, head.naturalHeight / 2));
 		}
 		part('ch');
-		part('rh');
+		if (handsUp) raised(42, true);
+		else part('rh');
 		ctx.restore();
 	}
 
@@ -247,15 +251,14 @@ export class LidoStage {
 		this.name(ctx, player.name, x, y - 54, you);
 	}
 
-	/** One of the jury on their bench, with the sign up once they have made up their mind. */
+	/** One of the jury on their bench, with the sign up in both hands once they have made up their mind. */
 	private jury(ctx: CanvasRenderingContext2D, index: number, last: LidoResult | null, now: number): void {
 		const judge = LIDO_JURY[index];
 		const [x, y] = lidoPoint('diving', judge.x, judge.y, 8);
 		const shown = last && now >= last.at + this.juryAt(index) && now < last.until;
-		this.pose(ctx, judge, x, y + 1, 'sit', 0, true, judge.direction);
-		if (!shown) return;
-		const points = last.jury[index];
-		this.sprite(ctx, SIGNS[points] ?? POOR_SIGN, x - 24, y + 8 - Math.min(6, (now - last.at - this.juryAt(index)) / 40));
+		// The sign first: the hands go around it and the pole is behind the head.
+		if (shown) this.sprite(ctx, SIGNS[last.jury[index]] ?? POOR_SIGN, x - 24, y + 12 - Math.min(6, (now - last.at - this.juryAt(index)) / 40));
+		this.pose(ctx, judge, x, y + 1, 'sit', 0, true, judge.direction, Boolean(shown));
 	}
 
 	/** How long after the splash each of the jury holds up the sign. */
