@@ -96,9 +96,13 @@
 		<div class="hk-muted flex justify-between ps-8 text-[11px]" aria-hidden="true">
 			<span>{formatAt(new Date(points[0]?.at ?? ''))}</span><span>{formatAt(new Date(points[points.length - 1]?.at ?? ''))}</span>
 		</div>
-		<table class="sr-only">
-			<caption>{label}</caption>
-			<tbody>{#each points as point (point.at)}<tr><th scope="row">{formatAt(new Date(point.at))}</th><td>{formatValue(point.value)}</td></tr>{/each}</tbody>
-		</table>
+		<!-- The values for a screen reader. Hidden by a box around the table: a table ignores the 1px height of sr-only, and its rows
+		would make the page thousands of pixels longer. -->
+		<div class="sr-only">
+			<table>
+				<caption>{label}</caption>
+				<tbody>{#each points as point (point.at)}<tr><th scope="row">{formatAt(new Date(point.at))}</th><td>{formatValue(point.value)}</td></tr>{/each}</tbody>
+			</table>
+		</div>
 	</div>
 {/if}
