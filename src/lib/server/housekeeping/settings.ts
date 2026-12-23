@@ -2,7 +2,7 @@ import { clientPathAllowed } from '../client';
 import { db } from '../database';
 import { forgetSettings } from '../settings';
 import { emulatorShared, forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../sharedSettings';
-import { phpRegex } from '../auth/registration';
+import { MAX_START_AMOUNT, phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
 import { isDiscordWebhook } from '../discordEvents';
 import { CANNED_REPLY_KEYS } from './cannedReplies';
@@ -33,8 +33,11 @@ const RULES: Record<string, (value: string) => string | null> = {
 	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
-const NUMBERS = /^(start_credits|referrals_needed|referral_reward_amount|referral_min_online_minutes|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
+const NUMBERS = /^(referrals_needed|referral_reward_amount|referral_min_online_minutes|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
 const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts)$/;
+
+/** What a new player starts with: whole numbers that fit the emulator's columns. */
+const START_AMOUNTS = /^start_(credits|duckets|diamonds)$/;
 
 /** Settings with a fixed set of values (shown as a list to pick from): value → label. */
 const CHOICES: Record<string, Record<string, string>> = {
@@ -48,6 +51,7 @@ export const validateSetting = (key: string, value: string): string | null => {
 	if (CHOICES[key] && !(value in CHOICES[key])) return 'Choose one of the options.';
 	if (value.length > 5000) return 'At most 5000 characters.';
 	if (FLAGS.test(key) && !['0', '1'].includes(value)) return '0 (off) or 1 (on).';
+	if (START_AMOUNTS.test(key) && (!/^\d+$/.test(value) || Number(value) > MAX_START_AMOUNT)) return `A whole number from 0 to ${MAX_START_AMOUNT}.`;
 	if (NUMBERS.test(key) && !/^\d+$/.test(value)) return 'A whole number.';
 
 	return RULES[key]?.(value) ?? null;
@@ -80,7 +84,7 @@ export const OWNER_SETTINGS = new Set([
 	// Switching the bot check off, or pointing it at keys of one's own, opens the sign-up and login forms to scripts.
 	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key',
 	// What new accounts get and what names are allowed: free currency or look-alike staff names for whoever sets them.
-	'username_regex', 'start_credits', 'referrals_needed', 'referral_reward_amount', 'max_accounts_per_ip'
+	'username_regex', 'start_credits', 'start_duckets', 'start_diamonds', 'referrals_needed', 'referral_reward_amount', 'max_accounts_per_ip'
 ]);
 
 /**
