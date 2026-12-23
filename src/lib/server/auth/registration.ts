@@ -3,6 +3,7 @@ import { sql, type Kysely } from 'kysely';
 import type { Database } from '../db/schema';
 import { ipBucket } from '../ratelimit';
 import { matchesFilter, plainWord } from '../wordFilter';
+import { CURRENCY_TYPE } from '../currency';
 import { db, now } from '../database';
 import { setting, settings } from '../settings';
 
@@ -186,6 +187,15 @@ export const checkRegistration = async (input: RegistrationInput, ip: string): P
 	return { mailTaken: (await executor.selectFrom('users').select('id').where('mail', '=', input.mail).executeTakeFirst()) !== undefined };
 };
 
+/** The most credits, duckets or diamonds a new player can start with (the columns hold about twice this). */
+export const MAX_START_AMOUNT = 1_000_000_000;
+
+/** A start_ setting as an amount: 0 is a choice (none), an empty or unreadable value gives the fallback. */
+export const startAmount = (value: string | undefined, fallback: number): number => {
+	const text = (value ?? '').trim();
+	return /^\d+$/.test(text) ? Math.min(Number(text), MAX_START_AMOUNT) : fallback;
+};
+
 /**
  * Creates the player as AtomCMS' CreateNewUser does: registration open, at most max_accounts_per_ip accounts per
  * address, unique name and mail, beta code claimed when required, the hotel's starting values, a referral code,
@@ -233,7 +243,7 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 						motto: (values.get('start_motto') || 'Welcome to the hotel!').slice(0, LIMITS.motto),
 						look,
 						gender: input.gender === 'F' ? 'F' : 'M',
-						credits: Number(values.get('start_credits')) || 1000,
+						credits: startAmount(values.get('start_credits'), 1000),
 						ip_register: ip,
 						ip_current: ip,
 						home_room: Number(values.get('hotel_home_room')) || 0
@@ -242,6 +252,11 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 				const userId = Number(inserted.insertId);
 
 				await trx.updateTable('users').set({ referral_code: `${userId}${randomCode(8)}` }).where('id', '=', userId).execute();
+
+				for (const currency of ['duckets', 'diamonds'] as const) {
+					const amount = startAmount(values.get(`start_${currency}`), 0);
+					if (amount > 0) await trx.insertInto('users_currency').values({ user_id: userId, type: CURRENCY_TYPE[currency], amount }).onDuplicateKeyUpdate({ amount }).execute();
+				}
 
 				if (values.get('requires_beta_code') === '1') {
 					const claimed = await trx

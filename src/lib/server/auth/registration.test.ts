@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordProblems, phpRegex, REGISTRATION_LOOKS, usernameFormatError, validateRegistration, type RegistrationInput } from './registration';
+import { MAX_START_AMOUNT, passwordProblems, phpRegex, REGISTRATION_LOOKS, startAmount, usernameFormatError, validateRegistration, type RegistrationInput } from './registration';
 
 const valid: RegistrationInput = {
 	username: 'Alice_01',
@@ -53,5 +53,14 @@ describe('registration rules', () => {
 		expect(usernameFormatError('bad name!', pattern)).toBe('The username field format is invalid.');
 		expect(usernameFormatError('x'.repeat(26), pattern)).toBe('The username field must not be greater than 25 characters.');
 		expect(validateRegistration({ ...valid, username: 'bad name!' }, pattern).username).toBe(usernameFormatError('bad name!', pattern));
+	});
+});
+
+describe('what a new player starts with', () => {
+	it('takes 0 as none, and the fallback only without a usable value', () => {
+		expect(startAmount('0', 1000)).toBe(0);
+		expect(startAmount(' 250 ', 1000)).toBe(250);
+		for (const unset of [undefined, '', 'many', '-5']) expect(startAmount(unset, 1000)).toBe(1000);
+		expect(startAmount('99999999999', 0)).toBe(MAX_START_AMOUNT);
 	});
 });

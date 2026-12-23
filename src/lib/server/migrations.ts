@@ -1211,6 +1211,16 @@ export const MIGRATIONS: Migration[] = [
 				body TEXT NOT NULL, pinned TINYINT(1) NOT NULL DEFAULT 0, created_at INT UNSIGNED NOT NULL,
 				KEY octane_cms_staff_notes_user (user_id, pinned, id)`);
 		}
+	},
+	{
+		id: 75,
+		name: 'duckets and diamonds of new players',
+		// Beside start_credits. 0, so nothing changes for a hotel until its owner sets them.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('start_duckets', '0', 'Duckets a new player starts with (0 = none)'),
+				('start_diamonds', '0', 'Diamonds a new player starts with (0 = none)')`.execute(db);
+		}
 	}
 ];
 

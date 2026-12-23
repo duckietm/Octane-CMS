@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LIDO, lidoWade, lidoWhere, LIDO_WATER_DEEP, type LidoPlayerView } from './lidoDiving';
 import { LidoRipples, lidoSplashPicture } from './lidoDivingWater';
 
 const bather = (x: number, y: number, moving = false, id = 1) => ({ id, x, y, depth: 0, moving });
@@ -23,7 +24,8 @@ describe('the ripples of Lido Diving', () => {
 		expect(water.splashes.map(({ x }) => x)).toEqual([200]);
 		water.take([bather(200, 120, true, 2)], null, 32);
 		expect(water.splashes.map(({ x }) => x)).toEqual([200, 100]);
-		expect(lidoSplashPicture(water.splashes[1], 32)).toBe(0);
+		expect(lidoSplashPicture(water.splashes[0], 16)).toBe(0);
+		expect(lidoSplashPicture(water.splashes[1], 32)).toBe(6);
 		expect(lidoSplashPicture(water.splashes[1], 5000)).toBeNull();
 
 		// Away in another tab: who came in meanwhile did not jump in now.
@@ -46,5 +48,22 @@ describe('the ripples of Lido Diving', () => {
 		expect(water.ripples.length).toBeLessThanOrEqual(160);
 		for (let now = 5000; now < 9000; now += 16) water.take([], null, now);
 		expect(water.ripples).toEqual([]);
+	});
+});
+
+describe('going in and out of the water', () => {
+	const walker = (x: number, y: number, to: [number, number]): LidoPlayerView => ({ id: 1, name: 'Ann', look: '', area: 'diving', x, y, path: [to], stepAt: 0, direction: 2, suit: '#fff', cut: 'trunks' });
+
+	it('is in the water only from the surface on, and always at the tile with the water', () => {
+		const into = walker(31, 10, [31, 11]);
+		expect(lidoWade(into, 0)).toMatchObject({ edge: 'in', tile: [31, 11] });
+		for (let now = 0; now < LIDO.walkMs; now += 10) expect(lidoWade(into, now)!.deep > 0).toBe(lidoWhere(into, now).z < LIDO_WATER_DEEP);
+		expect(lidoWade(into, LIDO.walkMs)).toEqual({ edge: null, tile: [31, 11], deep: LIDO_WATER_DEEP });
+
+		const out = walker(31, 11, [31, 10]);
+		expect(lidoWade(out, 10)).toMatchObject({ edge: 'out', tile: [31, 11] });
+		expect(lidoWade(out, 10)!.deep).toBeGreaterThan(0);
+		expect(lidoWade(out, LIDO.walkMs - 10)!.deep).toBeLessThan(0);
+		expect(lidoWade(out, LIDO.walkMs)).toBeNull();
 	});
 });

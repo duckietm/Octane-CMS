@@ -114,9 +114,17 @@ describe('figure strings', () => {
 	});
 
 	it('refuses anything that is not a figure', () => {
-		for (const bad of ['', 'hd', 'hd-x-1', 'HD-180-1', 'hd-180-1/..', 'hd-180-1.ch-1-2-3-4-5-6', `hd-180-1.${'a'.repeat(600)}`, Array.from({ length: 30 }, (_, i) => `h${String.fromCharCode(97 + (i % 26))}-1`).join('.')]) {
+		for (const bad of ['', 'hd', 'hd-x-1', '.', 'HD-180-1', 'hd-x', '../hd-180-1', `hd-180-1.${'a'.repeat(600)}`, Array.from({ length: 30 }, (_, i) => `h${String.fromCharCode(97 + (i % 26))}-1`).join('.')]) {
 			expect(parseFigure(bad), bad).toBeNull();
 		}
+	});
+
+	it('leaves out what it cannot read of a look, not the whole look', () => {
+		const read = (text: string) => figureString(parseFigure(text)!);
+		expect(read('hr-100-.hd-180-7.ch-215-66.')).toBe('hr-100.hd-180-7.ch-215-66');
+		expect(read('hd-180-7.ch-210--80.lg-270-undefined')).toBe('hd-180-7.ch-210-0-80.lg-270');
+		expect(read('hd-180-7.ch--66.undefined.HR-1-1.xx/../y-1-1')).toBe('hd-180-7');
+		expect(read('hd-180-1/...ch-1-2-3-4-5-6')).toBe('hd-180.ch-1-2-3-4-5');
 	});
 
 	it('only takes plain library names from the figure map', () => {
@@ -152,7 +160,9 @@ describe('query', () => {
 	});
 
 	it('draws an empty or unreadable figure as the placeholder', () => {
-		for (const text of ['figure=', 'figure=xx', 'figure=hd-1-1.%3Cscript%3E']) expect(figureString(query(text).figure!), text).toBe('hd-180-14.lg-270-63');
+		for (const text of ['figure=', 'figure=xx']) expect(figureString(query(text).figure!), text).toBe('hd-180-14.lg-270-63');
+		// One part that cannot be read costs that part only, and its text goes nowhere.
+		expect(figureString(parseQuery(new URLSearchParams('figure=hd-1-1.%3Cscript%3E')).figure!)).toBe('hd-1-1');
 	});
 
 	it('gives the same key whatever else is in the address', () => {
