@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateSetting } from './settings';
+import { OWNER_SETTINGS, validateSetting } from './settings';
 
 describe('housekeeping setting checks', () => {
 	it('keeps flags and numbers in shape', () => {
@@ -7,6 +7,15 @@ describe('housekeeping setting checks', () => {
 		expect(validateSetting('maintenance_enabled', 'yes')).not.toBeNull();
 		expect(validateSetting('max_accounts_per_ip', '3')).toBeNull();
 		expect(validateSetting('max_accounts_per_ip', '-1')).not.toBeNull();
+	});
+
+	it('takes whole amounts a new player can start with, from the owner only', () => {
+		for (const key of ['start_credits', 'start_duckets', 'start_diamonds']) {
+			expect(validateSetting(key, '0')).toBeNull();
+			expect(validateSetting(key, '2500')).toBeNull();
+			for (const bad of ['', '-5', '1.5', 'ten', '99999999999']) expect(validateSetting(key, bad), `${key} ${bad}`).not.toBeNull();
+			expect(OWNER_SETTINGS.has(key)).toBe(true);
+		}
 	});
 
 	it('refuses values that would send tickets or RCON somewhere unsafe', () => {
