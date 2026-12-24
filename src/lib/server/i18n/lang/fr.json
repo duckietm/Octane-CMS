@@ -1751,6 +1751,8 @@
     "Previous station": "Station précédente",
     "Next station": "Station suivante",
     "Playing in another window": "Lecture dans une autre fenêtre",
+    "The music comes in, but this device plays no sound. Check your speakers or headphones.": "La musique arrive, mais cet appareil n'émet aucun son. Vérifie tes haut-parleurs ou ton casque.",
+    "The station is loading...": "La station se charge...",
     "Click anywhere to start the music": "Clique n'importe où pour lancer la musique",
     "Request": "Demande",
     "Song": "Chanson",

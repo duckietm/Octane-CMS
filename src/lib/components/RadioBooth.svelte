@@ -126,7 +126,7 @@
 		{/if}
 
 		<p class="rb-status" role="status">
-			{#if radio.failed}{t('This station can not be played right now.')}{:else if radio.away}{t('Playing in another window')}{:else if radio.waiting}{t('Click anywhere to start the music')}{/if}
+			{#if radio.failed}{t('This station can not be played right now.')}{:else if radio.away}{t('Playing in another window')}{:else if radio.waiting}{t('Click anywhere to start the music')}{:else if radio.trouble === 'mute'}{t('The music comes in, but this device plays no sound. Check your speakers or headphones.')}{:else if radio.trouble === 'loading'}{t('The station is loading...')}{/if}
 		</p>
 
 		{#if live}

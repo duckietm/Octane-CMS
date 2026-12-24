@@ -1748,6 +1748,8 @@
     "Previous station": "Önceki istasyon",
     "Next station": "Sonraki istasyon",
     "Playing in another window": "Başka bir pencerede çalıyor",
+    "The music comes in, but this device plays no sound. Check your speakers or headphones.": "Müzik geliyor ama bu cihaz ses çalmıyor. Hoparlörlerini veya kulaklığını kontrol et.",
+    "The station is loading...": "İstasyon yükleniyor...",
     "Click anywhere to start the music": "Müziği başlatmak için herhangi bir yere tıkla",
     "Request": "İstek",
     "Song": "Şarkı",

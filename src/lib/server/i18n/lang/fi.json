@@ -1748,6 +1748,8 @@
     "Previous station": "Edellinen asema",
     "Next station": "Seuraava asema",
     "Playing in another window": "Soi toisessa ikkunassa",
+    "The music comes in, but this device plays no sound. Check your speakers or headphones.": "Musiikki tulee perille, mutta tämä laite ei toista ääntä. Tarkista kaiuttimet tai kuulokkeet.",
+    "The station is loading...": "Asemaa ladataan...",
     "Click anywhere to start the music": "Käynnistä musiikki napsauttamalla mitä tahansa kohtaa",
     "Request": "Toive",
     "Song": "Kappale",

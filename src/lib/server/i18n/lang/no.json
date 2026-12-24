@@ -1748,6 +1748,8 @@
     "Previous station": "Forrige stasjon",
     "Next station": "Neste stasjon",
     "Playing in another window": "Spiller i et annet vindu",
+    "The music comes in, but this device plays no sound. Check your speakers or headphones.": "Musikken kommer inn, men denne enheten spiller ingen lyd. Sjekk høyttalerne eller hodetelefonene.",
+    "The station is loading...": "Stasjonen lastes inn...",
     "Click anywhere to start the music": "Klikk hvor som helst for å starte musikken",
     "Request": "Ønske",
     "Song": "Sang",

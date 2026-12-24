@@ -1748,6 +1748,8 @@
     "Previous station": "Voriger Sender",
     "Next station": "Nächster Sender",
     "Playing in another window": "Läuft in einem anderen Fenster",
+    "The music comes in, but this device plays no sound. Check your speakers or headphones.": "Die Musik kommt an, aber dieses Gerät gibt keinen Ton aus. Prüfe deine Lautsprecher oder Kopfhörer.",
+    "The station is loading...": "Der Sender wird geladen...",
     "Click anywhere to start the music": "Klicke irgendwo, um die Musik zu starten",
     "Request": "Wunsch",
     "Song": "Song",
