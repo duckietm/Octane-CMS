@@ -98,6 +98,8 @@ const checkReward = (values: Values): Record<string, string> => {
 };
 
 const BADGE = { pattern: /^[A-Za-z0-9_-]{1,50}$/, patternHint: 'A badge code like ADM.' };
+/** A sound stream: https only, as the site's content security policy (vite.config.ts, media-src) allows nothing else. */
+const STREAM = { pattern: /^https:\/\/[^\s"'<>]+$/, patternHint: 'An address that starts with https://: browsers refuse http:// sound on this site.' };
 const PATH_OR_URL = { pattern: /^(https?:\/\/|\/)[^\s"'<>()]*$/, patternHint: 'A URL or a path on this site.' };
 
 export const RESOURCES: Resource[] = [
@@ -281,6 +283,24 @@ export const RESOURCES: Resource[] = [
 		onDelete: async (id) => {
 			await db().deleteFrom('taggables').where('tag_id', '=', id).execute();
 		}
+	},
+	{
+		key: 'radio',
+		section: 'community',
+		table: 'octane_cms_radio_stations',
+		title: 'Radio stations',
+		singular: 'radio station',
+		orderBy: 'sort_order',
+		timestamps: false,
+		list: ['name', 'genre', 'url', 'sort_order', 'enabled'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 60 },
+			{ name: 'genre', label: 'Genre', type: 'text', max: 60, help: 'A short line under the name, like Hotel Radio.' },
+			{ name: 'url', label: 'Stream address', type: 'text', required: true, max: 500, ...STREAM, help: 'The address of the sound itself (mp3, aac or ogg, from Icecast or Shoutcast), not of a web page. It has to start with https://.' },
+			{ name: 'logo', label: 'Logo', type: 'image', max: 255, ...PATH_OR_URL },
+			{ name: 'sort_order', label: 'Order', type: 'number', required: true, min: 0, max: 9999, initial: () => '0', help: 'Lowest first. The first station is the one that starts by itself.' },
+			{ name: 'enabled', label: 'On', type: 'checkbox', help: 'With no station on, the hotel shows no radio.' }
+		]
 	},
 	{
 		key: 'maintenance-tasks',

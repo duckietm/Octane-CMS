@@ -2299,5 +2299,13 @@
     "Your dive": "Jouw duik",
     "The website restarts soon: no new games for now.": "De website herstart zo: even geen nieuwe spellen.",
     "The website restarts soon. Finish your game: new games are closed.": "De website herstart zo. Maak je spel af: nieuwe spellen zijn gesloten.",
-    "The website restarts any moment now.": "De website kan nu elk moment herstarten."
+    "The website restarts any moment now.": "De website kan nu elk moment herstarten.",
+    "Radio": "Radio",
+    "Stations": "Zenders",
+    "Volume": "Volume",
+    "Play the radio": "Radio afspelen",
+    "Stop the radio": "Radio stoppen",
+    "Open or fold the radio": "Radio in- of uitklappen",
+    "Stop and close the radio": "Radio stoppen en sluiten",
+    "This station can not be played right now.": "Deze zender kan nu niet worden afgespeeld."
 }

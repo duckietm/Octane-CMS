@@ -2077,5 +2077,13 @@
     "Your dive": "Your dive",
     "The website restarts soon: no new games for now.": "The website restarts soon: no new games for now.",
     "The website restarts soon. Finish your game: new games are closed.": "The website restarts soon. Finish your game: new games are closed.",
-    "The website restarts any moment now.": "The website restarts any moment now."
+    "The website restarts any moment now.": "The website restarts any moment now.",
+    "Radio": "Radio",
+    "Stations": "Stations",
+    "Volume": "Volume",
+    "Play the radio": "Play the radio",
+    "Stop the radio": "Stop the radio",
+    "Open or fold the radio": "Open or fold the radio",
+    "Stop and close the radio": "Stop and close the radio",
+    "This station can not be played right now.": "This station can not be played right now."
 }

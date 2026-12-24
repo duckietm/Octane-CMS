@@ -2124,5 +2124,13 @@
     "Your dive": "Ditt hopp",
     "The website restarts soon: no new games for now.": "Webbplatsen startar snart om: inga nya spel just nu.",
     "The website restarts soon. Finish your game: new games are closed.": "Webbplatsen startar snart om. Spela klart ditt spel: nya spel är stängda.",
-    "The website restarts any moment now.": "Webbplatsen startar om när som helst."
+    "The website restarts any moment now.": "Webbplatsen startar om när som helst.",
+    "Radio": "Radio",
+    "Stations": "Stationer",
+    "Volume": "Volym",
+    "Play the radio": "Spela radion",
+    "Stop the radio": "Stoppa radion",
+    "Open or fold the radio": "Fäll ut eller ihop radion",
+    "Stop and close the radio": "Stoppa och stäng radion",
+    "This station can not be played right now.": "Den här stationen kan inte spelas just nu."
 }

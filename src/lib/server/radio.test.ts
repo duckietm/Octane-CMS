@@ -1,0 +1,35 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { readForm, resource } from './housekeeping/resources';
+
+const stations = resource('radio', 'community')!;
+const save = (url: string, logo = '') => {
+	const form = new FormData();
+	for (const [key, value] of Object.entries({ name: 'My Station', genre: 'Hotel Radio', url, logo, sort_order: '1', enabled: 'on' })) form.append(key, value);
+	return readForm(stations, form);
+};
+
+describe('the radio stations staff add', () => {
+	it('take the address of a stream', async () => {
+		expect(await save('https://stream.hotel.test:8000/live.mp3?x=1')).toEqual({ values: { name: 'My Station', genre: 'Hotel Radio', url: 'https://stream.hotel.test:8000/live.mp3?x=1', logo: null, sort_order: 1, enabled: 1 } });
+	});
+
+	it('refuse anything that is not a web address', async () => {
+		for (const url of ['', 'http://stream.hotel.test/live.mp3', 'javascript:alert(1)', 'data:audio/mp3;base64,xx', '/local.mp3', 'https://a.test/"onerror=']) expect(Object.keys((await save(url) as { errors: object }).errors ?? {}), url).toEqual(['url']);
+		expect(await save('https://a.test/x', 'javascript:alert(1)')).toHaveProperty('errors.logo');
+	});
+});
+
+describe('the texts of the radio', () => {
+	it('are in every lang file', () => {
+		const page = readFileSync(new URL('../../../themes/Atom-Theme/pages/Game.svelte', import.meta.url), 'utf8');
+		const radio = page.slice(page.indexOf('<section id="client-radio"'), page.indexOf('</section>'));
+		const texts = [...new Set([...radio.matchAll(/t\(\)\('([^']+)'/g)].map((match) => match[1]))];
+		expect(texts.length).toBeGreaterThanOrEqual(9);
+		const dir = new URL('./i18n/lang/', import.meta.url);
+		for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+			const messages = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
+			expect(texts.filter((text) => !messages[text]), file).toEqual([]);
+		}
+	});
+});

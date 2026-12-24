@@ -34,7 +34,7 @@ const RULES: Record<string, (value: string) => string | null> = {
 };
 
 const NUMBERS = /^(referrals_needed|referral_reward_amount|referral_min_online_minutes|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
-const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts)$/;
+const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts|radio_autostart)$/;
 
 /** What a new player starts with: whole numbers that fit the emulator's columns. */
 const START_AMOUNTS = /^start_(credits|duckets|diamonds)$/;

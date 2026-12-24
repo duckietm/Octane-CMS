@@ -2120,5 +2120,13 @@
     "Your dive": "Dein Sprung",
     "The website restarts soon: no new games for now.": "Die Website startet gleich neu: vorerst keine neuen Spiele.",
     "The website restarts soon. Finish your game: new games are closed.": "Die Website startet gleich neu. Beende dein Spiel: Neue Spiele sind geschlossen.",
-    "The website restarts any moment now.": "Die Website startet jeden Moment neu."
+    "The website restarts any moment now.": "Die Website startet jeden Moment neu.",
+    "Radio": "Radio",
+    "Stations": "Sender",
+    "Volume": "Lautstärke",
+    "Play the radio": "Radio abspielen",
+    "Stop the radio": "Radio stoppen",
+    "Open or fold the radio": "Radio ein- oder ausklappen",
+    "Stop and close the radio": "Radio stoppen und schließen",
+    "This station can not be played right now.": "Dieser Sender kann gerade nicht abgespielt werden."
 }

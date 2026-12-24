@@ -2120,5 +2120,13 @@
     "Your dive": "Dit spring",
     "The website restarts soon: no new games for now.": "Hjemmesiden genstarter snart: ingen nye spil lige nu.",
     "The website restarts soon. Finish your game: new games are closed.": "Hjemmesiden genstarter snart. Gør dit spil færdigt: nye spil er lukket.",
-    "The website restarts any moment now.": "Hjemmesiden genstarter når som helst."
+    "The website restarts any moment now.": "Hjemmesiden genstarter når som helst.",
+    "Radio": "Radio",
+    "Stations": "Stationer",
+    "Volume": "Lydstyrke",
+    "Play the radio": "Afspil radioen",
+    "Stop the radio": "Stop radioen",
+    "Open or fold the radio": "Fold radioen ud eller ind",
+    "Stop and close the radio": "Stop og luk radioen",
+    "This station can not be played right now.": "Denne station kan ikke afspilles lige nu."
 }

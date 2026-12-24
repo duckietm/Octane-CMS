@@ -2120,5 +2120,13 @@
     "Your dive": "Sinun hyppysi",
     "The website restarts soon: no new games for now.": "Sivusto käynnistyy pian uudelleen: uusia pelejä ei voi nyt aloittaa.",
     "The website restarts soon. Finish your game: new games are closed.": "Sivusto käynnistyy pian uudelleen. Pelaa pelisi loppuun: uudet pelit ovat kiinni.",
-    "The website restarts any moment now.": "Sivusto käynnistyy uudelleen hetkenä minä hyvänsä."
+    "The website restarts any moment now.": "Sivusto käynnistyy uudelleen hetkenä minä hyvänsä.",
+    "Radio": "Radio",
+    "Stations": "Asemat",
+    "Volume": "Äänenvoimakkuus",
+    "Play the radio": "Soita radiota",
+    "Stop the radio": "Pysäytä radio",
+    "Open or fold the radio": "Avaa tai pienennä radio",
+    "Stop and close the radio": "Pysäytä ja sulje radio",
+    "This station can not be played right now.": "Tätä asemaa ei voi soittaa juuri nyt."
 }

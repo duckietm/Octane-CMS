@@ -2120,5 +2120,13 @@
     "Your dive": "Ditt stup",
     "The website restarts soon: no new games for now.": "Nettsiden starter snart på nytt: ingen nye spill akkurat nå.",
     "The website restarts soon. Finish your game: new games are closed.": "Nettsiden starter snart på nytt. Gjør ferdig spillet ditt: nye spill er stengt.",
-    "The website restarts any moment now.": "Nettsiden starter på nytt når som helst."
+    "The website restarts any moment now.": "Nettsiden starter på nytt når som helst.",
+    "Radio": "Radio",
+    "Stations": "Stasjoner",
+    "Volume": "Volum",
+    "Play the radio": "Spill av radioen",
+    "Stop the radio": "Stopp radioen",
+    "Open or fold the radio": "Fold radioen ut eller inn",
+    "Stop and close the radio": "Stopp og lukk radioen",
+    "This station can not be played right now.": "Denne stasjonen kan ikke spilles av akkurat nå."
 }

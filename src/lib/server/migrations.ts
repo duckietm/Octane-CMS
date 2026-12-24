@@ -1231,6 +1231,18 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'octane_cms_game_days', `user_id INT NOT NULL, game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL,
 				played INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (user_id, game, day), KEY octane_cms_game_days_day (day)`);
 		}
+	},
+	{
+		id: 77,
+		name: 'hotel radio',
+		// The radio over the game client (radio.ts): its stations (Housekeeping → Community → Radio stations), as the
+		// client's radio-stations.jsonc had them. No station switched on: no radio.
+		up: async (db) => {
+			await create(db, 'octane_cms_radio_stations', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL, genre VARCHAR(60) NULL,
+				url VARCHAR(500) NOT NULL, logo VARCHAR(255) NULL, sort_order INT NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1`);
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('radio_autostart', '1', 'The radio in the hotel starts by itself, quietly (a player who stops it keeps it off): 1 on, 0 off')`.execute(db);
+		}
 	}
 ];
 

@@ -1,0 +1,313 @@
+/* The hotel radio over the game client (Game.svelte, client-radio.js): Octane's own radio player, ported. */
+.atom-client-radio {
+    position: absolute;
+    top: 64px;
+    left: 16px;
+    /* Under the button bar and its windows (z-index 10), over the client. */
+    z-index: 9;
+    box-sizing: border-box;
+    width: 250px;
+    max-width: calc(100vw - 16px);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 12px;
+    background: linear-gradient(rgb(22 24 30 / 0.95), rgb(10 11 14 / 0.95));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    color: #fff;
+    font-size: 12px;
+    line-height: 15px;
+    user-select: none;
+}
+
+.atom-client-radio [hidden],
+.atom-client-radio[hidden] {
+    display: none !important;
+}
+
+.atom-client-radio button {
+    margin: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.atom-client-radio button:focus-visible,
+.atom-client-radio input:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 1px;
+}
+
+.atom-client-radio svg {
+    display: block;
+    width: 11px;
+    height: 11px;
+    transition: transform 150ms;
+}
+
+.atom-client-radio [aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+}
+
+.atom-client-radio__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    cursor: move;
+    touch-action: none;
+}
+
+.atom-client-radio__title {
+    flex: 1;
+    color: rgb(255 255 255 / 0.7);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.atom-client-radio__small {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.1);
+    font-size: 16px !important;
+    line-height: 1 !important;
+}
+
+.atom-client-radio__small:hover {
+    background: rgb(255 255 255 / 0.22);
+}
+
+.atom-client-radio__now {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px 10px 12px;
+}
+
+.atom-client-radio__play {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: #10b981;
+}
+
+.atom-client-radio__play:hover {
+    background: #34d399;
+}
+
+.atom-client-radio__play svg {
+    width: 16px;
+    height: 16px;
+}
+
+.atom-client-radio.is-on .is-play,
+.atom-client-radio:not(.is-on) .is-stop {
+    display: none;
+}
+
+.atom-client-radio__pick {
+    width: 32px;
+    height: 32px;
+}
+
+.atom-client-radio__what {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+}
+
+.atom-client-radio__what > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.atom-client-radio__what > span {
+    color: rgb(255 255 255 / 0.65);
+    font-size: 11px;
+}
+
+.atom-client-radio__what b {
+    color: #38bdf8;
+    text-transform: uppercase;
+}
+
+.atom-client-radio__volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 10px;
+}
+
+.atom-client-radio__volume input {
+    flex: 1;
+    min-width: 0;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+.atom-client-radio__problem {
+    margin: 0;
+    padding: 0 12px 10px;
+    color: #fca5a5;
+    font-size: 11px;
+}
+
+.atom-client-radio__stations {
+    max-height: min(176px, 40dvh);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(0 0 0 / 0.2);
+    list-style: none;
+}
+
+.atom-client-radio__stations button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: transparent;
+}
+
+.atom-client-radio__stations button:hover {
+    background: rgb(255 255 255 / 0.1);
+}
+
+.atom-client-radio__stations button[aria-current="true"] {
+    background: rgb(14 165 233 / 0.2);
+    box-shadow: inset 0 0 0 1px rgb(56 189 248 / 0.4);
+}
+
+.atom-client-radio__stations img,
+.atom-client-radio__nologo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+.atom-client-radio__nologo {
+    background: rgb(255 255 255 / 0.1);
+}
+
+.atom-client-radio__eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+}
+
+.atom-client-radio__eq i {
+    width: 3px;
+    height: 30%;
+    border-radius: 2px;
+    background: #38bdf8;
+    opacity: 0.55;
+}
+
+.atom-client-radio__stations .atom-client-radio__eq {
+    visibility: hidden;
+}
+
+.atom-client-radio.is-playing [aria-current="true"] .atom-client-radio__eq {
+    visibility: visible;
+}
+
+.atom-client-radio.is-playing .atom-client-radio__eq i {
+    opacity: 1;
+    animation: atom-client-radio-eq 0.9s ease-in-out infinite;
+}
+
+.atom-client-radio__eq i:nth-child(2) {
+    animation-delay: 0.18s !important;
+}
+
+.atom-client-radio__eq i:nth-child(3) {
+    animation-delay: 0.36s !important;
+}
+
+.atom-client-radio__eq i:nth-child(4) {
+    animation-delay: 0.12s !important;
+}
+
+@keyframes atom-client-radio-eq {
+    0%,
+    100% {
+        height: 22%;
+    }
+
+    50% {
+        height: 100%;
+    }
+}
+
+/* Playing: a dot on the radio's button in the bar, also while the player itself is hidden. */
+[data-radio-toggle].is-playing::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #10b981;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atom-client-radio.is-playing .atom-client-radio__eq i {
+        height: 60%;
+        animation: none;
+    }
+}
+
+/* Touch: buttons a finger can hit. */
+@media (pointer: coarse) {
+    .atom-client-radio {
+        width: 280px;
+    }
+
+    .atom-client-radio__small {
+        width: 36px;
+        height: 36px;
+    }
+
+    .atom-client-radio__play {
+        width: 44px;
+        height: 44px;
+    }
+
+    .atom-client-radio__volume input {
+        height: 32px;
+    }
+
+    .atom-client-radio__stations button {
+        min-height: 44px;
+    }
+}

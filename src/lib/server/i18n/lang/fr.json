@@ -2123,5 +2123,13 @@
     "Your dive": "Ton plongeon",
     "The website restarts soon: no new games for now.": "Le site redémarre bientôt : pas de nouvelle partie pour le moment.",
     "The website restarts soon. Finish your game: new games are closed.": "Le site redémarre bientôt. Termine ta partie : les nouvelles parties sont fermées.",
-    "The website restarts any moment now.": "Le site va redémarrer d'un instant à l'autre."
+    "The website restarts any moment now.": "Le site va redémarrer d'un instant à l'autre.",
+    "Radio": "Radio",
+    "Stations": "Stations",
+    "Volume": "Volume",
+    "Play the radio": "Lancer la radio",
+    "Stop the radio": "Arrêter la radio",
+    "Open or fold the radio": "Déplier ou replier la radio",
+    "Stop and close the radio": "Arrêter et fermer la radio",
+    "This station can not be played right now.": "Cette station ne peut pas être lue pour le moment."
 }
