@@ -9,6 +9,7 @@
 	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
 	import ChristmasLights from '#lib/components/ChristmasLights.svelte';
+	import RestartNotice from '#lib/components/RestartNotice.svelte';
 	import Presents from '#lib/components/Presents.svelte';
 	import Snow from '#lib/components/Snow.svelte';
 	import { setDateStyle } from '#lib/datetime.ts';
@@ -42,6 +43,9 @@
 </script>
 
 {@render children()}
+
+<!-- The games run on this server: players hear of a restart, on the website and in the window over the client. -->
+{#if /^\/(game\/)?games(\/|$)/.test(page.url.pathname)}<RestartNotice />{/if}
 
 <!-- Not on the game page itself (the client loads there) or in the housekeeping. -->
 {#if banner}<ClientPreload preload={data.clientPreload} />{/if}

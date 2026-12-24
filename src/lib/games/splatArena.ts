@@ -396,6 +396,7 @@ export const SPLATARENA_ACTIONS: SplatArenaAction[] = ['create', 'robot', 'join'
 
 /** Why an action was refused, for the player. The game's own refusals (nothing to use, ...) stay silent. */
 export const SPLATARENA_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	no_table: 'This game does not exist any more.',
 	table_full: 'This game is full.',
 	already_started: 'The game has already started.',

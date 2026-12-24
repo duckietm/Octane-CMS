@@ -1,14 +1,16 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import { formatDateTime } from '#lib/datetime.ts';
+	import Flash from '#lib/housekeeping/Flash.svelte';
 	import PageHead from '#lib/housekeeping/PageHead.svelte';
 	import Panel from '#lib/housekeeping/Panel.svelte';
 	import SystemTabs from '#lib/housekeeping/SystemTabs.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
 	/** System → Status: each part the website leans on, whether it answers, and how it runs. Each card streams on its own. */
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const t = useTranslator();
 	const number = (value: number) => value.toLocaleString(data.locale);
 	let checking = $state(false);
@@ -52,6 +54,8 @@
 </PageHead>
 
 <SystemTabs />
+
+<Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 
 <div class="grid gap-4 md:grid-cols-2">
 	{#await data.hotel}
@@ -99,6 +103,25 @@
 			<dt>{t()('Memory in use')}</dt><dd>{megabytes(data.process.rss)}</dd>
 			<dt>{t()('Of which JavaScript')}</dt><dd>{megabytes(data.process.heap)}</dd>
 		</dl>
+	</Panel>
+
+	<Panel title={t()('Restart')}>
+		{#snippet actions()}{#if data.restart.at !== null}{@render state('amber', t()('Players are warned'))}{/if}{/snippet}
+		<dl class="hk-dl">
+			<dt>{t()('Players in a game now')}</dt><dd>{number(data.restart.inGames)}</dd>
+			{#if data.restart.at !== null}<dt>{t()('Restart at')}</dt><dd>{formatDateTime(new Date(data.restart.at), data.locale)}</dd>{/if}
+		</dl>
+		<p class="hk-muted my-3 text-sm">{t()('Games stop when the website restarts. Warn the players first: they see a countdown and can not start a new game. When the time is up, restart the website yourself.')}</p>
+		{#if data.restart.at !== null}
+			<form method="POST" action="?/cancelRestart" use:enhance><button class="hk-btn">{t()('Remove the warning')}</button></form>
+		{:else}
+			<form method="POST" action="?/restart" use:enhance class="flex flex-wrap items-center gap-2">
+				<select name="minutes" class="hk-input" style="width: auto" aria-label={t()('Time until the restart')}>
+					{#each data.restart.minutes as minutes (minutes)}<option value={minutes} selected={minutes === 5}>{t()(':m min', { m: minutes })}</option>{/each}
+				</select>
+				<button class="hk-btn hk-btn-primary">{t()('Warn the players')}</button>
+			</form>
+		{/if}
 	</Panel>
 
 	{#await Promise.all([data.sampler, data.errors])}

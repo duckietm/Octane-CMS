@@ -2121,5 +2121,8 @@
     "You are not in the Lido any more. Step in again!": "Du är inte kvar i Lido. Kom in igen!",
     "You are number :n in the queue.": "Du är nummer :n i kön.",
     "You can not get there from here.": "Du kan inte ta dig dit härifrån.",
-    "Your dive": "Ditt hopp"
+    "Your dive": "Ditt hopp",
+    "The website restarts soon: no new games for now.": "Webbplatsen startar snart om: inga nya spel just nu.",
+    "The website restarts soon. Finish your game: new games are closed.": "Webbplatsen startar snart om. Spela klart ditt spel: nya spel är stängda.",
+    "The website restarts any moment now.": "Webbplatsen startar om när som helst."
 }

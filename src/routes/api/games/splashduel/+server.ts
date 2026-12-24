@@ -5,6 +5,7 @@ import { db } from '#lib/server/database.ts';
 import { SplashDuelRefusal } from '#lib/server/games/splashDuel.ts';
 import { gamesOn, splashDuelTables } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { closedForRestart } from '#lib/server/restart.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
 /**
@@ -48,6 +49,7 @@ export const POST: RequestHandler = async (event) => {
 	const body = (await event.request.json().catch(() => null)) as { action?: unknown; gameId?: unknown; rules?: unknown; side?: unknown } | null;
 	const action = SPLASHDUEL_ACTIONS.find((each) => each === body?.action);
 	if (!action) error(400);
+	if (closedForRestart(action)) return json({ refused: 'restarting' }, { status: 409, headers: NO_STORE });
 
 	try {
 		const seat = { id: user.id, name: user.username, look: action === 'create' || action === 'robot' || action === 'join' ? await lookOf(user.id) : '' };

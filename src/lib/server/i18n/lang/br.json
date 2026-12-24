@@ -2117,5 +2117,8 @@
     "You are not in the Lido any more. Step in again!": "Você não está mais no Lido. Entre de novo!",
     "You are number :n in the queue.": "Você é o número :n da fila.",
     "You can not get there from here.": "Você não consegue chegar lá daqui.",
-    "Your dive": "Seu salto"
+    "Your dive": "Seu salto",
+    "The website restarts soon: no new games for now.": "O site vai reiniciar em breve: sem novos jogos por enquanto.",
+    "The website restarts soon. Finish your game: new games are closed.": "O site vai reiniciar em breve. Termine seu jogo: novos jogos estão fechados.",
+    "The website restarts any moment now.": "O site vai reiniciar a qualquer momento."
 }

@@ -226,3 +226,7 @@ lostMonkeyIslands.giveFurni = async (userId, item) => {
 	if (!found) throw new Error(`${item} is not in items_base`);
 	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');
 };
+
+/** How many players are in a game that a restart of the website would stop (Lost Monkey's island itself is saved). */
+export const playersInGames = (now = Date.now()): number =>
+	fastFoodTables.playing(now) + splashDuelTables.playing(now) + splatArenaTables.playing(now) + snowTables.playing(now) + lidoPools.inside(now) + lostMonkeyIslands.playing();
