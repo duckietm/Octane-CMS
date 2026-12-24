@@ -15,14 +15,14 @@
 	const t = $derived(translate());
 
 	const site = $derived(data.siteRadio!);
-	const ready = $derived(radio.stations.length > 0);
-	const stations = $derived(ready ? radio.stations : site.stations);
+	const ready = $derived(radio.ready);
+	const stations = $derived(ready ? radio.stations : site.now.stations);
 	const now = $derived(ready ? radio.now : site.now);
 	const station = $derived(radio.station ?? stations.find((each: { id: number }) => each.id === now.live?.stationId) ?? stations[0]);
-	const live = $derived(now.live?.stationId === station.id ? now.live : null);
+	const live = $derived(now.live?.stationId === station?.id ? now.live : null);
 	const elsewhere = $derived(now.live && !live ? now.live : null);
 	const pressed = $derived(radio.on && !radio.waiting);
-	const hue = $derived((station.id * 137 + 185) % 360);
+	const hue = $derived(((station?.id ?? 0) * 137 + 185) % 360);
 	const BARS = Array.from({ length: 26 }, (_, i) => ({ height: 30 + ((i * 47) % 65), time: 0.42 + ((i * 29) % 45) / 100, wait: -((i * 13) % 80) / 100 }));
 
 	const figure = $derived(live?.look ?? data.user?.look ?? '');
@@ -54,6 +54,7 @@
 	};
 </script>
 
+{#if station}
 <section class={['rb', radio.playing && 'is-playing', live && 'is-live']} style:--rb-hue={hue} aria-label={t('Radio')} data-radio-ui>
 	<div class="rb-stage" aria-hidden="true">
 		<div class="rb-aurora"></div>
@@ -147,8 +148,17 @@
 		{#if note}<p class={['rb-note', note.good && 'is-good']} role="alert">{note.text}</p>{/if}
 	</div>
 </section>
+{:else if !link}
+	<p class="rb-off">{t('The radio is off right now.')}</p>
+{/if}
 
 <style>
+	.rb-off {
+		padding: 16px;
+		border-radius: 14px;
+		background: #120c22;
+		color: #fff;
+	}
 	.rb {
 		--rb-a: hsl(var(--rb-hue) 100% 62%);
 		--rb-b: hsl(calc(var(--rb-hue) + 75) 95% 62%);

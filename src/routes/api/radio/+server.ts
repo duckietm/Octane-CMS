@@ -4,8 +4,11 @@ import { askDj, likeBroadcast, MAX_OPEN, radioNow } from '#lib/server/radio.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { RequestHandler } from './$types';
 
-/** Who is live on the radio and what comes next: asked now and then by the players (website and game). */
-export const GET: RequestHandler = async () => json(await radioNow(), { headers: { 'cache-control': 'public, max-age=10' } });
+/** The stations of this moment, who is live and what comes next: asked now and then by the players (website and game). */
+export const GET: RequestHandler = async ({ locals }) => {
+	if (!locals.user) return json({ error: 'login' }, { status: 401 });
+	return json(await radioNow(), { headers: { 'cache-control': 'private, max-age=5' } });
+};
 
 /** A listener's heart ({ action: 'like' }) or request ({ action: 'ask', kind, message }) for the DJ on the air. JSON only (csrf.ts). */
 export const POST: RequestHandler = async ({ request, locals }) => {

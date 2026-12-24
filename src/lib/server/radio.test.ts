@@ -1,17 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { openStreams } from './radio.ts';
 import { readForm, resource } from './housekeeping/resources';
 
 const stations = resource('radio', 'community')!;
 const save = (url: string, logo = '') => {
 	const form = new FormData();
-	for (const [key, value] of Object.entries({ name: 'My Station', genre: 'Hotel Radio', url, logo, sort_order: '1', enabled: 'on' })) form.append(key, value);
+	for (const [key, value] of Object.entries({ name: 'My Station', kind: 'always', genre: 'Hotel Radio', url, logo, sort_order: '1', enabled: 'on' })) form.append(key, value);
 	return readForm(stations, form);
 };
 
 describe('the radio stations staff add', () => {
 	it('take the address of a stream', async () => {
-		expect(await save('https://stream.hotel.test:8000/live.mp3?x=1')).toEqual({ values: { name: 'My Station', genre: 'Hotel Radio', url: 'https://stream.hotel.test:8000/live.mp3?x=1', logo: null, sort_order: 1, enabled: 1 } });
+		expect(await save('https://stream.hotel.test:8000/live.mp3?x=1')).toEqual({ values: { name: 'My Station', kind: 'always', genre: 'Hotel Radio', url: 'https://stream.hotel.test:8000/live.mp3?x=1', logo: null, sort_order: 1, enabled: 1 } });
 	});
 
 	it('refuse anything that is not a web address', async () => {
@@ -51,5 +52,17 @@ describe('the texts of the radio', () => {
 			const messages = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
 			expect(texts.filter((text) => !messages[text]), file).toEqual([]);
 		}
+	});
+});
+
+describe('the DJ / live streams', () => {
+	const start = new Date('2026-01-02T20:00:00Z');
+	it('are in the player while a show runs or a DJ is live, and gone when the DJ ends', () => {
+		expect([...openStreams([], [], null)]).toEqual([]);
+		expect([...openStreams([{ stationId: 2, start }], [], null)]).toEqual([2]);
+		expect([...openStreams([{ stationId: 2, start }], [{ stationId: 2, at: new Date('2026-01-02T20:30:00Z') }], null)]).toEqual([]);
+		// Yesterday's broadcast, or one on another stream, does not close this show.
+		expect([...openStreams([{ stationId: 2, start }], [{ stationId: 2, at: new Date('2026-01-01T21:00:00Z') }, { stationId: 3, at: new Date('2026-01-02T20:30:00Z') }], null)]).toEqual([2]);
+		expect([...openStreams([], [], 3)]).toEqual([3]);
 	});
 });

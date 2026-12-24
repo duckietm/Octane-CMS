@@ -350,3 +350,8 @@
 .atom-client-radio .atom-client-radio__onair .atom-client-radio__what span {
     color: #fff;
 }
+
+/* No station to play now: no button either. */
+.atom-client-overlay__toggle[data-radio-toggle][hidden] {
+    display: none !important;
+}

@@ -1,7 +1,7 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { answerRequest, currentBroadcast, endLive, goLive, hotelRadio, isDj, isRadioStaff, MAX_LIVE_MINUTES, openRequests, radioNow, radioOnSite, schedule } from '#lib/server/radio.ts';
+import { allStations, answerRequest, currentBroadcast, endLive, goLive, isDj, isRadioStaff, MAX_LIVE_MINUTES, openRequests, radioNow, radioOnSite, schedule } from '#lib/server/radio.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import { settings } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
 	if (!(await isDj(locals.user))) error(403, 'Forbidden');
 
 	const user = locals.user;
-	const [current, staff, radio, shows, values] = await Promise.all([currentBroadcast(), isRadioStaff(user), hotelRadio(), schedule(7), settings()]);
+	const [current, staff, stations, shows, values] = await Promise.all([currentBroadcast(), isRadioStaff(user), allStations(), schedule(7), settings()]);
 	const mine = current !== null && Number(current.user_id) === user.id;
 	return {
 		live: current && (await radioNow()).live,
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
 		staff,
 		// The requests are for the DJ on the air (and staff): another DJ does not read them.
 		requests: current && (mine || staff) ? await openRequests(current.id) : [],
-		stations: (radio?.stations ?? []).map(({ id, name }) => ({ id, name })),
+		stations: stations.map(({ id, name, kind }) => ({ id, name, kind })),
 		shows: shows.filter((show) => show.dj?.toLowerCase() === user.username.toLowerCase()).slice(0, 8),
 		info: values.get('radio_dj_info') ?? '',
 		maxMinutes: MAX_LIVE_MINUTES

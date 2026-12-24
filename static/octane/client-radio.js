@@ -45,7 +45,17 @@
     const audio = new Audio();
     audio.preload = "none";
 
-    let station = stations.find((each) => each.dataset.radioStation === saved.station) ?? stations[0];
+    /** In the list now: a DJ's live stream is only there while a show on it runs (askLive below). */
+    const listed = () => stations.filter((each) => !each.parentElement.hidden);
+    /** The 24/7 station chosen last, else the first. */
+    const usual = () => {
+        const always = listed().filter((each) => each.dataset.kind !== "live");
+        return always.find((each) => each.dataset.radioStation === saved.station) ?? always[0] ?? listed()[0] ?? stations[0];
+    };
+    /** A live stream is for now; the player's own station stays the 24/7 one. */
+    const chosen = (each) => (each.dataset.kind === "live" ? { off: false } : { station: each.dataset.radioStation, off: false });
+
+    let station = usual();
     /** The player wants to hear the radio (it may still be loading, waiting for a click or starting again). */
     let on = false;
     let playing = false;
@@ -285,7 +295,7 @@
         each.addEventListener("click", () => {
             play(each);
             setListOpen(false);
-            remember({ station: each.dataset.radioStation, off: false });
+            remember(chosen(each));
         })
     );
 
@@ -332,7 +342,7 @@
     window.addEventListener("resize", keepInside);
 
     /* ------------------------------------------------------------ who is live */
-    // A DJ on the air (radio.ts): asked once a minute, shown until this station is theirs.
+    // A DJ on the air and the streams of this moment (radio.ts): asked twice a minute.
     const liveNow = find("live-now");
     let live = null;
     const drawLive = () => {
@@ -346,13 +356,62 @@
             keepInside();
         }
     };
+    /** Nothing to play (only live streams, and none on): no radio and no button. */
+    const drawList = () => {
+        const count = listed().length;
+
+        if (toggle) {
+            toggle.hidden = count === 0;
+        }
+
+        if (count === 0) {
+            root.hidden = true;
+        } else if (root.dataset.empty === "1" && !touch && saved.hidden !== true) {
+            show(true);
+        }
+
+        root.dataset.empty = count === 0 ? "1" : "0";
+
+        if (pick) {
+            pick.hidden = count < 2;
+        }
+    };
     const askLive = async () => {
         try {
             const response = await fetch("/api/radio");
-            live = response.ok ? (await response.json()).live : null;
+            if (!response.ok) {
+                return;
+            }
+
+            const now = await response.json();
+            live = now.live;
+            stations.forEach((each) => {
+                const open = now.stations.find((one) => String(one.id) === each.dataset.radioStation);
+                each.parentElement.hidden = !open;
+                each.dataset.url = open?.url ?? "";
+            });
+            drawList();
+
+            // A live stream that is over: back to the normal radio.
+            if (station.parentElement.hidden) {
+                const goOn = on && listed().length > 0;
+
+                if (on && !goOn) {
+                    stop();
+                }
+
+                station = usual();
+
+                if (goOn) {
+                    play(station);
+                } else {
+                    draw();
+                }
+            }
+
             drawLive();
         } catch {
-            // Offline for a moment: asked again in a minute.
+            // Offline for a moment: asked again later.
         }
     };
     liveNow.addEventListener("click", () => {
@@ -360,13 +419,13 @@
 
         if (host && !(on && station === host && waiting === null)) {
             play(host);
-            remember({ station: host.dataset.radioStation, off: false });
+            remember(chosen(host));
         }
 
         drawLive();
     });
     root.addEventListener("click", () => live && drawLive());
-    setInterval(() => (!root.hidden || on) && void askLive(), 60_000);
+    setInterval(() => (!root.hidden || on || root.dataset.empty === "1") && void askLive(), 30_000);
     toggle?.addEventListener("click", () => !root.hidden && void askLive());
     void askLive();
 
@@ -388,8 +447,9 @@
 
     setFolded(saved.folded === true);
     show(touch ? false : saved.hidden !== true);
+    drawList();
 
-    if (root.dataset.autostart === "1" && !touch && saved.off !== true) {
+    if (root.dataset.autostart === "1" && !touch && saved.off !== true && listed().length > 0) {
         play(station);
     } else {
         draw();

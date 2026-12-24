@@ -87,7 +87,8 @@ game client's files and addresses a page puts together from the database.
   ticket and opens the client at `nitro_path` with `?livecam=<ticket>`; needs `hotel.livecam.enabled` and an Octane and
   Polaris with the livecam. A theme can show it elsewhere with `<iframe src="/game/livecam">`.
 - **Hotel radio**: the player over the game client (`static/octane/client-radio.js`), ported from Octane. Stations:
-  Housekeeping → Community → Radio stations (`https://` streams only); none switched on: no radio. Turn the client's own
+  Housekeeping → Community → Radio stations (`https://` streams only); none switched on: no radio. A station is **24/7 radio** (always in the player) or a **DJ / live
+  stream**: only there while a show on it is running (Radio shows) or a DJ is live on it. Turn the client's own
   one off (`"radio_ui.enabled": false`), or both play.
   On the website it starts when a player logs in (every theme but simple-theme: Theme settings → Radio) and plays on
   from page to page (`src/lib/radio.svelte.ts`); only one window plays at a time.

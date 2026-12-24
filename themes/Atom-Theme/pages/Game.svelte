@@ -227,8 +227,8 @@
 				<p class="atom-client-radio__problem" data-radio-problem role="status" hidden>{t()('This station can not be played right now.')}</p>
 				<ul class="atom-client-radio__stations" id="client-radio-stations" data-radio-stations hidden>
 					{#each data.radio.stations as station (station.id)}
-						<li>
-							<button type="button" data-radio-station={station.id} data-url={station.url} data-name={station.name} data-genre={station.genre ?? ''}>
+						<li hidden={!station.on}>
+							<button type="button" data-radio-station={station.id} data-kind={station.kind} data-url={station.url} data-name={station.name} data-genre={station.genre ?? ''}>
 								{#if station.logo}<img src={station.logo} alt="" loading="lazy" />{:else}<span class="atom-client-radio__nologo" aria-hidden="true">♪</span>{/if}
 								<span class="atom-client-radio__what"><strong>{station.name}</strong>{#if station.genre}<span>{station.genre}</span>{/if}</span>
 								<span class="atom-client-radio__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>

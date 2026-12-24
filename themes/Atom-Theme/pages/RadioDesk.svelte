@@ -15,6 +15,8 @@
 	/** The DJ's show on now or within the hour: already filled in. Once, so new requests never change what the DJ typed. */
 	const show = untrack(() => data.shows.find((each: { startsAt: string }) => new Date(each.startsAt).getTime() < Date.now() + 3_600_000));
 	const minutes = untrack(() => (show ? Math.min(data.maxMinutes, Math.max(5, Math.round((new Date(show.endsAt).getTime() - Date.now()) / 60_000))) : 60));
+	/** The show's own stream, else the first DJ stream. */
+	const stationId = untrack(() => show?.stationId ?? data.stations.find((each: { kind: string }) => each.kind === 'live')?.id ?? data.stations[0]?.id ?? '');
 	const LENGTHS = [30, 60, 90, 120, 180, 240, 360];
 
 	$effect(() => {
@@ -51,7 +53,7 @@
 				<h2>{live ? t('Start a new broadcast') : t('Go live')}</h2>
 				<form method="POST" action="?/live" use:enhance={send} class="desk-form">
 					<label>{t('Name of the show')}<input name="title" required maxlength="80" value={show?.title ?? ''} /></label>
-					<label>{t('Station')}<select name="station">{#each data.stations as station (station.id)}<option value={station.id}>{station.name}</option>{/each}</select></label>
+					<label>{t('Station')}<select name="station" value={String(stationId)}>{#each data.stations as station (station.id)}<option value={String(station.id)}>{station.name}</option>{/each}</select></label>
 					<label>{t('How long')}<select name="minutes" value={String(minutes)}>{#each [...new Set([minutes, ...LENGTHS])].sort((a, b) => a - b) as length (length)}<option value={String(length)}>{t(':n minutes', { n: length })}</option>{/each}</select></label>
 					{#if live && !data.mine}<label class="desk-check"><input type="checkbox" name="takeover" /> {t('Take over from the DJ who is live')}</label>{/if}
 					<button class="desk-go">🔴 {t('Go live')}</button>

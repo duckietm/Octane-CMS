@@ -1265,6 +1265,14 @@ export const MIGRATIONS: Migration[] = [
 				('radio_dj_info', '', 'Shown to the DJs on their desk: how to connect their program to the stream (server, port, who to ask for the password)'),
 				('discord_radio_on_live', '1', '1 = tell it on Discord when a DJ goes live on the radio (the events webhook)')`.execute(db);
 		}
+	},
+	{
+		id: 79,
+		name: 'radio stations for live shows',
+		// always: a normal station, 24 hours a day. live: a DJ's stream, in the players only while a show on it runs (radio.ts).
+		up: async (db) => {
+			await addColumn(db, 'octane_cms_radio_stations', 'kind', "VARCHAR(10) NOT NULL DEFAULT 'always'");
+		}
 	}
 ];
 

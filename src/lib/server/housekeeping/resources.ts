@@ -298,13 +298,14 @@ export const RESOURCES: Resource[] = [
 		singular: 'radio station',
 		orderBy: 'sort_order',
 		timestamps: false,
-		list: ['name', 'genre', 'url', 'sort_order', 'enabled'],
+		list: ['name', 'kind', 'genre', 'url', 'sort_order', 'enabled'],
 		fields: [
 			{ name: 'name', label: 'Name', type: 'text', required: true, max: 60 },
+			{ name: 'kind', label: 'Kind of stream', type: 'select', required: true, options: choices({ always: '24/7 radio', live: 'DJ / live stream' }), initial: () => 'always', help: '24/7 radio is always in the player. A DJ / live stream is only there while a show on it is running (Radio shows) or a DJ is live on it.' },
 			{ name: 'genre', label: 'Genre', type: 'text', max: 60, help: 'A short line under the name, like Hotel Radio.' },
 			{ name: 'url', label: 'Stream address', type: 'text', required: true, max: 500, ...STREAM, help: 'The address of the sound itself (mp3, aac or ogg, from Icecast or Shoutcast), not of a web page. It has to start with https://.' },
 			{ name: 'logo', label: 'Logo', type: 'image', max: 255, ...PATH_OR_URL },
-			{ name: 'sort_order', label: 'Order', type: 'number', required: true, min: 0, max: 9999, initial: () => '0', help: 'Lowest first. The first station is the one that starts by itself.' },
+			{ name: 'sort_order', label: 'Order', type: 'number', required: true, min: 0, max: 9999, initial: () => '0', help: 'Lowest first. The first 24/7 station is the one that starts by itself.' },
 			{ name: 'enabled', label: 'On', type: 'checkbox', help: 'With no station on, the hotel shows no radio.' }
 		],
 		onInsert: radioChanged,

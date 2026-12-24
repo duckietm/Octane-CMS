@@ -25,6 +25,8 @@ export interface RadioStation {
 	/** The sound stream, played by the browser itself. */
 	url: string;
 	logo: string | null;
+	/** always: 24 hours a day; live: a DJ's stream, there only while a show on it runs. */
+	kind: 'always' | 'live';
 }
 
 /** Changes in the housekeeping show at once here, and within this time on another server process. */
@@ -32,19 +34,9 @@ const KEEP_MS = 10_000;
 /** After any change to the radio (housekeeping, the DJ desk). */
 export const forgetRadio = (): void => forget('radio:');
 
-/**
- * The stations that are on, in the staff's order, and whether the radio starts by itself; null when there is nothing
- * to play. A radio that can not be read never keeps a player out.
- */
-export const hotelRadio = async (): Promise<{ stations: RadioStation[]; autostart: boolean } | null> => {
-	try {
-		const stations = await memo('radio:stations', KEEP_MS, async () => (await sql<RadioStation>`SELECT id, name, genre, url, logo FROM octane_cms_radio_stations WHERE enabled = 1 ORDER BY sort_order, id LIMIT 100`.execute(db())).rows);
-		return stations.length > 0 ? { stations, autostart: (await settings()).get('radio_autostart') !== '0' } : null;
-	} catch (cause) {
-		console.error('[octane-cms] the radio stations could not be read:', (cause as Error).message);
-		return null;
-	}
-};
+/** Every station that is switched on, in the staff's order: the live streams too, whether they are in the air or not. */
+export const allStations = (): Promise<RadioStation[]> =>
+	memo('radio:stations', KEEP_MS, async () => (await sql<RadioStation>`SELECT id, name, genre, url, logo, kind FROM octane_cms_radio_stations WHERE enabled = 1 ORDER BY sort_order, id LIMIT 100`.execute(db())).rows.map((row) => ({ ...row, id: Number(row.id) })));
 
 /** Whether the theme in use has the radio on the website (Theme settings → Radio; simple-theme has none). */
 export const radioOnSite = async (): Promise<boolean> => (await themeValues())[themeName]?.radio === '1';
@@ -81,6 +73,7 @@ export interface ScheduledShow {
 	/** The DJ's figure, for their avatar. */
 	look: string | null;
 	image: string | null;
+	stationId: number;
 	/** ISO times. */
 	startsAt: string;
 	endsAt: string;
@@ -93,6 +86,7 @@ const toShow = (show: ShowRow, run: { start: Date; end: Date }): ScheduledShow =
 	dj: show.dj,
 	look: show.look,
 	image: show.image && IMAGE.test(show.image) ? show.image : null,
+	stationId: Number(show.station_id),
 	startsAt: run.start.toISOString(),
 	endsAt: run.end.toISOString()
 });
@@ -160,30 +154,70 @@ export const currentBroadcast = async (now = new Date()): Promise<BroadcastRow |
 	return null;
 };
 
+/**
+ * The live streams that are in the players now: the one a DJ is live on, and those with a show of the schedule running.
+ * A show whose DJ already ended the broadcast is over, whatever the schedule says.
+ */
+export const openStreams = (planned: { stationId: number; start: Date }[], ended: { stationId: number; at: Date }[], liveOn: number | null): Set<number> =>
+	new Set([...(liveOn === null ? [] : [liveOn]), ...planned.filter((show) => !ended.some((each) => each.stationId === show.stationId && each.at >= show.start)).map((show) => show.stationId)]);
+
+const stationsNow = async (now: Date, liveOn: number | null): Promise<RadioStation[]> => {
+	const all = await allStations();
+	if (!all.some((station) => station.kind === 'live')) return all;
+	const planned = (await shows()).flatMap((show) => occurrences({ startsAt: show.starts_at, minutes: show.minutes, repeats: show.repeats }, now, new Date(now.getTime() + 1)).map((run) => ({ stationId: Number(show.station_id), start: run.start })));
+	const ended = planned.length
+		? (await sql<{ station_id: number; ended_at: Date }>`SELECT station_id, ended_at FROM octane_cms_radio_broadcasts WHERE ended_at >= ${new Date(Math.min(...planned.map((show) => show.start.getTime())))}`.execute(db())).rows.map((row) => ({ stationId: Number(row.station_id), at: row.ended_at }))
+		: [];
+	const open = openStreams(planned, ended, liveOn);
+	return all.filter((station) => station.kind !== 'live' || open.has(station.id));
+};
+
 export interface RadioNow {
 	live: LiveBroadcast | null;
 	next: ScheduledShow | null;
+	/** What can be chosen in the players now. */
+	stations: RadioStation[];
 }
 
-/** What the players show: the broadcast on now and the next show of the schedule. */
+/** What the players show: the stations of this moment, the broadcast on now and the next show of the schedule. */
 export const radioNow = (): Promise<RadioNow> =>
 	memo('radio:now', KEEP_MS, async () => {
 		const now = new Date();
 		const [row, planned] = await Promise.all([currentBroadcast(now), schedule(7, now)]);
 		return {
 			live: row && { id: Number(row.id), title: row.title, dj: row.dj, look: row.look, image: row.image && IMAGE.test(row.image) ? row.image : null, stationId: Number(row.station_id), startedAt: row.started_at.toISOString(), endsAt: row.ends_at.toISOString(), likes: Number(row.likes) },
-			next: planned.find((show) => new Date(show.startsAt) > now) ?? null
+			next: planned.find((show) => new Date(show.startsAt) > now) ?? null,
+			stations: await stationsNow(now, row && Number(row.station_id))
 		};
-	}).catch((cause) => {
-		console.error('[octane-cms] the live radio could not be read:', (cause as Error).message);
-		return { live: null, next: null };
 	});
 
-/** The radio of the website for a player: stations, start and who is live; null when there is none. */
+/**
+ * The radio for the players: what is on now and whether it starts by itself; null when the hotel has no station at all.
+ * A radio that can not be read never keeps a player out.
+ */
+const playerRadio = async (): Promise<{ autostart: boolean; now: RadioNow; all: RadioStation[] } | null> => {
+	try {
+		const all = await allStations();
+		return all.length > 0 ? { autostart: (await settings()).get('radio_autostart') !== '0', now: await radioNow(), all } : null;
+	} catch (cause) {
+		console.error('[octane-cms] the radio could not be read:', (cause as Error).message);
+		return null;
+	}
+};
+
+/** The radio over the game: every station, a live stream that is not on yet without its address (the player asks for it). */
+export const hotelRadio = async () => {
+	const radio = await playerRadio();
+	if (!radio) return null;
+	const open = new Set(radio.now.stations.map((station) => station.id));
+	return { autostart: radio.autostart, stations: radio.all.map((station) => ({ ...station, on: open.has(station.id), url: open.has(station.id) ? station.url : '' })) };
+};
+
+/** The radio of the website for a player; null when there is none. */
 export const siteRadio = async () => {
 	if (!(await radioOnSite())) return null;
-	const radio = await hotelRadio();
-	return radio && { ...radio, now: await radioNow() };
+	const radio = await playerRadio();
+	return radio && { autostart: radio.autostart, now: radio.now };
 };
 
 /* ------------------------------------------------------------------ the DJ desk */

@@ -50,7 +50,7 @@ export const forgetOff = () => {
 
 class Radio {
 	stations = $state.raw<RadioStation[]>([]);
-	now = $state.raw<RadioNow>({ live: null, next: null });
+	now = $state.raw<RadioNow>({ live: null, next: null, stations: [] });
 	stationId = $state(0);
 	/** The player wants to hear it (it may still be loading or starting again). */
 	on = $state(false);
@@ -62,6 +62,8 @@ class Radio {
 	failed = $state(false);
 	/** Played since the page was opened: the small player shows. */
 	used = $state(false);
+	/** Runs in this browser: from then on the lists here count, not those the page came with. */
+	ready = $state(false);
 	volume = $state(5);
 	/** An iPhone leaves the volume to its own buttons. */
 	canVolume = $state(true);
@@ -84,25 +86,27 @@ class Radio {
 	#started = false;
 
 	/** Called by RadioDock whenever the page's data changes: null (logged out, switched off) stops it. */
-	sync(data: { stations: RadioStation[]; autostart: boolean; now: RadioNow } | null, quiet: boolean) {
+	sync(data: { autostart: boolean; now: RadioNow } | null, quiet: boolean) {
 		if (!data) {
 			if (this.#started) this.stop();
 			this.#started = false;
+			this.ready = false;
 			this.used = false;
 			this.stations = [];
 			return;
 		}
-		this.stations = data.stations;
-		this.now = data.now;
 		const first = !this.#started;
 		if (first) {
 			this.#started = true;
+			this.ready = true;
 			this.#prepare();
 			const saved = read();
-			this.stationId = data.now.live?.stationId ?? data.stations.find((each) => String(each.id) === saved.station)?.id ?? data.stations[0].id;
+			this.now = data.now;
+			this.stations = data.now.stations;
+			this.stationId = data.now.live?.stationId ?? this.#usual();
 			// Where the volume can not be set it would start loud: there only when asked.
-			this.#resume = data.autostart && saved.off !== true && this.canVolume;
-		}
+			this.#resume = data.autostart && saved.off !== true && this.canVolume && this.stations.length > 0;
+		} else this.#take(data.now);
 		// The games have their own music: silent there, and on again afterwards.
 		if (quiet && !this.#quiet && this.on) {
 			this.#resume = true;
@@ -158,18 +162,36 @@ class Radio {
 		setInterval(() => (this.playing || document.visibilityState === 'visible') && this.#started && void this.ask(), ASK_MS);
 	}
 
+	/** The 24/7 station the player listens to: the one chosen last, else the first. */
+	#usual(): number {
+		const saved = read();
+		const always = this.stations.filter((each) => each.kind !== 'live');
+		return (always.find((each) => String(each.id) === saved.station) ?? always[0] ?? this.stations[0])?.id ?? 0;
+	}
+
+	/** What is on now. A live stream that is over is gone from the list: back to the normal radio. */
+	#take(now: RadioNow) {
+		const listed = now.stations.some((each) => each.id === this.stationId);
+		this.now = now;
+		this.stations = now.stations;
+		if (listed) return;
+		const goOn = this.on && this.stations.length > 0;
+		if (this.on && !goOn) this.stop();
+		this.stationId = this.#usual();
+		if (goOn) this.play();
+	}
+
 	/** Asks who is live now. */
 	async ask() {
 		try {
 			const response = await fetch('/api/radio');
-			if (response.ok) this.now = (await response.json()) as RadioNow;
+			if (response.ok && this.#started) this.#take((await response.json()) as RadioNow);
 		} catch {
 			// Offline for a moment: asked again later.
 		}
 	}
 
 	play(stationId = this.stationId) {
-		const chosen = stationId !== this.stationId;
 		this.#silence();
 		this.#queue?.abort();
 		this.#queue = null;
@@ -178,7 +200,6 @@ class Radio {
 		this.on = true;
 		this.failed = false;
 		this.#tries = 0;
-		if (chosen) remember({ station: String(stationId) });
 		this.#start();
 	}
 
@@ -206,7 +227,8 @@ class Radio {
 
 	choose(stationId: number) {
 		this.play(stationId);
-		remember({ station: String(stationId), off: false });
+		// A live stream is for now; the player's own station stays the 24/7 one.
+		remember(this.station?.kind === 'live' ? { off: false } : { station: String(stationId), off: false });
 	}
 
 	step(by: 1 | -1) {
@@ -331,7 +353,7 @@ class Radio {
 				const saved = read();
 				if (saved.off === true || !this.#started) return;
 				if (typeof saved.volume === 'number') this.setVolume(saved.volume, false);
-				this.stationId = this.stations.find((each) => String(each.id) === saved.station)?.id ?? this.stationId;
+				if (this.station?.kind !== 'live') this.stationId = this.#usual();
 				if (this.#quiet) {
 					this.#resume = true;
 					return;
