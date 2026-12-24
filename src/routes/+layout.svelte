@@ -9,6 +9,7 @@
 	import ClientPreload from '#lib/components/ClientPreload.svelte';
 	import CookieConsent from '#lib/components/CookieConsent.svelte';
 	import ChristmasLights from '#lib/components/ChristmasLights.svelte';
+	import RadioDock from '#lib/components/RadioDock.svelte';
 	import RestartNotice from '#lib/components/RestartNotice.svelte';
 	import Presents from '#lib/components/Presents.svelte';
 	import Snow from '#lib/components/Snow.svelte';
@@ -54,6 +55,9 @@
 {#if banner}<ClientPreload preload={data.clientPreload} />{/if}
 
 {#if banner}<CookieConsent consent={data.consent} hotel={data.site.hotelName} />{/if}
+
+<!-- The hotel radio (housekeeping: Theme settings → Radio) plays on from page to page. -->
+<RadioDock site={data.siteRadio} consented={data.consent !== null} guest={data.user === null} />
 
 <!-- X-Mas (housekeeping: Theme settings → Seasons): here, so every theme has it, a new one too. -->
 {#if seasonal && data.seasons.lights}<ChristmasLights />{/if}

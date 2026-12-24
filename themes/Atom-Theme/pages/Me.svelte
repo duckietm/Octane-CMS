@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RadioBooth from '#lib/components/RadioBooth.svelte';
 	import BattlePassCard from '#theme/components/BattlePassCard.svelte';
 	import DesignOffer from '#theme/components/DesignOffer.svelte';
 	import { enhance } from '$app/forms';
@@ -111,6 +112,7 @@
 <div class="col-span-12 space-y-4 md:col-span-4 lg:col-span-3">
 	{#if data.designOffer}<DesignOffer offer={data.designOffer} />{/if}
 	{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
+	{#if data.siteRadio}<RadioBooth {data} />{/if}
 	{#if data.nextEvent !== undefined}
 		{@const event = data.nextEvent}
 		<section class="rounded-lg bg-white p-3 shadow dark:bg-gray-900 dark:text-gray-200">

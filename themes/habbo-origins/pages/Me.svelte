@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RadioBooth from '#lib/components/RadioBooth.svelte';
 	import Panel from '../components/Panel.svelte';
 	import BattlePassCard from '../../Atom-Theme/components/BattlePassCard.svelte';
 	import DesignOffer from '../../Atom-Theme/components/DesignOffer.svelte';
@@ -126,6 +127,7 @@
 
 	<div class="ho-me-side">
 		{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
+		{#if data.siteRadio}<RadioBooth {data} />{/if}
 
 		<section class="ho-today" aria-labelledby="ho-today-title" style:--ho-paper-image={`url(${JSON.stringify(look.today_paper || '/themes/habbo-origins/today-paper.png')})`}>
 			<h2 id="ho-today-title" class="ho-today-title">{t(':hotel Today', { hotel })}</h2>

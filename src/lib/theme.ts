@@ -41,6 +41,9 @@ export const battlePassOn = (themeSettings: Record<string, Record<string, string
 /** Whether the theme in use has the games switched on (housekeeping: Theme settings → Games). */
 export const gamesOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.games === '1';
 
+/** Whether the theme in use has the radio on the website (housekeeping: Theme settings → Radio). */
+export const radioOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.radio === '1';
+
 /** Whether the theme in use has the livecam switched on (housekeeping: Theme settings → Livecam). */
 export const livecamOn = (themeSettings: Record<string, Record<string, string>> | undefined): boolean => themeSettings?.[themeName]?.livecam === '1';
 
@@ -279,3 +282,8 @@ export type PollForm = ActionResult<typeof pollActions.default> | null;
 import type { load as verifyMailLoad } from '../routes/(site)/verify-mail/[token]/+page.server';
 
 export type VerifyMailData = LayoutData & Loaded<typeof verifyMailLoad>;
+
+import type { load as radioLoad } from '../routes/(site)/community/radio/+page.server';
+import type { load as radioDeskLoad } from '../routes/(site)/community/radio/desk/+page.server';
+export type RadioData = LayoutData & Loaded<typeof radioLoad>;
+export type RadioDeskData = LayoutData & Loaded<typeof radioDeskLoad>;

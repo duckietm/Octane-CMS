@@ -5,7 +5,7 @@
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, livecamOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, livecamOn, radioOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -58,6 +58,7 @@
 	const games = $derived(gamesOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
 	const livecam = $derived(livecamOn(data.themeSettings));
+	const radio = $derived(radioOn(data.themeSettings));
 	/** Today's site design for this visitor (housekeeping: Themes → Designs): its picture is the header, its logo the logo. */
 	const design = $derived(data.design);
 	const header = $derived(design?.background || look.header_image || data.site.header);
@@ -185,6 +186,7 @@
 						<NavLink href="/community/team-applications">{t('Team applications')}</NavLink>
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
+						{#if radio}<NavLink href="/community/radio">{t('Radio')}</NavLink>{/if}
 						{#if livecam}<NavLink href="/community/livecam">{t('Livecam')}</NavLink>{/if}
 						<NavLink href="/community/polls">{t('Polls')}</NavLink>
 						<NavLink href="/community/groups">{t('Groups')}</NavLink>

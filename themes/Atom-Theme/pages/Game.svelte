@@ -5,7 +5,7 @@
 	/**
 	 * The game page: the client full screen with the button bar (home, reload, full screen, online players, client
 	 * language, battle pass, pay a player). Rendered as plain HTML; the bar's behaviour comes from /octane/client-overlay.js,
-	 * client-pay.js, client-battlepass.js and client-games.js (served by the CMS itself, not the client's /assets), which read the data-*
+	 * client-pay.js, client-battlepass.js, client-games.js and client-radio.js (served by the CMS itself, not the client's /assets), which read the data-*
 	 * attributes below. On a phone the buttons fold into a tab at the left edge (client-overlay.css).
 	 */
 	let { data }: { data: GameData } = $props();
@@ -14,6 +14,8 @@
 	const current = $derived(data.clientLanguage ? data.clientLanguages[data.clientLanguage] : null);
 	const button = 'cursor-pointer rounded border-[2px] border-[var(--atom-accent-dark,#cf9d15)] bg-[var(--atom-accent,#eeb425)] px-2 py-1 text-center text-sm text-white transition ease-in-out hover:bg-[var(--atom-accent-dark,#e3aa1e)]';
 </script>
+
+{#snippet chevron()}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg>{/snippet}
 
 <svelte:head>
 	<title>{data.site.hotelName} - Nitro</title>
@@ -25,6 +27,7 @@
 	{#if data.battlePass || data.games}<link rel="stylesheet" href="/octane/client-battlepass.css" />{/if}
 	{#if data.games}<script src="/octane/client-games.js" defer></script>{/if}
 	{#if data.battlePass}<script src="/octane/client-battlepass.js" defer></script>{/if}
+	{#if data.radio}<link rel="stylesheet" href="/octane/client-radio.css" /><script src="/octane/client-radio.js" defer></script>{/if}
 	<script src="/octane/game.js" defer></script>
 	<script src="/assets/js/atom.js" defer></script>
 </svelte:head>
@@ -129,6 +132,15 @@
 				</div>
 			{/if}
 
+			{#if data.radio}
+				<div class="atom-client-overlay">
+					<button type="button" class="atom-client-overlay__toggle" data-radio-toggle aria-expanded="false" aria-controls="client-radio" title={t()('Radio')}>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v11H3zM6 9l11-6M7 13h5M7 16h5" /><circle cx="16.5" cy="14.5" r="2.5" /></svg>
+						<span class="atom-client-overlay__sr-only">{t()('Radio')}</span>
+					</button>
+				</div>
+			{/if}
+
 			{#if data.payments}
 				<div class="atom-client-overlay" data-client-pay data-balances-url="/game/payments/balances" data-pay-url="/game/payments" data-search-url="/api/users/search" data-avatar-url={data.site.avatarImager} data-csrf="" data-own-username={data.user?.username ?? ''} data-text-searching={t()('Searching...')} data-text-no-results={t()('No players found.')} data-text-search-error={t()('The players could not be searched.')} data-text-loading={t()('Loading...')} data-text-balances-error={t()('Your balances could not be loaded.')} data-text-you-have={t()('You have :amount')} data-text-pick-player={t()('Choose the player you want to pay.')} data-text-pick-currency={t()('Choose a currency.')} data-text-enter-amount={t()('Enter an amount from :min to :max.')} data-text-not-enough={t()('You do not have enough :currency.')} data-text-over-daily={t()('You can still send :left :currency today.')} data-text-confirm={t()('Pay :amount :currency to :name?')} data-text-sending={t()('Sending payment...')} data-text-failed={t()('The payment could not be sent. Please try again.')} data-text-expired={t()('Your session has expired. Reload the page and try again.')}>
 					<button type="button" class="atom-client-overlay__toggle" data-pay-open aria-haspopup="dialog" aria-expanded="false" aria-controls="client-pay-window" title={t()('Pay a player')}>
@@ -185,6 +197,48 @@
 			{/if}
 		</div>
 	</div>
+
+	{#if data.radio}
+		<!-- The hotel's radio (ported from the Octane client): client-radio.js plays the stations of the list below. -->
+		<section id="client-radio" class="atom-client-radio" data-client-radio data-autostart={data.radio.autostart ? '1' : '0'} data-text-play={t()('Play the radio')} data-text-stop={t()('Stop the radio')} aria-label={t()('Radio')} hidden>
+			<header class="atom-client-radio__head" data-radio-drag>
+				<span class="atom-client-radio__title">{t()('Radio')}</span>
+				<span class="atom-client-radio__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+				<button type="button" class="atom-client-radio__small" data-radio-fold aria-expanded="true" aria-label={t()('Open or fold the radio')}>{@render chevron()}</button>
+				<button type="button" class="atom-client-radio__small" data-radio-close title={t()('Stop and close the radio')} aria-label={t()('Stop and close the radio')}>&times;</button>
+			</header>
+			<div class="atom-client-radio__body" data-radio-body>
+				<div class="atom-client-radio__now">
+					<button type="button" class="atom-client-radio__play" data-radio-play aria-label={t()('Play the radio')}>
+						<svg class="is-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5v13l11-6.5z" /></svg>
+						<svg class="is-stop" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 5h10v10H5z" /></svg>
+					</button>
+					<div class="atom-client-radio__what">
+						<strong data-radio-name>{data.radio.stations[0].name}</strong>
+						<span><b data-radio-live hidden>{t()('Live')}</b> <span data-radio-genre>{data.radio.stations[0].genre ?? ''}</span></span>
+					</div>
+					{#if data.radio.stations.length > 1}<button type="button" class="atom-client-radio__small atom-client-radio__pick" data-radio-pick aria-expanded="false" aria-controls="client-radio-stations" title={t()('Stations')} aria-label={t()('Stations')}>{@render chevron()}</button>{/if}
+				</div>
+				<button type="button" class="atom-client-radio__onair" data-radio-live-now hidden><b>{t()('Live')}</b><span class="atom-client-radio__what"><strong></strong><span></span></span><em>{t()('Listen live')}</em></button>
+				<label class="atom-client-radio__volume" data-radio-volume-row>
+					<span aria-hidden="true">🔊</span>
+					<input type="range" min="0" max="100" value="5" data-radio-volume aria-label={t()('Volume')} />
+				</label>
+				<p class="atom-client-radio__problem" data-radio-problem role="status" hidden>{t()('This station can not be played right now.')}</p>
+				<ul class="atom-client-radio__stations" id="client-radio-stations" data-radio-stations hidden>
+					{#each data.radio.stations as station (station.id)}
+						<li hidden={!station.on}>
+							<button type="button" data-radio-station={station.id} data-kind={station.kind} data-url={station.url} data-name={station.name} data-genre={station.genre ?? ''}>
+								{#if station.logo}<img src={station.logo} alt="" loading="lazy" />{:else}<span class="atom-client-radio__nologo" aria-hidden="true">♪</span>{/if}
+								<span class="atom-client-radio__what"><strong>{station.name}</strong>{#if station.genre}<span>{station.genre}</span>{/if}</span>
+								<span class="atom-client-radio__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</section>
+	{/if}
 
 	<iframe id="nitro" title="Nitro" src={data.nitroUrl} class="absolute top-0 left-0 m-0 h-full w-full overflow-hidden border-none p-0" allow="fullscreen; clipboard-write"></iframe>
 

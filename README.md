@@ -82,6 +82,22 @@ game client's files and addresses a page puts together from the database.
   `CopyWriter`; Octane `LostMonkeyView`, `JungleJamGame`, `BananaDramaGame`, `CopyWriterView`): each player's island is
   kept in `octane_cms_lostmonkey_islands`, its pictures are in `static/assets/games/lostmonkey/`. Scores:
   `octane_cms_game_scores`.
+- **Livecam** (Theme settings → Livecam, off by default): `/community/livecam` lets signed-in players watch the rooms of
+  the emulator's `livecam_rooms` list. Each start asks Polaris over RCON (`livecamticket`) for a one-time, watch-only
+  ticket and opens the client at `nitro_path` with `?livecam=<ticket>`; needs `hotel.livecam.enabled` and an Octane and
+  Polaris with the livecam. A theme can show it elsewhere with `<iframe src="/game/livecam">`.
+- **Hotel radio**: the player over the game client (`static/octane/client-radio.js`), ported from Octane. Stations:
+  Housekeeping → Community → Radio stations (`https://` streams only); none switched on: no radio. A station is **24/7 radio** (always in the player) or a **DJ / live
+  stream**: only there while a show on it is running (Radio shows) or a DJ is live on it. Turn the client's own
+  one off (`"radio_ui.enabled": false`), or both play.
+  On the website it starts when a player logs in (every theme but simple-theme: Theme settings → Radio) and plays on
+  from page to page (`src/lib/radio.svelte.ts`); only one window plays at a time.
+- **Radio shows and DJs**: the week's schedule (Housekeeping → Community → Radio shows; a show can go live by itself),
+  `/community/radio`, and the DJ desk `/community/radio/desk` with Go live and the listeners' requests. A DJ is a player
+  with the permission `radio_dj` (Housekeeping → Website roles). The sound goes from the DJ's own program to the
+  station's stream server (Icecast, Shoutcast, AzuraCast), not through this website.
+- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm has
+  three of its own: see `docs/snowstorm-achievements/README.md`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

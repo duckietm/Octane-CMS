@@ -3,6 +3,7 @@ import { clientIp } from '#lib/server/auth/login.ts';
 import { CLIENT_LANGUAGE_COOKIE, CLIENT_LANGUAGES, nitroUrl, resolveClientLanguage } from '#lib/server/client.ts';
 import { passSummary } from '#lib/server/battlePass.ts';
 import { paymentsEnabled } from '#lib/server/payments.ts';
+import { hotelRadio } from '#lib/server/radio.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
 import type { PageServerLoad } from './$types';
@@ -39,5 +40,5 @@ export const load: PageServerLoad = async (event) => {
 					.catch(() => ({ ready: 0 }))
 			: null;
 
-	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled(), battlePass, games: settings?.games === '1' };
+	return { nitroUrl: url, clientLanguage: language, clientLanguages: CLIENT_LANGUAGES, payments: paymentsEnabled(), battlePass, games: settings?.games === '1', radio: await hotelRadio() };
 };

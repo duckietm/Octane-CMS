@@ -1,4 +1,5 @@
 import { cleanHtml } from '#lib/server/html.ts';
+import { forgetRadio } from '../radio';
 import { CATEGORY_SLUG } from '../articleCategories';
 import { EVENT_CATEGORIES } from '#lib/events.ts';
 import { randomBytes } from 'node:crypto';
@@ -55,6 +56,8 @@ export interface Resource {
 	timestamps: boolean;
 	/** Checks that need several fields together. */
 	check?: (values: Values) => Record<string, string>;
+	/** Runs after a row is added. */
+	onInsert?: () => Promise<void>;
 	/** Runs after a row is deleted (rows elsewhere that point at it). */
 	onDelete?: (id: number) => Promise<void>;
 	/** Runs after a row is changed, with the row as it was before (null when it was not found). */
@@ -80,6 +83,9 @@ const shopCategories = async () => (await db().selectFrom('website_shop_categori
 const shopPackages = async () => (await db().selectFrom('website_shop_packages').select(['id', 'name']).orderBy('sort_order').execute()).map((row) => ({ value: String(row.id), label: row.name }));
 const shopItems = async () => (await db().selectFrom('website_shop_items').select(['id', 'name', 'type']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: `${row.name} (${row.type})` }));
 
+const radioStations = async () => (await sql<{ id: number; name: string }>`SELECT id, name FROM octane_cms_radio_stations ORDER BY sort_order, id`.execute(db())).rows.map((row) => ({ value: String(row.id), label: row.name }));
+const radioChanged = async () => forgetRadio();
+
 const homeCategories = async () => (await db().selectFrom('home_categories').select(['id', 'name']).orderBy('order').execute()).map((row) => ({ value: String(row.id), label: row.name }));
 
 const bpSeasons = async () => (await db().selectFrom('octane_cms_bp_seasons').select(['id', 'name']).orderBy('starts_at', 'desc').execute()).map((row) => ({ value: String(row.id), label: row.name }));
@@ -98,6 +104,8 @@ const checkReward = (values: Values): Record<string, string> => {
 };
 
 const BADGE = { pattern: /^[A-Za-z0-9_-]{1,50}$/, patternHint: 'A badge code like ADM.' };
+/** A sound stream: https only, as the site's content security policy (vite.config.ts, media-src) allows nothing else. */
+const STREAM = { pattern: /^https:\/\/[^\s"'<>]+$/, patternHint: 'An address that starts with https://: browsers refuse http:// sound on this site.' };
 const PATH_OR_URL = { pattern: /^(https?:\/\/|\/)[^\s"'<>()]*$/, patternHint: 'A URL or a path on this site.' };
 
 export const RESOURCES: Resource[] = [
@@ -281,6 +289,54 @@ export const RESOURCES: Resource[] = [
 		onDelete: async (id) => {
 			await db().deleteFrom('taggables').where('tag_id', '=', id).execute();
 		}
+	},
+	{
+		key: 'radio',
+		section: 'community',
+		table: 'octane_cms_radio_stations',
+		title: 'Radio stations',
+		singular: 'radio station',
+		orderBy: 'sort_order',
+		timestamps: false,
+		list: ['name', 'kind', 'genre', 'url', 'sort_order', 'enabled'],
+		fields: [
+			{ name: 'name', label: 'Name', type: 'text', required: true, max: 60 },
+			{ name: 'kind', label: 'Kind of stream', type: 'select', required: true, options: choices({ always: '24/7 radio', live: 'DJ / live stream' }), initial: () => 'always', help: '24/7 radio is always in the player. A DJ / live stream is only there while a show on it is running (Radio shows) or a DJ is live on it.' },
+			{ name: 'genre', label: 'Genre', type: 'text', max: 60, help: 'A short line under the name, like Hotel Radio.' },
+			{ name: 'url', label: 'Stream address', type: 'text', required: true, max: 500, ...STREAM, help: 'The address of the sound itself (mp3, aac or ogg, from Icecast or Shoutcast), not of a web page. It has to start with https://.' },
+			{ name: 'logo', label: 'Logo', type: 'image', max: 255, ...PATH_OR_URL },
+			{ name: 'sort_order', label: 'Order', type: 'number', required: true, min: 0, max: 9999, initial: () => '0', help: 'Lowest first. The first 24/7 station is the one that starts by itself.' },
+			{ name: 'enabled', label: 'On', type: 'checkbox', help: 'With no station on, the hotel shows no radio.' }
+		],
+		onInsert: radioChanged,
+		onDelete: radioChanged,
+		onUpdate: radioChanged
+	},
+	{
+		key: 'radio-shows',
+		section: 'community',
+		table: 'octane_cms_radio_shows',
+		title: 'Radio shows',
+		singular: 'radio show',
+		orderBy: 'starts_at',
+		timestamps: false,
+		duplicable: true,
+		list: ['title', 'dj', 'starts_at', 'minutes', 'repeats', 'automatic', 'enabled'],
+		fields: [
+			{ name: 'title', label: 'Title', type: 'text', required: true, max: 80 },
+			{ name: 'dj', label: 'DJ', type: 'text', max: 50, help: 'The username of the DJ: their avatar stands behind the decks. To let them go live themselves, give them the permission radio_dj through a website role.' },
+			{ name: 'station_id', label: 'Station', type: 'select', required: true, options: radioStations, help: 'The station the show is on: its stream is what the listeners hear.' },
+			{ name: 'starts_at', label: 'Starts', type: 'datetime', required: true, help: "The first time, in the server's time." },
+			{ name: 'minutes', label: 'Minutes', type: 'number', required: true, min: 5, max: 1440, initial: () => '60', help: 'How long the show takes.' },
+			{ name: 'repeats', label: 'Repeats', type: 'select', required: true, options: choices({ weekly: 'Every week', daily: 'Every day', once: 'Once' }) },
+			{ name: 'automatic', label: 'Goes live by itself', type: 'checkbox', help: 'The radio shows LIVE for the whole show without anyone pressing a button. Off: the DJ presses Go live on the DJ desk (/community/radio/desk).' },
+			{ name: 'image', label: 'Picture', type: 'image', max: 255, ...PATH_OR_URL },
+			{ name: 'description', label: 'Description', type: 'textarea', max: 500 },
+			{ name: 'enabled', label: 'On', type: 'checkbox', help: 'Only shows that are on are in the schedule (/community/radio).' }
+		],
+		onInsert: radioChanged,
+		onDelete: radioChanged,
+		onUpdate: radioChanged
 	},
 	{
 		key: 'maintenance-tasks',
@@ -690,6 +746,7 @@ export const insertRow = async (item: Resource, values: Values): Promise<number>
 	const keys = Object.keys(data);
 	const result = await sql`INSERT INTO ${table(item)} (${sql.join(keys.map((key) => sql.ref(key)))}) VALUES (${sql.join(keys.map((key) => data[key]))})`.execute(db());
 
+	await item.onInsert?.();
 	return Number(result.insertId);
 };
 
