@@ -16,6 +16,15 @@
 			]
 		}
 	},
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper",
+			"include": [
+				"src/**/*",
+				"themes/**/*"
+			]
+		}
+	],
 	"include": [
 		"src",
 		"themes",
