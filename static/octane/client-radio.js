@@ -127,14 +127,24 @@
     };
 
     /* The website's radio (src/lib/radio.svelte.ts) and this one hand the sound over with a browser lock, so only one
-       window plays; the website goes on when this window closes, unless the player stopped the radio here. */
+       window plays; the website goes on when this window closes, unless the player stopped the radio here.
+       Browsers have locks on https only: without them the windows tell each other who plays, and the last one does. */
     let release = null;
+    let claimed = 0;
+    const channel = !navigator.locks && window.BroadcastChannel ? new BroadcastChannel("octane.radio") : null;
     const letGo = () => {
         release?.();
         release = null;
     };
     const claim = () => {
-        if (release || !navigator.locks) {
+        if (release || (!navigator.locks && !channel)) {
+            return;
+        }
+
+        if (channel) {
+            claimed = Date.now() + Math.random();
+            release = () => channel.postMessage({ free: true });
+            channel.postMessage({ claimed });
             return;
         }
 
@@ -148,6 +158,17 @@
             }
         });
     };
+
+    if (channel) {
+        channel.onmessage = ({ data }) => {
+            // Two that start at the same moment: only the earlier one gives way.
+            if (data.claimed && release && data.claimed > claimed) {
+                release = null;
+                stop();
+            }
+        };
+        window.addEventListener("pagehide", letGo);
+    }
 
     const again = () => {
         if (!on || retry !== null || waiting !== null) {
