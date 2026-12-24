@@ -57,7 +57,7 @@
 {#if banner}<CookieConsent consent={data.consent} hotel={data.site.hotelName} />{/if}
 
 <!-- The hotel radio (housekeeping: Theme settings → Radio) plays on from page to page. -->
-<RadioDock site={data.siteRadio} consented={data.consent !== null} />
+<RadioDock site={data.siteRadio} consented={data.consent !== null} guest={data.user === null} />
 
 <!-- X-Mas (housekeeping: Theme settings → Seasons): here, so every theme has it, a new one too. -->
 {#if seasonal && data.seasons.lights}<ChristmasLights />{/if}

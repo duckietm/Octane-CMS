@@ -35,6 +35,19 @@ const remember = (values: Saved) => {
 	}
 };
 
+/**
+ * "Off" holds until the player logs out: seen as a guest, the next login starts the radio again (here and in the game,
+ * where closing the player also hid it). Station, volume and place stay.
+ */
+export const forgetOff = () => {
+	try {
+		const { off, hidden, ...rest } = read();
+		if (off !== undefined || hidden !== undefined) localStorage.setItem(KEY, JSON.stringify(rest));
+	} catch {
+		// Nothing is kept in this browser.
+	}
+};
+
 class Radio {
 	stations = $state.raw<RadioStation[]>([]);
 	now = $state.raw<RadioNow>({ live: null, next: null });
@@ -223,19 +236,20 @@ class Radio {
 			// Another station or a stop came in between: that one decides.
 			if (!this.on || this.station !== wanted || problem.name === 'AbortError') return;
 			if (problem.name !== 'NotAllowedError') this.#again();
-			else if (navigator.userActivation?.hasBeenActive) {
-				// Clicked somewhere already and still not allowed: a click on the play button itself is needed.
-				this.#silence();
-				this.on = false;
-			} else this.#waitForClick();
+			else this.#waitForClick();
 		});
 	}
 
 	#waitForClick() {
 		this.#silence();
 		this.waiting = true;
-		window.addEventListener('pointerdown', this.#clicked, true);
 		window.addEventListener('keydown', this.#clicked, true);
+		// Clicked before and still not allowed (Safari): it has to start inside a whole click.
+		if (navigator.userActivation?.hasBeenActive) {
+			window.addEventListener('click', this.#clicked, true);
+			return;
+		}
+		window.addEventListener('pointerdown', this.#clicked, true);
 		// A touch only counts for the browser once the finger is up: asked twice a second.
 		this.#poll = setInterval(() => navigator.userActivation?.hasBeenActive && this.#clicked(), 500);
 	}
@@ -255,6 +269,7 @@ class Radio {
 		if (this.#poll) clearInterval(this.#poll);
 		this.#poll = null;
 		window.removeEventListener('pointerdown', this.#clicked, true);
+		window.removeEventListener('click', this.#clicked, true);
 		window.removeEventListener('keydown', this.#clicked, true);
 	}
 

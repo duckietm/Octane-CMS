@@ -2,14 +2,14 @@
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { radio } from '#lib/radio.svelte.ts';
+	import { forgetOff, radio } from '#lib/radio.svelte.ts';
 	import type { LayoutData } from '#lib/theme.ts';
 
 	/**
 	 * Keeps the website's radio going from page to page (root layout) and shows a small player at the bottom, on pages
 	 * without the DJ booth. Silent in the games, which have their own music, and gone in the game and housekeeping.
 	 */
-	let { site, consented }: { site: LayoutData['siteRadio']; consented: boolean } = $props();
+	let { site, consented, guest }: { site: LayoutData['siteRadio']; consented: boolean; guest: boolean } = $props();
 	const t = useTranslator();
 	const path = $derived(page.url.pathname);
 	const elsewhere = $derived(/^\/(game|housekeeping)(\/|$)/.test(path));
@@ -17,6 +17,9 @@
 	const booth = $derived(path === '/user/me' || path === '/community/radio');
 	const pressed = $derived(radio.on && !radio.waiting);
 
+	$effect(() => {
+		if (guest) forgetOff();
+	});
 	$effect(() => {
 		const data = elsewhere ? null : site;
 		const silent = quiet;

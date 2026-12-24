@@ -61,6 +61,7 @@
 		<div class="rb-bars">
 			{#each BARS as bar, i (i)}<i style:height={`${bar.height}%`} style:animation-duration={`${bar.time}s`} style:animation-delay={`${bar.wait}s`}></i>{/each}
 		</div>
+		{#if station.logo}<div class="rb-sign"><img src={station.logo} alt="" /></div>{/if}
 		{#if figure}
 			<div class="rb-dj">
 				<img src={avatar('&direction=2&head_direction=3&gesture=sml')} alt="" />
@@ -243,6 +244,26 @@
 		transform-origin: bottom;
 		opacity: 0.5;
 	}
+	/* The station's logo as a lit sign over the DJ. */
+	.rb-sign {
+		position: absolute;
+		top: 10px;
+		right: 96px;
+		left: 96px;
+		display: flex;
+		justify-content: center;
+	}
+	.rb-sign img {
+		width: auto;
+		max-width: 100%;
+		height: 44px;
+		border-radius: 7px;
+		background: #fff;
+		object-fit: contain;
+		box-shadow:
+			0 0 0 2px var(--rb-a),
+			0 0 18px var(--rb-a);
+	}
 	.rb-dj {
 		position: absolute;
 		bottom: 8px;
@@ -375,6 +396,9 @@
 	.is-playing .rb-bars i {
 		opacity: 0.85;
 		animation: rb-bar 0.6s ease-in-out infinite alternate;
+	}
+	.is-playing .rb-sign img {
+		animation: rb-glow 1s ease-in-out infinite alternate;
 	}
 	.is-playing .rb-dj {
 		animation: rb-bob 0.5s ease-in-out infinite alternate;
@@ -703,6 +727,12 @@
 			width: 52%;
 			height: 270px;
 		}
+		.rb-sign {
+			top: 16px;
+		}
+		.rb-sign img {
+			height: 76px;
+		}
 		.rb-top {
 			right: calc(48% + 12px);
 		}
@@ -801,6 +831,13 @@
 		}
 		to {
 			box-shadow: 0 0 0 16px transparent;
+		}
+	}
+	@keyframes rb-glow {
+		to {
+			box-shadow:
+				0 0 0 2px var(--rb-b),
+				0 0 32px var(--rb-b);
 		}
 	}
 	@keyframes rb-blink {
