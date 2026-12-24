@@ -184,7 +184,7 @@
 					<form
 						method="POST"
 						action="/login"
-						use:enhance={() => {
+						{@attach enhance(() => {
 							busy = true;
 							failure = null;
 							return async ({ result }) => {
@@ -194,7 +194,7 @@
 									captcha?.reset();
 								} else await applyAction(result);
 							};
-						}}
+						})}
 					>
 						<div class="ho-login-fields">
 							<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />

@@ -54,7 +54,7 @@
 		<form
 			method="POST"
 			class="ho-register-grid"
-			use:enhance={({ cancel }) => {
+			{@attach enhance(({ cancel }) => {
 				if (nameCheck.state === 'taken') {
 					cancel();
 					document.getElementById('username')?.focus();
@@ -65,7 +65,7 @@
 					busy = false;
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<Panel title={t('Almost there!')} heading="h1">
 				<p class="ho-register-intro">{t('You signed in with :provider. Choose the name and look you will have in :hotel.', { provider: providerName, hotel })}</p>

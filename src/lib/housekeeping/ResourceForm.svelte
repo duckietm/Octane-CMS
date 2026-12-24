@@ -64,7 +64,7 @@
 </PageHead>
 <Flash success={form ? null : data.copied ? t()('This is the copy: change what you need and save.') : data.saved ? t()('Saved.') : null} error={errors.form ?? null} />
 
-<form method="POST" enctype="multipart/form-data" oninput={read} onchange={read} use:enhance={() => async ({ update }) => update({ reset: false })}>
+<form method="POST" enctype="multipart/form-data" oninput={read} onchange={read} {@attach enhance(() => async ({ update }) => update({ reset: false }))}>
 	<Panel title={t()(data.resource.singular).replace(/^./, (c) => c.toUpperCase())}>
 		<div class="hk-form-grid hk-two max-w-4xl">
 			{#each data.fields as f (f.name)}
@@ -86,7 +86,7 @@
 						{:else if f.type === 'datetime'}
 							<DateTime24 name={f.name} value={local(value(f.name))} required={f.required} invalid={!!errors[f.name]} />
 						{:else if f.type === 'image'}
-							{@const current = String(value(f.name) ?? '')}
+							{const current = $derived(String(value(f.name) ?? ''))}
 							{#if current}<img src={current} alt="" class="h-24 w-fit max-w-full rounded object-cover" />{/if}
 							<input type="text" name={f.name} value={current} maxlength={f.max} placeholder="/storage/... {t()('or')} https://..." class="hk-input hk-mono" aria-invalid={errors[f.name] ? 'true' : undefined} />
 							<input type="file" name={`${f.name}__upload`} accept="image/png,image/jpeg,image/gif,image/webp" class="hk-input" aria-label={t()('Upload a picture')} />

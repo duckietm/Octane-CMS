@@ -36,13 +36,13 @@
 		<ul class="flex flex-col gap-3">
 			{#each data.packages as pack (pack.id)}
 				<li class="hk-card flex flex-wrap items-end gap-2 p-3">
-					<form method="POST" action="?/save" use:enhance class="flex flex-wrap items-end gap-2">
+					<form method="POST" action="?/save" {@attach enhance()} class="flex flex-wrap items-end gap-2">
 						<input type="hidden" name="id" value={pack.id} />
 						{@render fields(pack)}
 						<button class="hk-btn hk-btn-sm">{t()('Save')}</button>
 					</form>
 					<span class="hk-muted pb-2 text-sm">{t()(':price gives :total', { price: pack.priceMoney, total: pack.totalMoney })}</span>
-					<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this package?'))) cancel(); }} class="ml-auto">
+					<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this package?'))) cancel(); })} class="ml-auto">
 						<input type="hidden" name="id" value={pack.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Delete')}</button>
 					</form>
 				</li>
@@ -50,7 +50,7 @@
 		</ul>
 	{/if}
 	{#if data.packages.length < data.max}
-		<form method="POST" action="?/save" use:enhance class="mt-4 flex flex-wrap items-end gap-2">
+		<form method="POST" action="?/save" {@attach enhance()} class="mt-4 flex flex-wrap items-end gap-2">
 			{@render fields({ priceText: '', bonusText: '', position: next, active: true })}
 			<button class="hk-btn hk-btn-primary hk-btn-sm"><Icon name="plus" />{t()('Add a package')}</button>
 		</form>

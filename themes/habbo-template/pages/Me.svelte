@@ -75,7 +75,7 @@
 		{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
 		{#if data.siteRadio}<RadioBooth {data} />{/if}
 		{#if data.nextEvent !== undefined}
-			{@const event = data.nextEvent}
+			{const event = $derived(data.nextEvent)}
 			<section class="hb-box">
 				<h3 class="hb-condensed">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</h3>
 				<div class="hb-box-body hb-me-event">
@@ -87,7 +87,7 @@
 						</a>
 						<div class="hb-me-event-actions">
 							{#if new Date(event.startsAt).getTime() > Date.now()}
-								<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+								<form method="POST" action="/community/events?/remind" {@attach enhance(stay)}>
 									<input type="hidden" name="event" value={event.id} />
 									<button class="hb-btn hb-me-event-remind" aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
 								</form>
@@ -135,7 +135,7 @@
 					{#if form && 'error' in form}<p class="hb-notice hb-notice-bad">{form.error}</p>{/if}
 					{#if form && 'success' in form}<p class="hb-notice hb-notice-ok">{form.success}</p>{/if}
 					{#if canClaim}
-						<form method="POST" action="?/claimReferral" use:enhance>
+						<form method="POST" action="?/claimReferral" {@attach enhance()}>
 							<button class="hb-btn hb-btn-green w-full">{t()('Claim your referrals reward!')}</button>
 						</form>
 					{/if}

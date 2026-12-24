@@ -19,7 +19,7 @@
 <div class="ho-signin-page">
 	<section class="ho-signin ho-frame" aria-labelledby="ho-signin-title">
 		<h1 id="ho-signin-title" class="ho-signin-head">{t('Two factor authentication')}</h1>
-		<form method="POST" class="ho-signin-body" use:enhance>
+		<form method="POST" class="ho-signin-body" {@attach enhance()}>
 			<p class="ho-signin-text">
 				{recovery
 					? t('Please confirm access to your account by entering one of your emergency recovery codes.')

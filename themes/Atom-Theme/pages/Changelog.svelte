@@ -51,7 +51,7 @@
 			{#if release.summary}<p class="text-sm opacity-90">{release.summary}</p>{/if}
 			<ul class="flex flex-col gap-2">
 				{#each release.entries as entry, index (index)}
-					{@const meta = changeType(entry.type, t)}
+					{const meta = $derived(changeType(entry.type, t))}
 					<li class="flex gap-2 rounded border border-current/20 p-2">
 						<span class="font-bold text-[var(--atom-accent,#eeb425)]" aria-hidden="true">{meta.icon}</span>
 						<span class="min-w-0"><span class="text-xs font-semibold uppercase opacity-70">{meta.label}</span><strong class="block">{entry.title}</strong>{#if entry.body}<span class="block text-sm opacity-85">{entry.body}</span>{/if}</span>

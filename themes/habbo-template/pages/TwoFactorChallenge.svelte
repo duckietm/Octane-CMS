@@ -21,7 +21,7 @@
 		? t()('Please confirm access to your account by entering one of your emergency recovery codes.')
 		: t()('Please confirm access to your account by entering the authentication code provided by your authenticator application.')}
 >
-	<form method="POST" use:enhance class="hb-reg-form">
+	<form method="POST" {@attach enhance()} class="hb-reg-form">
 		{#if recovery}
 			<div>
 				<Label for="recovery_code">{t()('Recovery code')}</Label>

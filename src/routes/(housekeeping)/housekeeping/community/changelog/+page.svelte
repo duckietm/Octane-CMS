@@ -35,7 +35,7 @@
 			<p class="hk-help">
 				<span class="hk-mono">{data.old.versions}</span>: {data.old.versionCount} {t()('versions')}{#if data.old.entries} · <span class="hk-mono">{data.old.entries}</span>: {data.old.entryCount} {t()('changes')}{:else} · {t()('no table with their changes was found')}{/if}
 			</p>
-			<form method="POST" action="?/import" use:enhance={({ cancel }) => { if (!confirm(t()('Copy the old changelog here?'))) cancel(); }}>
+			<form method="POST" action="?/import" {@attach enhance(({ cancel }) => { if (!confirm(t()('Copy the old changelog here?'))) cancel(); })}>
 				<button class="hk-btn hk-btn-primary">{t()('Import')}</button>
 			</form>
 		</div>
@@ -72,7 +72,7 @@
 							<td><span class={['hk-badge', release.published ? 'hk-badge-green hk-yes' : 'hk-no']}>{release.published ? t()('Yes') : t()('Draft')}</span></td>
 							<td class="hk-actions">
 								<a href={`/housekeeping/community/changelog/${release.id}`} class="hk-btn hk-btn-ghost hk-btn-sm"><Icon name="chevron" class="h-4 w-4" />{t()('Edit')}</a>
-								<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this release and its changes?'))) cancel(); }}>
+								<form method="POST" action="?/delete" class="inline" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove this release and its changes?'))) cancel(); })}>
 									<input type="hidden" name="id" value={release.id} />
 									<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button>
 								</form>

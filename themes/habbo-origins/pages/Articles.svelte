@@ -64,7 +64,7 @@
 	{/if}
 
 	{#each data.articles as article (article.id)}
-		{@const link = `/community/article/${encodeURIComponent(article.slug)}`}
+		{const link = $derived(`/community/article/${encodeURIComponent(article.slug)}`)}
 		<article class="ho-news-item">
 			<a href={link} class="ho-news-thumb" tabindex="-1" aria-hidden="true">
 				{#if article.image}<img src={picture(article.image)} alt="" loading="lazy" />{/if}

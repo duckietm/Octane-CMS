@@ -81,7 +81,7 @@
 	{#snippet actions()}
 		<a href="/housekeeping/polls" class="hk-btn">{t()('All polls')}</a>
 		{#if data.poll}
-			<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this poll and every vote in it? This cannot be undone.'))) cancel(); }}>
+			<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this poll and every vote in it? This cannot be undone.'))) cancel(); })}>
 				<button class="hk-btn hk-btn-danger">{t()('Delete')}</button>
 			</form>
 		{/if}
@@ -90,7 +90,7 @@
 
 <Flash success={form && 'success' in form ? form.success : saved} error={form && 'error' in form ? form.error : null} />
 
-<form method="POST" action="?/save" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-5">
+<form method="POST" action="?/save" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-5">
 	<input type="hidden" name="poll" value={payload} />
 	<Panel title={t()('Poll')}>
 		<div class="hk-form-grid">
@@ -116,7 +116,7 @@
 	{/if}
 
 	{#each questions as q, i (i)}
-		{@const result = data.poll?.questions[i]}
+		{const result = $derived(data.poll?.questions[i])}
 		<Panel title={t()('Question :n', { n: i + 1 })}>
 			{#snippet actions()}
 				{#if !locked}
@@ -153,7 +153,7 @@
 						</ul>
 					{:else}
 						{#each result.options as option, o (option)}
-							{@const votes = result.results[o] ?? 0}
+							{const votes = $derived(result.results[o] ?? 0)}
 							<div class="flex items-center gap-3 text-sm">
 								<span class="w-40 truncate" title={option}>{option}</span>
 								<span class="h-2 flex-1 overflow-hidden rounded-full" style="background: var(--hk-surface-2)"><span class="block h-full rounded-full" style="width: {share(votes, result.results)}%; background: var(--hk-accent)"></span></span>

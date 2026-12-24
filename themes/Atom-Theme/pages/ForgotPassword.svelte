@@ -30,10 +30,10 @@
 			<form
 				method="POST"
 				class="flex flex-col gap-y-3"
-				use:enhance={() => async ({ result, update }) => {
+				{@attach enhance(() => async ({ result, update }) => {
 					await update({ reset: false });
 					if (result.type === 'failure') captcha?.reset();
-				}}
+				})}
 			>
 				<div>
 					<Label for="mail">{t()('Email')}</Label>

@@ -67,7 +67,7 @@
 	<section class="rounded bg-white p-3 shadow-sm dark:bg-gray-800 dark:text-gray-300" aria-label={t()('Reactions')}>
 		<div class="flex flex-wrap items-center gap-2">
 			{#each shown as [name, reaction] (name)}
-				<form method="POST" action="?/react" use:enhance={() => async ({ update }) => update({ reset: false })}>
+				<form method="POST" action="?/react" {@attach enhance(() => async ({ update }) => update({ reset: false }))}>
 					<input type="hidden" name="reaction" value={name} />
 					<button disabled={!data.user} title={reaction.users.join(', ')} class={['flex items-center gap-1 rounded-full border px-2 py-1 text-sm', reaction.mine ? 'border-[var(--atom-accent,#eeb425)] bg-yellow-50 dark:bg-gray-700' : 'border-gray-200 dark:border-gray-700']}>
 						<img src={`/assets/images/icons/reactions/${name}.png`} alt={name} class="h-5 w-5" />{reaction.count}
@@ -81,7 +81,7 @@
 		{#if picker}
 			<div class="mt-2 flex flex-wrap gap-1">
 				{#each data.reactionNames as name (name)}
-					<form method="POST" action="?/react" use:enhance={() => async ({ update }) => { picker = false; await update({ reset: false }); }}>
+					<form method="POST" action="?/react" {@attach enhance(() => async ({ update }) => { picker = false; await update({ reset: false }); })}>
 						<input type="hidden" name="reaction" value={name} />
 						<button class="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label={name}><img src={`/assets/images/icons/reactions/${name}.png`} alt="" class="h-6 w-6" /></button>
 					</form>
@@ -104,7 +104,7 @@
 					<p class="break-words">{comment.comment}</p>
 				</div>
 				{#if comment.canDelete}
-					<form method="POST" action="?/deleteComment" use:enhance>
+					<form method="POST" action="?/deleteComment" {@attach enhance()}>
 						<input type="hidden" name="comment_id" value={comment.id} />
 						<button class="text-sm text-red-600 hover:underline">{t()('Delete')}</button>
 					</form>
@@ -115,7 +115,7 @@
 		{/each}
 
 		{#if data.user && article.canComment}
-			<form method="POST" action="?/comment" use:enhance class="flex flex-col gap-2">
+			<form method="POST" action="?/comment" {@attach enhance()} class="flex flex-col gap-2">
 				<label for="comment" class="font-semibold">{t()('Write a comment')}</label>
 				<textarea id="comment" name="comment" minlength="2" maxlength="255" required class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800"></textarea>
 				<button class="self-end rounded bg-[var(--atom-accent,#eeb425)] px-6 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Post comment')}</button>

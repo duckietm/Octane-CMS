@@ -16,7 +16,7 @@
 	<ContentCard icon="currency-icon" title={t()('Redeem a voucher')} subtitle={data.balance ?? ''}>
 		<Notice success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 		{#if data.user}
-			<form method="POST" action="?/voucher" use:enhance class="flex flex-col gap-2">
+			<form method="POST" action="?/voucher" {@attach enhance()} class="flex flex-col gap-2">
 				<input name="code" required maxlength="255" autocomplete="off" aria-label={t()('Redeem a voucher')} class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" />
 				<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Redeem')}</button>
 			</form>

@@ -43,7 +43,7 @@
 {/snippet}
 
 <Panel title={t()('Add a word')}>
-	<form method="POST" action="?/add" use:enhance={after} class="hk-form-grid">
+	<form method="POST" action="?/add" {@attach enhance(after)} class="hk-form-grid">
 		{@render fields(null, 'new')}
 		<div class="hk-span"><button class="hk-btn hk-btn-primary"><Icon name="plus" />{t()('Add')}</button></div>
 	</form>
@@ -67,7 +67,7 @@
 						{#if editing === word.key}
 							<tr>
 								<td colspan="6">
-									<form method="POST" action="?/update" use:enhance={after} class="hk-form-grid">
+									<form method="POST" action="?/update" {@attach enhance(after)} class="hk-form-grid">
 										<input type="hidden" name="original" value={word.key} />
 										{@render fields(word, `w-${word.key}`)}
 										<div class="hk-span flex gap-2">
@@ -87,7 +87,7 @@
 								<td class="hk-actions">
 									<div class="flex justify-end gap-1">
 										<button type="button" class="hk-btn hk-btn-sm" onclick={() => (editing = word.key)}>{t()('Edit')}</button>
-										<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this word from the filter?'))) cancel(); }}>
+										<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove this word from the filter?'))) cancel(); })}>
 											<input type="hidden" name="key" value={word.key} />
 											<button class="hk-btn hk-btn-sm hk-btn-ghost hk-icon-btn" aria-label={t()('Remove')}><Icon name="trash" /></button>
 										</form>

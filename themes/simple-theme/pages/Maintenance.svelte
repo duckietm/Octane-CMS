@@ -73,7 +73,7 @@
 				<div class="card-title octane-card-header-shell">
 					<span class="octane-card-title"><T text={data.betaAccess ? t('Staff and beta tester login') : t('Staff login')} /></span>
 				</div>
-				<form class="card-body octane-card-content-shell" method="POST" action="?/login" autocomplete="on" use:enhance={submit}>
+				<form class="card-body octane-card-content-shell" method="POST" action="?/login" autocomplete="on" {@attach enhance(submit)}>
 					<div class="field">
 						<label for="maintenance-username"><T text={t('Name of your Habbo')} /></label>
 						<input id="maintenance-username" name="username" autocomplete="username" type="text" maxlength="32" value={form && 'username' in form ? form.username : ''} required />
@@ -102,7 +102,7 @@
 				</div>
 				<div class="card-body octane-card-content-shell">
 					{#if data.betaAccess}
-						<form method="POST" action="?/redeem" use:enhance={submit}>
+						<form method="POST" action="?/redeem" {@attach enhance(submit)}>
 							<p class="simple-maintenance-note"><T text={t('Your account has no access during maintenance yet. Enter your beta code to get in.')} /></p>
 							<div class="field">
 								<label for="maintenance-code"><T text={t('Beta code')} /></label>

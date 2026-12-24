@@ -12,6 +12,11 @@ const LOCK = 'octane.radio';
 const RETRY_MS = [250, 1000, 3000, 8000];
 const STABLE_MS = 10_000;
 const ASK_MS = 30_000;
+// A live MP3 can need ten seconds and more before the browser has enough to start; one that played may pause a while.
+const START_MS = 30_000;
+const STALL_MS = 15_000;
+// After this the player tells that it is still loading, or that the sound comes in and this device does not play it.
+const SLOW_MS = 4000;
 
 interface Saved {
 	station?: string;
@@ -60,6 +65,8 @@ class Radio {
 	/** Another window (the hotel) has the sound. */
 	away = $state(false);
 	failed = $state(false);
+	/** Takes long: still loading, or the sound is there and the device plays none (no speakers, a sound card that hangs). */
+	trouble = $state<'' | 'loading' | 'mute'>('');
 	/** Played since the page was opened: the small player shows. */
 	used = $state(false);
 	/** Runs in this browser: from then on the lists here count, not those the page came with. */
@@ -79,6 +86,9 @@ class Radio {
 	#retry: ReturnType<typeof setTimeout> | null = null;
 	#poll: ReturnType<typeof setInterval> | null = null;
 	#since = 0;
+	/** When the time of the sound last moved, and where it was. */
+	#moved = 0;
+	#last = 0;
 	#release: (() => void) | null = null;
 	#queue: AbortController | null = null;
 	#quiet = false;
@@ -145,20 +155,19 @@ class Radio {
 		});
 
 		// A stream can hang without an error, or never send any sound: when its time stands still it is started again.
-		let last = -1;
-		let stuck = 0;
 		setInterval(() => {
-			if (!this.on || audio.paused || this.#retry !== null) {
-				last = -1;
-				stuck = 0;
-			} else if (audio.currentTime !== last) {
-				last = audio.currentTime;
-				stuck = 0;
-			} else if (++stuck >= 3) {
-				stuck = 0;
-				this.#again();
+			if (!this.on || audio.paused || this.#retry !== null || audio.currentTime !== this.#last) {
+				this.#last = audio.currentTime;
+				this.#moved = Date.now();
+				this.trouble = this.on && this.#retry !== null ? 'loading' : '';
+				return;
 			}
-		}, 2500);
+			const still = Date.now() - this.#moved;
+			// Enough of the stream is here: loading it again would not help.
+			const mute = audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+			if (still >= SLOW_MS) this.trouble = mute ? 'mute' : 'loading';
+			if (!mute && still >= (this.#last > 0 ? STALL_MS : START_MS)) this.#again();
+		}, 1000);
 		setInterval(() => (this.playing || document.visibilityState === 'visible') && this.#started && void this.ask(), ASK_MS);
 	}
 
@@ -253,6 +262,8 @@ class Radio {
 		const audio = this.#audio!;
 		const wanted = this.station;
 		if (!wanted) return;
+		this.#last = 0;
+		this.#moved = Date.now();
 		audio.src = wanted.url;
 		audio.play().catch((problem: Error) => {
 			// Another station or a stop came in between: that one decides.
@@ -300,6 +311,7 @@ class Radio {
 		this.#retry = null;
 		this.#stopWaiting();
 		this.playing = false;
+		this.trouble = '';
 		if (!this.#audio) return;
 		this.#audio.pause();
 		// Without an address the browser really stops downloading the stream.

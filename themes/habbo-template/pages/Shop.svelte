@@ -93,7 +93,7 @@
 						method="POST"
 						action="?/buy"
 						class="hb-shop-buy"
-						use:enhance={({ cancel }) => {
+						{@attach enhance(({ cancel }) => {
 							if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) {
 								cancel();
 								return;
@@ -103,7 +103,7 @@
 								busy = null;
 								await update();
 							};
-						}}
+						})}
 					>
 						<input type="hidden" name="package_id" value={item.id} />
 						<p class="hb-shop-method">{t()('Pay with your website balance')}{#if data.balance}: <b>{data.balance}</b>{/if}</p>
@@ -147,7 +147,7 @@
 				{#if group.title}<h2 class="hb-shop-section-title hb-condensed">{group.title}</h2>{/if}
 				<ul class="hb-shop-grid">
 					{#each group.packages as item (item.id)}
-						{@const price = priceParts(item.price)}
+						{const price = $derived(priceParts(item.price))}
 						<li class={['hb-shop-item', selected === item.id && 'hb-shop-item-open']}>
 							<button type="button" class="hb-shop-tile" aria-expanded={selected === item.id} aria-controls={`package-${item.id}`} onclick={() => toggle(item)}>
 								<span class="hb-shop-tile-image" style:background-image={image(item.image)}></span>

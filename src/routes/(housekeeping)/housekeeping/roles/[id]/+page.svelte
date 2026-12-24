@@ -23,7 +23,7 @@
 <PageHead title={data.role.name} subtitle={data.role.description ?? t()('Website role')}>
 	{#snippet actions()}
 		<a href="/housekeeping/roles" class="hk-btn"><Icon name="back" />{t()('Website roles')}</a>
-		<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this role and take it from its :n players?', { n: data.members.length }))) cancel(); }}>
+		<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this role and take it from its :n players?', { n: data.members.length }))) cancel(); })}>
 			<button class="hk-btn hk-btn-ghost hk-danger-text"><Icon name="trash" />{t()('Delete')}</button>
 		</form>
 	{/snippet}
@@ -31,7 +31,7 @@
 <Flash success={form && 'success' in form ? form.success : data.notice ? t()(data.notice) : null} error={form && 'error' in form ? form.error : null} />
 
 <div class="grid grid-cols-1 gap-5 xl:grid-cols-3 xl:items-start">
-	<form method="POST" action="?/save" use:enhance={keep} class="xl:col-span-2">
+	<form method="POST" action="?/save" {@attach enhance(keep)} class="xl:col-span-2">
 		<Panel title={t()('Role')} subtitle={t()(':n permissions', { n: granted })}>
 			<div class="hk-form-grid hk-two mb-5">
 				<label class="hk-field"><span class="hk-label">{t()('Name')}</span><input name="name" required minlength="2" maxlength="50" value={data.role.name} class="hk-input" /></label>
@@ -59,7 +59,7 @@
 	</form>
 
 	<Panel title={t()('Players with this role')} subtitle={t()(':n players', { n: data.members.length })} flush>
-		<form method="POST" action="?/add" use:enhance class="hk-toolbar p-4">
+		<form method="POST" action="?/add" {@attach enhance()} class="hk-toolbar p-4">
 			<input name="username" required maxlength="50" placeholder={t()('Username')} aria-label={t()('Username')} class="hk-input flex-1" />
 			<button class="hk-btn hk-btn-primary">{t()('Give')}</button>
 		</form>
@@ -74,7 +74,7 @@
 							<a href={`/housekeeping/users/${member.id}`} class="font-semibold">{member.username}</a>
 							<span class="hk-help block">{member.grantedBy ? t()('Given by :name on :date', { name: member.grantedBy, date: date(member.since) }) : date(member.since)}</span>
 						</span>
-						<form method="POST" action="?/remove" use:enhance>
+						<form method="POST" action="?/remove" {@attach enhance()}>
 							<input type="hidden" name="user_id" value={member.id} />
 							<button class="hk-btn hk-btn-ghost hk-btn-sm" aria-label={`${t()('Take away')} ${member.username}`}>{t()('Take away')}</button>
 						</form>

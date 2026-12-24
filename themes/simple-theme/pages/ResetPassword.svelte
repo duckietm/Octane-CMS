@@ -31,7 +31,7 @@
 			method="POST"
 			autocomplete="on"
 			oninput={() => (localError = null)}
-			use:enhance={({ cancel }) => {
+			{@attach enhance(({ cancel }) => {
 				// The server's own rules, so a password it would refuse is not sent.
 				const problem = newPasswordError(password, repeat);
 				localError = problem ? t(problem) : null;
@@ -44,7 +44,7 @@
 					busy = false;
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<div class="field">
 				<label for="reset-new-password"><T text={t('New password')} /></label>

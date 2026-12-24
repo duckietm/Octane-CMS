@@ -31,7 +31,7 @@
 
 <section class="col-span-12 rounded-lg bg-white p-6 shadow-sm md:col-span-9 dark:bg-gray-900 dark:text-gray-200">
 	<h1 class="mb-4 text-xl font-semibold">{t()('Password')}</h1>
-	<form method="POST" use:enhance={({ cancel }) => void checkPassword(cancel)} oninput={() => (passwordError = null)} class="flex max-w-md flex-col gap-3">
+	<form method="POST" {@attach enhance(({ cancel }) => void checkPassword(cancel))} oninput={() => (passwordError = null)} class="flex max-w-md flex-col gap-3">
 		<Notice success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 		<div>
 			<Label for="current_password">{t()('Current password')}</Label>

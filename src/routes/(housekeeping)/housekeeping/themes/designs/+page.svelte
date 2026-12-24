@@ -100,7 +100,7 @@
 </Panel>
 
 {#if draft}
-	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={keep} id="design-form">
+	<form method="POST" action="?/save" enctype="multipart/form-data" {@attach enhance(keep)} id="design-form">
 		<input type="hidden" name="id" value={draft.id ?? ''} />
 
 		<Panel title={draft.id === null ? t()('New design') : draft.name} subtitle={t()('Name, pictures and colours.')}>

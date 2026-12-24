@@ -48,7 +48,7 @@
 	};
 </script>
 
-<div class="octane-daynight-picker" class:is-open={open} class:is-raised={raised}>
+<div class={['octane-daynight-picker', open && 'is-open', raised && 'is-raised']}>
 	{#if open}
 		<div class="octane-daynight-picker-options" role="group" aria-label={t('Time of day')}>
 			<button type="button" class="octane-daynight-picker-option" aria-pressed={moment === null} data-pressed={moment === null ? '' : undefined} onclick={() => pick(null)}

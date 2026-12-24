@@ -51,7 +51,7 @@
 				{#if release.summary}<p class="ho-release-summary">{release.summary}</p>{/if}
 				<ul class="ho-changes">
 					{#each release.entries as entry, index (index)}
-						{@const meta = changeType(entry.type, t)}
+						{const meta = $derived(changeType(entry.type, t))}
 						<li>
 							<span class="ho-change-icon" aria-hidden="true">{meta.icon}</span>
 							<span><small>{meta.label}</small><b>{entry.title}</b>{#if entry.body}<span>{entry.body}</span>{/if}</span>

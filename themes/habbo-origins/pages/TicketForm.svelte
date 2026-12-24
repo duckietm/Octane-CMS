@@ -23,7 +23,7 @@
 		<section class="ho-signin ho-frame">
 			<h1 class="ho-signin-head">{heading}</h1>
 			<div class="ho-signin-body">
-				<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })} class="ho-ticket-form">
+				<form method="POST" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="ho-ticket-form">
 					{#if errors.form}<p class="ho-signin-error" role="alert">{errors.form}</p>{/if}
 					<!-- Only when the hotel has categories (Help center boxes); without them a ticket has none. -->
 					{#if data.categories.length}

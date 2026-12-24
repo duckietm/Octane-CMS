@@ -32,7 +32,7 @@
 			<div class="flex flex-col gap-3">
 				<p class="text-sm">{t()('Validate your two-factor enabling by scanning the following QR-code and enter your auto-generated 2-factor code from your phone.')}</p>
 				<p class="font-mono text-xs break-all text-gray-500">{state.secret}</p>
-				<form method="POST" action="?/confirm" use:enhance class="flex flex-col gap-2">
+				<form method="POST" action="?/confirm" {@attach enhance()} class="flex flex-col gap-2">
 					<Label for="code">{t()('Code')}</Label>
 					<Input name="code" autocomplete="one-time-code" autofocus error={error('confirm')} />
 					<PrimaryButton>{t()('Verify 2FA')}</PrimaryButton>
@@ -52,7 +52,7 @@
 	{/if}
 
 	{#if !state.pending}
-		<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} use:enhance class="mt-6 flex max-w-md flex-col gap-2">
+		<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} {@attach enhance()} class="mt-6 flex max-w-md flex-col gap-2">
 			<Label for="current_password">{t()('Current password')}</Label>
 			<Input name="current_password" type="password" autocomplete="current-password" error={(state.enabled ? (error('disable') ?? error('codes')) : error('enable'))} />
 			<!-- First in the form, so Enter in the password field shows the codes and never switches two-factor off. -->

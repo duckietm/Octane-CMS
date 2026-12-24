@@ -28,7 +28,7 @@
 	<SettingsMenu />
 	<div class="ho-settings-main">
 		<h1 class="ho-title ho-title-big">{t('Password')}</h1>
-		<form method="POST" use:enhance={({ cancel }) => checkPassword(cancel)} oninput={() => (passwordError = null)} class="ho-settings-form">
+		<form method="POST" {@attach enhance(({ cancel }) => checkPassword(cancel))} oninput={() => (passwordError = null)} class="ho-settings-form">
 			{#if form && 'success' in form}<p class="ho-notice ho-notice-ok" role="status">{form.success}</p>{/if}
 			{#if form && 'error' in form}<p class="ho-notice ho-notice-error" role="alert">{form.error}</p>{/if}
 			<section class="ho-section">

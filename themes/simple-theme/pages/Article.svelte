@@ -33,7 +33,7 @@
 						<h3>{t()(group)}</h3>
 						<ul>
 							{#each articles as each (each.slug)}
-								<li class:is-current={each.slug === article.slug}>
+								<li class={[each.slug === article.slug && 'is-current']}>
 									{#if each.slug === article.slug}<span aria-current="page">{each.title}</span>{:else}<a href={link(each.slug)}>{each.title}</a>{/if}
 								</li>
 							{/each}
@@ -83,7 +83,7 @@
 									<a href={`/home/${encodeURIComponent(comment.author?.username ?? '')}`}>{comment.author?.username ?? '?'}</a>
 									<span class="classic-date">{comment.createdAt ? formatDateTime(new Date(comment.createdAt), data.locale) : ''}</span>
 									{#if comment.canDelete}
-										<form method="POST" action="?/deleteComment" use:enhance class="classic-inline">
+										<form method="POST" action="?/deleteComment" {@attach enhance()} class="classic-inline">
 											<input type="hidden" name="comment_id" value={comment.id} />
 											<button class="classic-link-button">{t()('Delete')}</button>
 										</form>
@@ -97,7 +97,7 @@
 					{/each}
 
 					{#if data.user && article.canComment}
-						<form method="POST" action="?/comment" use:enhance class="classic-comment-form">
+						<form method="POST" action="?/comment" {@attach enhance()} class="classic-comment-form">
 							<label for="comment">{t()('Write a comment')}</label>
 							<textarea id="comment" name="comment" minlength="2" maxlength="255" rows="3" required></textarea>
 							<button class="classic-button classic-button-green">{t()('Post comment')}</button>

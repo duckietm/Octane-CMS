@@ -535,7 +535,7 @@
 </script>
 
 {#snippet sprite(piece: Omit<Piece, 'key'>)}
-	{@const frame = frameOf(piece.name)}
+	{const frame = $derived(frameOf(piece.name))}
 	{#if frame && sheet}
 		<span
 			class={['ff-sprite', piece.cls]}
@@ -566,7 +566,7 @@
 				<div class="ff-scene" onpointerdown={(event) => live && event.pointerType !== 'mouse' && main()}>
 					<img class="ff-scene__bg" src={`${assets}/ff-bg.jpg`} alt="" draggable="false" />
 					{#each game.players as player (player.userId)}
-						{@const x = laneX(player.seat, game.rules.tables)}
+						{const x = $derived(laneX(player.seat, game.rules.tables))}
 						<div class={['ff-lane', player.you && 'is-you']}>
 							<span class="ff-name" style:left={`${x - 220}px`}>{player.name}</span>
 							<span class="ff-head" style:left={`${x - 27}px`}>{#if player.look}<img src={head(player.look)} alt="" draggable="false" />{/if}</span>
@@ -653,7 +653,7 @@
 				</div>
 				<div class="ff-card__body">
 					{#if tab === 'game'}
-						{@const editable = rulesOpen === 'create' || rulesOpen === 'edit'}
+						{const editable = $derived(rulesOpen === 'create' || rulesOpen === 'edit')}
 						<div class="ff-rules__row">
 							<span>{t('Tables')}</span>
 							<div class="ff-choice">{#each [2, 3] as count (count)}<button type="button" class={['ff-btn', count === draft.tables && 'ff-btn--go']} disabled={!editable} onclick={() => (draft.tables = count)}>{count}</button>{/each}</div>
@@ -711,7 +711,7 @@
 				<div class="ff-card__body">
 					<div class="ff-list">
 						{#each { length: game.rules.tables } as _, seat (seat)}
-							{@const player = game.players.find((entry) => entry.seat === seat)}
+							{const player = $derived(game.players.find((entry) => entry.seat === seat))}
 							<div class={['ff-seat', player?.you && 'is-you']}>
 								<span class="ff-seat__chute">{@render sprite({ name: `${skinOf(seat)}parachute_open_2`, x: 0, y: 0, corner: true })}</span>
 								<span>{player ? `${player.name}${player.bot ? ` (${t('robot')})` : ''}` : t('Free table')}</span>

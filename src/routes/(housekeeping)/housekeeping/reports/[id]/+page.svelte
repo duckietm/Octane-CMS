@@ -75,7 +75,7 @@
 						</ul>
 					{/if}
 				{:else}
-					<form method="POST" action="?/conversation" use:enhance class="p-4"><button class="hk-btn">{t()('Read the private messages')}</button></form>
+					<form method="POST" action="?/conversation" {@attach enhance()} class="p-4"><button class="hk-btn">{t()('Read the private messages')}</button></form>
 				{/if}
 			</Panel>
 		{/if}
@@ -86,11 +86,11 @@
 			<Panel title={t()('Handle it')}>
 				<div class="flex flex-col gap-3">
 					{#if r.state === 'open'}
-						<form method="POST" action="?/take" use:enhance><button class="hk-btn hk-btn-primary w-full" disabled={!data.live}>{t()('Take this report')}</button></form>
+						<form method="POST" action="?/take" {@attach enhance()}><button class="hk-btn hk-btn-primary w-full" disabled={!data.live}>{t()('Take this report')}</button></form>
 					{:else if mine}
-						<form method="POST" action="?/release" use:enhance><button class="hk-btn w-full" disabled={!data.live}>{t()('Release it')}</button></form>
+						<form method="POST" action="?/release" {@attach enhance()}><button class="hk-btn w-full" disabled={!data.live}>{t()('Release it')}</button></form>
 					{/if}
-					<form method="POST" action="?/close" use:enhance class="flex flex-col gap-2">
+					<form method="POST" action="?/close" {@attach enhance()} class="flex flex-col gap-2">
 						<label class="hk-field">
 							<span class="hk-label">{t()('Close as')}</span>
 							<select name="verdict" class="hk-input">

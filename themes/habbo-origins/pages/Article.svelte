@@ -51,7 +51,7 @@
 		<section class="ho-article-box" aria-label={t()('Reactions')}>
 			<div class="ho-reactions">
 				{#each shown as [name, reaction] (name)}
-					<form method="POST" action="?/react" use:enhance={keep}>
+					<form method="POST" action="?/react" {@attach enhance(keep)}>
 						<input type="hidden" name="reaction" value={name} />
 						<button disabled={!data.user} title={reaction.users.join(', ')} class={['ho-reaction', reaction.mine && 'ho-reaction-mine']}>
 							<img src={`/assets/images/icons/reactions/${name}.png`} alt={name} />{reaction.count}
@@ -63,7 +63,7 @@
 			{#if picker}
 				<div class="ho-reactions ho-reaction-picker">
 					{#each data.reactionNames as name (name)}
-						<form method="POST" action="?/react" use:enhance={() => async ({ update }) => { picker = false; await update({ reset: false }); }}>
+						<form method="POST" action="?/react" {@attach enhance(() => async ({ update }) => { picker = false; await update({ reset: false }); })}>
 							<input type="hidden" name="reaction" value={name} />
 							<button class="ho-reaction" aria-label={name}><img src={`/assets/images/icons/reactions/${name}.png`} alt="" /></button>
 						</form>
@@ -84,7 +84,7 @@
 						<p class="ho-comment-text">{comment.comment}</p>
 					</div>
 					{#if comment.canDelete}
-						<form method="POST" action="?/deleteComment" use:enhance>
+						<form method="POST" action="?/deleteComment" {@attach enhance()}>
 							<input type="hidden" name="comment_id" value={comment.id} />
 							<button class="ho-link-button">{t()('Delete')}</button>
 						</form>
@@ -94,7 +94,7 @@
 				<p>{t()('There is currently no comments')}</p>
 			{/each}
 			{#if data.user && article.canComment}
-				<form method="POST" action="?/comment" use:enhance class="ho-comment-form">
+				<form method="POST" action="?/comment" {@attach enhance()} class="ho-comment-form">
 					<label for="comment">{t()('Write a comment')}</label>
 					<textarea id="comment" name="comment" minlength="2" maxlength="255" required class="ho-input"></textarea>
 					<button class="ho-button">{t()('Post comment')}</button>

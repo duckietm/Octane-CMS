@@ -56,7 +56,7 @@
 	</Panel>
 
 	<Panel title={t()('Rules')} subtitle={t()('Saving keeps the rate where the market took it (inside the new limits), unless you reset it to the target.')}>
-		<form method="POST" action="?/save" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-4">
+		<form method="POST" action="?/save" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-4">
 			<label class="inline-flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="enabled" checked={ex.enabled} />{t()('Open to players')}</label>
 			<div class="flex flex-wrap gap-3">
 				<label class="hk-field"><span class="hk-label">{t()('Target rate')}</span><input name="target" type="number" step="any" min="0" required value={ex.rules.target} class="hk-input w-32" /></label>

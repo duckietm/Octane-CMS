@@ -335,14 +335,14 @@
 
 <!-- One duelist, facing the other, leaning with its balance (or falling in the water). -->
 {#snippet duelist(player: SplashDuelPlayerView, current: SplashDuelGameView)}
-	{@const colour = COLOURS[player.seat] ?? COLOURS[0]}
-	{@const face = player.seat === 0 ? 1 : -1}
-	{@const fell = player.pose === 'fallen' ? recent('fall', player.userId, 60_000) : null}
-	{@const drop = fell ? Math.min(1, fell.ago / 450) : 0}
-	{@const lean = leanOf(player)}
-	{@const swung = recent('hit', player.userId, 260) ?? recent('blocked', player.userId, 260)}
-	{@const pose = swung && player.pose !== 'fallen' ? 'swing' : player.pose}
-	{@const angle = fell ? Math.sign(lean || 1) * (TILT + 50 * drop) : lean * TILT}
+	{const colour = $derived(COLOURS[player.seat] ?? COLOURS[0])}
+	{const face = $derived(player.seat === 0 ? 1 : -1)}
+	{const fell = $derived(player.pose === 'fallen' ? recent('fall', player.userId, 60_000) : null)}
+	{const drop = $derived(fell ? Math.min(1, fell.ago / 450) : 0)}
+	{const lean = $derived(leanOf(player))}
+	{const swung = $derived(recent('hit', player.userId, 260) ?? recent('blocked', player.userId, 260))}
+	{const pose = $derived(swung && player.pose !== 'fallen' ? 'swing' : player.pose)}
+	{const angle = $derived(fell ? Math.sign(lean || 1) * (TILT + 50 * drop) : lean * TILT)}
 	<g transform={`translate(${SPOT[player.seat] + (fell ? Math.sign(lean || 1) * 70 * drop : 0)} ${PLANK_Y + (fell ? 140 * drop * drop : 0)}) rotate(${angle})`} opacity={fell && fell.ago > 450 ? 0 : 1}>
 		<g transform={`scale(${face} 1)`}>
 			<!-- legs -->
@@ -390,7 +390,7 @@
 	</g>
 	<!-- what is coming: the side the raised pillow will push the other to -->
 	{#if player.pose === 'windup' && current.state === 'playing'}
-		{@const other = current.players.find((each) => each.userId !== player.userId)}
+		{const other = $derived(current.players.find((each) => each.userId !== player.userId))}
 		{#if other}
 			<g class="sd-warning" transform={`translate(${SPOT[other.seat]} ${PLANK_Y - 205})`}>
 				<path d={player.side < 0 ? 'M 26 -10 L -6 -10 L -6 -22 L -30 0 L -6 22 L -6 10 L 26 10 Z' : 'M -26 -10 L 6 -10 L 6 -22 L 30 0 L 6 22 L 6 10 L -26 10 Z'} fill="#ff4d3d" stroke="#fff" stroke-width="3" />
@@ -452,7 +452,7 @@
 			<!-- the duelists' names, their rounds won and their balance -->
 			<div class="sd-hud">
 				{#each game.players as player (player.userId)}
-					{@const lean = leanOf(player)}
+					{const lean = $derived(leanOf(player))}
 					<div class={['sd-card', `is-seat${player.seat}`, player.you && 'is-you']}>
 						<div class="sd-card__who">
 							{#if player.look}<img src={head(player.look)} alt="" draggable="false" onerror={(event) => ((event.currentTarget as HTMLImageElement).style.display = 'none')} />{/if}
@@ -548,7 +548,7 @@
 					<header class="sd-panel__head"><h3>{t(":name's game", { name: game.host })}</h3></header>
 					<div class="sd-list">
 						{#each [0, 1] as seat (seat)}
-							{@const player = game.players.find((each) => each.seat === seat)}
+							{const player = $derived(game.players.find((each) => each.seat === seat))}
 							<div class={['sd-list__game', player?.you && 'is-you']}>
 								<span><i class="sd-dot" style:background={COLOURS[seat].cap}></i>{player ? `${player.name}${player.bot ? ` (${t('robot')})` : ''}` : t('Waiting for a player...')}</span>
 							</div>

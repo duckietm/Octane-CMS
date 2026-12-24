@@ -77,7 +77,7 @@
 				</Panel>
 			{/if}
 			{#if trends.shop}
-				{@const money = moneyIn(trends.shop.currency)}
+				{const money = $derived(moneyIn(trends.shop.currency))}
 				<Panel title={t()('PayPal top-ups')} subtitle={t()('Credited in the last 30 days: :total', { total: money(total(trends.shop.income)) }) + (trends.shop.otherCurrency > 0 ? ' ' + t()('(:n in another currency not shown)', { n: trends.shop.otherCurrency }) : '')}>
 					<TrendChart points={trends.shop.income} kind="bar" label={t()('PayPal top-ups')} formatAt={(at) => days.format(at)} formatValue={money} empty={t()('Nothing recorded yet: the count is saved every five minutes from now on.')} />
 				</Panel>

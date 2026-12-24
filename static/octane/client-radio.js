@@ -42,6 +42,9 @@
     // A stream that breaks is started again after these waits; one that played this long starts counting afresh.
     const RETRY_MS = [250, 1000, 3000, 8000];
     const STABLE_MS = 10_000;
+    // A live MP3 can need ten seconds and more before the browser has enough to start; one that played may pause a while.
+    const START_MS = 30_000;
+    const STALL_MS = 15_000;
     const audio = new Audio();
     audio.preload = "none";
 
@@ -64,6 +67,8 @@
     let retry = null;
     let waiting = null;
     let playingSince = 0;
+    let lastTime = 0;
+    let moved = 0;
 
     const draw = () => {
         root.classList.toggle("is-on", on);
@@ -174,6 +179,8 @@
 
     function start() {
         const wanted = station;
+        lastTime = 0;
+        moved = Date.now();
         audio.src = station.dataset.url;
         audio.play().catch((problem) => {
             // Another station or a stop came in between: that one decides.
@@ -230,21 +237,15 @@
     });
 
     // A stream can hang without an error, or never send any sound: the time that stands still for some seconds starts
-    // it again.
-    let lastTime = -1;
-    let stuck = 0;
+    // it again. Not when enough of the stream is here: then the device plays no sound, and loading again does not help.
     setInterval(() => {
-        if (!on || audio.paused || retry !== null) {
-            lastTime = -1;
-            stuck = 0;
-        } else if (audio.currentTime !== lastTime) {
+        if (!on || audio.paused || retry !== null || audio.currentTime !== lastTime) {
             lastTime = audio.currentTime;
-            stuck = 0;
-        } else if (++stuck >= 3) {
-            stuck = 0;
+            moved = Date.now();
+        } else if (audio.readyState < 3 && Date.now() - moved >= (lastTime > 0 ? STALL_MS : START_MS)) {
             again();
         }
-    }, 2500);
+    }, 1000);
 
     /* ------------------------------------------------------------ the player */
     const place = (x, y) => {

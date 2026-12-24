@@ -44,7 +44,7 @@
 	{/snippet}
 </PageHead>
 
-<form method="POST" action="?/settings" use:enhance={keep}>
+<form method="POST" action="?/settings" {@attach enhance(keep)}>
 	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? `${t()('Nothing was saved. Fix these settings and save again:')} ${Object.entries(errors).map(([key, reason]) => `${key}: ${reason}`).join(' · ')}` : null} />
 	<Panel title={t()('Settings')} flush>
 		{#each grouped as group (group.title)}
@@ -79,7 +79,7 @@
 	</Panel>
 </form>
 
-<form method="POST" action="?/permissions" use:enhance={keep}>
+<form method="POST" action="?/permissions" {@attach enhance(keep)}>
 	<Flash success={form?.action === 'permissions' && 'success' in form ? form.success : null} />
 	<Panel title={t()('Website permissions')} subtitle={t()('The lowest rank that has each permission.')} flush>
 		{#each data.permissions as permission (permission.permission)}
