@@ -1221,6 +1221,16 @@ export const MIGRATIONS: Migration[] = [
 				('start_duckets', '0', 'Duckets a new player starts with (0 = none)'),
 				('start_diamonds', '0', 'Diamonds a new player starts with (0 = none)')`.execute(db);
 		}
+	},
+	{
+		id: 76,
+		name: 'games a day that count',
+		// How many games of a player counted in the scores on a day (games/index.ts, DAILY_SCORED): kept here, so a
+		// restart of the website does not give everybody a new day. Only the last days are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_game_days', `user_id INT NOT NULL, game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL,
+				played INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (user_id, game, day), KEY octane_cms_game_days_day (day)`);
+		}
 	}
 ];
 
