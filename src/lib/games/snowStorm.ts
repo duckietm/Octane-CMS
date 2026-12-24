@@ -347,6 +347,7 @@ export type SnowAction = (typeof SNOW_ACTIONS)[number];
 
 /** Why an action was refused, for the player; what is not in here stays silent. */
 export const SNOW_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	no_table: 'This game does not exist any more.',
 	table_full: 'This game is full.',
 	already_started: 'The game has already started.',

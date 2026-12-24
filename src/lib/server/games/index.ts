@@ -64,27 +64,29 @@ export const gamesOn = async (): Promise<boolean> => (await themeValues())[theme
  * still play, and the island's coins have their own daily limit.
  */
 export const DAILY_SCORED = 30;
-const scoredToday = new Map<string, number>();
-let scoredDay = 0;
+let cleanedDay = 0;
 
-/** Whether this game of this player still counts today (and counts it). */
-export const countsToday = (game: GameKey, userId: number, now = Date.now()): boolean => {
+/**
+ * Whether this game of this player still counts today (and counts it). Kept in the database, so a restart of the
+ * website does not start the day again. One UPDATE decides, so games that end at the same moment can not both take
+ * the last place.
+ */
+export const countsToday = async (game: GameKey, userId: number, now = Date.now()): Promise<boolean> => {
 	const day = Math.floor(now / 86_400_000);
-	if (day !== scoredDay) {
-		scoredDay = day;
-		scoredToday.clear();
+	if (day !== cleanedDay) {
+		cleanedDay = day;
+		await sql`DELETE FROM octane_cms_game_days WHERE day < ${day - 1}`.execute(db());
 	}
-	const key = `${game}:${userId}`;
-	const count = scoredToday.get(key) ?? 0;
-	if (count >= DAILY_SCORED) return false;
-	scoredToday.set(key, count + 1);
-	return true;
+	await sql`INSERT IGNORE INTO octane_cms_game_days (user_id, game, day, played) VALUES (${userId}, ${game}, ${day}, 0)`.execute(db());
+	const taken = await sql`UPDATE octane_cms_game_days SET played = played + 1 WHERE user_id = ${userId} AND game = ${game} AND day = ${day} AND played < ${DAILY_SCORED}`.execute(db());
+	return Number(taken.numAffectedRows ?? 0) === 1;
 };
 
 /** Counts a finished game for its human players: one more played, a win for the winner, their points. Returns who it counted for. */
 export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<Set<number>> => {
 	const winners = Array.isArray(winner) ? winner : [winner];
-	const counted = players.filter((each) => each.id > 0 && countsToday(game, each.id));
+	const counted: typeof players = [];
+	for (const each of players) if (each.id > 0 && (await countsToday(game, each.id))) counted.push(each);
 	for (const player of counted) {
 		const won = winners.includes(player.id) ? 1 : 0;
 		await sql`INSERT INTO octane_cms_game_scores (game, user_id, played, wins, points) VALUES (${game}, ${player.id}, 1, ${won}, ${player.points})
@@ -224,3 +226,7 @@ lostMonkeyIslands.giveFurni = async (userId, item) => {
 	if (!found) throw new Error(`${item} is not in items_base`);
 	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');
 };
+
+/** How many players are in a game that a restart of the website would stop (Lost Monkey's island itself is saved). */
+export const playersInGames = (now = Date.now()): number =>
+	fastFoodTables.playing(now) + splashDuelTables.playing(now) + splatArenaTables.playing(now) + snowTables.playing(now) + lidoPools.inside(now) + lostMonkeyIslands.playing();

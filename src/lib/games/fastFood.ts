@@ -165,6 +165,7 @@ export const FASTFOOD_ACTIONS: FastFoodAction[] = ['create', 'join', 'leave', 'r
 
 /** Why an action was refused, for the player. The game's own refusals (too late, not ready, ...) stay silent. */
 export const FASTFOOD_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	no_table: 'This game does not exist any more.',
 	table_full: 'This game is full.',
 	already_started: 'The game has already started.',

@@ -60,6 +60,7 @@ export type LidoGoal = (typeof LIDO_GOALS)[number];
 
 /** Why the server refused something, in words (translated on the page). */
 export const LIDO_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	not_in: 'You are not in the Lido any more. Step in again!',
 	in_water: 'Get out of the water to change.',
 	queue_full: 'The queue for the diving board is full. Try again in a moment.',

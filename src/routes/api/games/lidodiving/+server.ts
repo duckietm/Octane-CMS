@@ -5,6 +5,7 @@ import { db } from '#lib/server/database.ts';
 import { LidoRefusal } from '#lib/server/games/lidoDiving.ts';
 import { gamesOn, lidoPools } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { closedForRestart } from '#lib/server/restart.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
 /**
@@ -58,6 +59,7 @@ export const POST: RequestHandler = async (event) => {
 	}
 	const action = LIDO_ACTIONS.find((each) => each === body?.action);
 	if (!body || !action) error(400);
+	if (closedForRestart(action)) return json({ refused: 'restarting' }, { status: 409, headers: NO_STORE });
 	// Stepping in and out all the time is no swimmer.
 	if (action === 'join' && !hit(`lidodiving-join:${user.id}`, 20, 60_000)) error(429);
 

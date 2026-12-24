@@ -5,6 +5,7 @@ import { db } from '#lib/server/database.ts';
 import { SplatArenaRefusal } from '#lib/server/games/splatArena.ts';
 import { gamesOn, splatArenaTables } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { closedForRestart } from '#lib/server/restart.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
 /**
@@ -50,6 +51,7 @@ export const POST: RequestHandler = async (event) => {
 	const body = (await event.request.json().catch(() => null)) as { action?: unknown; gameId?: unknown; rules?: unknown; perTeam?: unknown; team?: unknown; dx?: unknown; dy?: unknown; x?: unknown; y?: unknown } | null;
 	const action = SPLATARENA_ACTIONS.find((each) => each === body?.action);
 	if (!action) error(400);
+	if (closedForRestart(action)) return json({ refused: 'restarting' }, { status: 409, headers: NO_STORE });
 	// Nobody opens a new match every few seconds; a script that floods the server with them does.
 	if ((action === 'create' || action === 'robot') && !hit(`splatarena-new:${user.id}`, 20, 60_000)) error(429);
 

@@ -729,6 +729,12 @@ export class SplatArenaTables {
 		public onFinish: (result: SplatArenaResult) => void = () => undefined
 	) {}
 
+	/** The players (no robots) in a game that has begun, for the housekeeping. */
+	playing(now: number): number {
+		this.tidy(now);
+		return [...this.matches.values()].filter((match) => match.state !== 'waiting' && match.state !== 'finished').reduce((sum, match) => sum + match.players.filter((player) => !player.bot).length, 0);
+	}
+
 	/** The games waiting for a player, for the Games page. */
 	open(): number {
 		return [...this.matches.values()].filter((match) => match.state === 'waiting' && match.players.length < SPLATARENA.maxPlayers).length;
