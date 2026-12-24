@@ -28,7 +28,7 @@
     "bcryptjs": "3.0.3",
     "kysely": "0.29.10",
     "mysql2": "3.27.0",
-    "nodemailer": "10.6.11",
+    "nodemailer": "11.1.0",
     "qrcode": "1.5.4",
     "sanitize-html": "2.19.0",
     "zod": "4.6.7"
