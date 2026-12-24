@@ -3,8 +3,8 @@ import type { RadioNow, RadioStation } from './server/radio';
 /**
  * The website's radio, playing on while the player walks from page to page (one per browser window; the booth and the
  * small player only draw it). The radio over the game is its own (static/octane/client-radio.js): both keep the
- * station, the volume and "off" under the same key, and hand the sound over with a browser lock, so only one window
- * plays. When the hotel's window closes, the website goes on.
+ * station, the volume and "off" under the same key, and hand the sound over with a browser lock (messages between the
+ * windows on a plain http:// site), so only one window plays. When the hotel's window closes, the website goes on.
  */
 const KEY = 'octane.radio';
 const LOCK = 'octane.radio';
@@ -91,6 +91,9 @@ class Radio {
 	#last = 0;
 	#release: (() => void) | null = null;
 	#queue: AbortController | null = null;
+	/** Without browser locks (they need https): the windows tell each other who plays. */
+	#channel: BroadcastChannel | null = null;
+	#claimed = 0;
 	#quiet = false;
 	#resume = false;
 	#started = false;
@@ -153,6 +156,8 @@ class Radio {
 		audio.addEventListener('pause', () => {
 			if (this.on && this.playing && this.#retry === null && !audio.ended && !audio.error) this.stop();
 		});
+
+		if (!navigator.locks && typeof BroadcastChannel !== 'undefined') this.#talk();
 
 		// A stream can hang without an error, or never send any sound: when its time stands still it is started again.
 		setInterval(() => {
@@ -337,46 +342,68 @@ class Radio {
 
 	/** Takes the sound over from any other window of the hotel. */
 	#claim() {
-		if (this.#release || !navigator.locks) return;
+		if (this.#release) return;
+		if (!navigator.locks) {
+			if (!this.#channel) return;
+			this.#claimed = Date.now() + Math.random();
+			this.#release = () => this.#channel?.postMessage({ free: true });
+			this.#channel.postMessage({ claimed: this.#claimed });
+			return;
+		}
 		let mine: () => void = () => {};
 		const held = new Promise<void>((resolve) => (mine = resolve));
 		this.#release = mine;
 		navigator.locks.request(LOCK, { steal: true }, () => held).catch(() => {
 			// Taken over by the radio in the game, or another window of the website.
-			if (this.#release !== mine) return;
-			this.#release = null;
-			this.#silence();
-			this.on = false;
-			this.away = true;
-			this.#standBy();
+			if (this.#release === mine) this.#lost();
 		});
+	}
+
+	#lost() {
+		this.#release = null;
+		this.#silence();
+		this.on = false;
+		this.away = true;
+		this.#standBy();
+	}
+
+	/** The same without locks: whoever starts last plays, and tells it when it stops or its window closes. */
+	#talk() {
+		const channel = (this.#channel = new BroadcastChannel(LOCK));
+		channel.onmessage = ({ data }: MessageEvent<{ claimed?: number; free?: boolean }>) => {
+			// Two that start at the same moment: only the earlier one gives way.
+			if (data.claimed && this.#release && data.claimed > this.#claimed) this.#lost();
+			else if (data.free && this.#queue) void this.#goOn(this.#queue);
+		};
+		window.addEventListener('pagehide', () => this.#release?.());
 	}
 
 	/** Goes on when the window that took over closes, unless the player stopped the radio there. */
 	#standBy() {
 		const queue = (this.#queue = new AbortController());
-		navigator.locks
-			.request(LOCK, { signal: queue.signal }, async () => {
-				// What the other window wrote last ("off") needs a moment to reach this one.
-				await new Promise((resolve) => setTimeout(resolve, 300));
-				if (this.#queue !== queue) return;
-				this.#queue = null;
-				this.away = false;
-				const saved = read();
-				if (saved.off === true || !this.#started) return;
-				if (typeof saved.volume === 'number') this.setVolume(saved.volume, false);
-				if (this.station?.kind !== 'live') this.stationId = this.#usual();
-				if (this.#quiet) {
-					this.#resume = true;
-					return;
-				}
-				this.on = true;
-				this.failed = false;
-				this.#tries = 0;
-				// Its sound takes the lock again (#claim).
-				this.#start();
-			})
-			.catch(() => {});
+		// Without locks the other window's message calls #goOn.
+		navigator.locks?.request(LOCK, { signal: queue.signal }, () => this.#goOn(queue)).catch(() => {});
+	}
+
+	async #goOn(queue: AbortController) {
+		// What the other window wrote last ("off") needs a moment to reach this one.
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		if (this.#queue !== queue) return;
+		this.#queue = null;
+		this.away = false;
+		const saved = read();
+		if (saved.off === true || !this.#started) return;
+		if (typeof saved.volume === 'number') this.setVolume(saved.volume, false);
+		if (this.station?.kind !== 'live') this.stationId = this.#usual();
+		if (this.#quiet) {
+			this.#resume = true;
+			return;
+		}
+		this.on = true;
+		this.failed = false;
+		this.#tries = 0;
+		// Its sound takes the lock again (#claim).
+		this.#start();
 	}
 
 	/** A heart for the DJ on the air; the answer is an error to show, or null. */
