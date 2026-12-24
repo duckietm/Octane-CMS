@@ -76,8 +76,8 @@
 			<!-- The wire sags between two hooks, so the pieces join into one strand. -->
 			<path d={WIRE} class="octane-lights-wire" />
 			{#each BULBS as bulb, i (i)}
-				{@const n = piece * BULBS.length + i}
-				{@const colour = COLOURS[n % COLOURS.length]}
+				{const n = $derived(piece * BULBS.length + i)}
+				{const colour = $derived(COLOURS[n % COLOURS.length])}
 				<!-- The bulb's colour is its CSS color: the glass and its glow take it, so one animation changes both. -->
 				<use href="#octane-pixel-bulb" x={bulb.x} y={bulb.y} class="octane-bulb octane-bulb-{colour}" style="--delay: {-((n % COLOURS.length) * CYCLE) / COLOURS.length}s; --cycle: {CYCLE}s" />
 			{/each}

@@ -21,7 +21,7 @@
 
 <div class="col-span-12 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800 dark:text-gray-200">
 	<h1 class="mb-4 text-xl font-semibold">{data.ticket ? t()('Edit ticket') : t()('Create a ticket')}</h1>
-	<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-4">
+	<form method="POST" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-4">
 		<Notice error={errors.form ?? null} />
 		<!-- Only when the hotel has categories (Help center boxes); without them a ticket has none. -->
 		{#if data.categories.length}

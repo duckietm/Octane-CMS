@@ -34,7 +34,7 @@
 </PageHead>
 <Flash success={form && 'success' in form ? form.success : null} />
 
-<form method="POST" action={`?/${data.tab}`} use:enhance={keep}>
+<form method="POST" action={`?/${data.tab}`} {@attach enhance(keep)}>
 	<Panel title={data.tab === 'settings' ? t()('Emulator settings') : t()('Emulator texts')} flush>
 		{#snippet actions()}
 			<div class="hk-toolbar">

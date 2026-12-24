@@ -40,7 +40,7 @@
 				<div class="hb-maint-body">
 					<p class="hb-maint-message">{data.message}</p>
 					{#if !data.user}
-						<form method="POST" action="?/login" use:enhance class="hb-maint-form">
+						<form method="POST" action="?/login" {@attach enhance()} class="hb-maint-form">
 							<strong>{data.betaAccess ? t()('Staff and beta tester login') : t()('Staff login')}</strong>
 							<input class="hb-input" name="username" autocomplete="username" placeholder={t()('Username')} value={form && 'username' in form ? form.username : ''} required />
 							<input class="hb-input" name="password" type="password" autocomplete="current-password" placeholder={t()('Password')} required />
@@ -51,7 +51,7 @@
 						</form>
 					{:else}
 						{#if data.betaAccess}
-							<form method="POST" action="?/redeem" use:enhance class="hb-maint-form">
+							<form method="POST" action="?/redeem" {@attach enhance()} class="hb-maint-form">
 								<strong>{t()('Got a beta code?')}</strong>
 								<p>{t()('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
 								<input class="hb-input" name="beta_code" autocomplete="off" placeholder={t()('Beta code')} required />

@@ -90,7 +90,7 @@
 						{#if group.key === 'necessary'}
 							<span class="occ-always">{tr('Always active')}</span>
 						{:else}
-							{@const key = group.key}
+							{const key = $derived(group.key)}
 							<label class="occ-switch">
 								<input type="checkbox" role="switch" bind:checked={choice[key]} aria-label={tr(group.title)} />
 								<span></span>

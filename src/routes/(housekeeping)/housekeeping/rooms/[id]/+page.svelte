@@ -47,7 +47,7 @@
 
 	<div class="xl:col-span-2">
 		<Panel title={t()('Settings')} subtitle={t()('Saved by the emulator: players inside see the change at once.')}>
-			<form method="POST" action="?/settings" use:enhance={keep} class="hk-form-grid md:grid-cols-2">
+			<form method="POST" action="?/settings" {@attach enhance(keep)} class="hk-form-grid md:grid-cols-2">
 				<label class="hk-field md:col-span-2"><span class="hk-label">{t()('Name')}</span><input name="name" value={room.name} required maxlength={data.limits.name} class="hk-input" disabled={!can} /></label>
 				<label class="hk-field md:col-span-2"><span class="hk-label">{t()('Description')}</span><textarea name="description" maxlength={data.limits.description} class="hk-input" disabled={!can}>{room.description}</textarea></label>
 				<label class="hk-field"><span class="hk-label">{t()('Category')}</span>
@@ -72,23 +72,23 @@
 	<Panel title={t()('Door and chat')}>
 		<div class="flex flex-wrap gap-2">
 			{#if room.state === 'open'}
-				<form method="POST" action="?/close" use:enhance><button class="hk-btn" disabled={!can}>{t()('Put a doorbell on it')}</button></form>
+				<form method="POST" action="?/close" {@attach enhance()}><button class="hk-btn" disabled={!can}>{t()('Put a doorbell on it')}</button></form>
 			{:else}
-				<form method="POST" action="?/open" use:enhance><button class="hk-btn" disabled={!can}>{t()('Open the door')}</button></form>
+				<form method="POST" action="?/open" {@attach enhance()}><button class="hk-btn" disabled={!can}>{t()('Open the door')}</button></form>
 			{/if}
-			<form method="POST" action="?/mute" use:enhance><button class="hk-btn" disabled={!can}>{t()('Mute the room')}</button></form>
-			<form method="POST" action="?/unmute" use:enhance><button class="hk-btn" disabled={!can}>{t()('Let it talk again')}</button></form>
+			<form method="POST" action="?/mute" {@attach enhance()}><button class="hk-btn" disabled={!can}>{t()('Mute the room')}</button></form>
+			<form method="POST" action="?/unmute" {@attach enhance()}><button class="hk-btn" disabled={!can}>{t()('Let it talk again')}</button></form>
 		</div>
 	</Panel>
 
 	<Panel title={t()('Players inside')} subtitle={t()(':n now', { n: room.users })}>
-		<form method="POST" action="?/kickAll" use:enhance={({ cancel }) => { if (!confirm(t()('Send everybody out of this room?'))) cancel(); }}>
+		<form method="POST" action="?/kickAll" {@attach enhance(({ cancel }) => { if (!confirm(t()('Send everybody out of this room?'))) cancel(); })}>
 			<button class="hk-btn" disabled={!can || room.users === 0}>{t()('Send everybody out')}</button>
 		</form>
 	</Panel>
 
 	<Panel title={t()('Owner')}>
-		<form method="POST" action="?/transfer" use:enhance={keep} class="flex flex-col gap-2">
+		<form method="POST" action="?/transfer" {@attach enhance(keep)} class="flex flex-col gap-2">
 			<label class="hk-field"><span class="hk-label">{t()('New owner (player name)')}</span><input name="owner" required maxlength="50" class="hk-input" disabled={!can} /></label>
 			<button class="hk-btn self-start" disabled={!can}>{t()('Give the room')}</button>
 		</form>
@@ -97,7 +97,7 @@
 
 <div class="mt-5">
 	<Panel title={t()('Delete the room')} subtitle={t()('As its owner does in the game: furni, bots and pets go back to their owners. It cannot be undone.')}>
-		<form method="POST" action="?/delete" use:enhance class="flex flex-wrap items-end gap-2">
+		<form method="POST" action="?/delete" {@attach enhance()} class="flex flex-wrap items-end gap-2">
 			<label class="hk-field"><span class="hk-label">{t()('Type :id to confirm', { id: room.id })}</span><input name="confirm" inputmode="numeric" autocomplete="off" class="hk-input w-40" disabled={!can} /></label>
 			<button class="hk-btn hk-btn-danger" disabled={!can}>{t()('Delete for good')}</button>
 		</form>

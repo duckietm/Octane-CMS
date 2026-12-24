@@ -47,13 +47,13 @@
 			<form
 				method="POST"
 				class="flex flex-col gap-y-4"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					busy = true;
 					return async ({ update }) => {
 						busy = false;
 						await update({ reset: false });
 					};
-				}}
+				})}
 			>
 				{#if errors.registration}<p class="rounded bg-red-500 p-3 text-white">{errors.registration}</p>{/if}
 

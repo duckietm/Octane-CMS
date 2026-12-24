@@ -32,7 +32,7 @@
 							<td><span class={['hk-badge', article.deleted ? '' : 'hk-badge-green']}>{article.deleted ? t()('Hidden') : t()('Live')}</span></td>
 							<td class="hk-actions">
 								<a href={`/housekeeping/articles/${article.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>
-								<form method="POST" action="?/toggle" use:enhance class="inline">
+								<form method="POST" action="?/toggle" {@attach enhance()} class="inline">
 									<input type="hidden" name="id" value={article.id} /><input type="hidden" name="hide" value={article.deleted ? '0' : '1'} />
 									<button class="hk-btn hk-btn-ghost hk-btn-sm">{article.deleted ? t()('Show again') : t()('Hide')}</button>
 								</form>

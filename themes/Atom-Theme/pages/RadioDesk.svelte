@@ -46,12 +46,12 @@
 				<h2><span class="desk-live">{t('Live')}</span> {live.title}</h2>
 				<p>{live.dj ? `DJ ${live.dj} · ` : ''}{t('until :time', { time: formatClock(live.endsAt, data.locale) })} · ♥ {data.likes}</p>
 				{#if data.mine || data.staff}
-					<form method="POST" action="?/stop" use:enhance={send}><button class="desk-stop">{t('End the broadcast')}</button></form>
+					<form method="POST" action="?/stop" {@attach enhance(send)}><button class="desk-stop">{t('End the broadcast')}</button></form>
 				{/if}
 			{/if}
 			{#if !live || data.mine || data.staff}
 				<h2>{live ? t('Start a new broadcast') : t('Go live')}</h2>
-				<form method="POST" action="?/live" use:enhance={send} class="desk-form">
+				<form method="POST" action="?/live" {@attach enhance(send)} class="desk-form">
 					<label>{t('Name of the show')}<input name="title" required maxlength="80" value={show?.title ?? ''} /></label>
 					<label>{t('Station')}<select name="station" value={String(stationId)}>{#each data.stations as station (station.id)}<option value={String(station.id)}>{station.name}</option>{/each}</select></label>
 					<label>{t('How long')}<select name="minutes" value={String(minutes)}>{#each [...new Set([minutes, ...LENGTHS])].sort((a, b) => a - b) as length (length)}<option value={String(length)}>{t(':n minutes', { n: length })}</option>{/each}</select></label>
@@ -70,7 +70,7 @@
 					<li>
 						<img src={`${data.site.avatarImager}${encodeURI(request.look)}&direction=2&head_direction=3&headonly=1&size=s`} alt="" />
 						<div><small>{request.kind === 'song' ? '🎵' : '📣'} {request.username} · {formatClock(request.at, data.locale)}</small><strong>{request.message}</strong></div>
-						<form method="POST" action="?/answer" use:enhance={send}>
+						<form method="POST" action="?/answer" {@attach enhance(send)}>
 							<input type="hidden" name="request" value={request.id} />
 							<button name="status" value="played" title={t('Done')} aria-label={t('Done')}>✓</button>
 							<button name="status" value="dropped" title={t('Remove')} aria-label={t('Remove')}>✕</button>

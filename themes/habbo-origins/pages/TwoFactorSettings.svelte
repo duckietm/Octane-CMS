@@ -33,7 +33,7 @@
 				<div>
 					<p>{t('Validate your two-factor enabling by scanning the following QR-code and enter your auto-generated 2-factor code from your phone.')}</p>
 					<p class="ho-settings-secret">{state.secret}</p>
-					<form method="POST" action="?/confirm" use:enhance class="ho-settings-form">
+					<form method="POST" action="?/confirm" {@attach enhance()} class="ho-settings-form">
 						<label for="code">{t('Code')}</label>
 						<!-- svelte-ignore a11y_autofocus -->
 						<input id="code" name="code" class="ho-field ho-settings-code" inputmode="numeric" autocomplete="one-time-code" autofocus required aria-invalid={error('confirm') ? 'true' : undefined} />
@@ -55,7 +55,7 @@
 		{/if}
 
 		{#if !state.pending}
-			<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} use:enhance class="ho-settings-form">
+			<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} {@attach enhance()} class="ho-settings-form">
 				<label for="current_password">{t('Current password')}</label>
 				<input id="current_password" name="current_password" type="password" class="ho-field" autocomplete="current-password" required aria-invalid={passwordError ? 'true' : undefined} />
 				{#if passwordError}<p class="ho-field-error" role="alert">{passwordError}</p>{/if}

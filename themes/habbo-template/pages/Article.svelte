@@ -54,7 +54,7 @@
 		<section class="hb-panel" aria-label={t()('Reactions')}>
 			<div class="flex flex-wrap items-center gap-2">
 				{#each shown as [name, reaction] (name)}
-					<form method="POST" action="?/react" use:enhance={keep}>
+					<form method="POST" action="?/react" {@attach enhance(keep)}>
 						<input type="hidden" name="reaction" value={name} />
 						<button disabled={!data.user} title={reaction.users.join(', ')} class={['hb-chip', reaction.mine && 'hb-chip-on']}>
 							<img src={`/assets/images/icons/reactions/${name}.png`} alt={name} class="h-5 w-5" />{reaction.count}
@@ -70,7 +70,7 @@
 			{#if picker}
 				<div class="mt-2 flex flex-wrap gap-1">
 					{#each data.reactionNames as name (name)}
-						<form method="POST" action="?/react" use:enhance={() => async ({ update }) => { picker = false; await update({ reset: false }); }}>
+						<form method="POST" action="?/react" {@attach enhance(() => async ({ update }) => { picker = false; await update({ reset: false }); })}>
 							<input type="hidden" name="reaction" value={name} />
 							<button class="rounded p-1 hover:bg-white/10" aria-label={name}><img src={`/assets/images/icons/reactions/${name}.png`} alt="" class="h-6 w-6" /></button>
 						</form>
@@ -92,7 +92,7 @@
 						<p class="break-words">{comment.comment}</p>
 					</div>
 					{#if comment.canDelete}
-						<form method="POST" action="?/deleteComment" use:enhance>
+						<form method="POST" action="?/deleteComment" {@attach enhance()}>
 							<input type="hidden" name="comment_id" value={comment.id} />
 							<button class="text-sm text-[#ff9b9b] hover:underline">{t()('Delete')}</button>
 						</form>
@@ -103,7 +103,7 @@
 			{/each}
 
 			{#if data.user && article.canComment}
-				<form method="POST" action="?/comment" use:enhance class="mt-2 flex flex-col gap-2">
+				<form method="POST" action="?/comment" {@attach enhance()} class="mt-2 flex flex-col gap-2">
 					<label for="comment" class="font-medium">{t()('Write a comment')}</label>
 					<textarea id="comment" name="comment" minlength="2" maxlength="255" required rows="3" class="hb-input h-auto! py-2"></textarea>
 					<button class="hb-btn hb-btn-blue self-end">{t()('Post comment')}</button>

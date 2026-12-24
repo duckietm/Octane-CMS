@@ -81,7 +81,7 @@
 		</section>
 
 		{#if data.nextEvent !== undefined}
-			{@const event = data.nextEvent}
+			{const event = $derived(data.nextEvent)}
 			<section class="classic-box classic-box-orange">
 				<h2 class="classic-box-title">{event && new Date(event.startsAt).getTime() <= Date.now() ? t('Happening now') : t('Next event')}</h2>
 				<div class="classic-box-body">
@@ -98,7 +98,7 @@
 						</div>
 						<div class="classic-me-actions">
 							{#if new Date(event.startsAt).getTime() > Date.now()}
-								<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+								<form method="POST" action="/community/events?/remind" {@attach enhance(stay)}>
 									<input type="hidden" name="event" value={event.id} />
 									<button class="classic-button" aria-pressed={event.reminded}>🔔 {event.reminded ? t('Reminder on') : t('Remind me')}</button>
 								</form>
@@ -127,7 +127,7 @@
 				{#if form && 'error' in form}<p class="classic-notice classic-notice-error" role="alert">{form.error}</p>{/if}
 				{#if form && 'success' in form}<p class="classic-notice" role="status">{form.success}</p>{/if}
 				{#if canClaim}
-					<form method="POST" action="?/claimReferral" use:enhance>
+					<form method="POST" action="?/claimReferral" {@attach enhance()}>
 						<button class="classic-button classic-button-orange">{t('Claim your referrals reward!')}</button>
 					</form>
 				{:else}

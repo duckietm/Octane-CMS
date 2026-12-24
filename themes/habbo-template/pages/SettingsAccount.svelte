@@ -45,7 +45,7 @@
 
 <div class="col-span-12 flex min-w-0 flex-col gap-6 md:col-span-9">
 	<SettingsBox title={t()('Account settings')} level="h1">
-		<form method="POST" action="?/update" use:enhance={() => async ({ update }) => update({ reset: false })} class="hb-set-form">
+		<form method="POST" action="?/update" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="hb-set-form">
 			<Notice success={success('update')} error={errors.account} />
 
 			{#if account.canChangeName}
@@ -79,10 +79,10 @@
 	</SettingsBox>
 
 	<SettingsBox title={t()('Preferences')}>
-		<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="hb-set-form">
+		<form method="POST" action="?/preferences" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="hb-set-form">
 			<Notice success={success('preferences')} error={errors.preferences} />
 			<div class="hb-set-checks">
-				{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
+				{#each Object.entries(account.preferences) as [name, on] (name)}{const checked = $derived(on === true)}
 					<label class="hb-set-check"><input type="checkbox" {name} {checked} /> <span>{t()(preferenceLabels[name] ?? name)}</span></label>
 				{/each}
 			</div>
@@ -96,7 +96,7 @@
 			{#if social.result}<Notice success={social.result.ok ? t()(social.result.text) : null} error={social.result.ok ? null : t()(social.result.text)} />{/if}
 			<Notice success={success('unlinkSocial')} error={errors.social} />
 			{#each social.links as row (row.provider)}
-				<form method="POST" action="?/unlinkSocial" use:enhance class="hb-set-link">
+				<form method="POST" action="?/unlinkSocial" {@attach enhance()} class="hb-set-link">
 					<div class="min-w-0">
 						<p class="hb-set-link-name">{providerNames[row.provider] ?? row.provider}</p>
 						{#if row.email}<p class="hb-set-link-mail">{row.email}</p>{/if}
@@ -113,7 +113,7 @@
 
 	<SettingsBox title={t()('Remove all friends')}>
 		<p>{t()('This removes every friend from your friend list. You must be offline.')}</p>
-		<form method="POST" action="?/removeFriends" class="hb-set-form" use:enhance={({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); }}>
+		<form method="POST" action="?/removeFriends" class="hb-set-form" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); })}>
 			<Notice success={success('removeFriends')} error={errors.friends} />
 			<button class="hb-btn hb-set-danger">{t()('Remove all friends')}</button>
 		</form>

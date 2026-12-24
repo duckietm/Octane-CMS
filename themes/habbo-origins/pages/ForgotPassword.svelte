@@ -31,10 +31,10 @@
 			{:else}
 				<form
 					method="POST"
-					use:enhance={() => async ({ result, update }) => {
+					{@attach enhance(() => async ({ result, update }) => {
 						await update({ reset: false });
 						if (result.type === 'failure') captcha?.reset();
-					}}
+					})}
 				>
 					{#if form && 'error' in form && form.error}<p class="ho-signin-error" role="alert">{form.error}</p>{/if}
 					<label class="ho-signin-label" for="mail">{t('Email')}</label>

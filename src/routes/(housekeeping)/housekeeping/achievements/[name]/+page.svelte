@@ -33,7 +33,7 @@
 </PageHead>
 <Flash success={form && 'success' in form ? form.success : data.created ? t()('The achievement has been created.') : null} error={form && 'error' in form ? form.error : null} />
 
-<form method="POST" action="?/save" use:enhance={keep}>
+<form method="POST" action="?/save" {@attach enhance(keep)}>
 	<Panel title={t()('Levels')} flush>
 		{#snippet actions()}
 			<label class="hk-toolbar">
@@ -82,7 +82,7 @@
 </form>
 
 <Panel title={t()('Delete achievement')} subtitle={t()('Removes every level from the hotel. Players keep their badges.')}>
-	<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this achievement?'))) cancel(); }}>
+	<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this achievement?'))) cancel(); })}>
 		<button class="hk-btn hk-btn-danger"><Icon name="trash" />{t()('Delete')}</button>
 	</form>
 </Panel>

@@ -28,7 +28,7 @@
 
 {#if creating}
 	<Panel title={t()('New achievement')} subtitle={t()('It starts with one level; add more on its page. Its badges are ACH_<name>1, ACH_<name>2, ... in the badge folder.')}>
-		<form method="POST" action="?/create" use:enhance class="hk-form-grid">
+		<form method="POST" action="?/create" {@attach enhance()} class="hk-form-grid">
 			<div class="hk-field">
 				<label class="hk-label" for="a-name">{t()('Name')}</label>
 				<input id="a-name" name="name" value={form?.name ?? ''} maxlength="60" required pattern="[A-Za-z0-9_]+" placeholder="RoomEntry" class="hk-input hk-mono" />

@@ -50,7 +50,7 @@
 		<h1 class="ho-title ho-title-big">{t('Account settings')}</h1>
 
 		<section class="ho-section">
-			<form method="POST" action="?/update" use:enhance={keep} class="ho-settings-form">
+			<form method="POST" action="?/update" {@attach enhance(keep)} class="ho-settings-form">
 				{@render notice(success('update'), errors.account)}
 				{#if account.canChangeName}
 					<label for="username">{t('Username')}</label>
@@ -76,7 +76,7 @@
 
 		<section class="ho-section">
 			<h2 class="ho-title">{t('Preferences')}</h2>
-			<form method="POST" action="?/preferences" use:enhance={keep} class="ho-settings-form">
+			<form method="POST" action="?/preferences" {@attach enhance(keep)} class="ho-settings-form">
 				{@render notice(success('preferences'), errors.preferences)}
 				<div class="ho-settings-checks">
 					{#each Object.entries(account.preferences) as [name, on] (name)}
@@ -94,7 +94,7 @@
 				{#if social.result}{@render notice(social.result.ok ? t(social.result.text) : null, social.result.ok ? null : t(social.result.text))}{/if}
 				{@render notice(success('unlinkSocial'), errors.social)}
 				{#each social.links as row (row.provider)}
-					<form method="POST" action="?/unlinkSocial" use:enhance class="ho-settings-linked">
+					<form method="POST" action="?/unlinkSocial" {@attach enhance()} class="ho-settings-linked">
 						<div>
 							<b>{providerNames[row.provider] ?? row.provider}</b>
 							{#if row.email}<small>{row.email}</small>{/if}
@@ -114,7 +114,7 @@
 		<section class="ho-section ho-settings-danger">
 			<h2 class="ho-title">{t('Remove all friends')}</h2>
 			<p>{t('This removes every friend from your friend list. You must be offline.')}</p>
-			<form method="POST" action="?/removeFriends" use:enhance={({ cancel }) => { if (!confirm(t('Remove all friends?'))) cancel(); }} class="ho-settings-form">
+			<form method="POST" action="?/removeFriends" {@attach enhance(({ cancel }) => { if (!confirm(t('Remove all friends?'))) cancel(); })} class="ho-settings-form">
 				{@render notice(success('removeFriends'), errors.friends)}
 				<button class="ho-button ho-button-red">{t('Remove all friends')}</button>
 			</form>

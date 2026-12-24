@@ -31,7 +31,7 @@
 					<div class="classic-settings-form">
 						<p>{t()('Validate your two-factor enabling by scanning the following QR-code and enter your auto-generated 2-factor code from your phone.')}</p>
 						<p class="classic-settings-secret">{state.secret}</p>
-						<form method="POST" action="?/confirm" use:enhance class="classic-settings-form">
+						<form method="POST" action="?/confirm" {@attach enhance()} class="classic-settings-form">
 							<div>
 								<Label for="code">{t()('Code')}</Label>
 								<Input name="code" autocomplete="one-time-code" autofocus error={error('confirm')} />
@@ -52,7 +52,7 @@
 						{/if}
 					</div>
 				{/if}
-				<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} use:enhance class="classic-settings-form classic-settings-narrow">
+				<form method="POST" action={state.enabled ? '?/disable' : '?/enable'} {@attach enhance()} class="classic-settings-form classic-settings-narrow">
 					<div>
 						<Label for="current_password">{t()('Current password')}</Label>
 						<Input name="current_password" type="password" autocomplete="current-password" error={(state.enabled ? (error('disable') ?? error('codes')) : error('enable'))} />

@@ -48,7 +48,7 @@
 
 <div class="hb-boards">
 	{#each BOARDS as board (board.key)}
-		{@const list = entries(board.key)}
+		{const list = $derived(entries(board.key))}
 		<section class="hb-board" style:--hb-board-tone={board.tone}>
 			<h2 class="hb-condensed"><span class="hb-board-icon">{@render icon(board.icon)}</span>{t()(board.title)}</h2>
 

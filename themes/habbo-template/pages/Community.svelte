@@ -28,7 +28,7 @@
 			</form>
 
 			{#if data.search}
-				{@const found = data.search}
+				{const found = $derived(data.search)}
 				<p class="hb-com-lead">{t()(':count results for ":search"', { count: found.users.length + found.articles.length, search: found.text })}</p>
 				<div class="hb-com-results">
 					<section class="hb-com-panel">

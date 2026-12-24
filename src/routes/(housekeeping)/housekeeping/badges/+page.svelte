@@ -29,7 +29,7 @@
 <Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 
 {#each data.rows as badge (badge.id)}
-	<form method="POST" action="?/update" use:enhance>
+	<form method="POST" action="?/update" {@attach enhance()}>
 		<input type="hidden" name="id" value={badge.id} />
 		<Panel title={badge.username ?? `#${badge.user_id}`} subtitle={`${badge.code} · ${badge.created_at ? formatDateTime(new Date(badge.created_at), data.locale) : ''}`}>
 			{#snippet actions()}<span class={['hk-badge', badge.published ? 'hk-badge-green' : 'hk-badge-amber']}>{badge.published ? t()('Published') : t()('Waiting for staff')}</span>{/snippet}

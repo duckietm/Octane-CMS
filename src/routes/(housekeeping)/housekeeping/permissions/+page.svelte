@@ -53,7 +53,7 @@
 	{/if}
 </Panel>
 
-<form method="POST" use:enhance={keep}>
+<form method="POST" {@attach enhance(keep)}>
 	<Panel title={t()('Permissions by rank')} subtitle={changed.length ? t()(':count changes not saved yet.', { count: changed.length }) : t()('Pick the lowest rank that holds each permission. Greyed ranks are beyond what you may give.')} flush>
 		<Flash success={form && 'success' in form ? form.success : null} error={Object.keys(errors).length ? t()('Nothing was saved; see the marked rows.') : null} />
 		<div class="hk-table-wrap">
@@ -68,7 +68,7 @@
 					<tbody>
 						<tr><th colspan={data.ranks.length + 1} class="hk-group">{group.title}</th></tr>
 						{#each group.rows as permission (permission.key)}
-							{@const start = startRank(edited[permission.key])}
+							{const start = $derived(startRank(edited[permission.key]))}
 							<tr class={[changed.includes(permission.key) && 'hk-changed']}>
 								<td>
 									<span class="hk-settings-key">{permission.key}</span>
@@ -77,7 +77,7 @@
 									{#if errors[permission.key]}<p class="hk-error">{errors[permission.key]}</p>{/if}
 								</td>
 								{#each data.ranks as rank (rank.id)}
-									{@const can = allowed[permission.key]?.includes(rank.id)}
+									{const can = $derived(allowed[permission.key]?.includes(rank.id))}
 									<td class={['text-center', holds(edited[permission.key], rank.id) && 'hk-holds']}>
 										<input
 											type="radio"

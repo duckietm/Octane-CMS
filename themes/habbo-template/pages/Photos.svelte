@@ -40,13 +40,13 @@
 						<form
 							method="POST"
 							action="?/like"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								busy = photo.id;
 								return async ({ update }) => {
 									await update({ reset: false, invalidateAll: true });
 									busy = null;
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="photo_id" value={photo.id} />
 							<button class={['hb-like', photo.liked && 'hb-like-on']} disabled={busy === photo.id} aria-pressed={photo.liked} title={likersTitle(photo)}>

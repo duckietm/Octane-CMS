@@ -76,7 +76,7 @@
 									method="POST"
 									action="?/buy"
 									class="ho-shop-form"
-									use:enhance={({ cancel }) => {
+									{@attach enhance(({ cancel }) => {
 										if (!confirm(t('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) {
 											cancel();
 											return;
@@ -86,7 +86,7 @@
 											busy = null;
 											await update();
 										};
-									}}
+									})}
 								>
 									<input type="hidden" name="package_id" value={item.id} />
 									{#if item.giftable && giftFor === item.id}

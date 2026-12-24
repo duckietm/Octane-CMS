@@ -37,7 +37,7 @@
 		</table>
 	</div>
 
-	<form method="POST" action="?/endOthers" use:enhance class="mt-4">
+	<form method="POST" action="?/endOthers" {@attach enhance()} class="mt-4">
 		<button class="rounded border-2 border-red-500 bg-red-600 px-6 py-2 font-semibold text-white hover:bg-red-700">{t()('Sign out everywhere else')}</button>
 	</form>
 </section>

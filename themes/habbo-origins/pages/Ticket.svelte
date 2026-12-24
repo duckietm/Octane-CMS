@@ -35,8 +35,8 @@
 					{#if ticket.can.edit || ticket.can.toggle || ticket.can.delete}
 						<div class="ho-ticket-actions">
 							{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`}>{t()('Edit')}</a>{/if}
-							{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button>{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
-							{#if ticket.can.delete}<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); }}><button class="ho-ticket-danger">{t()('Delete')}</button></form>{/if}
+							{#if ticket.can.toggle}<form method="POST" action="?/toggle" {@attach enhance()}><button>{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
+							{#if ticket.can.delete}<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); })}><button class="ho-ticket-danger">{t()('Delete')}</button></form>{/if}
 						</div>
 					{/if}
 				</div>
@@ -48,7 +48,7 @@
 						<p class="ho-ticket-meta"><b>{reply.author.username ?? '?'}</b>{#if reply.staff}<em>{t()('Staff')}</em>{/if}<span>{when(reply.createdAt)}</span></p>
 						<div class="ho-ticket-body">{reply.content}</div>
 						{#if reply.canDelete}
-							<form method="POST" action="?/deleteReply" use:enhance class="ho-ticket-actions"><input type="hidden" name="reply_id" value={reply.id} /><button class="ho-ticket-danger">{t()('Delete')}</button></form>
+							<form method="POST" action="?/deleteReply" {@attach enhance()} class="ho-ticket-actions"><input type="hidden" name="reply_id" value={reply.id} /><button class="ho-ticket-danger">{t()('Delete')}</button></form>
 						{/if}
 					</div>
 				</li>
@@ -59,7 +59,7 @@
 			<section class="ho-signin ho-frame">
 				<h2 class="ho-signin-head">{t()('Add to conversation')}</h2>
 				<div class="ho-signin-body">
-					<form method="POST" action="?/reply" use:enhance class="ho-ticket-form">
+					<form method="POST" action="?/reply" {@attach enhance()} class="ho-ticket-form">
 						<textarea id="reply-content" name="content" class="ho-field ho-ticket-text" rows="5" minlength="10" maxlength="10000" required aria-label={t()('Add to conversation')}></textarea>
 						<div class="ho-signin-actions"><a href="/help-center/requests" class="ho-signin-link">« {t()('My requests')}</a><button class="ho-button ho-button-green">{t()('Submit')}</button></div>
 					</form>

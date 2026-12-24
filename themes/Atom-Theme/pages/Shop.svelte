@@ -17,7 +17,7 @@
 <div class="col-span-12 space-y-3 md:col-span-4 lg:col-span-3">
 	{#if data.balance !== null}
 	<ContentCard icon="currency-icon" title={t()('Your balance')} subtitle={data.balance}>
-		<form method="POST" action="?/voucher" use:enhance class="flex flex-col gap-2">
+		<form method="POST" action="?/voucher" {@attach enhance()} class="flex flex-col gap-2">
 			<label for="code" class="text-sm font-semibold dark:text-gray-300">{t()('Redeem a voucher')}</label>
 			<input id="code" name="code" required maxlength="255" autocomplete="off" class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" />
 			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Redeem')}</button>
@@ -85,7 +85,7 @@
 				{#if !data.user}
 					<a href="/" class="mt-auto rounded bg-green-600 px-4 py-2 text-center font-semibold text-white hover:bg-green-700">{t()('Log in to buy')}</a>
 				{:else}
-				<form method="POST" action="?/buy" use:enhance={({ cancel }) => { if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) { cancel(); return; } busy = item.id; return async ({ update }) => { busy = null; await update(); }; }} class="mt-auto flex flex-col gap-2">
+				<form method="POST" action="?/buy" {@attach enhance(({ cancel }) => { if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) { cancel(); return; } busy = item.id; return async ({ update }) => { busy = null; await update(); }; })} class="mt-auto flex flex-col gap-2">
 					<input type="hidden" name="package_id" value={item.id} />
 					{#if item.giftable && giftFor === item.id}
 						<input name="receiver" placeholder={t()('Username of the receiver')} aria-label={t()('Username of the receiver')} maxlength="50" class="rounded border-4 border-gray-200 text-sm dark:border-gray-700 dark:bg-gray-900" />

@@ -62,7 +62,7 @@
 
 			{#if !data.user}
 				<Panel title={data.betaAccess ? t('Staff and beta tester login') : t('Staff login')} tone="steel">
-					<form method="POST" action="?/login" use:enhance class="ho-maint-form">
+					<form method="POST" action="?/login" {@attach enhance()} class="ho-maint-form">
 						{#if loginError}<p class="ho-signin-error" role="alert">{loginError}</p>{/if}
 						<label for="maint-username">{t('Name of your Habbo')}</label>
 						<input id="maint-username" class="ho-input" name="username" autocomplete="username" value={username} required />
@@ -78,7 +78,7 @@
 				</Panel>
 			{:else if data.betaAccess}
 				<Panel title={t('Got a beta code?')} tone="steel">
-					<form method="POST" action="?/redeem" use:enhance class="ho-maint-form">
+					<form method="POST" action="?/redeem" {@attach enhance()} class="ho-maint-form">
 						<p>{t('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
 						{#if betaError}<p class="ho-signin-error" role="alert">{betaError}</p>{/if}
 						<label for="maint-code">{t('Beta code')}</label>

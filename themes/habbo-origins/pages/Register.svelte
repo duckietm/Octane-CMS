@@ -72,7 +72,7 @@
 			method="POST"
 			class="ho-register-grid"
 			oninput={() => (passwordError = null)}
-			use:enhance={({ cancel }) => {
+			{@attach enhance(({ cancel }) => {
 				if (nameCheck.state === 'taken') {
 					cancel();
 					document.getElementById('username')?.focus();
@@ -85,7 +85,7 @@
 					await update({ reset: false });
 					if (result.type === 'failure') captcha?.reset();
 				};
-			}}
+			})}
 		>
 			<Panel title={t('Create your account!')} heading="h1">
 				<p class="ho-register-intro">{t('Create a free account, and be a part of a fun online world!')} {t('Already have an account?')} <a href="/login">{t('Log in')}</a></p>

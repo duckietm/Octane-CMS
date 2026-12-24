@@ -9,7 +9,7 @@
 </script>
 
 {#if repeat && password}
-	<p class="password-match" class:is-met={repeat === password} aria-live="polite">
+	<p class={['password-match', repeat === password && 'is-met']} aria-live="polite">
 		<span class="password-rule-mark">{repeat === password ? '✓' : '✗'}</span>
 		<T text={repeat === password ? t('The passwords match.') : t('The passwords are not the same.')} />
 	</p>

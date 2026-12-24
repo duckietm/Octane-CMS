@@ -96,7 +96,7 @@
 			{#if form && 'success' in form}<p class="mt-2 rounded bg-green-600 p-2 text-white">{form.success}</p>{/if}
 
 			{#if canClaim}
-				<form method="POST" action="?/claimReferral" use:enhance>
+				<form method="POST" action="?/claimReferral" {@attach enhance()}>
 					<button class="mt-2 w-full rounded bg-green-600 p-2 font-semibold text-white hover:bg-green-700">{t()('Claim your referrals reward!')}</button>
 				</form>
 			{:else}
@@ -114,7 +114,7 @@
 	{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
 	{#if data.siteRadio}<RadioBooth {data} />{/if}
 	{#if data.nextEvent !== undefined}
-		{@const event = data.nextEvent}
+		{const event = $derived(data.nextEvent)}
 		<section class="rounded-lg bg-white p-3 shadow dark:bg-gray-900 dark:text-gray-200">
 			<p class="mb-2 text-xs font-bold tracking-wide text-[var(--atom-accent-dark,#c8920b)] uppercase">{event && new Date(event.startsAt).getTime() <= Date.now() ? t()('Happening now') : t()('Next event')}</p>
 			{#if event}
@@ -131,7 +131,7 @@
 				</a>
 				<div class="mt-3 grid gap-2">
 					{#if new Date(event.startsAt).getTime() > Date.now()}
-						<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+						<form method="POST" action="/community/events?/remind" {@attach enhance(stay)}>
 							<input type="hidden" name="event" value={event.id} />
 							<button class={['w-full rounded px-2 py-1.5 text-sm font-semibold', event.reminded ? 'bg-[var(--atom-accent,#eeb425)] text-gray-900' : 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100']} aria-pressed={event.reminded}>🔔 {event.reminded ? t()('Reminder on') : t()('Remind me')}</button>
 						</form>

@@ -108,7 +108,7 @@
 					<thead><tr><th>{t()('Ranks')}</th><th>{t()('Prize')}</th><th>{t()('Winners')}</th></tr></thead>
 					<tbody>
 						{#each data.prizes as prize (prize.id)}
-							{@const won = data.winners.filter((winner) => winner.prizeId === prize.id)}
+							{const won = $derived(data.winners.filter((winner) => winner.prizeId === prize.id))}
 							<tr>
 								<td class="hk-top"><strong>{prize.rankFrom === prize.rankTo ? `#${prize.rankFrom}` : `#${prize.rankFrom} - ${prize.rankTo}`}</strong></td>
 								<td class="hk-top"><a href={`/housekeeping/battlepass/prizes/${prize.id}`} class="hk-row-link inline-flex items-center gap-2">{#if prize.image}<img src={prize.image} alt="" class="max-h-6 max-w-6" />{/if}{nameOf(prize)}</a></td>

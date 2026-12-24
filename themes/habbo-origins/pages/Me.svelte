@@ -74,7 +74,7 @@
 		</Panel>
 
 		{#if data.nextEvent !== undefined}
-			{@const event = data.nextEvent}
+			{const event = $derived(data.nextEvent)}
 			<Panel title={event && new Date(event.startsAt).getTime() <= Date.now() ? t('Happening now') : t('Next event')}>
 				{#if event}
 					<div class="ho-me-event">
@@ -89,7 +89,7 @@
 					</div>
 					<div class="ho-me-actions">
 						{#if new Date(event.startsAt).getTime() > Date.now()}
-							<form method="POST" action="/community/events?/remind" use:enhance={stay}>
+							<form method="POST" action="/community/events?/remind" {@attach enhance(stay)}>
 								<input type="hidden" name="event" value={event.id} />
 								<button class="ho-button" aria-pressed={event.reminded}>🔔 {event.reminded ? t('Reminder on') : t('Remind me')}</button>
 							</form>
@@ -115,7 +115,7 @@
 			{#if form && 'error' in form}<p class="ho-notice ho-notice-error" role="alert">{form.error}</p>{/if}
 			{#if form && 'success' in form}<p class="ho-notice ho-notice-ok" role="status">{form.success}</p>{/if}
 			{#if canClaim}
-				<form method="POST" action="?/claimReferral" use:enhance>
+				<form method="POST" action="?/claimReferral" {@attach enhance()}>
 					<button class="ho-button ho-button-green ho-me-wide">{t('Claim your referrals reward!')}</button>
 				</form>
 			{:else}

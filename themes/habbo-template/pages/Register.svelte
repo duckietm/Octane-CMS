@@ -55,7 +55,7 @@
 				class="hb-reg-form"
 				novalidate
 				oninput={() => (passwordError = null)}
-				use:enhance={({ formData, cancel }) => {
+				{@attach enhance(({ formData, cancel }) => {
 					if (nameCheck.state === 'taken') {
 						cancel();
 						document.getElementById('username')?.focus();
@@ -74,7 +74,7 @@
 						await update({ reset: false });
 						if (result.type === 'failure') captcha?.reset();
 					};
-				}}
+				})}
 			>
 				{#if data.notice}<p class="hb-notice hb-notice-bad" role="alert">{data.notice}</p>{/if}
 				{#if errors.registration}<p class="hb-notice hb-notice-bad" role="alert">{errors.registration}</p>{/if}

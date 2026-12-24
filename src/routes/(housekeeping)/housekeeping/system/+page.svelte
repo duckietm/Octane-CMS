@@ -113,9 +113,9 @@
 		</dl>
 		<p class="hk-muted my-3 text-sm">{t()('Games stop when the website restarts. Warn the players first: they see a countdown and can not start a new game. When the time is up, restart the website yourself.')}</p>
 		{#if data.restart.at !== null}
-			<form method="POST" action="?/cancelRestart" use:enhance><button class="hk-btn">{t()('Remove the warning')}</button></form>
+			<form method="POST" action="?/cancelRestart" {@attach enhance()}><button class="hk-btn">{t()('Remove the warning')}</button></form>
 		{:else}
-			<form method="POST" action="?/restart" use:enhance class="flex flex-wrap items-center gap-2">
+			<form method="POST" action="?/restart" {@attach enhance()} class="flex flex-wrap items-center gap-2">
 				<select name="minutes" class="hk-input" style="width: auto" aria-label={t()('Time until the restart')}>
 					{#each data.restart.minutes as minutes (minutes)}<option value={minutes} selected={minutes === 5}>{t()(':m min', { m: minutes })}</option>{/each}
 				</select>
@@ -127,7 +127,7 @@
 	{#await Promise.all([data.sampler, data.errors])}
 		<Panel title={t()('Records')}>{@render waiting()}</Panel>
 	{:then [sampler, errors]}
-		{@const recording = sampler.ok && fresh(sampler.value.last)}
+		{const recording = $derived(sampler.ok && fresh(sampler.value.last))}
 		<Panel title={t()('Records')}>
 			{#snippet actions()}{@render state(recording ? 'green' : 'red', recording ? t()('Recording') : t()('Not recording'))}{/snippet}
 			<dl class="hk-dl">

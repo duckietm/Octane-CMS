@@ -35,7 +35,7 @@
 <p class="hk-muted mb-4 text-sm">{t()('Write :placeholder where the player\'s name goes; it is filled in when the reply is inserted.', { placeholder: PLAYER_PLACEHOLDER })}</p>
 
 {#each data.replies as reply, index (reply.id)}
-	<form method="POST" action="?/update" use:enhance={() => ({ update }) => update({ reset: false })} class="mb-4">
+	<form method="POST" action="?/update" {@attach enhance(() => ({ update }) => update({ reset: false }))} class="mb-4">
 		<input type="hidden" name="id" value={reply.id} />
 		<Panel title={reply.title}>
 			{#snippet actions()}
@@ -59,7 +59,7 @@
 {#if full}
 	<div class="hk-alert hk-alert-info"><Icon name="info" /><span>{t()('At most :n canned replies.', { n: data.max.replies })}</span></div>
 {:else}
-	<form method="POST" action="?/add" use:enhance>
+	<form method="POST" action="?/add" {@attach enhance()}>
 		<input type="hidden" name="id" value="" />
 		<Panel title={t()('New canned reply')}>
 			<label class="hk-label mb-1 block" for="new-title">{t()('Title')}</label>

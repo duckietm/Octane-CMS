@@ -1201,7 +1201,7 @@
 						</h3>
 						<ol class="sa-ranking">
 							{#each ranking as each (each.team)}
-								{@const place = ranking.filter((other) => other.points > each.points).length}
+								{const place = $derived(ranking.filter((other) => other.points > each.points).length)}
 								<li class={[game.winners.includes(each.team) && 'is-winner', each.yours && 'is-you']}><img src={MEDALS[place]} alt={String(place + 1)} draggable="false" />{@render dot(each.team)}<span>{teamName(each.team)}{#if each.players.length > 1}<small>{each.players.map((player) => player.name).join(', ')}</small>{:else if each.players[0].bot}&nbsp;({t('robot')}){/if}</span><b>{each.points}</b></li>
 							{/each}
 						</ol>

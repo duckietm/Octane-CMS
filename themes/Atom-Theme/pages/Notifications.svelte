@@ -36,7 +36,7 @@
 		{#if form && 'error' in form}<p class="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800 dark:bg-red-900/40 dark:text-red-200">{form.error}</p>{/if}
 		{#if form && 'success' in form}<p class="mb-3 rounded-lg bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900/40 dark:text-green-200">{form.success}</p>{/if}
 		{#if feed.unread > 0}
-			<form method="POST" action="?/readAll" use:enhance class="mb-3 flex justify-end">
+			<form method="POST" action="?/readAll" {@attach enhance()} class="mb-3 flex justify-end">
 				<button class="rounded-md border border-black/10 px-3 py-1 text-sm font-semibold hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5">{t()('Mark everything as read')}</button>
 			</form>
 		{/if}
@@ -73,7 +73,7 @@
 
 <div class="col-span-12 lg:col-span-4">
 	<ContentCard icon="hotel-icon" title={t()('What to show')} subtitle={t()('Switch off what you do not want to hear about')}>
-		<form method="POST" action="?/preferences" use:enhance class="flex flex-col gap-2">
+		<form method="POST" action="?/preferences" {@attach enhance()} class="flex flex-col gap-2">
 			{#each data.kinds as kind (kind)}
 				<label class="flex items-center gap-2"><input type="checkbox" name={kind} checked={!feed.muted.includes(kind)} />{t()(KIND[kind] ?? kind)}</label>
 			{/each}

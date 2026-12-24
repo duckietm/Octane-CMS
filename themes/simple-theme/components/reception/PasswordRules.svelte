@@ -13,9 +13,9 @@
 	const rules = $derived(passwordRules(password));
 </script>
 
-<ul {id} class="password-rules" class:is-typing={password.length > 0} aria-live="polite">
+<ul {id} class={['password-rules', password.length > 0 && 'is-typing']} aria-live="polite">
 	{#each rules as rule (rule.label)}
-		<li class:is-met={rule.met}>
+		<li class={[rule.met && 'is-met']}>
 			<!-- Before typing a plain dot (drawn in CSS: the hotel font has its own picture for the bullet character). -->
 			<span class="password-rule-mark">{rule.met ? '✓' : password ? '✗' : ''}</span>
 			<T text={t(rule.label)} />

@@ -35,7 +35,7 @@
 		<nav class="hb-side-menu">
 			<a href="/values" aria-current={path === '/values' ? 'page' : undefined}>{t()('All values')}</a>
 			{#each data.nav as category (category.id)}
-				{@const href = `/values/category/${category.id}`}
+				{const href = $derived(`/values/category/${category.id}`)}
 				<a {href} aria-current={path === href ? 'page' : undefined}>{category.name}</a>
 			{/each}
 		</nav>

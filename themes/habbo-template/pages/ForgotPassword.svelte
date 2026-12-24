@@ -29,10 +29,10 @@
 		<form
 			method="POST"
 			class="hb-reg-form"
-			use:enhance={() => async ({ result, update }) => {
+			{@attach enhance(() => async ({ result, update }) => {
 				await update({ reset: false });
 				if (result.type === 'failure') captcha?.reset();
-			}}
+			})}
 		>
 			<div>
 				<Label for="mail">{t()('Email')}</Label>

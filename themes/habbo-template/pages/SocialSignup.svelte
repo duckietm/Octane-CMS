@@ -47,13 +47,13 @@
 		<form
 			method="POST"
 			class="hb-reg-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busy = true;
 				return async ({ update }) => {
 					busy = false;
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			{#if errors.registration}<p class="hb-notice hb-notice-bad" role="alert">{errors.registration}</p>{/if}
 
