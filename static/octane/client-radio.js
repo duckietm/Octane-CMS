@@ -86,7 +86,13 @@
         audio.load();
     };
 
-    function clicked() {
+    function clicked(event) {
+        // The play button decides itself: started here, its click would stop the radio again.
+        if (event && playButton.contains(event.target)) {
+            clearInterval(waiting);
+            return;
+        }
+
         stopWaiting();
         if (on) {
             start();
@@ -105,6 +111,29 @@
         draw();
     };
 
+    /* The website's radio (src/lib/radio.svelte.ts) and this one hand the sound over with a browser lock, so only one
+       window plays; the website goes on when this window closes, unless the player stopped the radio here. */
+    let release = null;
+    const letGo = () => {
+        release?.();
+        release = null;
+    };
+    const claim = () => {
+        if (release || !navigator.locks) {
+            return;
+        }
+
+        let mine;
+        const held = new Promise((resolve) => (mine = resolve));
+        release = mine;
+        navigator.locks.request("octane.radio", { steal: true }, () => held).catch(() => {
+            if (release === mine) {
+                release = null;
+                stop();
+            }
+        });
+    };
+
     const again = () => {
         if (!on || retry !== null || waiting !== null) {
             return;
@@ -119,6 +148,7 @@
 
         if (tries >= RETRY_MS.length) {
             silence();
+            letGo();
             on = false;
             failed = true;
             draw();
@@ -168,6 +198,7 @@
         on = false;
         failed = false;
         silence();
+        letGo();
         draw();
     };
 
@@ -175,6 +206,7 @@
         if (on) {
             playing = true;
             playingSince = Date.now();
+            claim();
             draw();
         }
     });
@@ -239,9 +271,10 @@
     };
 
     playButton.addEventListener("click", () => {
-        if (on) {
-            stop();
+        if (on && waiting === null) {
+            // Remembered first: the website's radio looks at it once this one lets go.
             remember({ off: true });
+            stop();
         } else {
             play(station);
             remember({ off: false });
@@ -264,9 +297,9 @@
     slider.addEventListener("input", () => remember({ volume: setVolume(slider.value) }));
 
     find("close").addEventListener("click", () => {
+        remember({ off: true, hidden: true });
         stop();
         show(false);
-        remember({ off: true, hidden: true });
         toggle?.focus();
     });
 
@@ -297,6 +330,45 @@
     head.addEventListener("pointerup", drop);
     head.addEventListener("pointercancel", drop);
     window.addEventListener("resize", keepInside);
+
+    /* ------------------------------------------------------------ who is live */
+    // A DJ on the air (radio.ts): asked once a minute, shown until this station is theirs.
+    const liveNow = find("live-now");
+    let live = null;
+    const drawLive = () => {
+        const host = live && stations.find((each) => each.dataset.radioStation === String(live.stationId));
+        liveNow.hidden = !host;
+
+        if (host) {
+            liveNow.querySelector("strong").textContent = live.title;
+            liveNow.querySelector("strong + span").textContent = live.dj ? `DJ ${live.dj}` : host.dataset.name;
+            liveNow.querySelector("em").hidden = on && station === host;
+            keepInside();
+        }
+    };
+    const askLive = async () => {
+        try {
+            const response = await fetch("/api/radio");
+            live = response.ok ? (await response.json()).live : null;
+            drawLive();
+        } catch {
+            // Offline for a moment: asked again in a minute.
+        }
+    };
+    liveNow.addEventListener("click", () => {
+        const host = live && stations.find((each) => each.dataset.radioStation === String(live.stationId));
+
+        if (host && !(on && station === host && waiting === null)) {
+            play(host);
+            remember({ station: host.dataset.radioStation, off: false });
+        }
+
+        drawLive();
+    });
+    root.addEventListener("click", () => live && drawLive());
+    setInterval(() => (!root.hidden || on) && void askLive(), 60_000);
+    toggle?.addEventListener("click", () => !root.hidden && void askLive());
+    void askLive();
 
     /* ------------------------------------------------------------ the start */
     // Quiet (5%), as the client did, until the player chose a volume.

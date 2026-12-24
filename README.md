@@ -89,6 +89,12 @@ game client's files and addresses a page puts together from the database.
 - **Hotel radio**: the player over the game client (`static/octane/client-radio.js`), ported from Octane. Stations:
   Housekeeping → Community → Radio stations (`https://` streams only); none switched on: no radio. Turn the client's own
   one off (`"radio_ui.enabled": false`), or both play.
+  On the website it starts when a player logs in (every theme but simple-theme: Theme settings → Radio) and plays on
+  from page to page (`src/lib/radio.svelte.ts`); only one window plays at a time.
+- **Radio shows and DJs**: the week's schedule (Housekeeping → Community → Radio shows; a show can go live by itself),
+  `/community/radio`, and the DJ desk `/community/radio/desk` with Go live and the listeners' requests. A DJ is a player
+  with the permission `radio_dj` (Housekeeping → Website roles). The sound goes from the DJ's own program to the
+  station's stream server (Icecast, Shoutcast, AzuraCast), not through this website.
 - **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm has
   three of its own: see `docs/snowstorm-achievements/README.md`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the

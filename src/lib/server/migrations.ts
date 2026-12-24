@@ -1243,6 +1243,28 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
 				('radio_autostart', '1', 'The radio in the hotel starts by itself, quietly (a player who stops it keeps it off): 1 on, 0 off')`.execute(db);
 		}
+	},
+	{
+		id: 78,
+		name: 'radio shows and live broadcasts',
+		// The DJs' schedule (Housekeeping → Community → Radio shows), who is or was on the air (occurrence: a show of the
+		// schedule that went live by itself, once per time it runs), and the listeners' requests and hearts (radio.ts).
+		up: async (db) => {
+			await create(db, 'octane_cms_radio_shows', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(80) NOT NULL, description VARCHAR(500) NULL, dj VARCHAR(50) NULL,
+				station_id INT UNSIGNED NOT NULL, image VARCHAR(255) NULL, starts_at DATETIME NOT NULL, minutes INT UNSIGNED NOT NULL DEFAULT 60, repeats VARCHAR(10) NOT NULL DEFAULT 'weekly',
+				automatic TINYINT(1) NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1`);
+			await create(db, 'octane_cms_radio_broadcasts', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, occurrence VARCHAR(40) NULL, user_id INT NULL, dj VARCHAR(50) NULL, title VARCHAR(80) NOT NULL,
+				image VARCHAR(255) NULL, station_id INT UNSIGNED NOT NULL, started_at DATETIME NOT NULL, ends_at DATETIME NOT NULL, ended_at DATETIME NULL, announced_at DATETIME NULL,
+				UNIQUE KEY octane_cms_radio_occurrence (occurrence), KEY octane_cms_radio_running (ends_at)`);
+			await create(db, 'octane_cms_radio_requests', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, broadcast_id INT UNSIGNED NOT NULL, user_id INT NOT NULL, kind VARCHAR(10) NOT NULL,
+				message VARCHAR(160) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'new', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, KEY octane_cms_radio_open (broadcast_id, status, user_id)`);
+			await create(db, 'octane_cms_radio_likes', `broadcast_id INT UNSIGNED NOT NULL, user_id INT NOT NULL, PRIMARY KEY (broadcast_id, user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('radio_dj', '6', 'Lowest rank that is a radio DJ: the DJ desk, going live. Give a player this through a website role to make them a DJ', NOW(), NOW())`.execute(db);
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('radio_dj_info', '', 'Shown to the DJs on their desk: how to connect their program to the stream (server, port, who to ask for the password)'),
+				('discord_radio_on_live', '1', '1 = tell it on Discord when a DJ goes live on the radio (the events webhook)')`.execute(db);
+		}
 	}
 ];
 

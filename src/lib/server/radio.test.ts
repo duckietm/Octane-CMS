@@ -20,6 +20,26 @@ describe('the radio stations staff add', () => {
 	});
 });
 
+describe('the texts of the radio on the website', () => {
+	it('are in every lang file', () => {
+		const files = ['../components/RadioBooth.svelte', '../components/RadioDock.svelte', '../components/RadioWeek.svelte', '../../../themes/Atom-Theme/pages/Radio.svelte', '../../../themes/Atom-Theme/pages/RadioDesk.svelte', './radio.ts', '../../routes/api/radio/+server.ts', '../../routes/(site)/community/radio/desk/+page.server.ts'];
+		const texts = [...new Set(files.flatMap((file) => [...readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/\bt(?:\(\))?\('([^']+)'/g)].map((match) => match[1])))];
+		expect(texts.length).toBeGreaterThan(50);
+		const dir = new URL('./i18n/lang/', import.meta.url);
+		for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+			const lang = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+			expect(texts.filter((text) => !lang[text]), file).toEqual([]);
+		}
+	});
+});
+
+describe('the radio of the themes', () => {
+	it('is on the website of every theme but simple-theme', async () => {
+		const { themeManifests } = await import('./themeSettings');
+		for (const theme of themeManifests()) expect(theme.settings.some((setting) => setting.key === 'radio'), theme.name).toBe(theme.name !== 'simple-theme');
+	});
+});
+
 describe('the texts of the radio', () => {
 	it('are in every lang file', () => {
 		const page = readFileSync(new URL('../../../themes/Atom-Theme/pages/Game.svelte', import.meta.url), 'utf8');

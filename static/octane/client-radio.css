@@ -311,3 +311,42 @@
         min-height: 44px;
     }
 }
+
+/* A DJ on the air: their show, and a way to it when another station plays. */
+.atom-client-radio .atom-client-radio__onair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 24px);
+    margin: 0 12px 10px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #a80f3e;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.atom-client-radio .atom-client-radio__onair[hidden],
+.atom-client-radio .atom-client-radio__onair em[hidden] {
+    display: none;
+}
+
+.atom-client-radio .atom-client-radio__onair b {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #fff;
+    color: #a80f3e;
+}
+
+.atom-client-radio .atom-client-radio__onair em {
+    font-style: normal;
+    font-weight: 700;
+}
+
+.atom-client-radio .atom-client-radio__onair .atom-client-radio__what span {
+    color: #fff;
+}

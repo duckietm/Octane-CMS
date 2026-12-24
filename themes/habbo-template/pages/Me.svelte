@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RadioBooth from '#lib/components/RadioBooth.svelte';
 	import BattlePassCard from '#theme/components/BattlePassCard.svelte';
 	import DesignOffer from '#theme/components/DesignOffer.svelte';
 	import { formatClock, formatDate } from '#lib/datetime.ts';
@@ -72,6 +73,7 @@
 	<aside class="flex flex-col gap-6">
 		{#if data.designOffer}<DesignOffer offer={data.designOffer} />{/if}
 		{#if data.battlePass !== undefined}<BattlePassCard pass={data.battlePass} locale={data.locale} />{/if}
+		{#if data.siteRadio}<RadioBooth {data} />{/if}
 		{#if data.nextEvent !== undefined}
 			{@const event = data.nextEvent}
 			<section class="hb-box">

@@ -61,6 +61,13 @@
 			"help": "The /games page and the Games button in the game client: small games players play against each other on the website (Fast Food, Lost Monkey, Splash Duel). Off: the pages are not there and the links are hidden."
 		},
 		{
+			"key": "radio",
+			"label": "Radio",
+			"type": "toggle",
+			"default": "1",
+			"help": "The hotel radio on the website: the DJ booth on the player's own page, which plays on while they visit other pages, and /community/radio with the shows (housekeeping: Community → Radio stations and Radio shows). The radio in the game stays when this is off."
+		},
+		{
 			"key": "livecam",
 			"label": "Livecam",
 			"type": "toggle",

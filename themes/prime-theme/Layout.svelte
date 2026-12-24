@@ -60,6 +60,8 @@
 		{ href: '/community/photos', title: t('Photos'), text: t('Moments from the hotel'), icon: '▧' },
 		// Only while the livecam is switched on (housekeeping: Theme settings).
 		...(data.user && look.livecam === '1' ? [{ href: '/community/livecam', title: t('Livecam'), text: t('Watch the hotel live'), icon: '◉' }] : []),
+		// Only while the radio is switched on (housekeeping: Theme settings).
+		...(data.user && look.radio === '1' ? [{ href: '/community/radio', title: t('Radio'), text: t('DJs, shows and requests'), icon: '♫' }] : []),
 		{ href: '/community/polls', title: t('Polls'), text: t('Share your opinion'), icon: '☑' },
 		// Only while the event calendar is switched on (housekeeping: Theme settings).
 		...(look.events === '1' ? [{ href: '/community/events', title: t('Event calendar'), text: t('Parties, competitions and more'), icon: '◷' }] : []),
@@ -75,7 +77,7 @@
 		// Only while the changelog is switched on (housekeeping: Theme settings).
 		...(look.changelog === '1' ? [{ href: '/changelog', title: t('Changelog'), text: t("What's new on the website"), icon: '↻' }] : [])
 	]);
-	const communityActive = $derived(['/community', '/community/rooms', '/community/groups', '/community/photos', '/community/polls', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events', '/community/livecam'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
+	const communityActive = $derived(['/community', '/community/rooms', '/community/groups', '/community/photos', '/community/polls', '/community/staff', '/community/teams', '/community/vacancies', '/community/staff-applications', '/community/team-applications', '/community/fansites', '/community/events', '/community/livecam', '/community/radio'].some((prefix) => prefix === '/community' ? path === prefix : is(prefix)));
 	const extrasActive = $derived(['/values', '/collectibles', '/draw-badge', '/community/tags', '/changelog'].some(is));
 	const helpHref = $derived(data.user ? '/help-center' : '/help-center/rules');
 

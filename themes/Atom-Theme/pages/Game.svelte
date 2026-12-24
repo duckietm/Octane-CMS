@@ -219,6 +219,7 @@
 					</div>
 					{#if data.radio.stations.length > 1}<button type="button" class="atom-client-radio__small atom-client-radio__pick" data-radio-pick aria-expanded="false" aria-controls="client-radio-stations" title={t()('Stations')} aria-label={t()('Stations')}>{@render chevron()}</button>{/if}
 				</div>
+				<button type="button" class="atom-client-radio__onair" data-radio-live-now hidden><b>{t()('Live')}</b><span class="atom-client-radio__what"><strong></strong><span></span></span><em>{t()('Listen live')}</em></button>
 				<label class="atom-client-radio__volume" data-radio-volume-row>
 					<span aria-hidden="true">🔊</span>
 					<input type="range" min="0" max="100" value="5" data-radio-volume aria-label={t()('Volume')} />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../css/hubbo-prime-me-reset.css';
+	import RadioBooth from '#lib/components/RadioBooth.svelte';
 	import { enhance } from '$app/forms';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { MeData, MeForm } from '#lib/theme.ts';
@@ -149,6 +150,8 @@
 				{/each}
 			</div>
 		</section>
+
+		{#if data.siteRadio}<RadioBooth {data} />{/if}
 
 		<section class="prime-card prime-card--content hp-me2-focus">
 			<div class="hp-me2-section-head">

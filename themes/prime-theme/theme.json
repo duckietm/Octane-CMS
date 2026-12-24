@@ -54,6 +54,13 @@
 			"help": "The /battle-pass page: seasons, missions and rewards (housekeeping: Battle pass). Off: the page is not there and its menu link is hidden."
 		},
 		{
+			"key": "radio",
+			"label": "Radio",
+			"type": "toggle",
+			"default": "1",
+			"help": "The hotel radio on the website: the DJ booth on the player's own page, which plays on while they visit other pages, and /community/radio with the shows (housekeeping: Community → Radio stations and Radio shows). The radio in the game stays when this is off."
+		},
+		{
 			"key": "livecam",
 			"label": "Livecam",
 			"type": "toggle",
