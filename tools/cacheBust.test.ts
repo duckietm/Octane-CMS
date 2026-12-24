@@ -10,6 +10,11 @@ describe('the cache number of a build', () => {
 		expect(stampSource('fetch(`/assets/d.json`)', 'b1')).toBe('fetch(`/assets/d.json?v=b1`)');
 	});
 
+	it("stamps the game page's own scripts and styles, so an update is not held back by a cached copy", () => {
+		expect(stampSource('<script src="/octane/client-games.js" defer></script>', 'b1')).toBe('<script src="/octane/client-games.js?v=b1" defer></script>');
+		expect(stampSource('<link rel="stylesheet" href="/octane/client-overlay.css" />', 'b1')).toBe('<link rel="stylesheet" href="/octane/client-overlay.css?v=b1" />');
+	});
+
 	it("stamps a game's folder of pictures", () => {
 		expect(stampSource('src={`${assets}/ff-logo.png`}', 'b1')).toBe('src={`${assets}/ff-logo.png?v=b1`}');
 		expect(stampSource('`url(${assets}/bg.jpg)`', 'b1')).toBe('`url(${assets}/bg.jpg?v=b1)`');
