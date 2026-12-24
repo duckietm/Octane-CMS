@@ -17,3 +17,13 @@ export const GAME_POINTS: Record<string, string> = {
 	lidodiving: 'Points',
 	snowstorm: 'Points'
 };
+
+/** Each game's name and picture for a link to it on Discord and the like (no svg: they do not show those). */
+export const GAME_PREVIEWS: Record<string, { name: string; picture?: string }> = {
+	fastfood: { name: 'Fast Food', picture: '/assets/games/fastfood/ff-logo.png' },
+	lostmonkey: { name: 'Lost Monkey', picture: '/assets/games/lostmonkey/lm-story-a21.jpg' },
+	splashduel: { name: 'Splash Duel' },
+	splatarena: { name: 'Battle Ball', picture: '/assets/games/splatarena/bb_arena_1.png' },
+	lidodiving: { name: 'Lido Diving', picture: '/assets/games/lidodiving/lido-card.png' },
+	snowstorm: { name: 'SnowStorm', picture: '/assets/games/snowstorm/card.png' }
+};

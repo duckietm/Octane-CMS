@@ -39,7 +39,6 @@
 <svelte:head>
 	<title>{article.title} - {hotel}</title>
 	<meta name="description" content={plainShortStory} />
-	{#if article.image}<meta property="og:image" content={newsImage(article.image)} />{/if}
 </svelte:head>
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && (picker = false)} />

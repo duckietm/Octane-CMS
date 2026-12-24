@@ -19,7 +19,6 @@
 <svelte:head>
 	<title>{article.title} - {data.site.hotelName}</title>
 	<meta name="description" content={article.shortStory} />
-	<meta property="og:image" content={`/storage/${article.image}`} />
 </svelte:head>
 
 <div class="hb-home hb-home-flat">

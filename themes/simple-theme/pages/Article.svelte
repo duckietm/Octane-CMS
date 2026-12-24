@@ -21,7 +21,6 @@
 <svelte:head>
 	<title>{article.title} - {data.site.hotelName}</title>
 	<meta name="description" content={plainText(article.shortStory)} />
-	{#if image}<meta property="og:image" content={image} />{/if}
 </svelte:head>
 
 <div class="classic-page">
