@@ -12,8 +12,9 @@ const LOCK = 'octane.radio';
 const RETRY_MS = [250, 1000, 3000, 8000];
 const STABLE_MS = 10_000;
 const ASK_MS = 30_000;
-// A live MP3 can need ten seconds and more before the browser has enough to start; one that played may pause a while.
-const START_MS = 30_000;
+// A live MP3 can need long before the browser has enough to start (a minute in some Edges), and starting over would
+// throw away what it has; one that played may pause a while.
+const START_MS = 90_000;
 const STALL_MS = 15_000;
 // After this the player tells that it is still loading, or that the sound comes in and this device does not play it.
 const SLOW_MS = 4000;
