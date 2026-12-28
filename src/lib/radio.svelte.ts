@@ -373,7 +373,6 @@ class Radio {
 		channel.onmessage = ({ data }: MessageEvent<{ claimed?: number; free?: boolean }>) => {
 			// Two that start at the same moment: only the earlier one gives way.
 			if (data.claimed && this.#release && data.claimed > this.#claimed) this.#lost();
-			else if (data.claimed && this.#queue) this.#standBy();
 			else if (data.free && this.#queue) void this.#goOn(this.#queue);
 		};
 		window.addEventListener('pagehide', () => this.#release?.());
@@ -383,10 +382,7 @@ class Radio {
 	#standBy() {
 		const queue = (this.#queue = new AbortController());
 		// Without locks the other window's message calls #goOn.
-		navigator.locks?.request(LOCK, { signal: queue.signal }, () => this.#goOn(queue)).catch(() => {
-			// Taken by another window just before this one went on: wait again.
-			if (this.#queue === queue) this.#standBy();
-		});
+		navigator.locks?.request(LOCK, { signal: queue.signal }, () => this.#goOn(queue)).catch(() => {});
 	}
 
 	async #goOn(queue: AbortController) {
@@ -406,8 +402,7 @@ class Radio {
 		this.on = true;
 		this.failed = false;
 		this.#tries = 0;
-		// Claimed before it sounds: a hotel that was only refreshed claims later, and so keeps the radio.
-		this.#claim();
+		// Its sound takes the lock again (#claim).
 		this.#start();
 	}
 
