@@ -45,6 +45,8 @@
     // A live MP3 can need ten seconds and more before the browser has enough to start; one that played may pause a while.
     const START_MS = 30_000;
     const STALL_MS = 15_000;
+    // After this the player tells that it still loads, or that the sound comes in and this device does not play it.
+    const SLOW_MS = 4000;
     const audio = new Audio();
     audio.preload = "none";
 
@@ -69,6 +71,7 @@
     let playingSince = 0;
     let lastTime = 0;
     let moved = 0;
+    let trouble = "";
 
     const draw = () => {
         root.classList.toggle("is-on", on);
@@ -79,7 +82,11 @@
         find("name").textContent = station.dataset.name;
         find("genre").textContent = station.dataset.genre;
         find("live").hidden = !playing;
-        find("problem").hidden = !failed;
+        // Why it is quiet, as the website's booth tells it (RadioBooth.svelte).
+        const why = failed ? "failed" : !on ? "" : waiting !== null ? "click" : trouble;
+        const problem = find("problem");
+        problem.textContent = why ? problem.dataset[`text${why[0].toUpperCase()}${why.slice(1)}`] : "";
+        problem.hidden = !why;
         stations.forEach((each) => each.setAttribute("aria-current", each === station ? "true" : "false"));
     };
 
@@ -260,11 +267,28 @@
     // A stream can hang without an error, or never send any sound: the time that stands still for some seconds starts
     // it again. Not when enough of the stream is here: then the device plays no sound, and loading again does not help.
     setInterval(() => {
+        const before = trouble;
+
         if (!on || audio.paused || retry !== null || audio.currentTime !== lastTime) {
             lastTime = audio.currentTime;
             moved = Date.now();
-        } else if (audio.readyState < 3 && Date.now() - moved >= (lastTime > 0 ? STALL_MS : START_MS)) {
-            again();
+            trouble = on && retry !== null ? "loading" : "";
+        } else {
+            const still = Date.now() - moved;
+            const mute = audio.readyState >= 3;
+
+            if (still >= SLOW_MS) {
+                trouble = mute ? "mute" : "loading";
+            }
+
+            if (!mute && still >= (lastTime > 0 ? STALL_MS : START_MS)) {
+                again();
+            }
+        }
+
+        if (trouble !== before) {
+            draw();
+            keepInside();
         }
     }, 1000);
 
