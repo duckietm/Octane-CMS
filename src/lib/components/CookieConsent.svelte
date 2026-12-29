@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { ALL_COOKIES, CONSENT_COOKIE, CONSENT_DAYS, COOKIE_GROUPS, MANDATORY_ONLY, serializeConsent, type Consent, type GroupKey } from '#lib/consent.ts';
+	import type { Ads } from '#lib/ads.ts';
+	import { adsGroup, ALL_COOKIES, CONSENT_COOKIE, CONSENT_DAYS, COOKIE_GROUPS, MANDATORY_ONLY, serializeConsent, type Consent, type GroupKey } from '#lib/consent.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 
 	/**
@@ -11,9 +12,11 @@
 	 * `octane:consent` event for scripts a hotel adds. The footer's "Cookie settings" opens the window again
 	 * (`octane:cookie-settings` event).
 	 */
-	let { consent, hotel }: { consent: Consent | null; hotel: string } = $props();
+	let { consent, hotel, ads = null }: { consent: Consent | null; hotel: string; ads?: Ads | null } = $props();
 	const t = useTranslator();
 	const tr = (text: string) => t()(text, { hotel });
+
+	const groups = $derived(ads ? COOKIE_GROUPS.map((each) => (each.key === 'targeting' ? adsGroup(ads.personalized) : each)) : COOKIE_GROUPS);
 
 	let saved = $state<Consent | null>(null);
 	const current = $derived(saved ?? consent);
@@ -21,7 +24,7 @@
 	let tab = $state<'privacy' | GroupKey>('privacy');
 	let choice = $state<Consent>({ ...MANDATORY_ONLY });
 	let details = $state(false);
-	const group = $derived(COOKIE_GROUPS.find((each) => each.key === tab) ?? null);
+	const group = $derived(groups.find((each) => each.key === tab) ?? null);
 
 	const announce = (value: Consent) => {
 		(window as unknown as { octaneConsent?: Consent }).octaneConsent = value;
@@ -75,7 +78,7 @@
 		<div class="occ-body">
 			<div class="occ-tabs" role="tablist" aria-orientation="vertical" aria-label={tr('Cookie categories')}>
 				<button type="button" role="tab" aria-selected={tab === 'privacy'} onclick={() => ((tab = 'privacy'), (details = false))}>{tr('Your Privacy')}</button>
-				{#each COOKIE_GROUPS as each (each.key)}
+				{#each groups as each (each.key)}
 					<button type="button" role="tab" aria-selected={tab === each.key} onclick={() => ((tab = each.key), (details = false))}>{tr(each.title)}</button>
 				{/each}
 			</div>

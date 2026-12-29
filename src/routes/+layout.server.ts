@@ -1,3 +1,5 @@
+import { adsFrom } from '#lib/ads.ts';
+import { adsTxt } from '#lib/adsTxt.ts';
 import { enabledProviders } from '#lib/server/auth/social.ts';
 import { exchangeOpen } from '#lib/server/exchange.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
@@ -9,6 +11,7 @@ import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts
 import { messagesFor } from '#lib/server/i18n/messages.ts';
 import { siteRadio } from '#lib/server/radio.ts';
 import { seasons } from '#lib/server/seasons.ts';
+import { settings } from '#lib/server/settings.ts';
 import { site } from '#lib/server/site.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
@@ -37,6 +40,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	]);
 	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
 	const { design, offer } = designFor(live, choice);
+	const values = await settings();
+	const publisher = (values.get('google_adsense_publisher_id') ?? '').trim().replace(/^ca-/, '');
 
 	return {
 		user: locals.user,
@@ -55,6 +60,10 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		captcha: await captchaConfig(),
 		/** The visitor's cookie choice (null until they made one: the banner shows). */
 		consent: parseConsent(cookies.get(CONSENT_COOKIE)),
+		/** Google's ads (website settings google_adsense_*), or null when they are off; who sees them where: lib/ads.ts. */
+		ads: adsFrom(values),
+		/** The AdSense account this site belongs to, which Google looks for in the head of the pages; null: none. */
+		adsAccount: adsTxt(publisher) ? `ca-${publisher}` : null,
 		site: siteInfo,
 		/**
 		 * The settings (housekeeping: Theme settings) of the theme in use and of the base theme whose pages it borrows, by

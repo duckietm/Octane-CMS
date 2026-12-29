@@ -69,6 +69,16 @@ export const COOKIE_GROUPS: CookieGroup[] = [
 	}
 ];
 
+/** The targeting group of a hotel that shows Google's ads (website settings google_adsense_*). */
+export const adsGroup = (personalized: boolean): CookieGroup => ({
+	key: 'targeting',
+	title: 'Targeting Cookies',
+	text: personalized
+		? 'With these cookies Google shows adverts on some pages of :hotel, also based on your interests, and counts how often they are seen. Without your permission you see no adverts.'
+		: 'With these cookies Google shows adverts on some pages of :hotel and counts how often they are seen. The adverts are not based on your interests. Without your permission you see no adverts.',
+	cookies: [{ name: 'Google AdSense', purpose: 'Shows adverts and counts how often they are seen and clicked.', lifetime: 'Set by the provider' }]
+});
+
 export const CONSENT_TEXTS = [
 	'Privacy Preference Center',
 	'Your Privacy',

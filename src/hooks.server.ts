@@ -1,5 +1,7 @@
 import { resolve as resolvePath } from 'node:path';
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
+import { adsAllowed, adsFrom, adsPolicy, isAdPage } from '#lib/ads.ts';
+import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { folderProblems } from '#lib/server/folders.ts';
 import { ensureSchema } from '#lib/server/database.ts';
 import { appKeyBytes } from '#lib/server/laravelCrypt.ts';
@@ -11,6 +13,7 @@ import { siteLanguages } from '#lib/server/i18n/siteLanguages.ts';
 import { parseSiteLanguages, pickLocale } from '#lib/siteLanguages.ts';
 import { serveAsset } from '#lib/server/assets.ts';
 import { clearSessionCookie, endSession, resolveGameSession, resolveSession, SESSION_COOKIE } from '#lib/server/auth/session.ts';
+import { settings } from '#lib/server/settings.ts';
 import { playerHome } from '#lib/server/themeSettings.ts';
 import { env } from '#lib/server/env.ts';
 import { clientIp } from '#lib/server/auth/login.ts';
@@ -284,6 +287,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Browsers that once saw the site over https keep using https (only sent over https itself).
 	if (event.url.protocol === 'https:' && !response.headers.has('strict-transport-security')) {
 		response.headers.set('strict-transport-security', 'max-age=31536000');
+	}
+
+	// A page with Google's ads, for a visitor who allowed them: looser script rules, on that page only (lib/ads.ts).
+	if (response.status === 200 && event.route.id && isAdPage(pathname)) {
+		const policy = response.headers.get('content-security-policy');
+		if (policy && adsAllowed(adsFrom(await settings()), parseConsent(event.cookies.get(CONSENT_COOKIE)))) response.headers.set('content-security-policy', adsPolicy(policy) ?? policy);
 	}
 
 	for (const [name, value] of Object.entries(securityHeaders)) {

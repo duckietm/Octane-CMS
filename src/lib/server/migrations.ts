@@ -1291,6 +1291,18 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
 				('google_adsense_publisher_id', '', 'Google AdSense publisher ID (pub-1234567890123456): makes /ads.txt on this site. Empty: no ads.txt')`.execute(db);
 		}
+	},
+	{
+		id: 82,
+		name: 'google ads',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_enabled', '0', 'Google ads on the public pages (news, events, leaderboard, values, ...), for visitors who allow targeting cookies. Needs the publisher ID and at least one ad unit'),
+				('google_adsense_unit_top', '', 'The ad over a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_unit_bottom', '', 'The ad under a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_personalized', '0', '1 = Google may choose ads by what a visitor is interested in; 0 = only by the page'),
+				('google_adsense_age', '2', 'Who visits your hotel: Google keeps the ads fit for children or teenagers')`.execute(db);
+		}
 	}
 ];
 
