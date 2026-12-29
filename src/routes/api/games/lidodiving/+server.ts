@@ -37,6 +37,7 @@ const lookOf = async (userId: number): Promise<string> => {
 
 export const GET: RequestHandler = async (event) => {
 	const user = await player(event);
+	await lidoPools.ready();
 	return json(lidoPools.view({ id: user.id, name: user.username, look: '' }, Date.now()), { headers: NO_STORE });
 };
 
@@ -63,6 +64,7 @@ export const POST: RequestHandler = async (event) => {
 	// Stepping in and out all the time is no swimmer.
 	if (action === 'join' && !hit(`lidodiving-join:${user.id}`, 20, 60_000)) error(429);
 
+	await lidoPools.ready();
 	try {
 		const seat = { id: user.id, name: user.username, look: action === 'join' ? await lookOf(user.id) : '' };
 		return json(lidoPools.act(seat, action, body, Date.now()), { headers: NO_STORE });

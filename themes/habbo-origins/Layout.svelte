@@ -5,6 +5,7 @@
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
+	import { showsAds } from '#lib/ads.ts';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, livecamOn, radioOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
@@ -179,6 +180,9 @@
 						</button>
 					</form>
 				</div>
+			{:else if showsAds({ ads: data.ads, consent: data.consent }, page)}
+				<!-- On a page with ads the login is a page of its own: no password is typed next to Google's scripts. -->
+				<div class="ho-login"><a href={`/login?next=${encodeURIComponent(page.url.pathname)}`} class="ho-button">{t('Login')}</a></div>
 			{:else}
 				<div class="ho-login">
 					<form

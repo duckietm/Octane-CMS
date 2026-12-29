@@ -4,6 +4,8 @@ import { forgetSettings } from '../settings';
 import { emulatorShared, forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../sharedSettings';
 import { MAX_START_AMOUNT, phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
+import { AD_AGES, isAdUnit } from '#lib/ads.ts';
+import { isPublisherId } from '#lib/adsTxt.ts';
 import { isDiscordWebhook } from '../discordEvents';
 import { CANNED_REPLY_KEYS } from './cannedReplies';
 
@@ -13,6 +15,9 @@ import { CANNED_REPLY_KEYS } from './cannedReplies';
  */
 /** A captcha key as Cloudflare and Google hand them out (letters, digits, - _ .); empty: none. */
 const captchaKey = (value: string): string | null => (value === '' || /^[A-Za-z0-9_.-]{8,200}$/.test(value) ? null : 'The key exactly as Cloudflare or Google shows it.');
+
+/** An ad unit's number; empty: no ad there. */
+const adUnit = (value: string): string | null => (value === '' || isAdUnit(value) ? null : 'The number of the ad unit: data-ad-slot in the code Google AdSense gives.');
 
 const RULES: Record<string, (value: string) => string | null> = {
 	nitro_path: (value) => (clientPathAllowed(value) ? null : 'Use a path on this site (/client/nitro) or a URL on ORIGIN / NITRO_ALLOWED_ORIGINS.'),
@@ -30,11 +35,14 @@ const RULES: Record<string, (value: string) => string | null> = {
 	cloudflare_turnstile_secret_key: (value) => captchaKey(value),
 	google_recaptcha_site_key: (value) => captchaKey(value),
 	google_recaptcha_secret_key: (value) => captchaKey(value),
+	google_adsense_publisher_id: (value) => (value === '' || isPublisherId(value) ? null : 'The publisher ID from Google AdSense: pub- and 16 digits.'),
+	google_adsense_unit_top: (value) => adUnit(value),
+	google_adsense_unit_bottom: (value) => adUnit(value),
 	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
 const NUMBERS = /^(referrals_needed|referral_reward_amount|referral_min_online_minutes|min_staff_rank|min_rank_to_see_hidden_staff|min_maintenance_login_rank|max_accounts_per_ip|hotel_home_room|max_comment_per_article|cache_timer|rcon_port)$/;
-const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts|radio_autostart|discord_radio_on_live)$/;
+const FLAGS = /^(maintenance_enabled|google_recaptcha_enabled|cloudflare_turnstile_enabled|force_staff_2fa|website_wordfilter_enabled|requires_beta_code|disable_registration|enable_caching|leaderboard_show_staff|maintenance_beta_access|discord_events_on_publish|discord_events_on_start|discord_battlepass_on_start|battlepass_tier_alerts|radio_autostart|discord_radio_on_live|google_adsense_enabled|google_adsense_personalized)$/;
 
 /** What a new player starts with: whole numbers that fit the emulator's columns. */
 const START_AMOUNTS = /^start_(credits|duckets|diamonds)$/;
@@ -42,7 +50,8 @@ const START_AMOUNTS = /^start_(credits|duckets|diamonds)$/;
 /** Settings with a fixed set of values (shown as a list to pick from): value → label. */
 const CHOICES: Record<string, Record<string, string>> = {
 	date_format: DATE_FORMATS,
-	time_format: TIME_FORMATS
+	time_format: TIME_FORMATS,
+	google_adsense_age: AD_AGES
 };
 
 export const choicesOf = (key: string): { value: string; label: string }[] | null => (CHOICES[key] ? Object.entries(CHOICES[key]).map(([value, label]) => ({ value, label })) : null);
@@ -83,6 +92,8 @@ export const OWNER_SETTINGS = new Set([
 	'min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook',
 	// Switching the bot check off, or pointing it at keys of one's own, opens the sign-up and login forms to scripts.
 	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key',
+	// Whose AdSense account the ads of this site pay.
+	'google_adsense_publisher_id', 'google_adsense_enabled', 'google_adsense_unit_top', 'google_adsense_unit_bottom', 'google_adsense_personalized', 'google_adsense_age',
 	// What new accounts get and what names are allowed: free currency or look-alike staff names for whoever sets them.
 	'username_regex', 'start_credits', 'start_duckets', 'start_diamonds', 'referrals_needed', 'referral_reward_amount', 'max_accounts_per_ip'
 ]);

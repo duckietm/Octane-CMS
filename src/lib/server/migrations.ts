@@ -1273,6 +1273,36 @@ export const MIGRATIONS: Migration[] = [
 		up: async (db) => {
 			await addColumn(db, 'octane_cms_radio_stations', 'kind', "VARCHAR(10) NOT NULL DEFAULT 'always'");
 		}
+	},
+	{
+		id: 80,
+		name: 'best scores',
+		// The best a player did in a game (Lido Diving): of a day (counted from 1970), and as day 0 of all time.
+		up: async (db) => {
+			await create(db, 'octane_cms_game_bests', `game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL, user_id INT NOT NULL,
+				score INT UNSIGNED NOT NULL, PRIMARY KEY (game, day, user_id), KEY octane_cms_game_bests_top (game, day, score)`);
+		}
+	},
+	{
+		id: 81,
+		name: 'ads.txt',
+		// Google AdSense asks for /ads.txt with the hotel's publisher ID in it.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_publisher_id', '', 'Google AdSense publisher ID (pub-1234567890123456): makes /ads.txt on this site. Empty: no ads.txt')`.execute(db);
+		}
+	},
+	{
+		id: 82,
+		name: 'google ads',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_enabled', '0', 'Google ads on the public pages (news, events, leaderboard, values, ...), for visitors who allow targeting cookies. Needs the publisher ID and at least one ad unit'),
+				('google_adsense_unit_top', '', 'The ad over a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_unit_bottom', '', 'The ad under a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_personalized', '0', '1 = Google may choose ads by what a visitor is interested in; 0 = only by the page'),
+				('google_adsense_age', '2', 'Who visits your hotel: Google keeps the ads fit for children or teenagers')`.execute(db);
+		}
 	}
 ];
 

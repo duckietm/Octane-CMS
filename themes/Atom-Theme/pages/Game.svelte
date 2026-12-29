@@ -224,7 +224,7 @@
 					<span aria-hidden="true">🔊</span>
 					<input type="range" min="0" max="100" value="5" data-radio-volume aria-label={t()('Volume')} />
 				</label>
-				<p class="atom-client-radio__problem" data-radio-problem role="status" hidden>{t()('This station can not be played right now.')}</p>
+				<p class="atom-client-radio__problem" data-radio-problem role="status" data-text-failed={t()('This station can not be played right now.')} data-text-click={t()('Click anywhere to start the music')} data-text-mute={t()('The music comes in, but this device plays no sound. Check your speakers or headphones.')} data-text-loading={t()('The station is loading...')} hidden></p>
 				<ul class="atom-client-radio__stations" id="client-radio-stations" data-radio-stations hidden>
 					{#each data.radio.stations as station (station.id)}
 						<li hidden={!station.on}>

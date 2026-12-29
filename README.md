@@ -81,7 +81,7 @@ game client's files and addresses a page puts together from the database.
   "frames": { "name": [x, y, w, h, regX, regY] } }`). *Lost Monkey*, ported the same way (Polaris `LostMonkeyIsland`,
   `CopyWriter`; Octane `LostMonkeyView`, `JungleJamGame`, `BananaDramaGame`, `CopyWriterView`): each player's island is
   kept in `octane_cms_lostmonkey_islands`, its pictures are in `static/assets/games/lostmonkey/`. Scores:
-  `octane_cms_game_scores`.
+  `octane_cms_game_scores`; the best dives of Lido Diving, of today and ever: `octane_cms_game_bests`.
 - **Livecam** (Theme settings → Livecam, off by default): `/community/livecam` lets signed-in players watch the rooms of
   the emulator's `livecam_rooms` list. Each start asks Polaris over RCON (`livecamticket`) for a one-time, watch-only
   ticket and opens the client at `nitro_path` with `?livecam=<ticket>`; needs `hotel.livecam.enabled` and an Octane and
@@ -96,8 +96,17 @@ game client's files and addresses a page puts together from the database.
   `/community/radio`, and the DJ desk `/community/radio/desk` with Go live and the listeners' requests. A DJ is a player
   with the permission `radio_dj` (Housekeeping → Website roles). The sound goes from the DJ's own program to the
   station's stream server (Icecast, Shoutcast, AzuraCast), not through this website.
-- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm has
-  three of its own: see `docs/snowstorm-achievements/README.md`.
+- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm and
+  Lido Diving have three of their own: see `docs/snowstorm-achievements/README.md` and
+  `docs/lidodiving-achievements/README.md`.
+- **ads.txt** (Google AdSense): put your publisher ID (`pub-` and 16 digits) in Housekeeping → Website settings →
+  `google_adsense_publisher_id`, and this site makes `/ads.txt` from it. More ad networks? Put your own `ads.txt` in
+  `PUBLIC_DIR`: that one goes first.
+- **Google ads** (AdSense): the website settings `google_adsense_*`: switch, an ad unit over and/or under the page, who
+  your visitors are (children, teenagers, everybody) and whether ads follow their interests. They show on the public
+  pages only (`AD_PAGES` in `src/lib/ads.ts`: news, events, staff, leaderboard, values, ...), to visitors who allow
+  targeting cookies. Only those pages get the looser script rules Google asks for; going from one to another page is a
+  full page load, so Google's scripts are never there where a password is typed or something is paid.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings
