@@ -6,8 +6,8 @@ import { RconOutcomeUnknownError, RconUnreachableError, sendCommand } from '../r
 /**
  * The hotel's achievements for the games of the website. The hotel keeps the progress and gives the badges and the
  * rewards: to a player in the hotel at once, to anybody else at their next login. Battle Ball counts for the
- * achievements of the hotel's own Battle Banzai, SnowStorm for its own three (docs/snowstorm-achievements). One the
- * hotel does not have is skipped.
+ * achievements of the hotel's own Battle Banzai, SnowStorm and Lido Diving each for their own three
+ * (docs/snowstorm-achievements, docs/lidodiving-achievements). One the hotel does not have is skipped.
  */
 
 /** The number the hotel knows an achievement by: that of its first level. Null: the hotel does not have it. */

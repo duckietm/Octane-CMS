@@ -173,12 +173,15 @@ export const bestsOf = async (game: GameKey, day: number, limit: number) =>
 			WHERE b.game = ${game} AND b.day = ${day} ORDER BY b.score DESC, b.user_id LIMIT ${limit}`.execute(db())
 	).rows.map((row) => ({ userId: Number(row.userId), name: row.name, look: row.look, score: Number(row.score) }));
 
-/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win), and the best ones are kept. */
+/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win), and the best ones are kept; for its achievements too. */
 export const lidoPools = new LidoPools(
 	Math.random,
-	({ userId, score, great }) => {
+	({ userId, score, great, allTricks }) => {
 		const points = Math.round(score * 10);
-		void Promise.all([recordResult('lidodiving', great ? userId : [], [{ id: userId, points }]), keepBest('lidodiving', userId, points)]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
+		const counted = recordResult('lidodiving', great ? userId : [], [{ id: userId, points }]).then(async (players) => {
+			if (players.has(userId)) await progressAchievements(userId, { LidoDivingPlayed: 1, LidoDivingGreat: great ? 1 : 0, LidoDivingTricks: allTricks ? 1 : 0 });
+		});
+		void Promise.all([counted, keepBest('lidodiving', userId, points)]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
 	},
 	async () => {
 		const day = Math.floor(Date.now() / 86_400_000);

@@ -52,7 +52,7 @@ describe('the ripples of Lido Diving', () => {
 });
 
 describe('going in and out of the water', () => {
-	const walker = (x: number, y: number, to: [number, number]): LidoPlayerView => ({ id: 1, name: 'Ann', look: '', area: 'diving', x, y, path: [to], stepAt: 0, direction: 2, suit: '#fff', cut: 'trunks' });
+	const walker = (x: number, y: number, to: [number, number]): LidoPlayerView => ({ id: 1, name: 'Ann', look: '', area: 'diving', x, y, path: [to], stepAt: 0, direction: 2, suit: '#fff', cut: 'trunks', cheer: null });
 
 	it('is in the water only from the surface on, and always at the tile with the water', () => {
 		const into = walker(31, 10, [31, 11]);

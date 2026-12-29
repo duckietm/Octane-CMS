@@ -96,8 +96,9 @@ game client's files and addresses a page puts together from the database.
   `/community/radio`, and the DJ desk `/community/radio/desk` with Go live and the listeners' requests. A DJ is a player
   with the permission `radio_dj` (Housekeeping → Website roles). The sound goes from the DJ's own program to the
   station's stream server (Icecast, Shoutcast, AzuraCast), not through this website.
-- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm has
-  three of its own: see `docs/snowstorm-achievements/README.md`.
+- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm and
+  Lido Diving have three of their own: see `docs/snowstorm-achievements/README.md` and
+  `docs/lidodiving-achievements/README.md`.
 - **Badge drawer**: drawn badges are written as GIFs into `DRAWN_BADGES_DIR` (the hotel's badge folder) and wait in the
   housekeeping (Drawn badges) until staff publish them; publishing gives the badge and, with
   `NITRO_EXTERNAL_TEXTS_FILE`, writes its name into the client's texts. The price is the website settings

@@ -167,7 +167,7 @@ describe('Lido Diving', () => {
 		expect(last.tricks).toHaveLength(LIDO_TRICKS.length);
 		expect(last).toMatchObject({ userId: ANN.id, entry: 'dive', score: 10 });
 		expect(last.jury).toHaveLength(LIDO_JURY.length);
-		expect(scores).toEqual([{ userId: ANN.id, score: 10, great: true }]);
+		expect(scores).toEqual([{ userId: ANN.id, score: 10, great: true, allTricks: true }]);
 		expect(view().best).toEqual([{ name: 'Ann', look: 'hd-1', score: 10 }]);
 		expect(view()).toMatchObject({ record: { name: 'Ann', score: 10 }, pool: { last: { record: true } } });
 		// Swimming afterwards, in the water.
@@ -255,6 +255,29 @@ describe('Lido Diving', () => {
 		expect(pools.act(ANN, 'join', {}, 1000).pool).not.toBeNull();
 		expect(said).toHaveBeenCalledOnce();
 		said.mockRestore();
+	});
+
+	it('shows a cheer to the others for a moment, one at a time, and only the ones there are', () => {
+		const { act, view, wait, time, toBoard } = setup();
+		act(ANN, 'join');
+		act(BOB, 'join');
+		const seen = () => view(ANN).pool!.players.find((player) => player.id === BOB.id)!.cheer;
+		for (const kind of ['boo', '__proto__', 7, null, undefined]) act(BOB, 'cheer', { kind });
+		expect(seen()).toBeNull();
+		act(BOB, 'cheer', { kind: 'clap' });
+		const at = time();
+		wait(500, ANN, BOB);
+		act(BOB, 'cheer', { kind: 'wow' });
+		expect(seen()).toEqual({ kind: 'clap', at });
+		wait(LIDO.cheerEveryMs, ANN, BOB);
+		act(BOB, 'cheer', { kind: 'wow' });
+		expect(seen()!.kind).toBe('wow');
+		wait(LIDO.cheerMs, ANN, BOB);
+		expect(seen()).toBeNull();
+		// Not from the board.
+		toBoard(BOB);
+		act(BOB, 'cheer', { kind: 'clap' });
+		expect(view(BOB).pool!.players.find((player) => player.id === BOB.id)!.cheer).toBeNull();
 	});
 
 	it('lets the others rate a dive: once each, not their own, and only a real number', () => {

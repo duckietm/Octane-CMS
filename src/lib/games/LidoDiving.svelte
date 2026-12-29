@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { imageError } from '#lib/imageError.ts';
-	import { LIDO, LIDO_CUTS, LIDO_ENTRY_NAMES, LIDO_JURY, LIDO_REFUSALS, LIDO_SUITS, LIDO_TRICKS, LIDO_TRICK_NAMES, lidoTrickOf, type LidoAction, type LidoCut, type LidoDive, type LidoGoal, type LidoTrick, type LidoView } from './lidoDiving';
+	import { LIDO, LIDO_CHEERS, LIDO_CUTS, LIDO_ENTRY_NAMES, LIDO_JURY, LIDO_REFUSALS, LIDO_SUITS, LIDO_TRICKS, LIDO_TRICK_NAMES, lidoTrickOf, type LidoAction, type LidoCheer, type LidoCut, type LidoDive, type LidoGoal, type LidoTrick, type LidoView } from './lidoDiving';
+	import { CHEER_HEIGHT, CHEER_WIDTH, cheerPixels } from './lidoDivingCheers';
 	import { LidoMotion, LidoStage } from './lidoDivingStage';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
@@ -21,7 +22,11 @@
 	const API = '/api/games/lidodiving';
 	const CUT_NAMES: Record<LidoCut, string> = { swimsuit: 'Swimsuit', trunks: 'Swimming trunks' };
 
+	const CHEER_NAMES: Record<LidoCheer, string> = { clap: 'Clap', wave: 'Wave', wow: 'Wow!' };
+
 	const SOUNDS: Record<string, Synth[]> = {
+		clap: Array.from({ length: 5 }, (_, index) => ({ wave: 'noise' as const, from: 1500 + (index % 2) * 400, ms: 60, volume: 0.13, delayMs: index * 120 })),
+		wow: [{ wave: 'triangle', from: 420, to: 760, ms: 180, volume: 0.13 }, { wave: 'triangle', from: 760, to: 520, ms: 240, volume: 0.13, delayMs: 180 }],
 		lift: [{ wave: 'sine', from: 880, ms: 160, volume: 0.2 }, { wave: 'sine', from: 660, ms: 260, volume: 0.2, delayMs: 170 }],
 		jump: [{ wave: 'triangle', from: 180, to: 520, ms: 260, volume: 0.35 }],
 		trick: [{ wave: 'square', from: 520, to: 780, ms: 80, volume: 0.08 }],
@@ -50,6 +55,8 @@
 	let running = $state(false);
 	/** The seconds left to jump, once they are few. */
 	let hurry = $state(0);
+	/** Just cheered: the next in a moment. */
+	let cheering = $state(false);
 	let room: HTMLDivElement | undefined = $state();
 	let canvas: HTMLCanvasElement | undefined = $state();
 	let controls: HTMLDivElement | undefined = $state();
@@ -64,6 +71,9 @@
 	let lastDive = 0;
 	let lastRun = 0;
 	let signs = 0;
+	/** The newest cheer heard, and when a cheer last made a sound: a full pool is no wall of noise. */
+	let cheered = 0;
+	let cheeredAt = 0;
 
 	const pool = $derived(view?.pool ?? null);
 	const me = $derived(pool?.players.find((player) => player.id === view?.userId) ?? null);
@@ -121,6 +131,15 @@
 			signs = 0;
 			if (next.pool?.players.some((player) => player.id === next.userId && player.area === 'diving')) sound('splash');
 		}
+		const here = next.pool?.players.find((player) => player.id === next.userId)?.area;
+		const newest = (next.pool?.players ?? []).filter((player) => player.area === here && player.cheer && player.cheer.at > cheered).sort((one, other) => other.cheer!.at - one.cheer!.at)[0]?.cheer;
+		if (newest) {
+			cheered = newest.at;
+			if (newest.kind !== 'wave' && performance.now() - cheeredAt > 700) {
+				cheeredAt = performance.now();
+				sound(newest.kind);
+			}
+		}
 		const counted = before?.dive && dive?.id === before.dive.id && dive.userId === next.userId ? dive.tricks.length - before.dive.tricks.length : 0;
 		if (counted > 0) sound('counted');
 		motion.take(dive, next.pool?.tick ?? next.now, clock(), dive?.userId === next.userId);
@@ -167,6 +186,14 @@
 	};
 
 	const go = (to: LidoGoal) => act('go', { to });
+
+	/** Next to what else you do: it does not wait for a button, nor hold one up. */
+	const cheer = (kind: LidoCheer) => {
+		if (cheering) return;
+		cheering = true;
+		setTimeout(() => (cheering = false), LIDO.cheerEveryMs + 100);
+		void send('cheer', { kind }).catch(() => undefined);
+	};
 
 	// ---- the keys of the dive
 
@@ -548,6 +575,9 @@
 				{/if}
 				<button type="button" class="ld-btn" disabled={busy || place > 0} onclick={() => go('change')}>{t('Change clothes')}</button>
 				<button type="button" class="ld-btn" disabled={busy} onclick={() => go('door')}>{me?.area === 'diving' ? t('To the entrance') : t('To the diving pool')}</button>
+				<div class="ld-cheers" role="group" aria-label={t('Cheer')}>
+					{#each LIDO_CHEERS as kind (kind)}<button type="button" class="ld-btn" disabled={cheering} title={t(CHEER_NAMES[kind])} aria-label={t(CHEER_NAMES[kind])} onclick={() => cheer(kind)}><svg class="ld-cheer" viewBox="0 0 {CHEER_WIDTH} {CHEER_HEIGHT}" shape-rendering="crispEdges" aria-hidden="true">{#each cheerPixels(kind) as run (`${run.x},${run.y}`)}<rect x={run.x} y={run.y} width={run.width} height="1" fill={run.colour} />{/each}</svg></button>{/each}
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -1017,6 +1047,18 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+	.ld svg.ld-cheer {
+		width: 26px;
+		height: 24px;
+		stroke: none;
+	}
+	.ld-cheers {
+		display: flex;
+		gap: 6px;
+	}
+	.ld-cheers .ld-btn {
+		padding: 4px 8px;
 	}
 	.ld-controls,
 	.ld-topbar {

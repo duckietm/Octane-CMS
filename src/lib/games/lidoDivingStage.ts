@@ -1,5 +1,6 @@
 import { LIDO, LIDO_DRY, LIDO_BOOTHS, LIDO_CROWD, LIDO_JURY, LIDO_SEATS, lidoHeight, lidoPoint, lidoTileAt, lidoTrickOf, lidoWade, lidoWhere, LIDO_WATER_DEEP, pressLidoDive, stepLidoDive, type LidoArea, type LidoBest, type LidoCut, type LidoDive, type LidoPlayerView, type LidoResult, type LidoTile, type LidoView } from './lidoDiving';
 import { LIDO_ALIASES, LIDO_PICTURES, LIDO_SPLASH_MIDDLE, LIDO_SPRITES } from './lidoDivingArt';
+import { CHEER_HEIGHT, CHEER_WIDTH, cheerPixels } from './lidoDivingCheers';
 import { LIDO_ROOMS } from './lidoDivingRooms';
 import { LidoWater, lidoSplashPicture, type LidoBather } from './lidoDivingWater';
 
@@ -201,8 +202,8 @@ export class LidoStage {
 
 	// ---- the swimmers
 
-	/** A swimmer with the feet at (x, y); `hands` is one of the two pictures of both hands up in the air, null for not. */
-	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2, hands: 0 | 1 | null = null): void {
+	/** A swimmer with the feet at (x, y); `hands` is one of the two pictures of both hands up in the air (of one, with `one`), null for not. */
+	pose(ctx: CanvasRenderingContext2D, swimmer: LidoSwimmer, x: number, y: number, action = 'std', frame = 0, up = true, direction = 2, hands: 0 | 1 | null = null, one = false): void {
 		if (!this.ready) return;
 		const [cast, mirrored] = FACING[direction];
 		// In the middle of a flip the head is round before the body is.
@@ -242,16 +243,20 @@ export class LidoStage {
 			turned(headMirrored, () => ctx.drawImage(head, left, top, head.naturalWidth / 2, head.naturalHeight / 2));
 		}
 		part('ch');
-		if (hands !== null) raised(42, true);
+		if (hands !== null && !one) raised(42, true);
 		else part('rh');
 		ctx.restore();
 	}
 
 	/** A player in their own clothes, with the feet at (x, y). */
-	private clothed(ctx: CanvasRenderingContext2D, look: string, x: number, y: number, direction: number, frame: number | null, sits = false): void {
+	private clothed(ctx: CanvasRenderingContext2D, look: string, x: number, y: number, direction: number, frame: number | null, sits = false, hand: 0 | 1 | null = null, ready = false): void {
 		const [cast, mirrored] = FACING[direction];
-		const query = (walking: number | null) => `${look}&direction=${cast}&head_direction=${cast}&size=n${walking === null ? (sits ? '&action=sit' : '') : `&action=wlk&frame=${walking}`}`;
-		const image = (frame === null ? null : this.avatar(query(frame))) ?? this.avatar(query(null));
+		const query = (extra: string) => `${look}&direction=${cast}&head_direction=${cast}&size=n${extra}`;
+		const still = sits ? '&action=sit' : '';
+		const wave = (up: 0 | 1) => query(`&action=${sits ? 'sit,' : ''}wav&frame=${up}`);
+		// Your own wave is fetched before you do: it takes the imager a moment.
+		if (ready && frame === null) for (const up of [0, 1] as const) this.avatar(wave(up));
+		const image = (frame !== null ? this.avatar(query(`&action=wlk&frame=${frame}`)) : hand !== null ? this.avatar(wave(hand)) : null) ?? this.avatar(query(still));
 		if (!image) return;
 		ctx.save();
 		ctx.translate(Math.round(x), Math.round(y));
@@ -271,6 +276,42 @@ export class LidoStage {
 		ctx.fillText(text, x, y);
 	}
 
+	/** The hand of who waves, up and down. */
+	private waving(player: LidoPlayerView, now: number): 0 | 1 | null {
+		return player.cheer?.kind === 'wave' && now - player.cheer.at < LIDO.cheerMs ? ((Math.floor(now / 180) % 2) as 0 | 1) : null;
+	}
+
+	/** The cheer of a player in a balloon over their head. */
+	private balloon(ctx: CanvasRenderingContext2D, player: LidoPlayerView, now: number): void {
+		const gone = player.cheer ? now - player.cheer.at : Infinity;
+		if (!player.cheer || gone >= LIDO.cheerMs) return;
+		const at = lidoWhere(player, now);
+		const [x, y] = lidoPoint(player.area, at.x, at.y, at.z);
+		const [width, height] = [CHEER_WIDTH + 8, CHEER_HEIGHT + 7];
+		ctx.save();
+		ctx.globalAlpha = Math.min(1, Math.max(0, gone) / 120, (LIDO.cheerMs - gone) / 300);
+		// It pops up, and its picture jumps for a moment.
+		ctx.translate(Math.round(x), Math.round(y - (at.sits ? 58 : 64) + Math.max(0, 6 - gone / 25)));
+		ctx.fillStyle = '#1b2a33';
+		ctx.beginPath();
+		ctx.roundRect(-width / 2 - 1, -height - 1, width + 2, height + 2, 5);
+		ctx.fill();
+		ctx.fillRect(-3, 0, 7, 2);
+		ctx.fillRect(-1, 2, 3, 2);
+		ctx.fillStyle = '#fff';
+		ctx.beginPath();
+		ctx.roundRect(-width / 2, -height, width, height, 4);
+		ctx.fill();
+		ctx.fillRect(-2, -1, 5, 2);
+		ctx.fillRect(0, 1, 1, 2);
+		const hop = gone < 1600 && Math.floor(gone / 160) % 2 ? 1 : 0;
+		for (const run of cheerPixels(player.cheer.kind)) {
+			ctx.fillStyle = run.colour;
+			ctx.fillRect(run.x - CHEER_WIDTH / 2, run.y - height + 3 + hop, run.width, 1);
+		}
+		ctx.restore();
+	}
+
 	/** All of a player in the water, also what is under it. Who stays in one place goes up and down a little. */
 	private swim(ctx: CanvasRenderingContext2D, player: LidoPlayerView, now: number): void {
 		const at = lidoWhere(player, now);
@@ -280,7 +321,7 @@ export class LidoStage {
 		const free = (lidoHeight(player.area, Math.round(at.x) + backX, Math.round(at.y) + backY) ?? LIDO_DRY) < LIDO_DRY;
 		const swims = at.moving && free && !lidoWade(player, now)?.edge;
 		const frame = swims ? Math.floor(now / 100) % 4 : Math.floor(now / 250) % 4;
-		this.pose(ctx, { look: player.look, suit: player.suit!, cut: player.cut }, x, y + (at.moving ? 0 : Math.round(Math.sin(now / 520 + player.id))), swims ? 'swm' : 'sws', frame, true, at.direction);
+		this.pose(ctx, { look: player.look, suit: player.suit!, cut: player.cut }, x, y + (at.moving ? 0 : Math.round(Math.sin(now / 520 + player.id))), swims ? 'swm' : 'sws', frame, true, at.direction, swims ? null : this.waving(player, now), true);
 	}
 
 	/** Where the water is to a player: the middle of it around them, on its surface. Who steps in or out has it at the tile in the water. */
@@ -312,6 +353,10 @@ export class LidoStage {
 		const at = lidoWhere(player, now);
 		const [x, y] = lidoPoint(player.area, at.x, at.y, at.z);
 		const frame = Math.floor(now / 100) % 4;
+		const hand = this.waving(player, now);
+		// Wow: a jump or two.
+		const since = player.cheer?.kind === 'wow' && !at.moving && !at.sits ? now - player.cheer.at : Infinity;
+		const hop = since < 900 ? Math.abs(Math.sin((since / 450) * Math.PI)) * 7 : 0;
 		if (player.suit) {
 			const swimmer = { look: player.look, suit: player.suit, cut: player.cut };
 			const water = this.surface(player, now);
@@ -323,13 +368,13 @@ export class LidoStage {
 				ctx.clip();
 				this.swim(ctx, player, now);
 				ctx.restore();
-			} else if (at.sits) this.pose(ctx, swimmer, x, y + 1, 'sit', 0, true, at.direction);
+			} else if (at.sits) this.pose(ctx, swimmer, x, y + 1, 'sit', 0, true, at.direction, hand, true);
 			else if (lidoWade(player, now)?.edge === 'in') {
 				// Off the edge with a hop.
 				const air = Math.min(1, (LIDO_DRY - at.z) / (LIDO_DRY - LIDO_WATER_DEEP));
 				this.pose(ctx, swimmer, x, y - Math.sin(air * Math.PI) * 5, 'std', 0, true, at.direction);
-			} else this.pose(ctx, swimmer, x, y, at.moving ? 'wlk' : 'std', at.moving ? frame : 0, true, at.direction);
-		} else this.clothed(ctx, player.look, x, y, at.direction, at.moving ? frame : null, at.sits);
+			} else this.pose(ctx, swimmer, x, y - hop, at.moving ? 'wlk' : 'std', at.moving ? frame : 0, true, at.direction, hand, true);
+		} else this.clothed(ctx, player.look, x, y - hop, at.direction, at.moving ? frame : null, at.sits, hand, you);
 		this.name(ctx, place > 0 ? `${place}. ${player.name}` : player.name, x, y - (at.sits ? 48 : 54), you);
 	}
 
@@ -464,6 +509,7 @@ export class LidoStage {
 			// Who sits is between the seat and its back.
 			things.push({ depth: front * 1000 + (at.sits ? 0.5 : 500), paint: () => this.player(ctx, player, player.id === userId, now, view.queue.indexOf(player.id) + 1) });
 		}
+		for (const player of view.players) if (player.cheer && player.area === area && player.id !== dive?.userId) things.push({ depth: Infinity, paint: () => this.balloon(ctx, player, now) });
 		for (const splash of this.water.ripples.splashes) {
 			const index = lidoSplashPicture(splash, now);
 			if (index === null) continue;
@@ -473,7 +519,7 @@ export class LidoStage {
 		}
 		if (area === 'diving') LIDO_JURY.forEach((judge, index) => things.push({ depth: (judge.x + judge.y) * 1000 + 600, paint: () => this.jury(ctx, index, view.last, now) }));
 		if (area === 'diving') LIDO_CROWD.forEach((each, index) => things.push({ depth: (each.x + each.y) * 1000 + 600, paint: () => this.spectator(ctx, index, view.last, now) }));
-		for (const thing of things.sort((one, other) => one.depth - other.depth)) thing.paint();
+		for (const thing of things.sort((one, other) => (one.depth === other.depth ? 0 : one.depth - other.depth))) thing.paint();
 	}
 
 	/** Remembers a dive as it goes; once it is in the water it can be shown again. */
