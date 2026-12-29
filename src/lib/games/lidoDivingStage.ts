@@ -65,6 +65,20 @@ const SCREEN = { left: 607, top: 22, width: 108, height: 102 };
 /** The strip under the picture of a dive, with who dives. */
 const STRIP = 13;
 
+/** How long the big screen keeps the points of a dive before it shows the dive again. */
+const REPLAY_AT = 5200;
+/** A dive seen, to show again: how it was at each moment, and when that is shown (`at`, from the start): slower at the jump and at the end. */
+interface Replay {
+	id: number;
+	player: LidoPlayerView;
+	/** When it went into the water. */
+	landed: number;
+	frames: { at: number; seen: number; dive: LidoDive }[];
+	ms: number;
+}
+/** The splash at the end of it, slowed down too. */
+const REPLAY_SPLASH_MS = 1400;
+
 export class LidoStage {
 	private readonly ctx: CanvasRenderingContext2D;
 	private readonly sheet = new Image();
@@ -79,6 +93,10 @@ export class LidoStage {
 	private readonly camera = { x: 0, y: 0, scale: 1 };
 	/** The camera on the diver, whose picture is on the big screen: the middle of what it sees, and how close. */
 	private readonly tv = { id: 0, tower: true, x: 0, y: 0, zoom: 1 };
+	private taped: { seen: number; dive: LidoDive }[] = [];
+	private replay: Replay | null = null;
+	/** The words on the big screen, in the language of the page. */
+	words = { record: '', replay: '' };
 	/** The tile under the mouse. */
 	hover: LidoTile | null = null;
 
@@ -393,7 +411,7 @@ export class LidoStage {
 		this.water.draw(ctx, area, (still) => this.floor(still, area, now), shape, this.bathers, now);
 	}
 
-	private room(ctx: CanvasRenderingContext2D, area: LidoArea, view: NonNullable<LidoView['pool']>, dive: LidoDive | null, { userId, best }: LidoView, now: number): void {
+	private room(ctx: CanvasRenderingContext2D, area: LidoArea, view: NonNullable<LidoView['pool']>, dive: LidoDive | null, { userId, best, record }: LidoView, now: number): void {
 		this.bathe(area, view.players, dive, now);
 		this.ground(ctx, area, now);
 		if (this.hover) {
@@ -409,7 +427,9 @@ export class LidoStage {
 			ctx.stroke();
 		}
 		this.contents(ctx, area, view, dive, userId, now);
-		if (area === 'diving') this.screen(ctx, view, dive, best[0], userId, now);
+		if (area !== 'diving') return;
+		if (dive && !dive.tower) this.dive(ctx, dive, view.players, now);
+		this.screen(ctx, view, dive, best[0], record, userId, now);
 	}
 
 	/** All that stands, sits, swims and falls in a room, the furthest first. */
@@ -454,8 +474,49 @@ export class LidoStage {
 		if (area === 'diving') LIDO_JURY.forEach((judge, index) => things.push({ depth: (judge.x + judge.y) * 1000 + 600, paint: () => this.jury(ctx, index, view.last, now) }));
 		if (area === 'diving') LIDO_CROWD.forEach((each, index) => things.push({ depth: (each.x + each.y) * 1000 + 600, paint: () => this.spectator(ctx, index, view.last, now) }));
 		for (const thing of things.sort((one, other) => one.depth - other.depth)) thing.paint();
+	}
 
-		if (area === 'diving' && dive && !dive.tower) this.dive(ctx, dive, view.players, now);
+	/** Remembers a dive as it goes; once it is in the water it can be shown again. */
+	private tape(dive: LidoDive | null, players: LidoPlayerView[], now: number): void {
+		const { taped } = this;
+		if (!dive || (taped.length && taped[0].dive.id !== dive.id)) this.taped = [];
+		if (!dive || dive.phase === 'lift') return;
+		if (dive.phase !== 'splash') {
+			this.taped.push({ seen: now, dive: { ...dive } });
+			// Only the last of the run.
+			if (dive.phase === 'run') while (now - this.taped[0].seen > 900) this.taped.shift();
+			return;
+		}
+		if (this.replay?.id === dive.id || !taped.length) return;
+		const player = players.find((each) => each.id === dive.userId);
+		const jump = taped.find((each) => each.dive.phase === 'air')?.seen;
+		// Somebody who looked elsewhere has not seen all of it.
+		if (!player?.suit || jump === undefined || taped.some((each, index) => index > 0 && each.seen - taped[index - 1].seen > 600)) return;
+		const end = taped[taped.length - 1].seen;
+		let at = 0;
+		const frames = taped.map(({ seen, dive: each }, index) => {
+			const slow = (seen > jump && seen < jump + 700) || seen > end - 1000 ? 2.2 : 1;
+			at += index ? (seen - taped[index - 1].seen) * slow : 0;
+			return { at, seen, dive: each };
+		});
+		this.replay = { id: dive.id, player: { ...player }, landed: dive.phaseAt, frames, ms: at };
+		this.taped = [];
+	}
+
+	/** What the big screen shows now of the dive before; null when there is nothing to show again. */
+	private again(now: number): { player: LidoPlayerView; dive: LidoDive; at: number; splash: number } | null {
+		if (!this.replay) return null;
+		const { player, frames, landed, ms } = this.replay;
+		const gone = now - landed - REPLAY_AT;
+		if (gone < 0 || gone > ms + REPLAY_SPLASH_MS) return null;
+		const frame = frames.findLast((each) => each.at <= gone) ?? frames[0];
+		return { player, dive: frame.dive, at: frame.seen, splash: gone - ms };
+	}
+
+	/** The dive shown again, when that is what the big screen is for now: a dive going on is first, but not for who made the one before. */
+	private feed(live: LidoDive | null, userId: number, now: number): ReturnType<LidoStage['again']> {
+		const again = this.again(now);
+		return again && (!live || live.phase === 'splash' || again.player.id === userId) ? again : null;
 	}
 
 	/** Lets the camera follow the diver: all of the board while they are on it, then the fall along the tower. */
@@ -473,7 +534,12 @@ export class LidoStage {
 	}
 
 	/** What the camera sees of the dive, with who it is under it. */
-	private live(ctx: CanvasRenderingContext2D, view: NonNullable<LidoView['pool']>, dive: LidoDive, userId: number, now: number): void {
+	private live(ctx: CanvasRenderingContext2D, view: NonNullable<LidoView['pool']>, live: LidoDive | null, userId: number, now: number): void {
+		const again = this.feed(live, userId, now);
+		const dive = again?.dive ?? live;
+		if (!dive) return;
+		const at = again?.at ?? now;
+		const players = again ? [again.player] : view.players;
 		const { left, top, width, height } = SCREEN;
 		const { zoom } = this.tv;
 		const [seenWide, seenHigh] = [width / zoom, (height - STRIP) / zoom];
@@ -491,36 +557,54 @@ export class LidoStage {
 		ctx.imageSmoothingEnabled = true;
 		if (dive.tower) {
 			this.floor(ctx, 'tower', now);
-			this.dive(ctx, dive, view.players, now);
+			this.dive(ctx, dive, players, at);
 		} else {
-			this.ground(ctx, 'diving', now);
+			// The diver of a dive shown again swims there by now: still water, without anybody under it.
+			if (again) this.floor(ctx, 'diving', now);
+			else this.ground(ctx, 'diving', now);
 			this.contents(ctx, 'diving', view, dive, userId, now);
+			if (!again || again.splash <= 0) this.dive(ctx, dive, players, at);
+			else {
+				const index = Math.floor(again.splash / (BIG_SPLASH_MS * 1.6));
+				const splash = LIDO_SPRITES[`big_splash_${index}`];
+				if (splash) this.sprite(ctx, `big_splash_${index}`, dive.x + splash[4] - LIDO_SPLASH_MIDDLE[index][0], dive.y + 26 - LIDO_WATER_DEEP * 8 + splash[5] - LIDO_SPLASH_MIDDLE[index][1], { alpha: 0.85 });
+			}
 		}
 		ctx.restore();
 
 		ctx.fillStyle = '#22343c';
 		ctx.fillRect(left, top + height - STRIP, width, STRIP);
-		ctx.fillStyle = now % 1000 < 600 ? '#ff4b3e' : '#8c3a35';
+		const middle = top + height - STRIP / 2;
+		ctx.fillStyle = again ? '#ffe45c' : now % 1000 < 600 ? '#ff4b3e' : '#8c3a35';
 		ctx.beginPath();
-		ctx.arc(left + 7, top + height - STRIP / 2, 2.5, 0, Math.PI * 2);
+		if (again) {
+			// Two arrows back.
+			for (const x of [left + 4, left + 8]) {
+				ctx.moveTo(x + 4, middle - 3);
+				ctx.lineTo(x, middle);
+				ctx.lineTo(x + 4, middle + 3);
+			}
+		} else ctx.arc(left + 7, middle, 2.5, 0, Math.PI * 2);
 		ctx.fill();
 		ctx.textAlign = 'left';
 		ctx.fillStyle = '#fff';
 		ctx.font = 'bold 8px Verdana, sans-serif';
-		ctx.fillText('LIVE', left + 12, top + height - 3.5);
+		const label = again ? this.words.replay : 'LIVE';
+		ctx.fillText(label, left + 14, top + height - 3.5, 50);
+		const taken = Math.min(50, ctx.measureText(label).width) + 22;
 		ctx.textAlign = 'right';
 		ctx.fillStyle = '#9fe3f5';
-		ctx.fillText(view.players.find((player) => player.id === dive.userId)?.name ?? '', left + width - 4, top + height - 3.5, width - 44);
+		ctx.fillText(players.find((player) => player.id === dive.userId)?.name ?? '', left + width - 4, top + height - 3.5, width - taken);
 		ctx.restore();
 	}
 
 	/** The big screen again in the corner, where a small screen shows too little of the pool to have it in the picture. */
-	private corner(view: NonNullable<LidoView['pool']>, dive: LidoDive, userId: number, now: number, seenWide: number, density: number, below: number): void {
+	private corner(view: NonNullable<LidoView['pool']>, dive: LidoDive | null, userId: number, now: number, seenWide: number, density: number, below: number): void {
 		const { ctx, camera } = this;
 		const { left, top, width, height } = SCREEN;
 		if (left >= camera.x && left + width <= camera.x + seenWide && top - camera.y >= 0 && top - camera.y < this.canvas.clientHeight / camera.scale - height) return;
 		// First the points of the dive before: the jury sits behind it.
-		if (view.last && now >= view.last.at && now < view.last.at + 4500) return;
+		if (view.last && now >= view.last.at && now < view.last.at + LIDO.nextMs) return;
 		// As wide as a good third of the page, whatever the pool is drawn at.
 		const size = (Math.max(130, Math.min(190, this.canvas.clientWidth * 0.36)) / width) * (density / camera.scale);
 		ctx.setTransform(size, 0, 0, size, this.canvas.width - (left + width + 7) * size, (below * density) / camera.scale + (7 - top) * size);
@@ -531,9 +615,9 @@ export class LidoStage {
 		this.live(ctx, view, dive, userId, now);
 	}
 
-	/** The big screen: the dive going on, until it is in the water; after it the points, else the best dive of today. */
-	private screen(ctx: CanvasRenderingContext2D, view: NonNullable<LidoView['pool']>, dive: LidoDive | null, best: LidoBest | undefined, userId: number, now: number): void {
-		if (dive && dive.phase !== 'splash') return this.live(ctx, view, dive, userId, now);
+	/** The big screen: the dive going on, until it is in the water; after it the points and the dive once more, else the best dives. */
+	private screen(ctx: CanvasRenderingContext2D, view: NonNullable<LidoView['pool']>, dive: LidoDive | null, best: LidoBest | undefined, record: LidoBest | null, userId: number, now: number): void {
+		if ((dive && dive.phase !== 'splash') || this.feed(dive, userId, now)) return this.live(ctx, view, dive, userId, now);
 		const { left, top, width, height } = SCREEN;
 		ctx.fillStyle = '#22343c';
 		ctx.fillRect(left, top, width, height);
@@ -549,15 +633,20 @@ export class LidoStage {
 			ctx.fillStyle = '#ffe45c';
 			ctx.font = 'bold 28px Verdana, sans-serif';
 			ctx.fillText(last.score.toFixed(1), left + width / 2, top + 74);
-		} else if (best) {
-			ctx.fillStyle = '#fff';
-			ctx.font = '9px Verdana, sans-serif';
-			ctx.fillText('★ ★ ★', left + width / 2, top + 40);
-			ctx.fillText(best.name, left + width / 2, top + 56, width - 8);
-			ctx.fillStyle = '#ffe45c';
-			ctx.font = 'bold 20px Verdana, sans-serif';
-			ctx.fillText(best.score.toFixed(1), left + width / 2, top + 80);
+			return;
 		}
+		// The best dive of today and the best ever, by turns.
+		const ever = record !== null && (!best || now % 12_000 >= 6000);
+		const shown = ever ? record : best;
+		if (!shown) return;
+		ctx.fillStyle = ever ? '#ffe45c' : '#fff';
+		ctx.font = '9px Verdana, sans-serif';
+		ctx.fillText(ever ? this.words.record : '★ ★ ★', left + width / 2, top + 40, width - 8);
+		ctx.fillStyle = '#fff';
+		ctx.fillText(shown.name, left + width / 2, top + 56, width - 8);
+		ctx.fillStyle = '#ffe45c';
+		ctx.font = 'bold 20px Verdana, sans-serif';
+		ctx.fillText(shown.score.toFixed(1), left + width / 2, top + 80);
 	}
 
 	/**
@@ -616,7 +705,10 @@ export class LidoStage {
 		ctx.fillStyle = '#12323f';
 		ctx.fillRect(0, 0, width, height);
 		if (!this.ready) return scene;
-		if (dive && dive.phase !== 'splash') this.film(dive);
+		const falls = dive && dive.phase !== 'splash' ? dive : null;
+		this.tape(dive, view.pool?.players ?? [], now);
+		const film = this.feed(dive, view.userId, now)?.dive ?? falls;
+		if (film) this.film(film);
 		ctx.setTransform(density, 0, 0, density, -Math.round(this.camera.x * density), -Math.round(this.camera.y * density));
 		ctx.imageSmoothingEnabled = false;
 		ctx.save();
@@ -628,7 +720,7 @@ export class LidoStage {
 			this.dive(ctx, yours!, view.pool!.players, now);
 		} else this.room(ctx, scene, view.pool ?? { players: [], queue: [], dive: null, tick: now, last: null, changing: false, going: false }, dive, view, now);
 		ctx.restore();
-		if (scene === 'diving' && !yours && you && view.pool && dive && dive.phase !== 'splash') this.corner(view.pool, dive, view.userId, now, seenWide, density, below);
+		if (scene === 'diving' && !yours && you && view.pool && film) this.corner(view.pool, falls, view.userId, now, seenWide, density, below);
 		return scene;
 	}
 

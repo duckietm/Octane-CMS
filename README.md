@@ -81,7 +81,7 @@ game client's files and addresses a page puts together from the database.
   "frames": { "name": [x, y, w, h, regX, regY] } }`). *Lost Monkey*, ported the same way (Polaris `LostMonkeyIsland`,
   `CopyWriter`; Octane `LostMonkeyView`, `JungleJamGame`, `BananaDramaGame`, `CopyWriterView`): each player's island is
   kept in `octane_cms_lostmonkey_islands`, its pictures are in `static/assets/games/lostmonkey/`. Scores:
-  `octane_cms_game_scores`.
+  `octane_cms_game_scores`; the best dives of Lido Diving, of today and ever: `octane_cms_game_bests`.
 - **Livecam** (Theme settings → Livecam, off by default): `/community/livecam` lets signed-in players watch the rooms of
   the emulator's `livecam_rooms` list. Each start asks Polaris over RCON (`livecamticket`) for a one-time, watch-only
   ticket and opens the client at `nitro_path` with `?livecam=<ticket>`; needs `hotel.livecam.enabled` and an Octane and

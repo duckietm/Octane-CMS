@@ -19,8 +19,12 @@ export const LIDO = {
 	/** In the lift, and in the splash. */
 	liftMs: 1500,
 	splashMs: 1500,
+	/** The next in the queue goes up this long after a dive: the jury and the big screen show its points first. */
+	nextMs: 4500,
 	/** Who still stands on the board after this long falls off. */
 	boardMs: 15_000,
+	/** The last part of it is counted down for them. */
+	hurryMs: 5000,
 	/** A jump this long after running off the end still counts: the answer of a key takes a moment to arrive. */
 	lateMs: 250,
 	/** A trick counts once it is shown this long; into the water in one not shown this long is a belly flop. */
@@ -413,6 +417,8 @@ export interface LidoResult {
 	crowd: number | null;
 	votes: number;
 	yours: number | null;
+	/** The best dive the hotel ever saw. */
+	record: boolean;
 }
 
 export interface LidoPlayerView {
@@ -458,6 +464,8 @@ export interface LidoView {
 	/** How many are in the Lido, and the best dives of today. */
 	inside: number;
 	best: LidoBest[];
+	/** The best dive ever; null before the first. */
+	record: LidoBest | null;
 }
 
 /** Where a player is on the way at a moment, and whether they sit there. */

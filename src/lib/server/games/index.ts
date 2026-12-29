@@ -157,10 +157,36 @@ export const snowTables = new SnowTables(Math.random, (players) => {
 		.catch((cause) => console.error('[games] could not save a SnowStorm result:', (cause as Error).message));
 });
 
-/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win). */
-export const lidoPools = new LidoPools(Math.random, ({ userId, score, great }) => {
-	void recordResult('lidodiving', great ? userId : [], [{ id: userId, points: Math.round(score * 10) }]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
-});
+/** Keeps a player's best of a game: of today, and (as day 0) of all time. */
+export const keepBest = async (game: GameKey, userId: number, score: number, now = Date.now()): Promise<void> => {
+	const day = Math.floor(now / 86_400_000);
+	await sql`INSERT INTO octane_cms_game_bests (game, day, user_id, score) VALUES (${game}, ${day}, ${userId}, ${score}), (${game}, 0, ${userId}, ${score})
+		ON DUPLICATE KEY UPDATE score = GREATEST(score, VALUES(score))`.execute(db());
+	await sql`DELETE FROM octane_cms_game_bests WHERE game = ${game} AND day > 0 AND day < ${day}`.execute(db());
+};
+
+/** The best of a game on a day (0: ever), the best first. */
+export const bestsOf = async (game: GameKey, day: number, limit: number) =>
+	(
+		await sql<{ userId: number; name: string; look: string; score: number }>`
+			SELECT u.id AS userId, u.username AS name, u.look, b.score FROM octane_cms_game_bests b JOIN users u ON u.id = b.user_id
+			WHERE b.game = ${game} AND b.day = ${day} ORDER BY b.score DESC, b.user_id LIMIT ${limit}`.execute(db())
+	).rows.map((row) => ({ userId: Number(row.userId), name: row.name, look: row.look, score: Number(row.score) }));
+
+/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win), and the best ones are kept. */
+export const lidoPools = new LidoPools(
+	Math.random,
+	({ userId, score, great }) => {
+		const points = Math.round(score * 10);
+		void Promise.all([recordResult('lidodiving', great ? userId : [], [{ id: userId, points }]), keepBest('lidodiving', userId, points)]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
+	},
+	async () => {
+		const day = Math.floor(Date.now() / 86_400_000);
+		const [today, ever] = await Promise.all([bestsOf('lidodiving', day, 5), bestsOf('lidodiving', 0, 1)]);
+		const jury = <T extends { score: number }>(dive: T): T => ({ ...dive, score: dive.score / 10 });
+		return { day, today: today.map(jury), record: ever[0] ? { name: ever[0].name, look: ever[0].look, score: ever[0].score / 10 } : null };
+	}
+);
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */
 export const lostMonkeyIslands = new LostMonkeyIslands(
