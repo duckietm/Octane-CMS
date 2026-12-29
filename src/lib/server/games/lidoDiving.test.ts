@@ -197,6 +197,26 @@ describe('Lido Diving', () => {
 		expect(view(BOB).pool!.dive!.userId).toBe(BOB.id);
 	});
 
+	it('keeps the next one waiting until the diver is in the water', () => {
+		const { toBoard, act, view, wait } = setup();
+		toBoard();
+		act(BOB, 'join');
+		act(BOB, 'go', { to: 'dive' });
+		for (let count = 0; count < 200 && !view(BOB).pool!.changing; count++) wait(100, ANN, BOB);
+		act(BOB, 'suit', {});
+		// Whatever Bob asks, the board is Ann's until she is in the pool.
+		let waited = 0;
+		for (let count = 0; count < 400 && view(BOB).pool!.dive?.userId !== BOB.id; count++) {
+			wait(100, ANN, BOB);
+			const pool = act(BOB, 'go', { to: 'dive' }).pool!;
+			act(BOB, 'key', { key: 'space' });
+			if (pool.dive && pool.dive.phase !== 'splash' && pool.dive.userId === ANN.id && pool.queue.includes(BOB.id)) waited++;
+		}
+		expect(waited).toBeGreaterThan(5);
+		expect(view(BOB).pool!.last!.userId).toBe(ANN.id);
+		expect(view(BOB).pool!.queue).toEqual([]);
+	});
+
 	it('lets the others rate a dive: once each, not their own, and only a real number', () => {
 		const { toBoard, best, act, view, wait, refused } = setup();
 		act(BOB, 'join');

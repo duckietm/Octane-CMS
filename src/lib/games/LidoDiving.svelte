@@ -65,6 +65,9 @@
 	const pool = $derived(view?.pool ?? null);
 	const me = $derived(pool?.players.find((player) => player.id === view?.userId) ?? null);
 	const place = $derived(pool && view ? pool.queue.indexOf(view.userId) + 1 : 0);
+	const waits = $derived(place === 1 ? t('You are next!') : t('You are number :n in the queue.', { n: place }));
+	/** Who stands in the queue, the first first. */
+	const waiting = $derived((pool?.queue ?? []).flatMap((id) => pool?.players.find((player) => player.id === id) ?? []));
 	const last = $derived(pool?.last ?? null);
 	/** The points are out once all of the jury hold up their sign. */
 	const judged = $derived(last !== null && now >= last.at + 1000 + LIDO_JURY.length * 350);
@@ -304,7 +307,9 @@
 			}
 
 			const over = full && controls && getComputedStyle(controls).position === 'absolute' ? controls.offsetHeight : 0;
-			stage.draw(view, dive, at, { closest: touch ? 1.15 : 0, low: over, cover: menu || touch });
+			// The dive in the corner of a small screen comes under what is said there.
+			const words = touch && dive && !own ? room?.querySelector<HTMLElement>('.ld-note, .ld-result') : null;
+			stage.draw(view, dive, at, { closest: touch ? 1.15 : 0, low: over, cover: menu || touch, below: words ? words.offsetTop + words.offsetHeight : 0 });
 
 			if (last && at < last.until && me?.area === 'diving') {
 				const up = LIDO_JURY.filter((_, index) => at >= last.at + stage!.juryAt(index)).length;
@@ -435,9 +440,17 @@
 					{#if last.crowd !== null}<span>{t('The visitors give it')} <b>{last.crowd.toFixed(1)}</b> ({last.votes})</span>{/if}
 				</section>
 			{:else if pool.dive && pool.dive.phase !== 'splash' && me?.area === 'diving'}
-				<div class="ld-note">{t(':name is diving! Watch the big screen.', { name: diverName })}</div>
+				<div class="ld-note">{t(':name is diving! Watch the big screen.', { name: diverName })}{#if place > 0}<br /><b>{waits}</b>{/if}</div>
 			{:else if place > 0}
-				<div class="ld-note">{place === 1 ? t('You are next!') : t('You are number :n in the queue.', { n: place })}</div>
+				<div class="ld-note">{waits}</div>
+			{/if}
+
+			{#if waiting.length && !touch && !diving && me?.area === 'diving'}
+				<section class="ld-queue" aria-label={t('Waiting queue')}>
+					<strong>{t('Waiting queue')}</strong>
+					<ol>{#each waiting.slice(0, 5) as player (player.id)}<li class={[player.id === view?.userId && 'is-you']}>{player.name}</li>{/each}</ol>
+					{#if waiting.length > 5}<span>+{waiting.length - 5}</span>{/if}
+				</section>
 			{/if}
 
 			{#if last && !mine && !diving && me?.area === 'diving' && !pool.changing}
@@ -630,6 +643,34 @@
 	}
 	.ld-result b.is-great {
 		color: #8dff9c;
+	}
+	.ld-note b {
+		color: #ffe45c;
+	}
+	.ld-queue {
+		position: absolute;
+		top: 10px;
+		left: 10px;
+		width: 150px;
+		padding: 7px 12px;
+		border-radius: 12px;
+		background: rgb(11 58 78 / 0.86);
+		color: #fff;
+		font-size: 13px;
+		line-height: 1.4;
+		pointer-events: none;
+	}
+	.ld-queue ol {
+		margin: 2px 0 0;
+		padding-left: 18px;
+		list-style: decimal;
+	}
+	.ld-queue li {
+		overflow-wrap: anywhere;
+	}
+	.ld-queue li.is-you {
+		color: #ffe45c;
+		font-weight: 700;
 	}
 	.ld-votes {
 		position: absolute;

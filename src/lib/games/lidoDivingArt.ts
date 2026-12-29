@@ -38,7 +38,7 @@ export const LIDO_PICTURES: Record<LidoArea, LidoPicture[]> = {
 		['tornimaski', 153, 142, 2, 30000, 0],
 		['pylvas', 105, 211, 2, 31000, 0],
 		['pylvas2', 105, 211, 2, 34000, 0],
-		['towerdoor_2', 542, 218, 2, 31501, 0],
+		['towerdoor_2', 542, 218, 2, 31500, 0],
 		['portaat', 144, 295, 2, 40000, 1],
 		['portaat', 226, 295, 2, 40000, 0],
 		['portaat', 545, 319, 2, 43000, 1],
