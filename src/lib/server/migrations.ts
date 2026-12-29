@@ -1282,6 +1282,15 @@ export const MIGRATIONS: Migration[] = [
 			await create(db, 'octane_cms_game_bests', `game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL, user_id INT NOT NULL,
 				score INT UNSIGNED NOT NULL, PRIMARY KEY (game, day, user_id), KEY octane_cms_game_bests_top (game, day, score)`);
 		}
+	},
+	{
+		id: 81,
+		name: 'ads.txt',
+		// Google AdSense asks for /ads.txt with the hotel's publisher ID in it.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_publisher_id', '', 'Google AdSense publisher ID (pub-1234567890123456): makes /ads.txt on this site. Empty: no ads.txt')`.execute(db);
+		}
 	}
 ];
 

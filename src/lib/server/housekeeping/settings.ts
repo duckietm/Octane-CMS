@@ -4,6 +4,7 @@ import { forgetSettings } from '../settings';
 import { emulatorShared, forgetEmulatorShared, SHARED_WITH_EMULATOR } from '../sharedSettings';
 import { MAX_START_AMOUNT, phpRegex } from '../auth/registration';
 import { DATE_FORMATS, TIME_FORMATS } from '#lib/datetime.ts';
+import { isPublisherId } from '#lib/adsTxt.ts';
 import { isDiscordWebhook } from '../discordEvents';
 import { CANNED_REPLY_KEYS } from './cannedReplies';
 
@@ -30,6 +31,7 @@ const RULES: Record<string, (value: string) => string | null> = {
 	cloudflare_turnstile_secret_key: (value) => captchaKey(value),
 	google_recaptcha_site_key: (value) => captchaKey(value),
 	google_recaptcha_secret_key: (value) => captchaKey(value),
+	google_adsense_publisher_id: (value) => (value === '' || isPublisherId(value) ? null : 'The publisher ID from Google AdSense: pub- and 16 digits.'),
 	discord_events_mention: (value) => (value === '' || /^(@everyone|@here|<@&\d{1,25}>)$/.test(value) ? null : '@everyone, @here or <@&role id>.')
 };
 
@@ -83,6 +85,8 @@ export const OWNER_SETTINGS = new Set([
 	'min_staff_rank', 'min_rank_to_see_hidden_staff', 'min_maintenance_login_rank', 'force_staff_2fa', 'rcon_ip', 'rcon_port', 'nitro_path', 'avatar_imager', 'discord_events_webhook',
 	// Switching the bot check off, or pointing it at keys of one's own, opens the sign-up and login forms to scripts.
 	'cloudflare_turnstile_enabled', 'cloudflare_turnstile_site_key', 'cloudflare_turnstile_secret_key', 'google_recaptcha_enabled', 'google_recaptcha_site_key', 'google_recaptcha_secret_key',
+	// Whose AdSense account the ads of this site pay.
+	'google_adsense_publisher_id',
 	// What new accounts get and what names are allowed: free currency or look-alike staff names for whoever sets them.
 	'username_regex', 'start_credits', 'start_duckets', 'start_diamonds', 'referrals_needed', 'referral_reward_amount', 'max_accounts_per_ip'
 ]);
