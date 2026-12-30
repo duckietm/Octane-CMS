@@ -115,6 +115,9 @@ game client's files and addresses a page puts together from the database.
   credited when the player returns or when PayPal's webhook (`/api/paypal/webhook`, signature checked with PayPal)
   reports the capture, exactly once and only for the ordered amount. Housekeeping > Shop > PayPal top-ups lists them
   and checks open ones at PayPal again.
+- **Pictures in the shop**: upload them in the housekeeping or fill in an address. Without one (or when it is not found)
+  the shop shows the currency, the badge or the furni. Furni icons need the website setting `furniture_icons_path`: the
+  `furni.asset.icon.url` of the game client, as a full address.
 - **Bonus rare**: with Polaris' setting `hotelview.promotional.bought_credits.enabled` on, credits in a paid shop package
   are also written to `users_credit_purchases`, so the hotel view's bonus rare counts them and the game server gives the
   rare. The account that receives the credits gets it, also for a gift.

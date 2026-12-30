@@ -2,6 +2,7 @@ import { sql, type Kysely, type Transaction } from 'kysely';
 import { db } from './database';
 import type { Database } from './db/schema';
 import { env } from './env';
+import { iconResolver, pictureUrl } from './pictures';
 import { dispatchCommand, rconReachable, sendCommand } from './rcon';
 import { hit } from './ratelimit';
 import { loginUnderway } from './client';
@@ -45,29 +46,43 @@ export const shopCatalog = async (categorySlug: string | null) => {
 		? await db()
 				.selectFrom('website_shop_package_items as pi')
 				.innerJoin('website_shop_items as i', 'i.id', 'pi.website_shop_item_id')
-				.select(['pi.website_shop_package_id as package_id', 'pi.quantity', 'i.name', 'i.image', 'i.type'])
+				.select(['pi.website_shop_package_id as package_id', 'pi.quantity', 'i.name', 'i.image', 'i.type', 'i.type_value'])
 				.where('pi.website_shop_package_id', 'in', packages.map((item) => item.id))
 				.where('i.is_active', '=', 1)
+				.orderBy('pi.id')
 				.execute()
 		: [];
+	const icons = await iconResolver(items.filter((entry) => entry.type === 'furniture' && /^\d+$/.test(entry.type_value)).map((entry) => Number(entry.type_value)));
+	/** What is inside, with its own picture and the icon that stands in when there is none (or it is not found). */
+	const contents = items.map((entry) => {
+		const icon = entry.type === 'currency' ? icons.currency(entry.type_value.split(':')[0]) : entry.type === 'badge' ? icons.badge(entry.type_value.split(';')[0].trim()) : entry.type === 'furniture' ? icons.furni(Number(entry.type_value)) : entry.type === 'rank' ? '/assets/images/icons/rank.png' : null;
+		return { packageId: entry.package_id, name: entry.name, image: pictureUrl(entry.image) ?? icon, icon, type: entry.type, quantity: entry.quantity };
+	});
 
 	return {
-		categories,
+		categories: categories.map((item) => ({ ...item, icon: pictureUrl(item.icon) })),
 		category: category?.slug ?? null,
-		packages: packages.map((item) => ({
-			id: item.id,
-			categoryId: item.website_shop_category_id,
-			name: item.name,
-			description: item.description,
-			image: item.image,
-			price: item.price,
-			minRank: item.min_rank,
-			maxRank: item.max_rank,
-			limitPerUser: item.limit_per_user,
-			stock: item.stock,
-			giftable: item.is_giftable === 1,
-			items: items.filter((entry) => entry.package_id === item.id).map((entry) => ({ name: entry.name, image: entry.image, type: entry.type, quantity: entry.quantity }))
-		}))
+		packages: packages.map((item) => {
+			const inside = contents.filter((entry) => entry.packageId === item.id);
+			// A package without a picture shows the first thing in it, one whose picture is gone the icon of that.
+			const first = inside.find((entry) => entry.image)?.image ?? null;
+			const icon = inside.find((entry) => entry.icon)?.icon ?? first;
+			return {
+				id: item.id,
+				categoryId: item.website_shop_category_id,
+				name: item.name,
+				description: item.description,
+				image: pictureUrl(item.image) ?? first,
+				icon,
+				price: item.price,
+				minRank: item.min_rank,
+				maxRank: item.max_rank,
+				limitPerUser: item.limit_per_user,
+				stock: item.stock,
+				giftable: item.is_giftable === 1,
+				items: inside.map(({ packageId: _, ...entry }) => entry)
+			};
+		})
 	};
 };
 

@@ -3,6 +3,7 @@ import { CURRENCY_ICONS, FLAG_METRICS, levelOf, MISSION_METRICS, periodBounds, p
 import { giveCurrency, spendingTransaction, spendOffline, SpendError, currencyTypeOf } from './currency';
 import { db } from './database';
 import { memo } from './memo';
+import { iconResolver } from './pictures';
 import { absolute, isDiscordWebhook, post, stamp } from './discordEvents';
 import { env } from './env';
 import { translate } from './i18n/translate';
@@ -111,33 +112,14 @@ export interface Reward {
 	featured: boolean;
 }
 
-/** A reward's picture: its own, else the badge, the currency or (for furni) the furni icon from the website setting. */
-const rewardImage = (row: { type: string; value: string | null; image: string | null }, badgesPath: string, furniIcons: string, furniNames: Map<number, string>): string | null => {
-	if (row.image && IMAGE.test(row.image)) return row.image;
-	if (row.type in CURRENCY_ICONS) return CURRENCY_ICONS[row.type];
-	if (row.type === 'badge' && row.value && /^[A-Za-z0-9_-]+$/.test(row.value)) return `${badgesPath}${row.value}.gif`;
-	if (row.type === 'furni' && furniIcons.includes('%name%')) {
-		const name = furniNames.get(Number(row.value));
-		if (name) return furniIcons.replace('%name%', encodeURIComponent(name.replace(/\*\d+$/, '')));
-	}
-	return null;
-};
-
-/** The pictures of a list of rewards (or prizes): badge path and furni icons read once for all of them. */
+/** The pictures of a list of rewards (or prizes): its own, else the badge, the currency or (for furni) the furni icon. */
 const imageResolver = async (rows: { type: string; value: string | null }[]) => {
-	const values = await settings();
-	const badgesPath = (values.get('badges_path') ?? '/c_images/album1584/').replace(/\/?$/, '/');
-	const furniIcons = values.get('furniture_icons_path') ?? '';
-	const furniIds = rows.filter((row) => row.type === 'furni' && /^\d+$/.test(row.value ?? '')).map((row) => Number(row.value));
-	const furniNames = new Map<number, string>();
-	if (furniIds.length) {
-		const found = await sql<{ id: number; item_name: string; public_name: string }>`SELECT id, item_name, public_name FROM items_base WHERE id IN (${sql.join(furniIds)})`
-			.execute(db())
-			.then((result) => result.rows)
-			.catch(() => []);
-		for (const item of found) furniNames.set(Number(item.id), item.item_name);
-	}
-	return (row: { type: string; value: string | null; image: string | null }) => rewardImage(row, badgesPath, furniIcons, furniNames);
+	const icons = await iconResolver(rows.filter((row) => row.type === 'furni' && /^\d+$/.test(row.value ?? '')).map((row) => Number(row.value)));
+	return (row: { type: string; value: string | null; image: string | null }): string | null => {
+		if (row.image && IMAGE.test(row.image)) return row.image;
+		if (row.type === 'badge') return icons.badge(row.value);
+		return row.type === 'furni' ? icons.furni(Number(row.value)) : icons.currency(row.type);
+	};
 };
 
 export const seasonRewards = async (seasonId: number): Promise<Reward[]> => {

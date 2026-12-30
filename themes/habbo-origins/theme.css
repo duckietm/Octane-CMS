@@ -3264,6 +3264,13 @@
 	image-rendering: pixelated;
 }
 
+.ho-shop-package-image img[data-shape='banner'] {
+	width: 64px;
+	height: 64px;
+	object-fit: cover;
+	object-position: right center;
+}
+
 .ho .ho-shop-price {
 	margin: 0;
 	padding: 3px 10px;
