@@ -327,8 +327,8 @@ describe('the scores of SnowStorm', () => {
 		expect(game.view().game).toMatchObject({ state: 'finished', winner: 0 });
 		expect(game.results).toEqual([
 			[
-				{ id: ANN.id, won: true, points: 1, stuns: 0 },
-				{ id: BOB.id, won: false, points: 0, stuns: 0 }
+				{ id: ANN.id, won: true, points: 1, hits: 1 },
+				{ id: BOB.id, won: false, points: 0, hits: 0 }
 			]
 		]);
 	});

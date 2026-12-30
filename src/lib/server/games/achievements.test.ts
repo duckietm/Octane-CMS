@@ -44,7 +44,7 @@ describe('the achievements of the games', () => {
 	});
 
 	it('are counted by the hotel, but for what is nothing, for robots and for ones it does not have', async () => {
-		await progressAchievements(5, { BattleBallWinner: 1, BattleBallTilesLocked: 0, Missing: 3, SnowStormKnockout: 4 });
+		await progressAchievements(5, { BattleBallWinner: 1, BattleBallTilesLocked: 0, Missing: 3, SnowStormHit_: 4 });
 		await progressAchievements(-3, { BattleBallWinner: 1 });
 		expect(sent).toEqual([
 			{ command: 'progressachievement', user_id: 5, achievement_id: 1230, progress: 1 },
@@ -57,7 +57,7 @@ describe('the achievements of the games', () => {
 		answer = () => {
 			throw new (RconUnreachableError as any)('down');
 		};
-		await progressAchievements(5, { SnowStormKnockout: 4 });
+		await progressAchievements(5, { SnowStormHit_: 4 });
 		expect(queued).toEqual([[5, 2800, 4, 4]]);
 	});
 
@@ -65,7 +65,7 @@ describe('the achievements of the games', () => {
 		answer = () => {
 			throw new (RconOutcomeUnknownError as any)('late');
 		};
-		await progressAchievements(5, { SnowStormKnockout: 4, BattleBallWinner: 1 });
+		await progressAchievements(5, { SnowStormHit_: 4, BattleBallWinner: 1 });
 		expect(sent).toHaveLength(2);
 		expect(queued).toEqual([]);
 	});

@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest';
-import { describe, levelFor, spacedName } from './achievements';
+import { describe, isShown, levelFor, spacedName } from './achievements';
 
 const login = {
 	name: 'Login',
@@ -33,6 +33,13 @@ group('achievements on the website', () => {
 	it('shows level one (greyed out) before it is started, and no next level at the end', () => {
 		expect(describe(login, 0, texts, '/b/')).toMatchObject({ level: 0, title: 'Regular I', badge: '/b/ACH_Login1.gif', from: 0, next: 1, points: 0 });
 		expect(describe(login, 99, new Map(), '/b/')).toMatchObject({ level: 3, title: 'Login', next: null, points: 35, nextPoints: 0 });
+	});
+
+	it('leaves out an archived one, but for who reached a level of it', () => {
+		const retired = new Set(['Login']);
+		expect(isShown({ name: 'Login', level: 0 }, retired)).toBe(false);
+		expect(isShown({ name: 'Login', level: 2 }, retired)).toBe(true);
+		expect(isShown({ name: 'RoomEntry', level: 0 }, retired)).toBe(true);
 	});
 
 	it('spaces a name the client has no text for', () => {

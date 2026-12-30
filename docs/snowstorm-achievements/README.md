@@ -1,8 +1,12 @@
 # The achievements of SnowStorm
 
-SnowStorm on the website has three achievements of ten levels each: matches played (`SnowStormPlayed`), matches won
-(`SnowStormWinner`) and opponents put in the snow (`SnowStormKnockout`). The hotel keeps the progress and gives the
-badges and duckets: at once to a player in the hotel, to others at their next login.
+SnowStorm on the website counts for the three official achievements, of ten levels each: matches won (`SnowStormWin_`),
+snowballs that hit an opponent (`SnowStormHit_`) and hits in a match that was won (`SnowStormThrow_`). The underscore
+belongs to the name: the badges are `ACH_SnowStormWin_1` to `_10`. The hotel keeps the progress and gives the badges and
+duckets: at once to a player in the hotel, to others at their next login.
+
+Polaris adds them by itself (migration `V20261230100000`), archives the three this website had before
+(`SnowStormPlayed`, `SnowStormWinner`, `SnowStormKnockout`) and takes the matches won over: skip step 1 there.
 
 1. Run `achievements.sql` on the hotel's database, once.
 2. Put the badges and texts in the client, from the folder of the website (`en` or `nl`):

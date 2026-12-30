@@ -8,14 +8,14 @@ import { addAchievements } from './gameAchievements.mjs';
 /** @type {Record<string, Record<string, string[]>>} */
 const TEXTS = {
 	en: {
-		Played: ['SnowStorm Fighter', 'Play %limit% matches of SnowStorm to the end.'],
-		Winner: ['SnowStorm Champion', 'Win %limit% matches of SnowStorm.'],
-		Knockout: ['Snowball Sniper', 'Put %limit% opponents in the snow in SnowStorm.']
+		Win_: ['SnowStorm Champion', 'Win %limit% matches of SnowStorm.'],
+		Hit_: ['Snowball Fighter', 'Hit opponents with %limit% snowballs in SnowStorm.'],
+		Throw_: ['Snowball Sniper', 'Hit opponents %limit% times in matches of SnowStorm that you win.']
 	},
 	nl: {
-		Played: ['SnowStorm-vechter', 'Speel %limit% potjes SnowStorm tot het einde.'],
-		Winner: ['SnowStorm-kampioen', 'Win %limit% potjes SnowStorm.'],
-		Knockout: ['Sneeuwbalschutter', 'Leg %limit% tegenstanders in de sneeuw in SnowStorm.']
+		Win_: ['Snowhow', 'Voor het winnen van %limit% SnowStorm-spellen.'],
+		Hit_: ['Sneeuwgevecht en de geziene doelen', 'Voor het raken van tegenstanders met %limit% sneeuwballen in SnowStorm-spellen.'],
+		Throw_: ['Niet eens dichtbij', 'Omdat je %limit% keer in de roos hebt gegooid tijdens het winnen in SnowStorm.']
 	}
 };
 
