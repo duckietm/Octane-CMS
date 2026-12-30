@@ -21,11 +21,11 @@
 		method="POST"
 		class="hb-reg-form"
 		oninput={() => (passwordError = null)}
-		use:enhance={({ formData, cancel }) => {
+		{@attach enhance(({ formData, cancel }) => {
 			const problem = newPasswordError(String(formData.get('password') ?? ''), String(formData.get('password_confirmation') ?? ''));
 			passwordError = problem ? t()(problem) : null;
 			if (problem) cancel();
-		}}
+		})}
 	>
 		<PasswordFields error={passwordError ?? form?.error ?? null} />
 		<PrimaryButton>{t()('Reset Password')}</PrimaryButton>

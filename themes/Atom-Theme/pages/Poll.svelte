@@ -41,7 +41,7 @@
 			{#if form && 'success' in form}<p class="rounded bg-green-100 p-2 text-sm text-green-800 dark:bg-green-900/40 dark:text-green-200" role="status">{form.success}</p>{/if}
 
 			{#if poll.canVote}
-				<form method="POST" class="flex flex-col gap-5" use:enhance={() => { sending = true; return async ({ update }) => { sending = false; await update(); }; }}>
+				<form method="POST" class="flex flex-col gap-5" {@attach enhance(() => { sending = true; return async ({ update }) => { sending = false; await update(); }; })}>
 					{#each poll.questions as q (q.id)}
 						<fieldset class="flex flex-col gap-2">
 							<legend class="mb-1 font-semibold">{q.question}</legend>
@@ -76,7 +76,7 @@
 							<p class="text-sm opacity-70">{counted(':n written answer|:n written answers', q.results.total)}</p>
 						{:else}
 							{#each q.options as option, i (option)}
-								{@const votes = q.results.counts[i] ?? 0}
+								{const votes = $derived(q.results.counts[i] ?? 0)}
 								<div class="relative overflow-hidden rounded bg-black/5 px-3 py-2 text-sm dark:bg-white/5">
 									<span class="absolute inset-y-0 left-0 bg-[var(--atom-accent,#eeb425)] opacity-30" style="width: {share(votes, q.results.total)}%"></span>
 									<span class="relative flex justify-between gap-2"><span>{option}</span><span class="font-semibold tabular-nums">{votes} · {share(votes, q.results.total)}%</span></span>

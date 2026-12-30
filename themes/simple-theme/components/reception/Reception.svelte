@@ -104,7 +104,7 @@
 	);
 </script>
 
-<div class="octane-login-view" class:is-daynight={dayNight} style:background={settings.background_colour || '#6eadc8'}>
+<div class={['octane-login-view', dayNight && 'is-daynight']} style:background={settings.background_colour || '#6eadc8'}>
 	{#if dayNight}
 		<DayNightScene
 			assets={dayNightAssets}
@@ -126,7 +126,7 @@
 
 	<NewsWindow items={news} {dragHint} />
 
-	<div class="login-language-picker octane-card-shell" use:draggable={'language'}>
+	<div class="login-language-picker octane-card-shell" {@attach draggable('language')}>
 		<div class="login-language-header octane-card-header-shell login-drag-handle" title={dragHint}>
 			<label class="octane-card-title" for="login-language-select"><T text={t('Language')} /></label>
 		</div>
@@ -156,7 +156,7 @@
 	</div>
 
 	<div class="login-stack">
-		<div class="octane-login-card octane-card-shell login-auth-card" use:draggable={'auth'}>
+		<div class="octane-login-card octane-card-shell login-auth-card" {@attach draggable('auth')}>
 			<div class="card-title octane-card-header-shell login-drag-handle" title={dragHint}>
 				<span class="octane-card-title"><T text={t("What's your Habbo called?")} /></span>
 			</div>
@@ -165,7 +165,7 @@
 				method="POST"
 				action="/login"
 				autocomplete="on"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					busy = true;
 					failure = null;
 					return async ({ result }) => {
@@ -175,7 +175,7 @@
 							captcha?.reset();
 						} else await applyAction(result);
 					};
-				}}
+				})}
 			>
 				<div class="field">
 					<label for="login-username"><T text={t('Name of your Habbo')} /></label>
@@ -205,7 +205,7 @@
 			</form>
 		</div>
 
-		<div class="octane-login-card octane-card-shell login-register-card" use:draggable={'register'}>
+		<div class="octane-login-card octane-card-shell login-register-card" {@attach draggable('register')}>
 			<div class="card-title octane-card-header-shell login-drag-handle" title={dragHint}>
 				<span class="octane-card-title"><T text={t('First time here?')} /></span>
 			</div>

@@ -27,8 +27,7 @@ describe.each(
 		[
 			['habbo-template', 300],
 			['simple-theme', 40],
-			['habbo-origins', 40],
-			['prime-theme', 700]
+			['habbo-origins', 40]
 		] as const
 	).filter(([theme]) => present(theme))
 )('%s texts', (theme, least) => {

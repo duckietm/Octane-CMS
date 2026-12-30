@@ -202,7 +202,7 @@
 		<!-- What happened. -->
 		{#each shown as effect (effect.id)}
 			{#if effect.action === 'pick'}
-				{@const k = Math.min(1, effect.age / 380)}
+				{const k = $derived(Math.min(1, effect.age / 380))}
 				{#if k < 1}
 					<span
 						class="lm-sprite lm-drama__thing"

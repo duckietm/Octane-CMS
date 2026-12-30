@@ -69,7 +69,7 @@
 		{#if remindError}<p class="rounded border border-red-400 bg-red-100 p-2 text-sm font-semibold text-red-800" role="alert">{remindError}</p>{/if}
 		<ul class="flex flex-col gap-2 dark:text-gray-200">
 			{#each shown as event (event.id)}
-				{@const kind = eventCategory(event.category, t)}
+				{const kind = $derived(eventCategory(event.category, t))}
 				<li id={`event-${event.id}`} class="flex flex-wrap items-center gap-3 rounded border border-current/20 p-3" style:border-left={`4px solid ${kind.color}`}>
 					{#if event.image}<img src={event.image} alt="" class="h-16 w-24 rounded object-cover" />{/if}
 					<span class="min-w-0 flex-1 basis-48">
@@ -81,7 +81,7 @@
 						{#if event.description}<span class="mt-1 block text-sm opacity-85">{event.description}</span>{/if}
 					</span>
 					{#if data.user && future(event)}
-						<form method="POST" action="?/remind" use:enhance={remind}>
+						<form method="POST" action="?/remind" {@attach enhance(remind)}>
 							<input type="hidden" name="event" value={event.id} />
 							<button type="submit" class={['rounded border-2 px-3 py-2 text-sm font-semibold', reminded.has(event.id) ? 'border-[var(--atom-accent,#eeb425)] bg-[var(--atom-accent,#eeb425)] !text-gray-900' : 'border-current/40']} aria-pressed={reminded.has(event.id)}>
 								{reminded.has(event.id) ? `🔔 ${t('Reminder on')}` : `🔔 ${t('Remind me')}`}
@@ -133,7 +133,7 @@
 	{/if}
 
 	{#if data.campaign}
-		{@const campaign = data.campaign}
+		{const campaign = $derived(data.campaign)}
 		<ContentCard icon="chat-icon" title={t('Calendar in the hotel')} subtitle={campaign.name}>
 			{#if campaign.image}<img src={campaign.image} alt="" class="rounded" />{/if}
 			<p class="text-sm opacity-85">{t('Open a door every day in the hotel for a gift. Day :day of :days.', { day: campaign.today, days: campaign.days })}</p>

@@ -34,7 +34,7 @@
 	</div>
 </Panel>
 
-<form method="POST" action="?/seasons" use:enhance={keep}>
+<form method="POST" action="?/seasons" {@attach enhance(keep)}>
 	<Panel title={t()('Seasons')} subtitle={t()('For the whole website, in every theme (a new one too), whichever is in use.')}>
 		<Flash success={form && 'seasonsSaved' in form ? form.seasonsSaved : null} />
 		<div class="hk-settings-row">
@@ -70,7 +70,7 @@
 </form>
 
 {#if data.theme}
-	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={keep}>
+	<form method="POST" action="?/save" enctype="multipart/form-data" {@attach enhance(keep)}>
 		<input type="hidden" name="theme" value={data.theme.name} />
 		<Flash success={form && 'success' in form ? form.success : null} error={Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
 		<Panel
@@ -82,7 +82,7 @@
 				<p class="hk-help p-4">{t()('This theme has no settings.')}</p>
 			{/if}
 			{#each data.theme.settings as setting (setting.key)}
-				{@const value = data.theme.values[setting.key] ?? ''}
+				{const value = $derived(data.theme.values[setting.key] ?? '')}
 				<div class="hk-settings-row">
 					<label for={`v-${setting.key}`}>
 						<span class="hk-settings-key">{t()(setting.label)}</span>

@@ -22,7 +22,7 @@
 
 <div class="col-span-12 min-w-0 md:col-span-9">
 	<SettingsBox title={t()('Password')} level="h1">
-		<form method="POST" use:enhance class="hb-set-form">
+		<form method="POST" {@attach enhance()} class="hb-set-form">
 			<Notice success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 			<div>
 				<Label for="current_password">{t()('Current password')}</Label>

@@ -29,7 +29,7 @@
 	<div class="w-full max-w-lg rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h1 class="mb-4 text-xl font-semibold">{t()('Choose a new password for your Account.')}</h1>
 
-		<form method="POST" use:enhance={({ cancel }) => void checkPassword(cancel)} oninput={() => (passwordError = null)} class="flex flex-col gap-y-3">
+		<form method="POST" {@attach enhance(({ cancel }) => void checkPassword(cancel))} oninput={() => (passwordError = null)} class="flex flex-col gap-y-3">
 			<div>
 				<Label for="password">{t()('Password')}</Label>
 				<Input name="password" type="password" bind:value={password} placeholder={t()('Choose a secure password')} autofocus error={passwordError ?? form?.error} autocomplete="new-password" />

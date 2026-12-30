@@ -23,7 +23,7 @@
 	class="flex flex-col gap-y-3"
 	method="POST"
 	action="/login"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		busy = true;
 		failure = null;
 		return async ({ result }) => {
@@ -33,7 +33,7 @@
 				captcha?.reset();
 			} else await applyAction(result);
 		};
-	}}
+	})}
 >
 	<div>
 		<Label for="username">{t()('Username')}</Label>

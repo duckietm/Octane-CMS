@@ -20,7 +20,7 @@
 
 <Flash success={data.saved ? t()('The section was saved.') : null} error={Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
 
-<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })}>
+<form method="POST" {@attach enhance(() => async ({ update }) => update({ reset: false }))}>
 	<Panel title={t()('Name per language')} subtitle={t()('English is required. A language left empty shows the English name.')}>
 		<div class="hk-form-grid">
 			<div class="grid gap-4 sm:grid-cols-2">

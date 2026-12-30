@@ -63,7 +63,7 @@
 			</dl>
 		</div>
 		{#if player.twoFactor && data.canEdit}
-			<form method="POST" action="?/resetTwoFactor" use:enhance class="md:self-start">
+			<form method="POST" action="?/resetTwoFactor" {@attach enhance()} class="md:self-start">
 				<button class="hk-btn hk-btn-sm">{t()('Switch off two-factor (lost phone)')}</button>
 			</form>
 		{/if}
@@ -87,7 +87,7 @@
 				</dl>
 			</Panel>
 		{:else}
-		<form method="POST" action="?/rank" use:enhance={keep}>
+		<form method="POST" action="?/rank" {@attach enhance(keep)}>
 			<Panel title={t()('Rank')} subtitle={t()('Every change is kept in the rank history below.')}>
 				{#if timed}
 					<div class="hk-alert hk-alert-info mb-4">
@@ -115,11 +115,11 @@
 		</form>
 		{/if}
 		{#if data.roles}
-			{@const missing = data.roles.all.filter((role) => !data.roles?.has.some((has) => has.id === role.id))}
+			{const missing = $derived(data.roles.all.filter((role) => !data.roles?.has.some((has) => has.id === role.id)))}
 			<Panel title={t()('Website roles')} subtitle={t()('Extra website permissions apart from the rank. Made in Housekeeping → Website roles.')}>
 				<div class="mb-3 flex flex-wrap gap-2">
 					{#each data.roles.has as role (role.id)}
-						<form method="POST" action="?/roleRemove" use:enhance class="hk-badge inline-flex items-center gap-1.5">
+						<form method="POST" action="?/roleRemove" {@attach enhance()} class="hk-badge inline-flex items-center gap-1.5">
 							<input type="hidden" name="role_id" value={role.id} />
 							<span class="inline-block h-2.5 w-2.5 rounded-full" style:background-color={role.color ?? 'currentColor'}></span>
 							<a href={`/housekeeping/roles/${role.id}`}>{role.name}</a>
@@ -130,7 +130,7 @@
 					{/each}
 				</div>
 				{#if mayRank && missing.length > 0}
-					<form method="POST" action="?/roleAdd" use:enhance class="hk-toolbar">
+					<form method="POST" action="?/roleAdd" {@attach enhance()} class="hk-toolbar">
 						<select name="role_id" class="hk-input max-w-64" aria-label={t()('Role')}>{#each missing as role (role.id)}<option value={role.id}>{role.name}</option>{/each}</select>
 						<button class="hk-btn hk-btn-primary">{t()('Give the role')}</button>
 					</form>
@@ -138,7 +138,7 @@
 			</Panel>
 		{/if}
 		{#if data.canEdit}
-			<form method="POST" action="?/update" use:enhance={keep}>
+			<form method="POST" action="?/update" {@attach enhance(keep)}>
 				<Panel title={t()('Account')}>
 					<div class="hk-form-grid hk-two">
 						<label class="hk-field"><span class="hk-label">{t()('Mail')}</span><input name="mail" type="email" value={player.mail ?? ''} readonly={player.id === data.user?.id} class="hk-input" /></label>
@@ -166,7 +166,7 @@
 			<Panel title={t()('Badges')} subtitle={t()(':n badges', { n: data.badges.length })}>
 				<div class="mb-4 flex flex-wrap gap-2">
 					{#each data.badges as code (code)}
-						<form method="POST" action="?/takeBadge" use:enhance={({ cancel }) => { if (!confirm(t()('Take :code away?').replace(':code', code))) cancel(); }} class="hk-badge-chip" title={code}>
+						<form method="POST" action="?/takeBadge" {@attach enhance(({ cancel }) => { if (!confirm(t()('Take :code away?').replace(':code', code))) cancel(); })} class="hk-badge-chip" title={code}>
 							<input type="hidden" name="code" value={code} />
 							<img src={`${data.site.badgesPath}${code}.gif`} alt={code} loading="lazy" />
 							<button class="hk-badge-chip-remove" aria-label={`${t()('Take away')} ${code}`}>&times;</button>
@@ -175,7 +175,7 @@
 						<p class="hk-muted">{t()('No badges yet.')}</p>
 					{/each}
 				</div>
-				<form method="POST" action="?/giveBadge" use:enhance class="hk-toolbar">
+				<form method="POST" action="?/giveBadge" {@attach enhance()} class="hk-toolbar">
 					<input name="code" required maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder={t()('Badge code')} aria-label={t()('Badge code')} class="hk-input hk-mono max-w-48" />
 					<button class="hk-btn hk-btn-primary">{t()('Give badge')}</button>
 				</form>
@@ -186,7 +186,7 @@
 		{#if data.canShop && data.mayMoney}
 			<Panel title={t()('Shop balance')} subtitle={t()('Add with a positive amount, take with a negative one.')}>
 				{#if !data.mayMoney}<p class="text-lg font-semibold">{data.balance}</p>{:else}
-					<form method="POST" action="?/balance" use:enhance class="hk-toolbar">
+					<form method="POST" action="?/balance" {@attach enhance()} class="hk-toolbar">
 						<input name="amount" inputmode="decimal" placeholder="5.00 / -2.50" aria-label={t()('Change')} class="hk-input max-w-48" />
 						<button class="hk-btn hk-btn-primary">{t()('Add / take')}</button>
 					</form>
@@ -204,7 +204,7 @@
 									<td>{t()(currency.name)}<span class="hk-muted hk-mono ml-2 text-xs">{currency.type === -1 ? '' : `#${currency.type}`}</span></td>
 									<td class="hk-num font-semibold">{currency.amount.toLocaleString(data.locale)}</td>
 									{#if data.mayMoney}<td class="hk-actions">
-										<form method="POST" action="?/currency" use:enhance class="flex justify-end gap-1">
+										<form method="POST" action="?/currency" {@attach enhance()} class="flex justify-end gap-1">
 											<input type="hidden" name="type" value={currency.type} />
 											<input name="amount" type="number" min="1" max={data.maxChange} step="1" required placeholder="0" aria-label={`${t()('Amount')} ${t()(currency.name)}`} class="hk-input w-28" />
 											<button name="direction" value="give" class="hk-btn hk-btn-sm hk-btn-success">{t()('Give')}</button>
@@ -225,9 +225,9 @@
 			<Panel title={t()('Ban')}>
 				{#if player.ban}
 					<div class="hk-alert hk-alert-error"><Icon name="alert" /><span>{t()('Banned until')} {when(player.ban.expires)} ({player.ban.type}): <p class="inline">{player.ban.reason}</p></span></div>
-					<form method="POST" action="?/unban" use:enhance><button class="hk-btn hk-btn-success">{t()('Lift the ban')}</button></form>
+					<form method="POST" action="?/unban" {@attach enhance()}><button class="hk-btn hk-btn-success">{t()('Lift the ban')}</button></form>
 				{:else}
-					<form method="POST" action="?/ban" use:enhance class="hk-form-grid md:grid-cols-4 md:items-end">
+					<form method="POST" action="?/ban" {@attach enhance()} class="hk-form-grid md:grid-cols-4 md:items-end">
 						<label class="hk-field"><span class="hk-label">{t()('Type')}</span><select name="type" class="hk-input">{#each data.banTypes as type (type)}<option value={type}>{type}</option>{/each}</select></label>
 						<label class="hk-field"><span class="hk-label">{t()('Hours')}</span><input name="hours" type="number" min="1" value="24" class="hk-input" /></label>
 						<label class="hk-field md:col-span-2"><span class="hk-label">{t()('Reason')}</span><input name="reason" maxlength="255" required class="hk-input" /></label>
@@ -239,14 +239,14 @@
 		{#if data.live !== null}
 			<Panel title={t()('In the hotel now')} subtitle={data.live ? t()('Acts on the player in the game at once, through the emulator.') : t()('The emulator cannot be reached right now.')}>
 				<div class="flex flex-col gap-4">
-					<form method="POST" action="?/kick" use:enhance={({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); }}>
+					<form method="POST" action="?/kick" {@attach enhance(({ cancel }) => { if (!confirm(t()('Send :name out of the hotel?', { name: player.username }))) cancel(); })}>
 						<button class="hk-btn" disabled={!data.live}>{t()('Kick out of the hotel')}</button>
 					</form>
-					<form method="POST" action="?/alert" use:enhance={keep} class="flex flex-col gap-2">
+					<form method="POST" action="?/alert" {@attach enhance(keep)} class="flex flex-col gap-2">
 						<label class="hk-field"><span class="hk-label">{t()('Alert')}</span><textarea name="message" required maxlength="500" class="hk-input" placeholder={t()('Shown to the player in a pop-up')}></textarea></label>
 						<button class="hk-btn self-start" disabled={!data.live}>{t()('Send the alert')}</button>
 					</form>
-					<form method="POST" action="?/mute" use:enhance class="flex flex-wrap items-end gap-2">
+					<form method="POST" action="?/mute" {@attach enhance()} class="flex flex-wrap items-end gap-2">
 						<label class="hk-field"><span class="hk-label">{t()('Mute for (minutes)')}</span><input name="minutes" type="number" min="1" max={data.muteMax} value="10" class="hk-input w-32" /></label>
 						<button class="hk-btn" disabled={!data.live}>{t()('Mute')}</button>
 					</form>
@@ -333,7 +333,7 @@
 					</table></div>
 				{/if}
 				{#if data.activity.sessions.length > 0 && data.canEdit && player.id !== data.user?.id}
-					<form method="POST" action="?/endSessions" use:enhance={({ cancel }) => { if (!confirm(t()('Sign this player out of the website everywhere?'))) cancel(); }} class="p-4">
+					<form method="POST" action="?/endSessions" {@attach enhance(({ cancel }) => { if (!confirm(t()('Sign this player out of the website everywhere?'))) cancel(); })} class="p-4">
 						<button class="hk-btn hk-btn-danger hk-btn-sm">{t()('Sign out everywhere')}</button>
 					</form>
 				{/if}

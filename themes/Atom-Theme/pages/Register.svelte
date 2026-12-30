@@ -70,7 +70,7 @@
 					method="POST"
 					class="w-full lg:max-w-[420px]"
 					oninput={() => (passwordError = null)}
-					use:enhance={({ cancel }) => {
+					{@attach enhance(({ cancel }) => {
 						if (nameCheck.state === 'taken') {
 							cancel();
 							document.getElementById('username')?.focus();
@@ -83,7 +83,7 @@
 							await update({ reset: false });
 							if (result.type === 'failure') captcha?.reset();
 						};
-					}}
+					})}
 				>
 					{#if data.notice}<p class="mb-4 rounded bg-red-500 p-3 text-white" role="alert">{data.notice}</p>{/if}
 					{#if errors.registration}<p class="mb-4 rounded bg-red-500 p-3 text-white">{errors.registration}</p>{/if}

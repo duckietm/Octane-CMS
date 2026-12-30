@@ -70,7 +70,7 @@
 </script>
 
 {#if current}
-<div class="login-news-stack" use:draggable={'news'}>
+<div class="login-news-stack" {@attach draggable('news')}>
 	{#key current.id}
 		<div class="news-card-wrapper">
 			<div class="octane-login-card octane-card-shell octane-news-card">

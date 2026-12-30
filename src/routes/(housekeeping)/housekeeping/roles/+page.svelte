@@ -45,7 +45,7 @@
 		</Panel>
 	</div>
 
-	<form method="POST" action="?/create" use:enhance>
+	<form method="POST" action="?/create" {@attach enhance()}>
 		<Panel title={t()('New role')}>
 			<div class="hk-form-grid">
 				<label class="hk-field"><span class="hk-label">{t()('Name')}</span><input name="name" required minlength="2" maxlength="50" placeholder={t()('News writer')} class="hk-input" /></label>

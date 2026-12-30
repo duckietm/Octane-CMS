@@ -177,7 +177,7 @@
 				<img src={data.current} alt={t()('Current logo')} class="max-h-24 max-w-full [image-rendering:pixelated]" />
 			</div>
 			{#snippet footer()}
-				<form method="POST" action="?/reset" use:enhance={({ cancel }) => { if (!confirm(t()('Go back to the default logo?'))) cancel(); }}>
+				<form method="POST" action="?/reset" {@attach enhance(({ cancel }) => { if (!confirm(t()('Go back to the default logo?'))) cancel(); })}>
 					<button class="hk-btn" disabled={data.current === data.defaultLogo}><Icon name="reset" />{t()('Default logo')}</button>
 				</form>
 			{/snippet}

@@ -19,7 +19,7 @@
 			<span class="font-semibold">✓ {t()('Your email address is confirmed.')}</span>
 		{:else}
 			<span class="min-w-0 flex-1">{t()('Your email address is not confirmed yet. Confirming it shows it is yours, so it can be trusted to get your account back.')}</span>
-			<form method="POST" action="?/verifyMail" use:enhance={() => async ({ update }) => update({ reset: false })}>
+			<form method="POST" action="?/verifyMail" {@attach enhance(() => async ({ update }) => update({ reset: false }))}>
 				<button class="rounded border border-current/30 px-3 py-1.5 font-semibold hover:bg-current/10">{t()('Send me a link')}</button>
 			</form>
 		{/if}

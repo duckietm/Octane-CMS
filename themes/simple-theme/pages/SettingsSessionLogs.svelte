@@ -35,7 +35,7 @@
 					</tbody>
 				</table>
 			</div>
-			<form method="POST" action="?/endOthers" use:enhance class="classic-settings-actions">
+			<form method="POST" action="?/endOthers" {@attach enhance()} class="classic-settings-actions">
 				<button class="classic-settings-danger">{t()('Sign out everywhere else')}</button>
 			</form>
 		</div>

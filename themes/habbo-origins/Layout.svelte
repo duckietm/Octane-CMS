@@ -5,8 +5,9 @@
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Captcha from '#lib/components/Captcha.svelte';
+	import { showsAds } from '#lib/ads.ts';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, livecamOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, helpArticlesOn, livecamOn, radioOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
 
 	/**
@@ -100,6 +101,7 @@
 				{ href: '/community/articles', label: 'News', also: ['/community/article'] },
 				...(eventsOn(data.themeSettings) ? [{ href: '/community/events', label: 'Events' }] : []),
 				{ href: '/community/photos', label: 'Photos' },
+				...(data.user && radioOn(data.themeSettings) ? [{ href: '/community/radio', label: 'Radio' }] : []),
 				...(data.user && livecamOn(data.themeSettings) ? [{ href: '/community/livecam', label: 'Livecam' }] : []),
 				{ href: '/community/polls', label: 'Polls' },
 				{ href: '/community/rooms', label: 'Rooms' },
@@ -178,12 +180,15 @@
 						</button>
 					</form>
 				</div>
+			{:else if showsAds({ ads: data.ads, consent: data.consent }, page)}
+				<!-- On a page with ads the login is a page of its own: no password is typed next to Google's scripts. -->
+				<div class="ho-login"><a href={`/login?next=${encodeURIComponent(page.url.pathname)}`} class="ho-button">{t('Login')}</a></div>
 			{:else}
 				<div class="ho-login">
 					<form
 						method="POST"
 						action="/login"
-						use:enhance={() => {
+						{@attach enhance(() => {
 							busy = true;
 							failure = null;
 							return async ({ result }) => {
@@ -193,7 +198,7 @@
 									captcha?.reset();
 								} else await applyAction(result);
 							};
-						}}
+						})}
 					>
 						<div class="ho-login-fields">
 							<input class="ho-input" name="username" autocomplete="username" placeholder={t('Name of your Habbo')} aria-label={t('Name of your Habbo')} value={failure?.username ?? ''} required />

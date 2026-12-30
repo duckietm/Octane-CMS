@@ -175,7 +175,7 @@
 		{/if}
 		{#if now < START_MS + 5000}<span class="lm-game__help" style="font-size: {13 * helpScale}px; width: {Math.min(880, 500 * helpScale)}px">{touch ? t('Tap the bongos when the fruits land on them. Perfect hits raise your multiplier! Do not miss too many fruits.') : t('Hit the bongos when the fruits land on them (keys or click). Perfect hits raise your multiplier! Do not miss too many fruits.')}</span>{/if}
 		{#each [1, 2] as phase (phase)}
-			{@const since = now - START_MS - JUNGLEJAM.phasesMs[phase - 1]}
+			{const since = $derived(now - START_MS - JUNGLEJAM.phasesMs[phase - 1])}
 			{#if since >= 0 && since < 2000}<span class="lm-jam__ready is-more" style="opacity: {1 - since / 2000}">{t('One more bongo!')}</span>{/if}
 		{/each}
 	</div>

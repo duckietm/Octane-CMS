@@ -442,7 +442,7 @@
 						{/each}
 					</div>
 					{#if active}
-						{@const [, label, icon] = currency(active.currency)}
+						{const [, label, icon] = $derived(currency(active.currency))}
 						<div class="uh-offer">
 							<p class="uh-offer-name">{active.name}</p>
 							<img src={image(active.image)} alt="" class="uh-offer-pic" />

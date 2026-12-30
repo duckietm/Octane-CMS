@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShopPicture from '#lib/components/ShopPicture.svelte';
 	import { enhance } from '$app/forms';
 	import LoginModal from '#theme/components/LoginModal.svelte';
 	import ShopTabs from '#theme/components/ShopTabs.svelte';
@@ -12,8 +13,8 @@
 	let { data, form }: { data: ShopData; form: ShopForm } = $props();
 	const t = useTranslator();
 	const hotel = $derived(data.site.hotelName);
-	type Item = { name: string; image: string | null; type: string; quantity: number };
-	type Package = { id: number; categoryId: number | null; name: string; description: string | null; image: string | null; price: number; stock: number | null; giftable: boolean; items: Item[] };
+	type Item = { name: string; image: string | null; icon: string | null; type: string; quantity: number };
+	type Package = { id: number; categoryId: number | null; name: string; description: string | null; image: string | null; icon: string | null; price: number; stock: number | null; giftable: boolean; items: Item[] };
 	type Category = { id: number; name: string; slug: string; icon: string | null };
 	const categories = $derived(data.categories as Category[]);
 	const packages = $derived(data.packages as Package[]);
@@ -40,7 +41,6 @@
 		const parts = new Intl.NumberFormat(data.locale, { style: 'currency', currency: data.currency }).formatToParts(cents / 100);
 		return { amount: parts.filter((part) => part.type !== 'currency' && part.type !== 'literal').map((part) => part.value).join(''), symbol: parts.find((part) => part.type === 'currency')?.value ?? '' };
 	};
-	const image = (file: string | null) => (file ? `url(${JSON.stringify(file)})` : undefined);
 	const toggle = (item: Package) => {
 		selected = selected === item.id ? null : item.id;
 		giftFor = null;
@@ -64,7 +64,7 @@
 
 {#snippet details(item: Package)}
 	<div class="hb-shop-details" id={`package-${item.id}`}>
-		{#if item.image}<div class="hb-shop-details-image" style:background-image={image(item.image)}></div>{/if}
+		{#if item.image}<div class="hb-shop-details-image"><ShopPicture src={item.image} icon={item.icon} /></div>{/if}
 		<div class="hb-shop-details-body">
 			<header class="hb-shop-details-head">
 				<h3 class="hb-condensed">{item.name}</h3>
@@ -76,7 +76,7 @@
 				<ul class="hb-shop-contents">
 					{#each item.items as entry, index (index)}
 						<li title={entry.name} data-count={entry.quantity > 1 ? entry.quantity : undefined}>
-							{#if entry.image}<img src={entry.image} alt={entry.name} loading="lazy" />{:else}<span>{entry.name}</span>{/if}
+							<ShopPicture src={entry.image} icon={entry.icon} alt={entry.name}><span>{entry.name}</span></ShopPicture>
 						</li>
 					{/each}
 				</ul>
@@ -93,7 +93,7 @@
 						method="POST"
 						action="?/buy"
 						class="hb-shop-buy"
-						use:enhance={({ cancel }) => {
+						{@attach enhance(({ cancel }) => {
 							if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) {
 								cancel();
 								return;
@@ -103,7 +103,7 @@
 								busy = null;
 								await update();
 							};
-						}}
+						})}
 					>
 						<input type="hidden" name="package_id" value={item.id} />
 						<p class="hb-shop-method">{t()('Pay with your website balance')}{#if data.balance}: <b>{data.balance}</b>{/if}</p>
@@ -147,10 +147,10 @@
 				{#if group.title}<h2 class="hb-shop-section-title hb-condensed">{group.title}</h2>{/if}
 				<ul class="hb-shop-grid">
 					{#each group.packages as item (item.id)}
-						{@const price = priceParts(item.price)}
+						{const price = $derived(priceParts(item.price))}
 						<li class={['hb-shop-item', selected === item.id && 'hb-shop-item-open']}>
 							<button type="button" class="hb-shop-tile" aria-expanded={selected === item.id} aria-controls={`package-${item.id}`} onclick={() => toggle(item)}>
-								<span class="hb-shop-tile-image" style:background-image={image(item.image)}></span>
+								<span class="hb-shop-tile-image"><ShopPicture src={item.image} icon={item.icon}><img src="/assets/images/icons/catalog.png" alt="" data-shape="small" /></ShopPicture></span>
 								<span class="hb-shop-ribbon"><b class={price.amount.length > 5 ? 'hb-shop-ribbon-small' : ''}>{price.amount}</b><small>{price.symbol}</small></span>
 								<span class="hb-shop-tile-title">{item.name}</span>
 							</button>

@@ -32,7 +32,7 @@
 			method="POST"
 			action="/login"
 			class="ho-signin-body"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busy = true;
 				failure = null;
 				return async ({ result }) => {
@@ -42,7 +42,7 @@
 						captcha?.reset();
 					} else await applyAction(result);
 				};
-			}}
+			})}
 		>
 			{#if error}<p class="ho-signin-error" role="alert">{error}</p>{/if}
 			<label class="ho-signin-label" for="login-username">{t('Name of your Habbo')}</label>

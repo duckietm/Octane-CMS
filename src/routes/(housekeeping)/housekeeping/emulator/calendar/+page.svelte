@@ -48,7 +48,7 @@
 								<td><span class={['hk-badge', campaign.running && 'hk-badge-green']}>{campaign.running ? t()('Running') : campaign.enabled ? t()('On') : t()('Off')}</span></td>
 								<td class="hk-actions">
 									<a href={`/housekeeping/emulator/calendar/${campaign.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>
-									<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this campaign and its rewards?'))) cancel(); }}>
+									<form method="POST" action="?/delete" class="inline" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove this campaign and its rewards?'))) cancel(); })}>
 										<input type="hidden" name="id" value={campaign.id} />
 										<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button>
 									</form>

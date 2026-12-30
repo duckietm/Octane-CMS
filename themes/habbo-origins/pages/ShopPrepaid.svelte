@@ -23,7 +23,7 @@
 				{#if form && 'success' in form}<p class="ho-signin-ok" role="status">{form.success}</p>{/if}
 				{#if form && 'error' in form}<p class="ho-signin-error" role="alert">{form.error}</p>{/if}
 				{#if data.user}
-					<form method="POST" action="?/voucher" use:enhance>
+					<form method="POST" action="?/voucher" {@attach enhance()}>
 						<label class="ho-signin-label" for="code">{t('Code')}</label>
 						<input id="code" name="code" class="ho-input" required maxlength="255" autocomplete="off" />
 						<div class="ho-signin-actions"><span></span><button class="ho-button">{t('Redeem')}</button></div>

@@ -23,7 +23,7 @@
 	<Panel title={group.message || group.event}>
 		{#snippet actions()}
 			{#if !group.handled}
-				<form method="POST" action="?/handled" use:enhance>
+				<form method="POST" action="?/handled" {@attach enhance()}>
 					<input type="hidden" name="fingerprints" value={group.fingerprints.join(',')} />
 					<button class="hk-btn hk-btn-sm">{t()('Handled')}</button>
 				</form>
@@ -53,7 +53,7 @@
 <PageHead title={t()('System')} subtitle={t()('What went wrong in the website over the last seven days, one entry per kind of error. Passwords, tokens and addresses are removed before anything is saved.')}>
 	{#snippet actions()}
 		{#if open.length > 1}
-			<form method="POST" action="?/allHandled" use:enhance>
+			<form method="POST" action="?/allHandled" {@attach enhance()}>
 				<button class="hk-btn">{t()('Mark all handled (:n)', { n: open.length })}</button>
 			</form>
 		{/if}

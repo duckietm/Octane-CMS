@@ -22,7 +22,7 @@
 </PageHead>
 <Flash success={form && 'success' in form ? form.success : null} error={errors.form ?? null} />
 
-<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })}>
+<form method="POST" {@attach enhance(() => async ({ update }) => update({ reset: false }))}>
 	<Panel title={t()('How the rank looks')} subtitle={data.mayEdit ? '' : t()('You can only change ranks up to your own.')}>
 		<fieldset disabled={!data.mayEdit} class="hk-form-grid hk-two max-w-4xl">
 			<label class="hk-field"><span class="hk-label">{t()('Name')} <span class="hk-required">*</span></span><input name="rank_name" value={rank.rank_name} maxlength="25" required class="hk-input" aria-invalid={errors.rank_name ? 'true' : undefined} />{#if errors.rank_name}<span class="hk-error">{t()(errors.rank_name)}</span>{/if}</label>

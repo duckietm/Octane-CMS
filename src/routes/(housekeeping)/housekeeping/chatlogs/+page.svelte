@@ -71,7 +71,7 @@
 	<Flash error={form && 'error' in form ? form.error : null} />
 	<Panel title={t()('Private messages')} flush>
 		{#snippet actions()}
-			<form method="POST" action="?/private" use:enhance={keep} class="hk-toolbar">
+			<form method="POST" action="?/private" {@attach enhance(keep)} class="hk-toolbar">
 				<label class="hk-search"><Icon name="search" /><input name="player" required value={privateResult?.player ?? ''} placeholder={t()('Player name')} aria-label={t()('Player name')} class="hk-input" /></label>
 				<input name="text" value={privateResult?.text ?? ''} placeholder={t()('Text')} aria-label={t()('Text')} class="hk-input max-w-40" />
 				<button class="hk-btn hk-btn-primary">{t()('Show')}</button>
@@ -101,7 +101,7 @@
 				<div class="hk-pager">
 					{#each [[privateResult.page - 1, '← ' + t()('Newer'), privateResult.page > 1], [privateResult.page + 1, t()('Older') + ' →', privateResult.more]] as const as [target, label, show] (label)}
 						{#if show}
-							<form method="POST" action="?/private" use:enhance={keep}>
+							<form method="POST" action="?/private" {@attach enhance(keep)}>
 								<input type="hidden" name="player" value={privateResult.player} /><input type="hidden" name="text" value={privateResult.text} /><input type="hidden" name="page" value={target} />
 								<button class="hk-btn hk-btn-sm">{label}</button>
 							</form>

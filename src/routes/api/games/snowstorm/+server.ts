@@ -5,6 +5,7 @@ import { db } from '#lib/server/database.ts';
 import { SnowRefusal } from '#lib/server/games/snowStorm.ts';
 import { gamesOn, snowTables } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { closedForRestart } from '#lib/server/restart.ts';
 import type { RequestEvent, RequestHandler } from './$types';
 
 /**
@@ -58,6 +59,7 @@ export const POST: RequestHandler = async (event) => {
 	}
 	const action = SNOW_ACTIONS.find((each) => each === body?.action);
 	if (!body || !action) error(400);
+	if (closedForRestart(action)) return json({ refused: 'restarting' }, { status: 409, headers: NO_STORE });
 	// Nobody opens or joins a match every few seconds; a script that floods the server with them does.
 	const enters = action === 'create' || action === 'robot' || action === 'join';
 	if (enters && !hit(`snowstorm-new:${user.id}`, 20, 60_000)) error(429);

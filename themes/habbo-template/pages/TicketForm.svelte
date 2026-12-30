@@ -26,7 +26,7 @@
 
 <section class="hb-box col-span-12 hb-ticket-form" aria-label={heading}>
 	<div class="hb-box-body hb-box-flow">
-		<form method="POST" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-4">
+		<form method="POST" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-4">
 			<Notice error={errors.form ?? null} />
 			<!-- Only when the hotel has categories (Help center boxes); without them a ticket has none. -->
 			{#if data.categories.length}

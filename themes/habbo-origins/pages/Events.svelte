@@ -76,7 +76,7 @@
 		{:else}
 			<ul class="ho-events">
 				{#each shown as event (event.id)}
-					{@const kind = eventCategory(event.category, t)}
+					{const kind = $derived(eventCategory(event.category, t))}
 					<li id={`event-${event.id}`} class="ho-event" style:--ho-event-colour={kind.color}>
 						<span class="ho-me-date">
 							<b>{date(event.startsAt, { day: 'numeric' })}</b>
@@ -93,7 +93,7 @@
 						</span>
 						<span class="ho-me-actions">
 							{#if data.user && future(event)}
-								<form method="POST" action="?/remind" use:enhance={remind}>
+								<form method="POST" action="?/remind" {@attach enhance(remind)}>
 									<input type="hidden" name="event" value={event.id} />
 									<button type="submit" class="ho-button" aria-pressed={reminded.has(event.id)}>🔔 {reminded.has(event.id) ? t('Reminder on') : t('Remind me')}</button>
 								</form>
@@ -142,7 +142,7 @@
 		{/if}
 
 		{#if data.campaign}
-			{@const campaign = data.campaign}
+			{const campaign = $derived(data.campaign)}
 			<Panel title={t('Calendar in the hotel')} subtitle={campaign.name}>
 				{#if campaign.image}<img src={campaign.image} alt="" class="ho-campaign-image" />{/if}
 				<p class="ho-muted">{t('Open a door every day in the hotel for a gift. Day :day of :days.', { day: campaign.today, days: campaign.days })}</p>

@@ -15,7 +15,6 @@
 
 <svelte:head>
 	<title>{data.site.hotelName} - {t()('Make friends & chat in a virtual world')}</title>
-	<meta name="description" content={t()('Create your avatar, make friends, chat and build rooms in :hotel.', { hotel: data.site.hotelName })} />
 </svelte:head>
 
 {#snippet meta(article: HomeData['articles'][number])}

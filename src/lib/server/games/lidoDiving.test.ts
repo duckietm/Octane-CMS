@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LIDO, LIDO_JURY, LIDO_QUEUE, LIDO_TRICKS, lidoHeight, lidoPath, LIDO_SEATS, lidoSeatAt, lidoWalkable, lidoWhere, newLidoDive, pressLidoDive, stepLidoDive, type LidoAction, type LidoView } from '#lib/games/lidoDiving.ts';
 import { LidoPools, LidoRefusal, type LidoScore } from './lidoDiving';
 
@@ -167,8 +167,9 @@ describe('Lido Diving', () => {
 		expect(last.tricks).toHaveLength(LIDO_TRICKS.length);
 		expect(last).toMatchObject({ userId: ANN.id, entry: 'dive', score: 10 });
 		expect(last.jury).toHaveLength(LIDO_JURY.length);
-		expect(scores).toEqual([{ userId: ANN.id, score: 10, great: true }]);
+		expect(scores).toEqual([{ userId: ANN.id, score: 10, great: true, allTricks: true }]);
 		expect(view().best).toEqual([{ name: 'Ann', look: 'hd-1', score: 10 }]);
+		expect(view()).toMatchObject({ record: { name: 'Ann', score: 10 }, pool: { last: { record: true } } });
 		// Swimming afterwards, in the water.
 		wait(2000);
 		const { dive, players } = view().pool!;
@@ -195,6 +196,88 @@ describe('Lido Diving', () => {
 		expect(view().pool!.dive!.userId).toBe(ANN.id);
 		wait(14_000, ANN, BOB);
 		expect(view(BOB).pool!.dive!.userId).toBe(BOB.id);
+	});
+
+	it('keeps the next one waiting until the diver is in the water', () => {
+		const { toBoard, act, view, wait } = setup();
+		toBoard();
+		act(BOB, 'join');
+		act(BOB, 'go', { to: 'dive' });
+		for (let count = 0; count < 200 && !view(BOB).pool!.changing; count++) wait(100, ANN, BOB);
+		act(BOB, 'suit', {});
+		// Whatever Bob asks, the board is Ann's until she is in the pool.
+		let waited = 0;
+		for (let count = 0; count < 400 && view(BOB).pool!.dive?.userId !== BOB.id; count++) {
+			wait(100, ANN, BOB);
+			const pool = act(BOB, 'go', { to: 'dive' }).pool!;
+			act(BOB, 'key', { key: 'space' });
+			if (pool.dive && pool.dive.phase !== 'splash' && pool.dive.userId === ANN.id && pool.queue.includes(BOB.id)) waited++;
+		}
+		expect(waited).toBeGreaterThan(5);
+		expect(view(BOB).pool!.last!.userId).toBe(ANN.id);
+		expect(view(BOB).pool!.queue).toEqual([]);
+	});
+
+	it('shows the points of a dive before the next one goes up', () => {
+		const { toBoard, best, act, view, wait, time } = setup();
+		act(BOB, 'join');
+		act(BOB, 'go', { to: 'dive' });
+		for (let count = 0; count < 200 && !view(BOB).pool!.changing; count++) wait(100, ANN, BOB);
+		toBoard();
+		act(BOB, 'join');
+		if (!view(BOB).pool!.changing) act(BOB, 'go', { to: 'dive' });
+		for (let count = 0; count < 200 && !view(BOB).pool!.changing; count++) wait(100, ANN, BOB);
+		act(BOB, 'suit', {});
+		wait(2000, ANN, BOB);
+		best();
+		const { at } = view().pool!.last!;
+		for (let count = 0; count < 200 && view(BOB).pool!.dive?.userId !== BOB.id; count++) wait(100, ANN, BOB);
+		expect(time() - at).toBeGreaterThanOrEqual(LIDO.nextMs);
+	});
+
+	it('keeps the best dives over a restart: the record of the hotel too', async () => {
+		const day = Math.floor(1_000_000 / 86_400_000) + 1;
+		const kept = { userId: 9, name: 'Zed', look: 'hd-9', score: 9.4 };
+		let asked = 0;
+		const pools = new LidoPools(() => 0.5, undefined, async () => (asked++, { day, today: [kept], record: { name: 'Old', look: 'hd-8', score: 9.7 } }));
+		await Promise.all([pools.ready(), pools.ready()]);
+		expect(asked).toBe(1);
+		const now = day * 86_400_000 + 5000;
+		expect(pools.view(ANN, now)).toMatchObject({ best: [{ name: 'Zed', score: 9.4 }], record: { name: 'Old', score: 9.7 } });
+		// A new day, a new list; the record stays.
+		expect(pools.view(ANN, now + 86_400_000)).toMatchObject({ best: [], record: { name: 'Old' } });
+	});
+
+	it('stays open when the best dives can not be read', async () => {
+		const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const pools = new LidoPools(() => 0.5, undefined, async () => Promise.reject(new Error('gone')));
+		await pools.ready();
+		expect(pools.act(ANN, 'join', {}, 1000).pool).not.toBeNull();
+		expect(said).toHaveBeenCalledOnce();
+		said.mockRestore();
+	});
+
+	it('shows a cheer to the others for a moment, one at a time, and only the ones there are', () => {
+		const { act, view, wait, time, toBoard } = setup();
+		act(ANN, 'join');
+		act(BOB, 'join');
+		const seen = () => view(ANN).pool!.players.find((player) => player.id === BOB.id)!.cheer;
+		for (const kind of ['boo', '__proto__', 7, null, undefined]) act(BOB, 'cheer', { kind });
+		expect(seen()).toBeNull();
+		act(BOB, 'cheer', { kind: 'clap' });
+		const at = time();
+		wait(500, ANN, BOB);
+		act(BOB, 'cheer', { kind: 'wow' });
+		expect(seen()).toEqual({ kind: 'clap', at });
+		wait(LIDO.cheerEveryMs, ANN, BOB);
+		act(BOB, 'cheer', { kind: 'wow' });
+		expect(seen()!.kind).toBe('wow');
+		wait(LIDO.cheerMs, ANN, BOB);
+		expect(seen()).toBeNull();
+		// Not from the board.
+		toBoard(BOB);
+		act(BOB, 'cheer', { kind: 'clap' });
+		expect(view(BOB).pool!.players.find((player) => player.id === BOB.id)!.cheer).toBeNull();
 	});
 
 	it('lets the others rate a dive: once each, not their own, and only a real number', () => {

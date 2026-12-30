@@ -18,6 +18,12 @@ describe('housekeeping setting checks', () => {
 		}
 	});
 
+	it('takes a publisher ID of Google AdSense, from the owner only', () => {
+		for (const good of ['', 'pub-1234567890123456', 'ca-pub-1234567890123456']) expect(validateSetting('google_adsense_publisher_id', good)).toBeNull();
+		for (const bad of ['pub-12', 'https://google.com', 'pub-1234567890123456, RESELLER']) expect(validateSetting('google_adsense_publisher_id', bad)).not.toBeNull();
+		expect(OWNER_SETTINGS.has('google_adsense_publisher_id')).toBe(true);
+	});
+
 	it('refuses values that would send tickets or RCON somewhere unsafe', () => {
 		expect(validateSetting('nitro_path', '/client/nitro')).toBeNull();
 		expect(validateSetting('nitro_path', 'https://evil.example/client')).not.toBeNull();

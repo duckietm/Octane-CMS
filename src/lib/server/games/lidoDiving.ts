@@ -1,6 +1,7 @@
 import {
 	LIDO,
 	LIDO_BOOTHS,
+	LIDO_CHEERS,
 	LIDO_CUTS,
 	LIDO_DOORS,
 	LIDO_DRY,
@@ -9,6 +10,7 @@ import {
 	LIDO_QUEUE,
 	LIDO_SPAWN,
 	LIDO_SUITS,
+	LIDO_TRICKS,
 	lidoBoothAt,
 	lidoDirection,
 	lidoDoorAt,
@@ -25,6 +27,7 @@ import {
 	type LidoAction,
 	type LidoArea,
 	type LidoBest,
+	type LidoCheer,
 	type LidoCut,
 	type LidoDive,
 	type LidoGoal,
@@ -57,6 +60,15 @@ export interface LidoScore {
 	userId: number;
 	score: number;
 	great: boolean;
+	/** All the tricks there are, in one dive. */
+	allTricks: boolean;
+}
+
+/** The best dives as they are kept: those of a day (counted from 1970), and the best ever. */
+export interface LidoBests {
+	day: number;
+	today: (LidoBest & { userId: number })[];
+	record: LidoBest | null;
 }
 
 /** Nothing heard of a player for this long: gone (a page in the background still asks now and then). */
@@ -80,6 +92,7 @@ interface Player {
 	goal: LidoGoal | null;
 	/** Standing in a stall or at the lift: they are asked for their swimwear. */
 	changing: boolean;
+	cheer: { kind: LidoCheer; at: number } | null;
 }
 
 type Result = Omit<LidoResult, 'crowd' | 'votes' | 'yours'> & { given: Map<number, number> };
@@ -100,13 +113,13 @@ export class LidoPool {
 		now: number,
 		private readonly random: () => number,
 		private readonly nextId: () => number,
-		private readonly onDive: (result: LidoResult, look: string, tried: boolean) => void
+		private readonly onDive: (result: LidoResult, look: string, tried: boolean) => boolean
 	) {
 		this.tick = now;
 	}
 
 	join(seat: LidoSeat, now: number): void {
-		this.players.set(seat.id, { id: seat.id, name: seat.name, look: seat.look, area: 'pool', at: LIDO_SPAWN, path: [], stepAt: now, direction: 2, suit: null, cut: 'swimsuit', seen: now, goal: null, changing: false });
+		this.players.set(seat.id, { id: seat.id, name: seat.name, look: seat.look, area: 'pool', at: LIDO_SPAWN, path: [], stepAt: now, direction: 2, suit: null, cut: 'swimsuit', seen: now, goal: null, changing: false, cheer: null });
 	}
 
 	leave(userId: number): void {
@@ -149,6 +162,11 @@ export class LidoPool {
 		} else if (action === 'stop') this.halt(player);
 		else if (action === 'suit' || action === 'clothes') this.change(player, action === 'suit', input, now);
 		else if (action === 'vote') this.vote(player, input, now);
+		else if (action === 'cheer') {
+			const kind = LIDO_CHEERS.find((each) => each === input.kind);
+			// One after the other: who keeps pressing is not seen more.
+			if (kind && (!player.cheer || now - player.cheer.at >= LIDO.cheerEveryMs)) player.cheer = { kind, at: now };
+		}
 	}
 
 	private run(input: Record<string, unknown>, now: number): void {
@@ -342,9 +360,9 @@ export class LidoPool {
 		// Each has their own taste, but no more than a point of it.
 		const jury = LIDO_JURY.map(() => Math.min(10, Math.max(1, Math.round(worth + (this.random() - 0.5) * 1.6))));
 		const score = Math.round((jury.reduce((sum, points) => sum + points, 0) / jury.length) * 10) / 10;
-		const result: Result = { id: dive.id, userId: dive.userId, name: player.name, jump: dive.jump, tricks: dive.tricks, entry, jury, score, at, until: at + LIDO.voteMs, given: new Map() };
+		const result: Result = { id: dive.id, userId: dive.userId, name: player.name, jump: dive.jump, tricks: dive.tricks, entry, jury, score, at, until: at + LIDO.voteMs, record: false, given: new Map() };
 		// Just waiting until one falls off is no dive for the scores.
-		this.onDive(this.told(result, 0), player.look, dive.jump > 0 || dive.tricks.length > 0);
+		result.record = this.onDive(this.told(result, 0), player.look, dive.jump > 0 || dive.tricks.length > 0);
 		return result;
 	}
 
@@ -356,7 +374,7 @@ export class LidoPool {
 			if (!player || player.path.length || (player.at[0] === spot[0] && player.at[1] === spot[1])) return;
 			this.walk(player, spot, at);
 		});
-		if (this.dive) return;
+		if (this.dive || (this.last && at < this.last.at + LIDO.nextMs)) return;
 		const first = this.players.get(this.queue[0]);
 		if (!first || first.path.length || first.at[0] !== LIDO_QUEUE[0][0] || first.at[1] !== LIDO_QUEUE[0][1]) return;
 		this.queue.shift();
@@ -374,7 +392,7 @@ export class LidoPool {
 		if (!you) return null;
 		you.seen = now;
 		return {
-			players: [...this.players.values()].map(({ id, name, look, area, at, path, stepAt, direction, suit, cut }) => ({ id, name, look, area, x: at[0], y: at[1], path, stepAt, direction, suit, cut })),
+			players: [...this.players.values()].map(({ id, name, look, area, at, path, stepAt, direction, suit, cut, cheer }) => ({ id, name, look, area, x: at[0], y: at[1], path, stepAt, direction, suit, cut, cheer: cheer && now - cheer.at < LIDO.cheerMs ? cheer : null })),
 			queue: this.queue,
 			dive: this.dive,
 			tick: this.tick,
@@ -388,14 +406,41 @@ export class LidoPool {
 /** All the Lidos: when one is full the next opens. */
 export class LidoPools {
 	readonly pools: LidoPool[] = [];
-	private best: LidoBest[] = [];
+	private best: LidoBests['today'] = [];
+	private record: LidoBest | null = null;
+	private loading: Promise<void> | null = null;
 	private bestDay = 0;
 	private lastId = 0;
 
 	constructor(
 		private readonly random: () => number = Math.random,
-		private readonly onScore: (score: LidoScore) => void = () => undefined
+		private readonly onScore: (score: LidoScore) => void = () => undefined,
+		private readonly load: (() => Promise<LidoBests>) | null = null
 	) {}
+
+	/** The best dives kept from before a restart, asked for once; when that fails the pool is open all the same, and it is tried again. */
+	ready(): Promise<void> {
+		this.loading ??= Promise.resolve(this.load?.()).then(
+			(kept) => {
+				if (!kept) return;
+				if (kept.record && kept.record.score > (this.record?.score ?? 0)) this.record = kept.record;
+				if (kept.day === this.bestDay || !this.bestDay) {
+					this.bestDay = kept.day;
+					for (const each of kept.today) this.rank(each);
+				}
+			},
+			(cause) => {
+				console.error('[games] could not read the best Lido dives:', (cause as Error).message);
+				setTimeout(() => (this.loading = null), 60_000).unref?.();
+			}
+		);
+		return this.loading;
+	}
+
+	private rank(dive: LidoBests['today'][number]): void {
+		const known = this.best.find((each) => each.userId === dive.userId);
+		if (!known || known.score < dive.score) this.best = [...this.best.filter((each) => each !== known), dive].sort((one, other) => other.score - one.score).slice(0, 5);
+	}
 
 	/** How many are in the Lido right now. */
 	inside(now: number): number {
@@ -427,7 +472,7 @@ export class LidoPools {
 		const inside = this.inside(now);
 		const pool = this.of(seat.id);
 		pool?.advance(now);
-		return { userId: seat.id, now, pool: pool?.view(seat.id, now) ?? null, inside, best: this.best };
+		return { userId: seat.id, now, pool: pool?.view(seat.id, now) ?? null, inside, best: this.best.map(({ name, look, score }) => ({ name, look, score })), record: this.record };
 	}
 
 	act(seat: LidoSeat, action: LidoAction, input: Record<string, unknown>, now: number): LidoView {
@@ -452,10 +497,13 @@ export class LidoPools {
 		return this.view(seat, now);
 	}
 
-	private dived(result: LidoResult, look: string, tried: boolean): void {
-		if (!tried) return;
-		const known = this.best.find((each) => each.name === result.name);
-		if (!known || known.score < result.score) this.best = [...this.best.filter((each) => each !== known), { name: result.name, look, score: result.score }].sort((one, other) => other.score - one.score).slice(0, 5);
-		this.onScore({ userId: result.userId, score: result.score, great: result.score >= LIDO.greatScore });
+	/** A dive for the scores; true when it is the best ever. */
+	private dived(result: LidoResult, look: string, tried: boolean): boolean {
+		if (!tried) return false;
+		this.rank({ userId: result.userId, name: result.name, look, score: result.score });
+		const record = result.score > (this.record?.score ?? 0);
+		if (record) this.record = { name: result.name, look, score: result.score };
+		this.onScore({ userId: result.userId, score: result.score, great: result.score >= LIDO.greatScore, allTricks: LIDO_TRICKS.every((trick) => result.tricks.includes(trick)) });
+		return record;
 	}
 }

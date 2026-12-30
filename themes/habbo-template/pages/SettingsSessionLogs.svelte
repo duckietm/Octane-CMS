@@ -41,7 +41,7 @@
 			</table>
 		</div>
 
-		<form method="POST" action="?/endOthers" use:enhance>
+		<form method="POST" action="?/endOthers" {@attach enhance()}>
 			<button class="hb-btn hb-sessions-end">{t()('Sign out everywhere else')}</button>
 		</form>
 	</SettingsBox>

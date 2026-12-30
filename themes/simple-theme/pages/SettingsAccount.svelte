@@ -41,7 +41,7 @@
 	<section class="classic-box">
 		<h1 class="classic-box-title">{t()('Account settings')}</h1>
 		<div class="classic-box-body classic-settings-form">
-			<form method="POST" action="?/update" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-3">
+			<form method="POST" action="?/update" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-3">
 				<Notice success={success('update')} error={errors.account} />
 
 				{#if account.canChangeName}
@@ -78,9 +78,9 @@
 	<section class="classic-box">
 		<h2 class="classic-box-title">{t()('Preferences')}</h2>
 		<div class="classic-box-body classic-settings-form">
-			<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-2">
+			<form method="POST" action="?/preferences" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-2">
 				<Notice success={success('preferences')} error={errors.preferences} />
-				{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
+				{#each Object.entries(account.preferences) as [name, on] (name)}{const checked = $derived(on === true)}
 					<label class="flex items-center gap-2"><input type="checkbox" {name} {checked} class="rounded" /> {t()(preferenceLabels[name] ?? name)}</label>
 				{/each}
 				<PrimaryButton>{t()('Save')}</PrimaryButton>
@@ -97,7 +97,7 @@
 					{#if social.result}<Notice success={social.result.ok ? t()(social.result.text) : null} error={social.result.ok ? null : t()(social.result.text)} />{/if}
 					<Notice success={success('unlinkSocial')} error={errors.social} />
 					{#each social.links as row (row.provider)}
-						<form method="POST" action="?/unlinkSocial" use:enhance class="flex items-center justify-between gap-3 classic-settings-row">
+						<form method="POST" action="?/unlinkSocial" {@attach enhance()} class="flex items-center justify-between gap-3 classic-settings-row">
 							<div class="min-w-0">
 								<p class="font-semibold">{providerNames[row.provider] ?? row.provider}</p>
 								{#if row.email}<p class="truncate text-xs text-gray-500">{row.email}</p>{/if}
@@ -118,7 +118,7 @@
 		<h2 class="classic-box-title">{t()('Remove all friends')}</h2>
 		<div class="classic-box-body classic-settings-form">
 			<p class="classic-settings-lead">{t()('This removes every friend from your friend list. You must be offline.')}</p>
-			<form method="POST" action="?/removeFriends" use:enhance={({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); }}>
+			<form method="POST" action="?/removeFriends" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); })}>
 				<Notice success={success('removeFriends')} error={errors.friends} />
 				<button class="classic-settings-danger">{t()('Remove all friends')}</button>
 			</form>

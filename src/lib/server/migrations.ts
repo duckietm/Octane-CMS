@@ -1221,6 +1221,96 @@ export const MIGRATIONS: Migration[] = [
 				('start_duckets', '0', 'Duckets a new player starts with (0 = none)'),
 				('start_diamonds', '0', 'Diamonds a new player starts with (0 = none)')`.execute(db);
 		}
+	},
+	{
+		id: 76,
+		name: 'games a day that count',
+		// How many games of a player counted in the scores on a day (games/index.ts, DAILY_SCORED): kept here, so a
+		// restart of the website does not give everybody a new day. Only the last days are kept.
+		up: async (db) => {
+			await create(db, 'octane_cms_game_days', `user_id INT NOT NULL, game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL,
+				played INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (user_id, game, day), KEY octane_cms_game_days_day (day)`);
+		}
+	},
+	{
+		id: 77,
+		name: 'hotel radio',
+		// The radio over the game client (radio.ts): its stations (Housekeeping → Community → Radio stations), as the
+		// client's radio-stations.jsonc had them. No station switched on: no radio.
+		up: async (db) => {
+			await create(db, 'octane_cms_radio_stations', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL, genre VARCHAR(60) NULL,
+				url VARCHAR(500) NOT NULL, logo VARCHAR(255) NULL, sort_order INT NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1`);
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('radio_autostart', '1', 'The radio in the hotel starts by itself, quietly (a player who stops it keeps it off): 1 on, 0 off')`.execute(db);
+		}
+	},
+	{
+		id: 78,
+		name: 'radio shows and live broadcasts',
+		// The DJs' schedule (Housekeeping → Community → Radio shows), who is or was on the air (occurrence: a show of the
+		// schedule that went live by itself, once per time it runs), and the listeners' requests and hearts (radio.ts).
+		up: async (db) => {
+			await create(db, 'octane_cms_radio_shows', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(80) NOT NULL, description VARCHAR(500) NULL, dj VARCHAR(50) NULL,
+				station_id INT UNSIGNED NOT NULL, image VARCHAR(255) NULL, starts_at DATETIME NOT NULL, minutes INT UNSIGNED NOT NULL DEFAULT 60, repeats VARCHAR(10) NOT NULL DEFAULT 'weekly',
+				automatic TINYINT(1) NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1`);
+			await create(db, 'octane_cms_radio_broadcasts', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, occurrence VARCHAR(40) NULL, user_id INT NULL, dj VARCHAR(50) NULL, title VARCHAR(80) NOT NULL,
+				image VARCHAR(255) NULL, station_id INT UNSIGNED NOT NULL, started_at DATETIME NOT NULL, ends_at DATETIME NOT NULL, ended_at DATETIME NULL, announced_at DATETIME NULL,
+				UNIQUE KEY octane_cms_radio_occurrence (occurrence), KEY octane_cms_radio_running (ends_at)`);
+			await create(db, 'octane_cms_radio_requests', `id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, broadcast_id INT UNSIGNED NOT NULL, user_id INT NOT NULL, kind VARCHAR(10) NOT NULL,
+				message VARCHAR(160) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'new', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, KEY octane_cms_radio_open (broadcast_id, status, user_id)`);
+			await create(db, 'octane_cms_radio_likes', `broadcast_id INT UNSIGNED NOT NULL, user_id INT NOT NULL, PRIMARY KEY (broadcast_id, user_id)`);
+			await sql`INSERT IGNORE INTO website_permissions (permission, min_rank, description, created_at, updated_at)
+				VALUES ('radio_dj', '6', 'Lowest rank that is a radio DJ: the DJ desk, going live. Give a player this through a website role to make them a DJ', NOW(), NOW())`.execute(db);
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('radio_dj_info', '', 'Shown to the DJs on their desk: how to connect their program to the stream (server, port, who to ask for the password)'),
+				('discord_radio_on_live', '1', '1 = tell it on Discord when a DJ goes live on the radio (the events webhook)')`.execute(db);
+		}
+	},
+	{
+		id: 79,
+		name: 'radio stations for live shows',
+		// always: a normal station, 24 hours a day. live: a DJ's stream, in the players only while a show on it runs (radio.ts).
+		up: async (db) => {
+			await addColumn(db, 'octane_cms_radio_stations', 'kind', "VARCHAR(10) NOT NULL DEFAULT 'always'");
+		}
+	},
+	{
+		id: 80,
+		name: 'best scores',
+		// The best a player did in a game (Lido Diving): of a day (counted from 1970), and as day 0 of all time.
+		up: async (db) => {
+			await create(db, 'octane_cms_game_bests', `game VARCHAR(32) NOT NULL, day INT UNSIGNED NOT NULL, user_id INT NOT NULL,
+				score INT UNSIGNED NOT NULL, PRIMARY KEY (game, day, user_id), KEY octane_cms_game_bests_top (game, day, score)`);
+		}
+	},
+	{
+		id: 81,
+		name: 'ads.txt',
+		// Google AdSense asks for /ads.txt with the hotel's publisher ID in it.
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_publisher_id', '', 'Google AdSense publisher ID (pub-1234567890123456): makes /ads.txt on this site. Empty: no ads.txt')`.execute(db);
+		}
+	},
+	{
+		id: 82,
+		name: 'google ads',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('google_adsense_enabled', '0', 'Google ads on the public pages (news, events, leaderboard, values, ...), for visitors who allow targeting cookies. Needs the publisher ID and at least one ad unit'),
+				('google_adsense_unit_top', '', 'The ad over a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_unit_bottom', '', 'The ad under a page: the number of an ad unit (data-ad-slot in the code AdSense gives). Empty: none'),
+				('google_adsense_personalized', '0', '1 = Google may choose ads by what a visitor is interested in; 0 = only by the page'),
+				('google_adsense_age', '2', 'Who visits your hotel: Google keeps the ads fit for children or teenagers')`.execute(db);
+		}
+	},
+	{
+		id: 83,
+		name: 'furni icons',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('furniture_icons_path', '', 'Where furni icons are, for the shop, the battle pass and the games: a URL or path with %name% for the furni, or furni.asset.icon.url from the client (%libname%%param%)')`.execute(db);
+		}
 	}
 ];
 

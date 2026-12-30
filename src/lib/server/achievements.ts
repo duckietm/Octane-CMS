@@ -58,6 +58,16 @@ const catalog = (): Promise<Definition[]> =>
 		return [...byName.values()].filter((definition) => definition.levels.length > 0);
 	});
 
+/** The ones the hotel has archived (state 2 of Polaris): they count no more. An emulator without that column has none. */
+const archived = (): Promise<Set<string>> =>
+	memo('achievements:archived', 5 * 60_000, async () => {
+		const found = await sql<{ name: string }>`SELECT DISTINCT name FROM achievements WHERE state = 2`.execute(db()).catch(() => null);
+		return new Set((found?.rows ?? []).map((row) => row.name));
+	});
+
+/** What a player gets to see: everything, but for an archived one only when they reached a level of it. */
+export const isShown = (achievement: Pick<PlayerAchievement, 'name' | 'level'>, retired: ReadonlySet<string>): boolean => achievement.level > 0 || !retired.has(achievement.name);
+
 /** The badge names and descriptions of the client (kept five minutes). */
 const externalTexts = (): Promise<Map<string, string>> =>
 	memo('achievements:texts', 5 * 60_000, async () => {
@@ -138,8 +148,9 @@ const findPlayer = async (username: string): Promise<AchievementPlayer | null> =
 
 /** Every achievement with this player's progress, by category, the started ones first, then by name. */
 export const playerAchievements = async (userId: number): Promise<PlayerAchievement[]> => {
-	const [definitions, texts, values, rows] = await Promise.all([
+	const [definitions, retired, texts, values, rows] = await Promise.all([
 		catalog(),
+		archived(),
 		externalTexts(),
 		settings(),
 		db().selectFrom('users_achievements').select(['achievement_name', 'progress']).where('user_id', '=', userId).execute().catch(() => [])
@@ -148,6 +159,7 @@ export const playerAchievements = async (userId: number): Promise<PlayerAchievem
 	const progress = new Map(rows.map((row) => [row.achievement_name, Number(row.progress)]));
 	return definitions
 		.map((definition) => describe(definition, progress.get(definition.name) ?? 0, texts, badgesPath))
+		.filter((achievement) => isShown(achievement, retired))
 		.sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || Number(b.level > 0) - Number(a.level > 0) || a.title.localeCompare(b.title));
 };
 

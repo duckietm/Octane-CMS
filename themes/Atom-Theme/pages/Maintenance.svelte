@@ -42,7 +42,7 @@
 		<h1 class="text-4xl font-bold uppercase lg:text-5xl">{t()('Maintenance break!')}</h1>
 		<p class="mt-4 max-w-[600px] whitespace-pre-line text-lg lg:text-xl">{data.message}</p>
 		{#if !data.user}
-			<form method="POST" action="?/login" use:enhance class="mt-8 flex w-full max-w-[420px] flex-col gap-3">
+			<form method="POST" action="?/login" {@attach enhance()} class="mt-8 flex w-full max-w-[420px] flex-col gap-3">
 				<h2 class="text-lg font-semibold">{data.betaAccess ? t()('Staff and beta tester login') : t()('Staff login')}</h2>
 				<input class={field} name="username" autocomplete="username" placeholder={t()('Username')} value={form && 'username' in form ? form.username : ''} required />
 				<input class={field} name="password" type="password" autocomplete="current-password" placeholder={t()('Password')} required />
@@ -55,7 +55,7 @@
 			</form>
 		{:else}
 			{#if data.betaAccess}
-				<form method="POST" action="?/redeem" use:enhance class="mt-8 flex w-full max-w-[420px] flex-col gap-3">
+				<form method="POST" action="?/redeem" {@attach enhance()} class="mt-8 flex w-full max-w-[420px] flex-col gap-3">
 					<h2 class="text-lg font-semibold">{t()('Got a beta code?')}</h2>
 					<p class="text-sm text-gray-300">{t()('Your account has no access during maintenance yet. Enter your beta code to get in.')}</p>
 					<input class={field} name="beta_code" autocomplete="off" placeholder={t()('Beta code')} required />

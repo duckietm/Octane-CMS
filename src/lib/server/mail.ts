@@ -30,7 +30,8 @@ export const sendMail = async (mail: Mail): Promise<void> => {
 		throw new Error('Mail is not configured (MAIL_HOST is empty)');
 	}
 
-	await transporter().sendMail({ from: { name: env.mailFromName, address: env.mailFromAddress }, ...mail });
+	// As an address object it has to be one address and nothing else: "a@x.com,b@y.com" is refused, not sent to both.
+	await transporter().sendMail({ ...mail, from: { name: env.mailFromName, address: env.mailFromAddress }, to: { name: '', address: mail.to } });
 };
 
 /** For HTML mail bodies. */

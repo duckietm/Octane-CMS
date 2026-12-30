@@ -31,8 +31,8 @@
 			{#if ticket.can.edit || ticket.can.toggle || ticket.can.delete}
 				<div class="hb-ticket-actions">
 					{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`} class="hb-btn hb-btn-blue">{t()('Edit')}</a>{/if}
-					{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button class="hb-btn hb-btn-blue">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
-					{#if ticket.can.delete}<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); }}><button class="hb-btn hb-ticket-danger">{t()('Delete')}</button></form>{/if}
+					{#if ticket.can.toggle}<form method="POST" action="?/toggle" {@attach enhance()}><button class="hb-btn hb-btn-blue">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
+					{#if ticket.can.delete}<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); })}><button class="hb-btn hb-ticket-danger">{t()('Delete')}</button></form>{/if}
 				</div>
 			{/if}
 		</div>
@@ -52,7 +52,7 @@
 						<p class="hb-ticket-text">{reply.content}</p>
 					</div>
 					{#if reply.canDelete}
-						<form method="POST" action="?/deleteReply" use:enhance><input type="hidden" name="reply_id" value={reply.id} /><button class="hb-ticket-remove">{t()('Delete')}</button></form>
+						<form method="POST" action="?/deleteReply" {@attach enhance()}><input type="hidden" name="reply_id" value={reply.id} /><button class="hb-ticket-remove">{t()('Delete')}</button></form>
 					{/if}
 				</li>
 			{/each}
@@ -61,7 +61,7 @@
 
 	{#if ticket.can.reply}
 		<section class="hb-box">
-			<form method="POST" action="?/reply" use:enhance class="hb-box-body hb-box-flow">
+			<form method="POST" action="?/reply" {@attach enhance()} class="hb-box-body hb-box-flow">
 				<label for="content" class="hb-label hb-ticket-reply-label hb-condensed">{t()('Reply')}</label>
 				<textarea id="content" name="content" rows="5" minlength="10" maxlength="10000" required class="hb-input"></textarea>
 				<PrimaryButton>{t()('Send reply')}</PrimaryButton>

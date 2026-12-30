@@ -130,7 +130,7 @@
 				class="card-body octane-card-content-shell"
 				method="POST"
 				autocomplete="on"
-				use:enhance={({ cancel }) => {
+				{@attach enhance(({ cancel }) => {
 					localError = null;
 					if (nameCheck.state === 'taken') {
 						localError = nameCheck.message;
@@ -144,7 +144,7 @@
 						await update({ reset: false });
 						if (result.type === 'failure') captcha?.reset();
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="mail" value={mail} />
 				<input type="hidden" name="password" value={password} />
@@ -158,7 +158,7 @@
 				</div>
 				<div class="field">
 					<input id="register-username" name="username" type="text" maxlength="16" autocomplete="username" placeholder={t('HabboName')} bind:value={username} oninput={() => nameCheck.check(username)} aria-describedby="register-username-check" />
-					<p id="register-username-check" class="name-check" class:is-met={nameCheck.state === 'free'} class:is-empty={nameCheck.state !== 'free' && nameCheck.state !== 'taken'} aria-live="polite">
+					<p id="register-username-check" class={['name-check', nameCheck.state === 'free' && 'is-met', (nameCheck.state !== 'free' && nameCheck.state !== 'taken') && 'is-empty']} aria-live="polite">
 						{#if nameCheck.state === 'taken'}<span class="password-rule-mark">✗</span> <T text={nameCheck.message ?? ''} />{:else if nameCheck.state === 'free'}<span class="password-rule-mark">✓</span> <T text={t('This name is free.')} />{/if}
 					</p>
 				</div>

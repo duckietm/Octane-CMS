@@ -47,11 +47,11 @@
 						</div>
 						<p class="hk-help">{formatDateTime(new Date(photo.timestamp * 1000), data.locale)} · {t()('Room')} #{photo.room_id}</p>
 						<div class="mt-2 flex gap-2">
-							<form method="POST" action={photo.visible ? '?/hide' : '?/show'} use:enhance class="flex-1">
+							<form method="POST" action={photo.visible ? '?/hide' : '?/show'} {@attach enhance()} class="flex-1">
 								<input type="hidden" name="id" value={photo.id} />
 								<button class="hk-btn hk-btn-sm w-full">{photo.visible ? t()('Hide') : t()('Show again')}</button>
 							</form>
-							<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this photo?'))) cancel(); }}>
+							<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this photo?'))) cancel(); })}>
 								<input type="hidden" name="id" value={photo.id} />
 								<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text" aria-label={t()('Delete')}>{t()('Delete')}</button>
 							</form>

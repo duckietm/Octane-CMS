@@ -77,14 +77,14 @@
 			<form
 				method="POST"
 				action="?/trade"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					busy = true;
 					return async ({ result, update }) => {
 						await update({ reset: false });
 						if (result.type === 'success') amount = null;
 						busy = false;
 					};
-				}}
+				})}
 				class="flex flex-col gap-3"
 			>
 				<input type="hidden" name="side" value={side} />

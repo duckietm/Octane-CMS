@@ -19,7 +19,7 @@ const PICTURES = 'png|gif|jpe?g|webp|avif|svg|ico|bmp|mp3|ogg|wav|mp4|webm';
  * '/assets/x.png', "/images/x.gif", url(/themes/x/y.png): an address of this site's own, without a query. Never a
  * pattern with a * (import.meta.glob of the themes' theme.json and lang files): with a query it finds nothing.
  */
-const LITERAL = new RegExp(`(['"\`(])(/(?:assets|images|themes)/[^'"\`()\\s?#$*\\\\]*\\.(?:${FILES}))(?=['"\`)])`, 'gi');
+const LITERAL = new RegExp(`(['"\`(])(/(?:assets|images|octane|themes)/[^'"\`()\\s?#$*\\\\]*\\.(?:${FILES}))(?=['"\`)])`, 'gi');
 
 /** \`\${assets}/x.png\`, url(\${assets}/x.png) and src="{assets}/x.png": a game's folder of pictures. */
 const TEMPLATE = new RegExp(`(\\$?\\{[\\w.]+\\}/[\\w./-]*\\.(?:${PICTURES}))(?=[\`)"'])`, 'gi');
@@ -29,7 +29,7 @@ export const stampSource = (code: string, build: string): string =>
 	code.replace(LITERAL, (_, open: string, path: string) => `${open}${path}?v=${build}`).replace(TEMPLATE, (_, path: string) => `${path}?v=${build}`);
 
 /** url(../../../assets/x.png) in a built style sheet: Vite drops the query of a static file in CSS, so it is added again. */
-const CSS_URL = new RegExp(`url\\((['"]?)((?:[^'"()?#\\s]*/)?(?:assets|images|themes)/[^'"()?#\\s]*\\.(?:${FILES}))\\1\\)`, 'gi');
+const CSS_URL = new RegExp(`url\\((['"]?)((?:[^'"()?#\\s]*/)?(?:assets|images|octane|themes)/[^'"()?#\\s]*\\.(?:${FILES}))\\1\\)`, 'gi');
 
 /** Adds `?v=<build>` to the static file addresses in a built style sheet (not to Vite's own hashed files in _app/, nor another site's). */
 export const stampCss = (css: string, build: string): string =>

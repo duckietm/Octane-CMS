@@ -36,7 +36,7 @@
 	});
 </script>
 
-<form method="POST" enctype="multipart/form-data" use:enhance={() => async ({ update }) => update({ reset: false })} class="hk-card">
+<form method="POST" enctype="multipart/form-data" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="hk-card">
 	<div class="hk-card-body hk-form-grid">
 	<label class="hk-field">
 		<span class="hk-label">{t()('Title')}</span>

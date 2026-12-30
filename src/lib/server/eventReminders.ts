@@ -3,6 +3,7 @@ import { db } from './database';
 import { translate } from './i18n/translate';
 import { announceSeasons, awardSeasonPrizes } from './battlePass';
 import { announceEvents } from './discordEvents';
+import { pruneRadio, radioMinute } from './radio';
 import { alertUser } from './rcon';
 import { expireTimedRanks } from './housekeeping/rankChanges';
 
@@ -78,16 +79,17 @@ export const pruneReminders = async (now = new Date()): Promise<void> => {
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
-/** Checks every minute for due reminders, Discord announcements, battle pass prizes and timed ranks that ran out (started once, from the server's init). */
+/** Checks every minute for due reminders, Discord announcements, battle pass prizes, the radio's live shows and timed ranks that ran out (started once, from the server's init). */
 export const startReminderTimer = (): void => {
 	if (timer) return;
 	let ticks = 0;
 	timer = setInterval(() => {
 		sendDueReminders()
-			.then(() => (++ticks % 60 === 0 ? pruneReminders() : undefined))
+			.then(() => (++ticks % 60 === 0 ? pruneReminders().then(pruneRadio) : undefined))
 			.catch((error) => console.error('[octane-cms] event reminders failed:', (error as Error).message));
 		announceEvents().catch((error) => console.error('[octane-cms] Discord event announcements failed:', (error as Error).message));
 		awardSeasonPrizes().catch((error) => console.error('[octane-cms] battle pass prizes failed:', (error as Error).message));
+		radioMinute().catch((error) => console.error('[octane-cms] the live radio failed:', (error as Error).message));
 		expireTimedRanks().catch((error) => console.error('[octane-cms] timed ranks failed:', (error as Error).message));
 	}, 60_000);
 	timer.unref?.();

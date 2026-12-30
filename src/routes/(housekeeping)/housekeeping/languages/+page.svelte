@@ -26,7 +26,7 @@
 
 <PageHead title={t()('Languages')} subtitle={t()('Which languages visitors may pick, and the one they get when neither their choice nor their browser names one of those.')} />
 
-<form method="POST" use:enhance={keep}>
+<form method="POST" {@attach enhance(keep)}>
 	<Panel title={t()('Languages')} subtitle={t()('A visitor gets the language they picked, else the first one their browser asks for, else the default. Until you save, every language is offered and the default is APP_LOCALE (:locale).', { locale: data.appLocale })} flush>
 		<Flash success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 		<div class="hk-table-wrap">

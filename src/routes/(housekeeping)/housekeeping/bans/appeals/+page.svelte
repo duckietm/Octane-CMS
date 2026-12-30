@@ -67,7 +67,7 @@
 		{/if}
 
 		{#if appeal.mayDecide}
-			<form method="POST" use:enhance class="mt-4 flex flex-col gap-3 border-t border-[var(--hk-border)] pt-4">
+			<form method="POST" {@attach enhance()} class="mt-4 flex flex-col gap-3 border-t border-[var(--hk-border)] pt-4">
 				<input type="hidden" name="id" value={appeal.id} />
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<label class="hk-label" for={`reply-${appeal.id}`}>{t()('Answer for the player (optional)')}</label>

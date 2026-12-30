@@ -236,8 +236,8 @@
 			</a>
 			<nav class="hk-nav" bind:this={nav}>
 				{#each groups as group, index (group.label)}
-					{@const open = !collapsed.includes(group.label)}
-					{@const waiting = group.items.reduce((sum, item) => sum + (counts[item.section] ?? 0), 0)}
+					{const open = $derived(!collapsed.includes(group.label))}
+					{const waiting = $derived(group.items.reduce((sum, item) => sum + (counts[item.section] ?? 0), 0))}
 					<div class="hk-nav-group">
 						<button type="button" class="hk-nav-label hk-nav-toggle" aria-expanded={open} aria-controls={`hk-nav-group-${index}`} onclick={() => toggleGroup(group.label)}>
 							<span>{t()(group.label)}</span>

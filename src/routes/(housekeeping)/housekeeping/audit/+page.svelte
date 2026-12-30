@@ -70,7 +70,7 @@
 				<thead><tr><th>{t()('When')}</th><th>{t()('Who')}</th><th>{t()('What')}</th><th>{t()('On')}</th><th>{t()('Details')}</th><th>IP</th></tr></thead>
 				<tbody>
 					{#each data.entries as entry (entry.id)}
-						{@const link = targetLink(entry.action, entry.target)}
+						{const link = $derived(targetLink(entry.action, entry.target))}
 						<tr>
 							<td class="hk-top whitespace-nowrap">{formatDateTime(new Date(entry.created_at), data.locale)}</td>
 							<td class="hk-top font-semibold whitespace-nowrap">

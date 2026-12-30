@@ -113,8 +113,8 @@ export interface SnowLine {
 	id: number;
 	won: boolean;
 	points: number;
-	/** The opponents they put in the snow; only of who played the match to its end (it counts for the achievements). */
-	stuns?: number;
+	/** The snowballs that hit an opponent; only of who played the match to its end (it counts for the achievements). */
+	hits?: number;
 }
 
 export interface SnowResult {
@@ -618,7 +618,7 @@ export class SnowMatch {
 				if (player.bot || !whole || !this.lineup.includes(player) || !this.fought(player)) continue;
 				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.fought(other)));
 				if (!others.length) continue;
-				players.push({ id: player.id, won: this.winner === player.team && size(player.team) <= size(1 - player.team) + 1, points: player.points, stuns: player.stuns });
+				players.push({ id: player.id, won: this.winner === player.team && size(player.team) <= size(1 - player.team) + 1, points: player.points, hits: player.hits });
 				// Everybody on the other side, also who stood still among robots: a robot more does not make it another match.
 				const people = this.lineup.filter((other) => other.team !== player.team && !other.bot);
 				if (people.length) rivals[player.id] = people.map((other) => other.id);
@@ -679,6 +679,12 @@ export class SnowTables {
 
 	private joinable(): SnowMatch[] {
 		return [...this.matches.values()].filter((match) => match.state === 'waiting' && match.players.length < SNOW.maxPlayers && match.hostId() !== 0);
+	}
+
+	/** The players (no robots) in a game that has begun, for the housekeeping. */
+	playing(now: number): number {
+		this.tidy(now);
+		return [...this.matches.values()].filter((match) => match.state !== 'waiting' && match.state !== 'finished').reduce((sum, match) => sum + match.players.filter((player) => !player.bot).length, 0);
 	}
 
 	/** The games waiting for a player, for the Games page. */

@@ -121,6 +121,7 @@ export const SPLASHDUEL_ACTIONS: SplashDuelAction[] = ['create', 'robot', 'join'
 
 /** Why an action was refused, for the player. The game's own refusals (not ready yet, ...) stay silent. */
 export const SPLASHDUEL_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	no_table: 'This game does not exist any more.',
 	table_full: 'This game is full.',
 	already_started: 'The game has already started.',

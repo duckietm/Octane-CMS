@@ -215,7 +215,7 @@
 						<strong>{t('Gold pass')}</strong>
 						<small>{t('Unlock :count extra rewards and Gold missions', { count: goldCount })}</small>
 						{#if confirmGold}
-							<form method="POST" action="?/gold" use:enhance={submit} class="bp-gold-confirm">
+							<form method="POST" action="?/gold" {@attach enhance(submit)} class="bp-gold-confirm">
 								<button class="bp-btn bp-btn-gold" disabled={busy}><span>{t('Yes, buy it')}</span><span class="bp-price"><img src={CURRENCY_ICONS[season.goldCurrency]} alt="" />{goldPriceLabel}</span></button>
 								<button type="button" class="bp-btn bp-btn-plain" onclick={() => (confirmGold = false)}>{t('Cancel')}</button>
 							</form>
@@ -226,7 +226,7 @@
 					</div>
 				{/if}
 				{#if openRewards.length}
-					<form method="POST" action="?/claimAll" use:enhance={submit}>
+					<form method="POST" action="?/claimAll" {@attach enhance(submit)}>
 						<button class="bp-btn bp-btn-green bp-pulse" disabled={busy}>🎁 {t('Claim all (:count)', { count: openRewards.length })}</button>
 					</form>
 				{/if}
@@ -250,7 +250,7 @@
 				</div>
 				<div class="bp-track" bind:this={track}>
 					{#each tiers as column (column.tier)}
-						{@const reached = level.tier >= column.tier}
+						{const reached = $derived(level.tier >= column.tier)}
 						<div class={['bp-col', column.tier === level.tier + 1 && 'is-next']} data-tier={column.tier}>
 							{#each [{ track: 'gold' as const, rewards: column.gold }, { track: 'free' as const, rewards: column.free }] as lane, laneIndex (lane.track)}
 								{#if laneIndex === 1}
@@ -260,9 +260,9 @@
 										<span class="bp-line right"><i style:width={`${segment(column.tier, 'right') * 100}%`}></i></span>
 									</div>
 								{/if}
-								{@const open = canClaim(lane.rewards, lane.track, column.tier)}
-								{@const done = allClaimed(lane.rewards)}
-								{@const locked = lane.track === 'gold' && !pass.gold}
+								{const open = $derived(canClaim(lane.rewards, lane.track, column.tier))}
+								{const done = $derived(allClaimed(lane.rewards))}
+								{const locked = $derived(lane.track === 'gold' && !pass.gold)}
 								<div
 									class={['bp-card', `is-${lane.track}`, !lane.rewards.length && 'is-empty', reached && 'is-reached', open && 'is-open', done && 'is-done', locked && 'is-locked', lane.rewards.some((reward) => reward.featured) && 'is-featured']}
 									title={lane.rewards.map(nameOf).join(', ')}
@@ -283,7 +283,7 @@
 											{#if done}
 												<span class="bp-claimed">✔ {t('Claimed')}</span>
 											{:else if open}
-												<form method="POST" action="?/claim" use:enhance={submit}>
+												<form method="POST" action="?/claim" {@attach enhance(submit)}>
 													{#each lane.rewards as reward (reward.id)}{#if !claimed.has(reward.id)}<input type="hidden" name="reward" value={reward.id} />{/if}{/each}
 													<button class="bp-claim" disabled={busy}>{t('Claim')}</button>
 												</form>
@@ -324,12 +324,12 @@
 				{:else if !periods.length}
 					<p class="bp-note">{t('No missions right now.')}</p>
 				{:else}
-					{@const list = missionsOf(tab)}
+					{const list = $derived(missionsOf(tab))}
 					{#if list[0]}<p class="bp-reset">🔄 {t('New missions in :time', { time: left(list[0].resetsAt) })}</p>{/if}
 					<ul class="bp-mission-list">
 						{#each list as mission (mission.id)}
-							{@const info = MISSION_METRICS[mission.metric]}
-							{@const locked = mission.goldOnly && !pass.gold}
+							{const info = $derived(MISSION_METRICS[mission.metric])}
+							{const locked = $derived(mission.goldOnly && !pass.gold)}
 							<li class={['bp-mission', mission.claimed && 'is-claimed', mission.done && !mission.claimed && !locked && 'is-ready', locked && 'is-locked', mission.goldOnly && 'is-gold']}>
 								<span class="bp-mission-icon">{info?.icon ?? '⭐'}</span>
 								<div class="bp-mission-body">
@@ -344,7 +344,7 @@
 									{:else if locked}
 										<span class="bp-lock">🔒</span>
 									{:else if mission.done}
-										<form method="POST" action="?/mission" use:enhance={submit}>
+										<form method="POST" action="?/mission" {@attach enhance(submit)}>
 											<input type="hidden" name="mission" value={mission.id} />
 											<button class="bp-claim" disabled={busy}>{t('Claim')}</button>
 										</form>

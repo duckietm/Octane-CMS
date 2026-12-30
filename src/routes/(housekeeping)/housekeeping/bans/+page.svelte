@@ -52,7 +52,7 @@
 							<td class="hk-top text-xs whitespace-nowrap"><span class={['hk-badge', ban.active ? 'hk-badge-red' : '']}>{when(ban.ban_expire)}</span></td>
 							<td class="hk-top hk-actions">
 								{#if ban.active && (ban.rank ?? 0) < (data.user?.rank ?? 0)}
-									<form method="POST" action="?/lift" use:enhance={({ cancel }) => { if (!confirm(t()('Lift this ban?'))) cancel(); }}>
+									<form method="POST" action="?/lift" {@attach enhance(({ cancel }) => { if (!confirm(t()('Lift this ban?'))) cancel(); })}>
 										<input type="hidden" name="id" value={ban.id} />
 										<button class="hk-btn hk-btn-sm">{t()('Lift')}</button>
 									</form>

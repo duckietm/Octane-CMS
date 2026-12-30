@@ -122,8 +122,41 @@ export const resolveSession = async (token: string | undefined): Promise<Resolve
 	};
 };
 
+/** How long a game's requests go by what the last read of the session said. */
+const GAME_MS = 5000;
+const MAX_KEPT = 5000;
+const kept = new Map<string, { until: number; session: ResolvedSession }>();
+/** Goes up when a session ends: a read that was under way then is not kept. */
+let ended = 0;
+
+/**
+ * resolveSession for the games only: a game asks how it stands some eight times a second and needs no more than who
+ * is playing, so the session is read once every five seconds. Pages and forms (credits, rank) always read it. A
+ * session ended on this site is forgotten at once; one that is not valid is never kept.
+ */
+export const resolveGameSession = async (token: string, nowMs = Date.now()): Promise<ResolvedSession | null> => {
+	const id = hashToken(token);
+	const known = kept.get(id);
+	if (known && known.until > nowMs) return known.session;
+
+	const before = ended;
+	const session = await resolveSession(token);
+	kept.delete(id);
+	if (session && before === ended) {
+		kept.set(id, { until: nowMs + GAME_MS, session });
+		if (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value!);
+	}
+	return session;
+};
+
+const forgetKept = (): void => {
+	ended++;
+	kept.clear();
+};
+
 export const endSession = async (id: string): Promise<void> => {
 	await db().deleteFrom('octane_cms_sessions').where('id', '=', id).execute();
+	forgetKept();
 };
 
 /** Ends every session of a user except (optionally) one, e.g. after a password change. */
@@ -135,6 +168,7 @@ export const endOtherSessions = async (userId: number, keepId?: string): Promise
 	}
 
 	await query.execute();
+	forgetKept();
 	// The ticket the game client signs in with is thrown away too: one copied from an address bar or a log is useless
 	// after a password change or reset (the next visit to the client makes a new one).
 	await db().updateTable('users').set({ auth_ticket: '' }).where('id', '=', userId).execute();

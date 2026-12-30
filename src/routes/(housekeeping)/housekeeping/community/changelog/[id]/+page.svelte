@@ -41,7 +41,7 @@
 
 <Flash success={data.saved ? t()('The release was saved.') : null} error={Object.keys(errors).length ? t()('Some values were not saved; see below.') : null} />
 
-<form method="POST" use:enhance={keep}>
+<form method="POST" {@attach enhance(keep)}>
 	<Panel title={t()('Release')}>
 		<div class="hk-form-grid">
 			<div class="grid gap-4 sm:grid-cols-3">

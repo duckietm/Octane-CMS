@@ -23,10 +23,9 @@ describe('theme settings', () => {
 		for (const bad of ['yes', 'true', '2']) expect(validThemeValue('toggle', bad), bad).toBe(false);
 	});
 
-	it('has the changelog off for the public themes (prime-theme, when it is here, has it on)', () => {
+	it('has the changelog off for the public themes', () => {
 		const changelog = Object.fromEntries(themeManifests().map((theme) => [theme.name, theme.settings.find((setting) => setting.key === 'changelog')?.default]));
 		expect(changelog).toMatchObject({ 'Atom-Theme': '0', 'habbo-origins': '0', 'habbo-template': '0', 'simple-theme': '0' });
-		if ('prime-theme' in changelog) expect(changelog['prime-theme']).toBe('1');
 	});
 });
 

@@ -23,7 +23,7 @@ vi.mock('./database', () => ({
 	})
 }));
 
-const { saveSeasons, seasonSwitches, seasons, SEASON_KEYS } = await import('./seasons');
+const { saveSeasons, seasonSwitches, seasons, SEASON_COMMENTS, SEASON_KEYS } = await import('./seasons');
 
 describe('seasons', () => {
 	beforeEach(() => {
@@ -61,5 +61,10 @@ describe('seasons', () => {
 			{ key: SEASON_KEYS.xmas, value: '1' },
 			{ key: SEASON_KEYS.lights, value: '0' }
 		]);
+	});
+
+	// website_settings.comment is VARCHAR(255): a longer note made switching the Christmas scene off a 500 error.
+	it('keeps the note of every switch short enough for the database', () => {
+		for (const [part, comment] of Object.entries(SEASON_COMMENTS)) expect(comment.length, part).toBeLessThanOrEqual(255);
 	});
 });

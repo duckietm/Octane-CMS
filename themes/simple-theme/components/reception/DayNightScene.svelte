@@ -124,9 +124,9 @@
 
 <!-- Everything a half hour shows. One that fades out lies over the new one. -->
 {#snippet stack(stackSlot: number, isLeaving: boolean)}
-	{@const scene = getDayNightSceneOfSlot(stackSlot)}
-	{@const ambience = effects ? getDayNightAmbience(stackSlot) : null}
-	<div class="octane-daynight-stack" class:is-leaving={isLeaving} aria-hidden={isLeaving ? 'true' : undefined}>
+	{const scene = $derived(getDayNightSceneOfSlot(stackSlot))}
+	{const ambience = $derived(effects ? getDayNightAmbience(stackSlot) : null)}
+	<div class={['octane-daynight-stack', isLeaving && 'is-leaving']} aria-hidden={isLeaving ? 'true' : undefined}>
 		{@render layers('behind', scene.behind, isLeaving)}
 		{#if ambience && ambience.stars > 0}
 			<div class="octane-daynight-stars" style:opacity={ambience.stars} aria-hidden="true">
@@ -172,7 +172,7 @@
 					alt=""
 					draggable="false"
 					data-ghost={ghost + 1}
-					class:is-mirrored={ghostCell.mirrored}
+					class={[ghostCell.mirrored && 'is-mirrored']}
 					style:object-position="-{ghostCell.x}px -{ghostCell.y}px"
 				/>
 			</div>
@@ -180,7 +180,7 @@
 	</div>
 {/snippet}
 
-<div bind:this={box} class="octane-daynight-scene" class:is-fitted={fitted} data-look={slot === null ? undefined : getDayNightSceneOfSlot(slot).look} data-slot={slot} aria-hidden="true">
+<div bind:this={box} class={['octane-daynight-scene', fitted && 'is-fitted']} data-look={slot === null ? undefined : getDayNightSceneOfSlot(slot).look} data-slot={slot} aria-hidden="true">
 	{#if slot !== null && (!fitted || fit)}
 		<div class="octane-daynight-stage" style={stageStyle}>
 			{@render stack(slot, false)}

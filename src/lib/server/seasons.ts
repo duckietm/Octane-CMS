@@ -17,11 +17,12 @@ export const SEASON_KEYS = {
 
 export type SeasonPart = keyof typeof SEASON_KEYS;
 
-const COMMENTS: Record<SeasonPart, string> = {
+/** The note next to each setting in the database: 255 characters at most (website_settings.comment), or saving it fails. */
+export const SEASON_COMMENTS: Record<SeasonPart, string> = {
 	xmas: 'X-Mas on every theme (housekeeping: Theme settings)',
 	snow: 'X-Mas: snow on the website (housekeeping: Theme settings)',
 	lights: 'X-Mas: Christmas lights along the top of the website (housekeeping: Theme settings)',
-	presents: 'X-Mas: presents, a gingerbread house, a sledding penguin, a snow globe, an ice rink with a skater, a snowball fight, an avatar building a snowman, a snowman, a Christmas tree and a reindeer pulling Santa in his sleigh in the corner, under the snow (housekeeping: Theme settings)'
+	presents: 'X-Mas: the Christmas scene in the corner, under the snow (housekeeping: Theme settings)'
 };
 
 /** What the housekeeping form shows: each switch as it is set. */
@@ -55,7 +56,7 @@ export const saveSeasons = async (wanted: Record<SeasonPart, boolean>): Promise<
 		if (current[part] === wanted[part]) continue;
 		const key = SEASON_KEYS[part];
 		const to = wanted[part] ? '1' : '0';
-		await db().insertInto('website_settings').values({ key, value: to, comment: COMMENTS[part] }).onDuplicateKeyUpdate({ value: to }).execute();
+		await db().insertInto('website_settings').values({ key, value: to, comment: SEASON_COMMENTS[part] }).onDuplicateKeyUpdate({ value: to }).execute();
 		changed.push({ key, from: values.get(key) ?? '', to });
 	}
 	if (changed.length) forgetSettings();

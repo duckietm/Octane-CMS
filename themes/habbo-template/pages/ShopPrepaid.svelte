@@ -29,13 +29,13 @@
 					method="POST"
 					action="?/voucher"
 					class="hb-com-search"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						busy = true;
 						return async ({ update }) => {
 							busy = false;
 							await update();
 						};
-					}}
+					})}
 				>
 					<input name="code" required maxlength="255" autocomplete="off" placeholder={t()('Voucher code')} aria-label={t()('Voucher code')} />
 					<button class="hb-btn hb-btn-green" disabled={busy}>{t()('Redeem')}</button>

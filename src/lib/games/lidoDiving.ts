@@ -19,8 +19,12 @@ export const LIDO = {
 	/** In the lift, and in the splash. */
 	liftMs: 1500,
 	splashMs: 1500,
+	/** The next in the queue goes up this long after a dive: the jury and the big screen show its points first. */
+	nextMs: 4500,
 	/** Who still stands on the board after this long falls off. */
 	boardMs: 15_000,
+	/** The last part of it is counted down for them. */
+	hurryMs: 5000,
 	/** A jump this long after running off the end still counts: the answer of a key takes a moment to arrive. */
 	lateMs: 250,
 	/** A trick counts once it is shown this long; into the water in one not shown this long is a belly flop. */
@@ -34,6 +38,9 @@ export const LIDO = {
 	boardEnd: 396,
 	/** How long the others can give points. */
 	voteMs: 12_000,
+	/** A cheer is seen this long, and the next can come this long after it. */
+	cheerMs: 2600,
+	cheerEveryMs: 1500,
 	maxQueue: 10,
 	maxPlayers: 30,
 	/** A dive the jury gives this much (of 10) is a win in the scores. */
@@ -51,8 +58,12 @@ export const LIDO_SUITS = ['#de3d35', '#48a9df', '#e8cd36', '#5cab49', '#9c5ec4'
 export const LIDO_CUTS = ['swimsuit', 'trunks'] as const;
 export type LidoCut = (typeof LIDO_CUTS)[number];
 
-export const LIDO_ACTIONS = ['join', 'leave', 'move', 'go', 'stop', 'suit', 'clothes', 'run', 'key', 'vote'] as const;
+export const LIDO_ACTIONS = ['join', 'leave', 'move', 'go', 'stop', 'suit', 'clothes', 'run', 'key', 'vote', 'cheer'] as const;
 export type LidoAction = (typeof LIDO_ACTIONS)[number];
+
+/** What a visitor can do to cheer, for everybody to see. */
+export const LIDO_CHEERS = ['clap', 'wave', 'wow'] as const;
+export type LidoCheer = (typeof LIDO_CHEERS)[number];
 
 /** Where a player can ask to be brought: the diving queue, a changing stall, the other pool. */
 export const LIDO_GOALS = ['dive', 'change', 'door'] as const;
@@ -60,6 +71,7 @@ export type LidoGoal = (typeof LIDO_GOALS)[number];
 
 /** Why the server refused something, in words (translated on the page). */
 export const LIDO_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	not_in: 'You are not in the Lido any more. Step in again!',
 	in_water: 'Get out of the water to change.',
 	queue_full: 'The queue for the diving board is full. Try again in a moment.',
@@ -412,6 +424,8 @@ export interface LidoResult {
 	crowd: number | null;
 	votes: number;
 	yours: number | null;
+	/** The best dive the hotel ever saw. */
+	record: boolean;
 }
 
 export interface LidoPlayerView {
@@ -428,6 +442,8 @@ export interface LidoPlayerView {
 	/** The swimwear worn; null in their own clothes. */
 	suit: string | null;
 	cut: LidoCut;
+	/** The cheer going on, and since when. */
+	cheer: { kind: LidoCheer; at: number } | null;
 }
 
 export interface LidoBest {
@@ -457,6 +473,8 @@ export interface LidoView {
 	/** How many are in the Lido, and the best dives of today. */
 	inside: number;
 	best: LidoBest[];
+	/** The best dive ever; null before the first. */
+	record: LidoBest | null;
 }
 
 /** Where a player is on the way at a moment, and whether they sit there. */

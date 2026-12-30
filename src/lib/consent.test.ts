@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_COOKIES, COOKIE_GROUPS, CONSENT_TEXTS, MANDATORY_ONLY, parseConsent, serializeConsent } from './consent';
+import { adsGroup, ALL_COOKIES, COOKIE_GROUPS, CONSENT_TEXTS, MANDATORY_ONLY, parseConsent, serializeConsent } from './consent';
 
 describe('cookie consent', () => {
 	it('reads back what it writes, and nothing else', () => {
@@ -12,8 +12,8 @@ describe('cookie consent', () => {
 	it('has every text in every lang file', async () => {
 		const { readdirSync, readFileSync } = await import('node:fs');
 		const dir = new URL('./server/i18n/lang/', import.meta.url);
-		const texts = new Set(CONSENT_TEXTS);
-		for (const group of COOKIE_GROUPS) {
+		const texts = new Set([...CONSENT_TEXTS, 'Advertisements']);
+		for (const group of [...COOKIE_GROUPS, adsGroup(true), adsGroup(false)]) {
 			texts.add(group.title);
 			texts.add(group.text);
 			for (const cookie of group.cookies) {

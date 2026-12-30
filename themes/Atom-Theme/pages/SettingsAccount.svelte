@@ -42,7 +42,7 @@
 <div class="col-span-12 flex flex-col gap-4 md:col-span-9">
 	<section class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h1 class="mb-4 text-xl font-semibold">{t()('Account settings')}</h1>
-		<form method="POST" action="?/update" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-3">
+		<form method="POST" action="?/update" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-3">
 			<Notice success={success('update')} error={errors.account} />
 
 			{#if account.canChangeName}
@@ -77,9 +77,9 @@
 
 	<section class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h2 class="mb-4 text-lg font-semibold">{t()('Preferences')}</h2>
-		<form method="POST" action="?/preferences" use:enhance={() => async ({ update }) => update({ reset: false })} class="flex flex-col gap-2">
+		<form method="POST" action="?/preferences" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="flex flex-col gap-2">
 			<Notice success={success('preferences')} error={errors.preferences} />
-			{#each Object.entries(account.preferences) as [name, on] (name)}{@const checked = on === true}
+			{#each Object.entries(account.preferences) as [name, on] (name)}{const checked = $derived(on === true)}
 				<label class="flex items-center gap-2"><input type="checkbox" {name} {checked} class="rounded" /> {t()(preferenceLabels[name] ?? name)}</label>
 			{/each}
 			<PrimaryButton>{t()('Save')}</PrimaryButton>
@@ -94,7 +94,7 @@
 				{#if social.result}<Notice success={social.result.ok ? t()(social.result.text) : null} error={social.result.ok ? null : t()(social.result.text)} />{/if}
 				<Notice success={success('unlinkSocial')} error={errors.social} />
 				{#each social.links as row (row.provider)}
-					<form method="POST" action="?/unlinkSocial" use:enhance class="flex items-center justify-between gap-3 rounded-md bg-[#efefef] p-3 dark:bg-gray-800">
+					<form method="POST" action="?/unlinkSocial" {@attach enhance()} class="flex items-center justify-between gap-3 rounded-md bg-[#efefef] p-3 dark:bg-gray-800">
 						<div class="min-w-0">
 							<p class="font-semibold">{providerNames[row.provider] ?? row.provider}</p>
 							{#if row.email}<p class="truncate text-xs text-gray-500">{row.email}</p>{/if}
@@ -113,7 +113,7 @@
 	<section class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-900 dark:text-gray-200">
 		<h2 class="mb-2 text-lg font-semibold">{t()('Remove all friends')}</h2>
 		<p class="mb-3 text-sm text-gray-500">{t()('This removes every friend from your friend list. You must be offline.')}</p>
-		<form method="POST" action="?/removeFriends" use:enhance={({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); }}>
+		<form method="POST" action="?/removeFriends" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove all friends?'))) cancel(); })}>
 			<Notice success={success('removeFriends')} error={errors.friends} />
 			<button class="mt-2 w-full rounded border-2 border-red-500 bg-red-600 px-6 py-2 font-semibold text-white hover:bg-red-700">{t()('Remove all friends')}</button>
 		</form>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShopPicture from '#lib/components/ShopPicture.svelte';
 	import { enhance } from '$app/forms';
 	import { useTranslator } from '#lib/i18n.ts';
 	import type { ShopData, ShopForm } from '#lib/theme.ts';
@@ -39,7 +40,7 @@
 				<h2 class="classic-box-title">{t('Your balance')}</h2>
 				<div class="classic-box-body classic-settings-form">
 					<p class="classic-shop-balance">{data.balance}</p>
-					<form method="POST" action="?/voucher" use:enhance class="classic-settings-form">
+					<form method="POST" action="?/voucher" {@attach enhance()} class="classic-settings-form">
 						<label for="code"><b>{t('Redeem a voucher')}</b></label>
 						<input id="code" name="code" required maxlength="255" autocomplete="off" />
 						<button class="classic-button classic-button-orange">{t('Redeem')}</button>
@@ -101,14 +102,14 @@
 						<h2 class="classic-box-title">{item.name}</h2>
 						<div class="classic-box-body classic-shop-package-body">
 							<div class="classic-shop-package-head">
-								{#if item.image}<img src={item.image} alt="" class="classic-shop-image" />{/if}
+								<ShopPicture src={item.image} icon={item.icon} class="classic-shop-image" />
 								<span class="classic-shop-price">{data.prices[item.id]}</span>
 							</div>
 							{#if item.description}<p class="classic-shop-description">{item.description}</p>{/if}
 							{#if item.items.length}
 								<ul class="classic-shop-items">
 									{#each item.items as entry, index (index)}
-										<li>{#if entry.image}<img src={entry.image} alt="" />{:else}<span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span>{/if}{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
+										<li><ShopPicture src={entry.image} icon={entry.icon}><span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span></ShopPicture>{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
 									{/each}
 								</ul>
 							{/if}
@@ -120,7 +121,7 @@
 									method="POST"
 									action="?/buy"
 									class="classic-shop-buy-form"
-									use:enhance={({ cancel }) => {
+									{@attach enhance(({ cancel }) => {
 										if (!confirm(t('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) {
 											cancel();
 											return;
@@ -130,7 +131,7 @@
 											busy = null;
 											await update();
 										};
-									}}
+									})}
 								>
 									<input type="hidden" name="package_id" value={item.id} />
 									{#if item.giftable && giftFor === item.id}

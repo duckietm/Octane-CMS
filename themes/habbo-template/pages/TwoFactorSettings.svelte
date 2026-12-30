@@ -35,7 +35,7 @@
 				<div class="hb-2fa-form">
 					<p>{t()('Validate your two-factor enabling by scanning the following QR-code and enter your auto-generated 2-factor code from your phone.')}</p>
 					<p class="hb-2fa-secret">{twoFactor.secret}</p>
-					<form method="POST" action="?/confirm" use:enhance class="hb-2fa-fields">
+					<form method="POST" action="?/confirm" {@attach enhance()} class="hb-2fa-fields">
 						<div>
 							<Label for="code">{t()('Code')}</Label>
 							<Input name="code" autocomplete="one-time-code" autofocus error={error('confirm')} />
@@ -57,7 +57,7 @@
 		{/if}
 
 		{#if !twoFactor.pending}
-			<form method="POST" action={twoFactor.enabled ? '?/disable' : '?/enable'} use:enhance class="hb-2fa-fields">
+			<form method="POST" action={twoFactor.enabled ? '?/disable' : '?/enable'} {@attach enhance()} class="hb-2fa-fields">
 				<div>
 					<Label for="current_password">{t()('Current password')}</Label>
 					<Input name="current_password" type="password" autocomplete="current-password" error={(twoFactor.enabled ? (error('disable') ?? error('codes')) : error('enable'))} />

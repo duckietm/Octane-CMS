@@ -54,7 +54,7 @@
 		<form
 			method="POST"
 			action="?/fight"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				stage = 'fighting';
 				const started = Date.now();
 				return async ({ update }) => {
@@ -62,7 +62,7 @@
 					// Let the fight run for a moment, as the old hotel page did.
 					setTimeout(() => (stage = 'done'), Math.max(0, 1500 - (Date.now() - started)));
 				};
-			}}
+			})}
 			class="flex flex-col items-center gap-3 sm:flex-row"
 		>
 			<input name="first" required maxlength="25" placeholder={t()('First tag')} aria-label={t()('First tag')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
@@ -86,7 +86,7 @@
 		<ContentCard icon="friends-icon" title={t()('My tags')} subtitle={t()('You can have a maximum of :max tags.', { max: data.max })}>
 			<div class="flex flex-wrap gap-2">
 				{#each data.mine as tag (tag)}
-					<form method="POST" action="?/remove" use:enhance class="flex max-w-full items-center gap-1 rounded-full bg-[var(--atom-accent,#eeb425)] py-1 pr-1 pl-3 text-sm text-white [overflow-wrap:anywhere]">
+					<form method="POST" action="?/remove" {@attach enhance()} class="flex max-w-full items-center gap-1 rounded-full bg-[var(--atom-accent,#eeb425)] py-1 pr-1 pl-3 text-sm text-white [overflow-wrap:anywhere]">
 						<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="min-w-0 hover:underline">{tag}</a>
 						<input type="hidden" name="tag" value={tag} />
 						<button class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/30 leading-none hover:bg-white/50" aria-label={`${t()('Remove')} ${tag}`}>&times;</button>
@@ -96,7 +96,7 @@
 				{/each}
 			</div>
 			{#if data.mine.length < data.max}
-				<form method="POST" action="?/add" use:enhance class="flex gap-2">
+				<form method="POST" action="?/add" {@attach enhance()} class="flex gap-2">
 					<input name="tag" required maxlength="25" pattern="#?[A-Za-z0-9_-]{'{'}2,25{'}'}" placeholder={t()('Tag')} aria-label={t()('Tag')} class="w-full rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" />
 					<button class="rounded bg-green-600 px-4 font-semibold text-white hover:bg-green-700">+</button>
 				</form>

@@ -14,11 +14,11 @@
 	const matches = (key: string, text: string | null) => !filter || key.includes(filter.toLowerCase()) || (text ?? '').toLowerCase().includes(filter.toLowerCase());
 	/** Settings shown in groups, by key; anything not listed (a hotel's own setting) goes under Other. */
 	const GROUPS: [title: string, test: RegExp][] = [
-		['General', /^(hotel_name|hotel_home_room|start_motto|start_credits|start_duckets|start_diamonds|start_look|discord_|enable_caching|cache_timer)/],
-		['Look', /^(cms_|avatar_imager|badges_path|group_badges_path|room_thumbnail_url|fansites|date_format|time_format)/],
+		['General', /^(hotel_name|hotel_home_room|start_motto|start_credits|start_duckets|start_diamonds|start_look|discord_|google_adsense_|enable_caching|cache_timer)/],
+		['Look', /^(cms_|avatar_imager|badges_path|furniture_icons_path|group_badges_path|room_thumbnail_url|fansites|date_format|time_format)/],
 		['Registration and accounts', /^(disable_registration|requires_beta_code|max_accounts_per_ip|username_regex|google_recaptcha|cloudflare_turnstile|referral|force_staff_2fa)/],
 		['Maintenance', /^(maintenance_|min_maintenance)/],
-		['Client and RCON', /^(nitro_path|rcon_)/],
+		['Client and RCON', /^(nitro_path|rcon_|radio_)/],
 		['Community', /^(min_staff_rank|leaderboard_|min_rank_to_see|max_comment|website_wordfilter|max_user_tags)/],
 		['Economy', /^(drawbadge_)/]
 	];
@@ -44,7 +44,7 @@
 	{/snippet}
 </PageHead>
 
-<form method="POST" action="?/settings" use:enhance={keep}>
+<form method="POST" action="?/settings" {@attach enhance(keep)}>
 	<Flash success={form?.action === 'settings' && 'success' in form ? form.success : null} error={form?.action === 'settings' && Object.keys(errors).length ? `${t()('Nothing was saved. Fix these settings and save again:')} ${Object.entries(errors).map(([key, reason]) => `${key}: ${reason}`).join(' · ')}` : null} />
 	<Panel title={t()('Settings')} flush>
 		{#each grouped as group (group.title)}
@@ -79,7 +79,7 @@
 	</Panel>
 </form>
 
-<form method="POST" action="?/permissions" use:enhance={keep}>
+<form method="POST" action="?/permissions" {@attach enhance(keep)}>
 	<Flash success={form?.action === 'permissions' && 'success' in form ? form.success : null} />
 	<Panel title={t()('Website permissions')} subtitle={t()('The lowest rank that has each permission.')} flush>
 		{#each data.permissions as permission (permission.permission)}

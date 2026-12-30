@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { imageError } from '#lib/imageError.ts';
-	import { LIDO, LIDO_CUTS, LIDO_ENTRY_NAMES, LIDO_JURY, LIDO_REFUSALS, LIDO_SUITS, LIDO_TRICKS, LIDO_TRICK_NAMES, lidoTrickOf, type LidoAction, type LidoCut, type LidoDive, type LidoGoal, type LidoTrick, type LidoView } from './lidoDiving';
+	import { LIDO, LIDO_CHEERS, LIDO_CUTS, LIDO_ENTRY_NAMES, LIDO_JURY, LIDO_REFUSALS, LIDO_SUITS, LIDO_TRICKS, LIDO_TRICK_NAMES, lidoTrickOf, type LidoAction, type LidoCheer, type LidoCut, type LidoDive, type LidoGoal, type LidoTrick, type LidoView } from './lidoDiving';
+	import { CHEER_HEIGHT, CHEER_WIDTH, cheerPixels } from './lidoDivingCheers';
 	import { LidoMotion, LidoStage } from './lidoDivingStage';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
@@ -21,12 +22,17 @@
 	const API = '/api/games/lidodiving';
 	const CUT_NAMES: Record<LidoCut, string> = { swimsuit: 'Swimsuit', trunks: 'Swimming trunks' };
 
+	const CHEER_NAMES: Record<LidoCheer, string> = { clap: 'Clap', wave: 'Wave', wow: 'Wow!' };
+
 	const SOUNDS: Record<string, Synth[]> = {
+		clap: Array.from({ length: 5 }, (_, index) => ({ wave: 'noise' as const, from: 1500 + (index % 2) * 400, ms: 60, volume: 0.13, delayMs: index * 120 })),
+		wow: [{ wave: 'triangle', from: 420, to: 760, ms: 180, volume: 0.13 }, { wave: 'triangle', from: 760, to: 520, ms: 240, volume: 0.13, delayMs: 180 }],
 		lift: [{ wave: 'sine', from: 880, ms: 160, volume: 0.2 }, { wave: 'sine', from: 660, ms: 260, volume: 0.2, delayMs: 170 }],
 		jump: [{ wave: 'triangle', from: 180, to: 520, ms: 260, volume: 0.35 }],
 		trick: [{ wave: 'square', from: 520, to: 780, ms: 80, volume: 0.08 }],
 		counted: [{ wave: 'triangle', from: 990, ms: 90, volume: 0.18 }, { wave: 'triangle', from: 1320, ms: 130, volume: 0.18, delayMs: 80 }],
 		splash: [{ wave: 'noise', from: 900, to: 250, ms: 700, volume: 0.7 }, { wave: 'noise', from: 2600, to: 1200, ms: 900, volume: 0.25, delayMs: 90 }],
+		hurry: [{ wave: 'square', from: 740, ms: 90, volume: 0.1 }],
 		sign: [{ wave: 'triangle', from: 700, ms: 70, volume: 0.15 }],
 		cheer: Array.from({ length: 14 }, (_, index) => ({ wave: 'noise' as const, from: 1500 + (index % 4) * 350, ms: 70, volume: 0.22 - index * 0.012, delayMs: index * 75 })),
 		great: [523, 659, 784, 1047].map((from, index) => ({ wave: 'triangle' as const, from, ms: index === 3 ? 420 : 130, volume: 0.22, delayMs: index * 120 }))
@@ -47,6 +53,10 @@
 	let suit = $state<string>(LIDO_SUITS[0]);
 	let cut = $state<LidoCut>('swimsuit');
 	let running = $state(false);
+	/** The seconds left to jump, once they are few. */
+	let hurry = $state(0);
+	/** Just cheered: the next in a moment. */
+	let cheering = $state(false);
 	let room: HTMLDivElement | undefined = $state();
 	let canvas: HTMLCanvasElement | undefined = $state();
 	let controls: HTMLDivElement | undefined = $state();
@@ -61,10 +71,16 @@
 	let lastDive = 0;
 	let lastRun = 0;
 	let signs = 0;
+	/** The newest cheer heard, and when a cheer last made a sound: a full pool is no wall of noise. */
+	let cheered = 0;
+	let cheeredAt = 0;
 
 	const pool = $derived(view?.pool ?? null);
 	const me = $derived(pool?.players.find((player) => player.id === view?.userId) ?? null);
 	const place = $derived(pool && view ? pool.queue.indexOf(view.userId) + 1 : 0);
+	const waits = $derived(place === 1 ? t('You are next!') : t('You are number :n in the queue.', { n: place }));
+	/** Who stands in the queue, the first first. */
+	const waiting = $derived((pool?.queue ?? []).flatMap((id) => pool?.players.find((player) => player.id === id) ?? []));
 	const last = $derived(pool?.last ?? null);
 	/** The points are out once all of the jury hold up their sign. */
 	const judged = $derived(last !== null && now >= last.at + 1000 + LIDO_JURY.length * 350);
@@ -115,6 +131,15 @@
 			signs = 0;
 			if (next.pool?.players.some((player) => player.id === next.userId && player.area === 'diving')) sound('splash');
 		}
+		const here = next.pool?.players.find((player) => player.id === next.userId)?.area;
+		const newest = (next.pool?.players ?? []).filter((player) => player.area === here && player.cheer && player.cheer.at > cheered).sort((one, other) => other.cheer!.at - one.cheer!.at)[0]?.cheer;
+		if (newest) {
+			cheered = newest.at;
+			if (newest.kind !== 'wave' && performance.now() - cheeredAt > 700) {
+				cheeredAt = performance.now();
+				sound(newest.kind);
+			}
+		}
 		const counted = before?.dive && dive?.id === before.dive.id && dive.userId === next.userId ? dive.tricks.length - before.dive.tricks.length : 0;
 		if (counted > 0) sound('counted');
 		motion.take(dive, next.pool?.tick ?? next.now, clock(), dive?.userId === next.userId);
@@ -161,6 +186,14 @@
 	};
 
 	const go = (to: LidoGoal) => act('go', { to });
+
+	/** Next to what else you do: it does not wait for a button, nor hold one up. */
+	const cheer = (kind: LidoCheer) => {
+		if (cheering) return;
+		cheering = true;
+		setTimeout(() => (cheering = false), LIDO.cheerEveryMs + 100);
+		void send('cheer', { kind }).catch(() => undefined);
+	};
 
 	// ---- the keys of the dive
 
@@ -297,6 +330,12 @@
 			const dive = motion.now(at);
 			const own = dive?.userId === view.userId ? dive : null;
 			if (yours?.phase !== own?.phase || yours?.action !== own?.action || yours?.tricks.length !== own?.tricks.length) yours = own && { phase: own.phase, tricks: own.tricks, action: own.action };
+			const left = own?.phase === 'run' ? Math.ceil((own.boardedAt + LIDO.boardMs - at) / 1000) : Infinity;
+			const few = left * 1000 <= LIDO.hurryMs ? Math.max(1, left) : 0;
+			if (few !== hurry) {
+				hurry = few;
+				if (few) sound('hurry');
+			}
 			// Still held: the server hears so again and again, or it stops the run.
 			if (own && motion.held && (own.phase === 'run' || own.phase === 'lift') && performance.now() - lastRun > 450) {
 				lastRun = performance.now();
@@ -304,7 +343,10 @@
 			}
 
 			const over = full && controls && getComputedStyle(controls).position === 'absolute' ? controls.offsetHeight : 0;
-			stage.draw(view, dive, at, { closest: touch ? 1.15 : 0, low: over, cover: menu || touch });
+			// The dive in the corner of a small screen comes under what is said there.
+			const words = touch && !own ? room?.querySelector<HTMLElement>('.ld-note, .ld-result:not(.is-mine)') : null;
+			stage.words = { record: t('Record of the hotel'), replay: t('Replay') };
+			stage.draw(view, dive, at, { closest: touch ? 1.15 : 0, low: over, cover: menu || touch, below: words ? words.offsetTop + words.offsetHeight : 0 });
 
 			if (last && at < last.until && me?.area === 'diving') {
 				const up = LIDO_JURY.filter((_, index) => at >= last.at + stage!.juryAt(index)).length;
@@ -423,8 +465,9 @@
 
 		{#if pool && !helpOpen}
 			{#if diving}
-				<div class="ld-note">
+				<div class={['ld-note', hurry > 0 && 'is-hurry']}>
 					{#if yours?.phase === 'lift'}{t('Up you go! Get ready to run.')}
+					{:else if hurry}<b>{t('Jump now, or you fall off!')}</b> <b class="ld-hurry">{hurry}</b>
 					{:else if yours?.phase === 'run'}{touch ? t('Hold Run and tap Jump at the very end of the board!') : t('Hold A or D to run, press Space at the very end of the board!')}
 					{:else}{touch ? t('Show your tricks! Then tap Somersault to turn upside down, and Dive to go in.') : t('Show your tricks! Then S to turn upside down and X to dive in.')}{/if}
 				</div>
@@ -432,12 +475,21 @@
 				<section class={['ld-result', mine && 'is-mine']} aria-live="polite">
 					<strong>{mine ? t('Your dive') : t("The dive of :name", { name: last.name })}: <b class={[last.score >= LIDO.greatScore && 'is-great']}>{last.score.toFixed(1)}</b></strong>
 					<span>{t(LIDO_ENTRY_NAMES[last.entry])} · {t('Jump')} {Math.round(last.jump * 100)}% · {t('Tricks')} {last.tricks.length}/{LIDO_TRICKS.length}</span>
+					{#if last.record}<strong class="ld-record">★ {t('A new record of the hotel!')} ★</strong>{/if}
 					{#if last.crowd !== null}<span>{t('The visitors give it')} <b>{last.crowd.toFixed(1)}</b> ({last.votes})</span>{/if}
 				</section>
 			{:else if pool.dive && pool.dive.phase !== 'splash' && me?.area === 'diving'}
-				<div class="ld-note">{t(':name is diving! Watch the big screen.', { name: diverName })}</div>
+				<div class="ld-note">{t(':name is diving! Watch the big screen.', { name: diverName })}{#if place > 0}<br /><b>{waits}</b>{/if}</div>
 			{:else if place > 0}
-				<div class="ld-note">{place === 1 ? t('You are next!') : t('You are number :n in the queue.', { n: place })}</div>
+				<div class="ld-note">{waits}</div>
+			{/if}
+
+			{#if waiting.length && !touch && !diving && me?.area === 'diving'}
+				<section class="ld-queue" aria-label={t('Waiting queue')}>
+					<strong>{t('Waiting queue')}</strong>
+					<ol>{#each waiting.slice(0, 5) as player (player.id)}<li class={[player.id === view?.userId && 'is-you']}>{player.name}</li>{/each}</ol>
+					{#if waiting.length > 5}<span>+{waiting.length - 5}</span>{/if}
+				</section>
 			{/if}
 
 			{#if last && !mine && !diving && me?.area === 'diving' && !pool.changing}
@@ -475,6 +527,7 @@
 						<button type="button" class="ld-btn" onclick={() => (helpOpen = true)}>{t('How to play')}</button>
 					</div>
 					<p class="ld-quiet">{view.inside === 0 ? t('Nobody is in the pool right now: the board is all yours.') : t('In the pool right now: :n', { n: view.inside })}</p>
+					{#if view.record}<p class="ld-ever"><span aria-hidden="true">★</span> {t('Record of the hotel')}: <strong>{view.record.name}</strong> <b>{view.record.score.toFixed(1)}</b></p>{/if}
 					{#if view.best.length}
 						<h4>{t('Best dives of today')}</h4>
 						<ol class="ld-best">{#each view.best as dive, index (dive.name)}<li><span>{index + 1}</span><img src={head(dive.look)} alt="" draggable="false" {@attach imageError((event) => ((event.currentTarget as HTMLImageElement).style.display = 'none'))} /><strong>{dive.name}</strong><b>{dive.score.toFixed(1)}</b></li>{/each}</ol>
@@ -522,6 +575,9 @@
 				{/if}
 				<button type="button" class="ld-btn" disabled={busy || place > 0} onclick={() => go('change')}>{t('Change clothes')}</button>
 				<button type="button" class="ld-btn" disabled={busy} onclick={() => go('door')}>{me?.area === 'diving' ? t('To the entrance') : t('To the diving pool')}</button>
+				<div class="ld-cheers" role="group" aria-label={t('Cheer')}>
+					{#each LIDO_CHEERS as kind (kind)}<button type="button" class="ld-btn" disabled={cheering} title={t(CHEER_NAMES[kind])} aria-label={t(CHEER_NAMES[kind])} onclick={() => cheer(kind)}><svg class="ld-cheer" viewBox="0 0 {CHEER_WIDTH} {CHEER_HEIGHT}" shape-rendering="crispEdges" aria-hidden="true">{#each cheerPixels(kind) as run (`${run.x},${run.y}`)}<rect x={run.x} y={run.y} width={run.width} height="1" fill={run.colour} />{/each}</svg></button>{/each}
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -630,6 +686,56 @@
 	}
 	.ld-result b.is-great {
 		color: #8dff9c;
+	}
+	.ld-note b {
+		color: #ffe45c;
+	}
+	.ld-note.is-hurry {
+		background: rgb(169 42 32 / 0.92);
+	}
+	.ld-note .ld-hurry {
+		display: inline-block;
+		min-width: 1.2em;
+		color: #fff;
+		font-size: 24px;
+		line-height: 1;
+		vertical-align: -3px;
+	}
+	.ld-result .ld-record {
+		color: #ffe45c;
+		font-size: 15px;
+	}
+	.ld-panel p.ld-ever {
+		width: fit-content;
+		margin: 10px auto 0;
+		padding: 5px 14px;
+		border-radius: 16px;
+		background: #ffe9a3;
+	}
+	.ld-queue {
+		position: absolute;
+		top: 10px;
+		left: 10px;
+		width: 150px;
+		padding: 7px 12px;
+		border-radius: 12px;
+		background: rgb(11 58 78 / 0.86);
+		color: #fff;
+		font-size: 13px;
+		line-height: 1.4;
+		pointer-events: none;
+	}
+	.ld-queue ol {
+		margin: 2px 0 0;
+		padding-left: 18px;
+		list-style: decimal;
+	}
+	.ld-queue li {
+		overflow-wrap: anywhere;
+	}
+	.ld-queue li.is-you {
+		color: #ffe45c;
+		font-weight: 700;
 	}
 	.ld-votes {
 		position: absolute;
@@ -941,6 +1047,18 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+	.ld svg.ld-cheer {
+		width: 26px;
+		height: 24px;
+		stroke: none;
+	}
+	.ld-cheers {
+		display: flex;
+		gap: 6px;
+	}
+	.ld-cheers .ld-btn {
+		padding: 4px 8px;
 	}
 	.ld-controls,
 	.ld-topbar {

@@ -44,7 +44,7 @@
 		};
 		check();
 		image.addEventListener('error', check);
-		return { destroy: () => image.removeEventListener('error', check) };
+		return () => image.removeEventListener('error', check);
 	};
 </script>
 
@@ -81,7 +81,7 @@
 				{#each podium as { player, place } (place)}
 					<li class={[`is-place${place}`, !player && 'is-empty']}>
 						{#if player}
-							<img class="gm-hs-podium__figure" src={figure(player.look)} alt="" loading="lazy" use:avatar />
+							<img class="gm-hs-podium__figure" src={figure(player.look)} alt="" loading="lazy" {@attach avatar} />
 							<a href={home(player.username)} target={embedded ? '_blank' : undefined} rel={embedded ? 'noopener' : undefined}>{player.username}</a>
 							<small>{player.wins === 1 ? t('1 win') : t(':n wins', { n: player.wins })}</small>
 						{/if}
@@ -106,7 +106,7 @@
 						{#each board.top as player, index (player.username)}
 							<tr class={[data.user?.username === player.username && 'is-you']}>
 								<td>{index < 3 ? MEDALS[index + 1] : index + 1}</td>
-								<td><img src={head(player.look)} alt="" loading="lazy" use:avatar /><a href={home(player.username)} target={embedded ? '_blank' : undefined} rel={embedded ? 'noopener' : undefined}>{player.username}</a></td>
+								<td><img src={head(player.look)} alt="" loading="lazy" {@attach avatar} /><a href={home(player.username)} target={embedded ? '_blank' : undefined} rel={embedded ? 'noopener' : undefined}>{player.username}</a></td>
 								<td class="is-number">{player.wins}</td>
 								<td class="is-number">{player.points}</td>
 								<td class="is-number">{player.played}</td>

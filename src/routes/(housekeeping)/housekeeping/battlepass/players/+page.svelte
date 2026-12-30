@@ -54,7 +54,7 @@
 					</div>
 					<div class="bp-hk-bar" title={player.level.max ? t()('Last tier reached') : `${player.level.into} / ${player.level.needed} XP`}><span style:width={`${percent}%`}></span></div>
 					<div class="flex flex-wrap gap-6">
-						<form method="POST" action="?/xp" use:enhance class="flex flex-wrap items-end gap-2">
+						<form method="POST" action="?/xp" {@attach enhance()} class="flex flex-wrap items-end gap-2">
 							<input type="hidden" name="season" value={data.season.id} />
 							<input type="hidden" name="user_id" value={player.id} />
 							<label class="hk-field">
@@ -67,7 +67,7 @@
 							</label>
 							<button class="hk-btn hk-btn-primary"><Icon name="check" />{t()('Save')}</button>
 						</form>
-						<form method="POST" action="?/gold" use:enhance={({ cancel }) => { if (!confirm(t()(player.gold ? 'Take the Gold pass away?' : 'Give the Gold pass for free?'))) cancel(); }} class="flex items-end">
+						<form method="POST" action="?/gold" {@attach enhance(({ cancel }) => { if (!confirm(t()(player.gold ? 'Take the Gold pass away?' : 'Give the Gold pass for free?'))) cancel(); })} class="flex items-end">
 							<input type="hidden" name="season" value={data.season.id} />
 							<input type="hidden" name="user_id" value={player.id} />
 							<input type="hidden" name="gold" value={player.gold ? '0' : '1'} />

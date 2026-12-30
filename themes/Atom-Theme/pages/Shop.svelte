@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShopPicture from '#lib/components/ShopPicture.svelte';
 	import { enhance } from '$app/forms';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import Notice from '#theme/components/Notice.svelte';
@@ -17,7 +18,7 @@
 <div class="col-span-12 space-y-3 md:col-span-4 lg:col-span-3">
 	{#if data.balance !== null}
 	<ContentCard icon="currency-icon" title={t()('Your balance')} subtitle={data.balance}>
-		<form method="POST" action="?/voucher" use:enhance class="flex flex-col gap-2">
+		<form method="POST" action="?/voucher" {@attach enhance()} class="flex flex-col gap-2">
 			<label for="code" class="text-sm font-semibold dark:text-gray-300">{t()('Redeem a voucher')}</label>
 			<input id="code" name="code" required maxlength="255" autocomplete="off" class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" />
 			<button class="rounded bg-[var(--atom-accent,#eeb425)] px-4 py-2 font-semibold text-white hover:bg-[var(--atom-accent-dark,#d49f1c)]">{t()('Redeem')}</button>
@@ -69,7 +70,7 @@
 		{#each data.packages as item (item.id)}
 			<article class="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800 dark:text-gray-200">
 				<div class="flex items-center gap-3">
-					{#if item.image}<img src={item.image} alt="" class="h-14 w-14 object-contain" />{/if}
+					<ShopPicture src={item.image} icon={item.icon} class="h-14 w-14 object-cover object-right data-[shape=small]:object-contain" />
 					<div>
 						<h2 class="font-semibold">{item.name}</h2>
 						<p class="text-lg font-bold text-[var(--atom-accent-dark,#d49f1c)]">{data.prices[item.id]}</p>
@@ -78,14 +79,14 @@
 				{#if item.description}<p class="text-sm whitespace-pre-line text-gray-600 dark:text-gray-400">{item.description}</p>{/if}
 				<ul class="flex flex-col gap-1 text-sm">
 					{#each item.items as entry, index (index)}
-						<li class="flex items-center gap-2">{#if entry.image}<img src={entry.image} alt="" class="h-6" />{:else}<span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span>{/if}{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
+						<li class="flex items-center gap-2"><ShopPicture src={entry.image} icon={entry.icon} class="h-6"><span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span></ShopPicture>{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
 					{/each}
 				</ul>
 				{#if item.stock !== null}<p class="text-xs text-gray-500">{t()(':count left', { count: item.stock })}</p>{/if}
 				{#if !data.user}
 					<a href="/" class="mt-auto rounded bg-green-600 px-4 py-2 text-center font-semibold text-white hover:bg-green-700">{t()('Log in to buy')}</a>
 				{:else}
-				<form method="POST" action="?/buy" use:enhance={({ cancel }) => { if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) { cancel(); return; } busy = item.id; return async ({ update }) => { busy = null; await update(); }; }} class="mt-auto flex flex-col gap-2">
+				<form method="POST" action="?/buy" {@attach enhance(({ cancel }) => { if (!confirm(t()('Buy :name for :price?', { name: item.name, price: data.prices[item.id] }))) { cancel(); return; } busy = item.id; return async ({ update }) => { busy = null; await update(); }; })} class="mt-auto flex flex-col gap-2">
 					<input type="hidden" name="package_id" value={item.id} />
 					{#if item.giftable && giftFor === item.id}
 						<input name="receiver" placeholder={t()('Username of the receiver')} aria-label={t()('Username of the receiver')} maxlength="50" class="rounded border-4 border-gray-200 text-sm dark:border-gray-700 dark:bg-gray-900" />

@@ -48,7 +48,7 @@
 		<p>{t('See what is happening in the hotel right now. You only watch: to join in, enter the hotel.')}</p>
 	</header>
 
-	<div class="lc-screen" class:is-full={fullMode === 'page'} bind:this={screen}>
+	<div class={['lc-screen', fullMode === 'page' && 'is-full']} bind:this={screen}>
 		{#if watching}
 			<p class="lc-wait" role="status">{t('Loading...')}</p>
 			<iframe class="lc-frame" title={t('Livecam')} src="/game/livecam" allow="fullscreen"></iframe>

@@ -29,9 +29,9 @@
 <PageHead title={ticket.title} subtitle={`#${ticket.id} · ${ticket.category ?? t()('No category')} · ${when(ticket.createdAt)}`}>
 	{#snippet actions()}
 		<a href="/housekeeping/tickets" class="hk-btn"><Icon name="back" />{t()('Help tickets')}</a>
-		<form method="POST" action="?/toggle" use:enhance><button class="hk-btn">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>
+		<form method="POST" action="?/toggle" {@attach enhance()}><button class="hk-btn">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>
 		{#if ticket.can.delete}
-			<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket and its replies?'))) cancel(); }}><button class="hk-btn hk-btn-ghost hk-danger-text">{t()('Delete')}</button></form>
+			<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this ticket and its replies?'))) cancel(); })}><button class="hk-btn hk-btn-ghost hk-danger-text">{t()('Delete')}</button></form>
 		{/if}
 	{/snippet}
 </PageHead>
@@ -54,7 +54,7 @@
 					<span class={['hk-badge', reply.staff ? 'hk-badge-blue' : '']}>{reply.staff ? t()('Staff') : t()('Player')}</span>
 					<span class="hk-muted">{when(reply.createdAt)}</span>
 					{#if reply.canDelete}
-						<form method="POST" action="?/deleteReply" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this reply?'))) cancel(); }} class="ml-auto">
+						<form method="POST" action="?/deleteReply" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this reply?'))) cancel(); })} class="ml-auto">
 							<input type="hidden" name="reply_id" value={reply.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Delete')}</button>
 						</form>
 					{/if}
@@ -66,7 +66,7 @@
 </div>
 
 {#if ticket.open}
-	<form method="POST" action="?/reply" use:enhance={() => async ({ result, update }) => { await update(); if (result.type === 'success') answer = ''; }}>
+	<form method="POST" action="?/reply" {@attach enhance(() => async ({ result, update }) => { await update(); if (result.type === 'success') answer = ''; })}>
 		<Panel title={t()('Reply')}>
 			{#snippet actions()}
 				{#if data.cannedReplies.length > 0}

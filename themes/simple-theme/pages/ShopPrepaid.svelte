@@ -19,7 +19,7 @@
 			{#if form && 'success' in form}<p class="classic-notice" role="status">{form.success}</p>{/if}
 			{#if form && 'error' in form}<p class="classic-notice classic-notice-error" role="alert">{form.error}</p>{/if}
 			{#if data.user}
-				<form method="POST" action="?/voucher" use:enhance class="classic-settings-form">
+				<form method="POST" action="?/voucher" {@attach enhance()} class="classic-settings-form">
 					<input name="code" required maxlength="255" autocomplete="off" aria-label={t('Redeem a voucher')} />
 					<button class="classic-button classic-button-orange">{t('Redeem')}</button>
 				</form>

@@ -29,7 +29,7 @@
 <SettingsFrame>
 	<section class="classic-box">
 		<h1 class="classic-box-title">{t()('Password')}</h1>
-		<form class="classic-box-body classic-settings-form classic-settings-narrow" method="POST" use:enhance={({ cancel }) => checkPassword(cancel)} oninput={() => (passwordError = null)}>
+		<form class="classic-box-body classic-settings-form classic-settings-narrow" method="POST" {@attach enhance(({ cancel }) => checkPassword(cancel))} oninput={() => (passwordError = null)}>
 			<Notice success={form && 'success' in form ? form.success : null} error={form && 'error' in form ? form.error : null} />
 			<div>
 				<Label for="current_password">{t()('Current password')}</Label>

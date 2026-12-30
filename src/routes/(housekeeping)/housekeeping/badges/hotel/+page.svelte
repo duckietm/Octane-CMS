@@ -121,7 +121,7 @@
 				<Empty text={t()('No badges found.')} />
 			{:else}
 				{#each data.badges as badge (badge.code)}
-					<form method="POST" action="?/texts" use:enhance={() => async ({ update }) => update({ reset: false })} class="hk-settings-row">
+					<form method="POST" action="?/texts" {@attach enhance(() => async ({ update }) => update({ reset: false }))} class="hk-settings-row">
 						<div class="flex items-center gap-3">
 							<span class="hk-badge-image"><img src={`${data.site.badgesPath}${badge.code}.gif?v=${version}`} alt="" loading="lazy" /></span>
 							<span class="hk-settings-key break-all">{badge.code}</span>

@@ -103,9 +103,9 @@
 		{/each}
 	</div>
 {:else if kind === 'rating' && widgets.rating}
-	{@const rating = widgets.rating}
-	{@const mayRate = interactive && data.signedIn && !data.isMe}
-	<form method="POST" action="?/rate" use:enhance={() => async ({ update }) => update({ reset: false, invalidateAll: true })} class="flex flex-col items-center gap-2 p-2">
+	{const rating = $derived(widgets.rating)}
+	{const mayRate = $derived(interactive && data.signedIn && !data.isMe)}
+	<form method="POST" action="?/rate" {@attach enhance(() => async ({ update }) => update({ reset: false, invalidateAll: true }))} class="flex flex-col items-center gap-2 p-2">
 		<p class="text-xs font-semibold">{t()('Average rating: :n', { n: rating.average.toFixed(1) })}</p>
 		<div class="flex gap-1">
 			{#each [1, 2, 3, 4, 5] as star (star)}
@@ -127,7 +127,7 @@
 {:else if kind === 'guestbook' && widgets.guestbook}
 	<div class="flex max-h-96 flex-col gap-2 overflow-y-auto p-1">
 		{#if interactive && data.signedIn && !data.isMe}
-			<form method="POST" action="?/message" use:enhance={() => async ({ update }) => update({ invalidateAll: true })} class="flex flex-col gap-1 border-b border-gray-200 pb-2 dark:border-gray-600">
+			<form method="POST" action="?/message" {@attach enhance(() => async ({ update }) => update({ invalidateAll: true }))} class="flex flex-col gap-1 border-b border-gray-200 pb-2 dark:border-gray-600">
 				<textarea name="content" maxlength="500" rows="2" required class="w-full rounded border border-gray-200 p-2 text-xs dark:border-gray-600 dark:bg-gray-700" placeholder={t()('Leave a message')}></textarea>
 				<button class="self-end rounded bg-blue-500 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-600">{t()('Post')}</button>
 			</form>
@@ -140,7 +140,7 @@
 						<span class={['h-2 w-2 shrink-0 rounded-full', message.online ? 'bg-green-500' : 'bg-gray-400']}></span>
 						<a class="truncate text-xs font-semibold text-blue-500 hover:underline" href={home(message.username)}>{message.username}</a>
 						{#if interactive && message.mayDelete}
-							<form method="POST" action="?/deleteMessage" use:enhance={() => async ({ update }) => update({ invalidateAll: true })} class="ml-auto">
+							<form method="POST" action="?/deleteMessage" {@attach enhance(() => async ({ update }) => update({ invalidateAll: true }))} class="ml-auto">
 								<input type="hidden" name="message_id" value={message.id} />
 								<button class="text-sm leading-none text-red-400 hover:text-red-600" aria-label={t()('Delete')}>&times;</button>
 							</form>

@@ -63,7 +63,7 @@
 		<form
 			method="POST"
 			action="?/fight"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				stage = 'fighting';
 				const started = Date.now();
 				return async ({ update }) => {
@@ -71,7 +71,7 @@
 					// Let the fight run for a moment, as the old hotel page did.
 					setTimeout(() => (stage = 'done'), Math.max(0, 1500 - (Date.now() - started)));
 				};
-			}}
+			})}
 			class="flex flex-col items-center gap-3 sm:flex-row"
 		>
 			<input name="first" required maxlength="25" placeholder={t()('First tag')} aria-label={t()('First tag')} class="hb-input hb-field min-w-0" />
@@ -95,7 +95,7 @@
 		<ContentCard icon="friends-icon" title={t()('My tags')} subtitle={t()('You can have a maximum of :max tags.', { max: data.max })}>
 			<div class="hb-tags-cloud">
 				{#each data.mine as tag (tag)}
-					<form method="POST" action="?/remove" use:enhance class="hb-tags-mine">
+					<form method="POST" action="?/remove" {@attach enhance()} class="hb-tags-mine">
 						<a href={`/community/tags?tag=${encodeURIComponent(tag)}`} class="hb-tag">{tag}</a>
 						<input type="hidden" name="tag" value={tag} />
 						<button class="hb-tags-remove" aria-label={`${t()('Remove')} ${tag}`}>&times;</button>
@@ -105,7 +105,7 @@
 				{/each}
 			</div>
 			{#if data.mine.length < data.max}
-				<form method="POST" action="?/add" use:enhance class="flex gap-2">
+				<form method="POST" action="?/add" {@attach enhance()} class="flex gap-2">
 					<input name="tag" required maxlength="25" pattern="#?[A-Za-z0-9_-]{'{'}2,25{'}'}" placeholder={t()('Tag')} aria-label={t()('Tag')} class="hb-input hb-field min-w-0 flex-1" />
 					<button class="hb-btn hb-btn-green hb-tags-btn">+</button>
 				</form>

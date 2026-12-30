@@ -37,18 +37,18 @@
 {#if data.sections.length === 0}
 	<Panel title={t()('Sections')}>
 		<Empty text={t()('No sections yet. Add one with "New section", or put the starter articles back.')} />
-		<form method="POST" action="?/restore" use:enhance={keep} class="mt-3"><button class="hk-btn">{t()('Put the starter articles back')}</button></form>
+		<form method="POST" action="?/restore" {@attach enhance(keep)} class="mt-3"><button class="hk-btn">{t()('Put the starter articles back')}</button></form>
 	</Panel>
 {/if}
 
 {#each data.sections as section, sectionIndex (section.id)}
 	<Panel title={section.name} subtitle={section.missing.length ? `${t()('No name in')}: ${section.missing.join(', ')}` : ''} flush>
 		{#snippet actions()}
-			<form method="POST" action="?/move" use:enhance={keep} class="inline"><input type="hidden" name="kind" value="section" /><input type="hidden" name="id" value={section.id} /><input type="hidden" name="by" value="up" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={sectionIndex === 0} aria-label={t()('Move up')}>↑</button></form>
-			<form method="POST" action="?/move" use:enhance={keep} class="inline"><input type="hidden" name="kind" value="section" /><input type="hidden" name="id" value={section.id} /><input type="hidden" name="by" value="down" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={sectionIndex === data.sections.length - 1} aria-label={t()('Move down')}>↓</button></form>
+			<form method="POST" action="?/move" {@attach enhance(keep)} class="inline"><input type="hidden" name="kind" value="section" /><input type="hidden" name="id" value={section.id} /><input type="hidden" name="by" value="up" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={sectionIndex === 0} aria-label={t()('Move up')}>↑</button></form>
+			<form method="POST" action="?/move" {@attach enhance(keep)} class="inline"><input type="hidden" name="kind" value="section" /><input type="hidden" name="id" value={section.id} /><input type="hidden" name="by" value="down" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={sectionIndex === data.sections.length - 1} aria-label={t()('Move down')}>↓</button></form>
 			<a href={`/housekeeping/community/help-articles/sections/${section.id}`} class="hk-btn hk-btn-sm">{t()('Edit section')}</a>
 			<a href={`/housekeeping/community/help-articles/new?section=${section.id}`} class="hk-btn hk-btn-sm">+ {t()('Article')}</a>
-			<form method="POST" action="?/deleteSection" use:enhance={confirmed(t()('Remove this section and all its articles?'))} class="inline"><input type="hidden" name="id" value={section.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button></form>
+			<form method="POST" action="?/deleteSection" {@attach enhance(confirmed(t()('Remove this section and all its articles?')))} class="inline"><input type="hidden" name="id" value={section.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button></form>
 		{/snippet}
 		{#if section.articles.length === 0}
 			<Empty text={t()('No articles in this section yet.')} />
@@ -71,16 +71,16 @@
 									{#if article.missing.length === 0}<span class="hk-badge hk-badge-green hk-lang-all">{t()('All')}</span>{:else}<span class="hk-badge hk-lang-missing" title={article.missing.join(', ')}>{t()('English shown for')}: {article.missing.join(', ')}</span>{/if}
 								</td>
 								<td>
-									<form method="POST" action="?/publish" use:enhance={keep} class="inline">
+									<form method="POST" action="?/publish" {@attach enhance(keep)} class="inline">
 										<input type="hidden" name="id" value={article.id} /><input type="hidden" name="published" value={article.published ? '0' : '1'} />
 										<button class={['hk-badge', article.published ? 'hk-badge-green hk-published' : 'hk-unpublished']} title={article.published ? t()('Hide') : t()('Publish')}>{article.published ? t()('Yes') : t()('Hidden')}</button>
 									</form>
 								</td>
 								<td class="hk-actions">
-									<form method="POST" action="?/move" use:enhance={keep} class="inline"><input type="hidden" name="kind" value="article" /><input type="hidden" name="id" value={article.id} /><input type="hidden" name="by" value="up" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={index === 0} aria-label={t()('Move up')}>↑</button></form>
-									<form method="POST" action="?/move" use:enhance={keep} class="inline"><input type="hidden" name="kind" value="article" /><input type="hidden" name="id" value={article.id} /><input type="hidden" name="by" value="down" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={index === section.articles.length - 1} aria-label={t()('Move down')}>↓</button></form>
+									<form method="POST" action="?/move" {@attach enhance(keep)} class="inline"><input type="hidden" name="kind" value="article" /><input type="hidden" name="id" value={article.id} /><input type="hidden" name="by" value="up" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={index === 0} aria-label={t()('Move up')}>↑</button></form>
+									<form method="POST" action="?/move" {@attach enhance(keep)} class="inline"><input type="hidden" name="kind" value="article" /><input type="hidden" name="id" value={article.id} /><input type="hidden" name="by" value="down" /><button class="hk-btn hk-btn-ghost hk-btn-sm" disabled={index === section.articles.length - 1} aria-label={t()('Move down')}>↓</button></form>
 									<a href={`/housekeeping/community/help-articles/${article.id}`} class="hk-btn hk-btn-ghost hk-btn-sm"><Icon name="chevron" class="h-4 w-4" />{t()('Edit')}</a>
-									<form method="POST" action="?/deleteArticle" use:enhance={confirmed(t()('Remove this article in every language?'))} class="inline"><input type="hidden" name="id" value={article.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button></form>
+									<form method="POST" action="?/deleteArticle" {@attach enhance(confirmed(t()('Remove this article in every language?')))} class="inline"><input type="hidden" name="id" value={article.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button></form>
 								</td>
 							</tr>
 						{/each}

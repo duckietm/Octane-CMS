@@ -436,7 +436,7 @@
 						{/each}
 					</div>
 					{#if active}
-						{@const [, label, icon] = currency(active.currency)}
+						{const [, label, icon] = $derived(currency(active.currency))}
 						<div class="mt-2 flex flex-col items-center gap-2 border-t pt-2 text-center dark:border-gray-700">
 							<p class="text-sm font-semibold">{active.name}</p>
 							<img src={image(active.image)} alt="" class="max-h-[72px] max-w-[72px] object-contain" />

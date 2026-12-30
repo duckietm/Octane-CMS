@@ -42,7 +42,7 @@
 
 {#if data.generate}
 	<Panel title={t()('Generate')}>
-		<form method="POST" action="?/generate" use:enhance class="flex flex-wrap items-end gap-3">
+		<form method="POST" action="?/generate" {@attach enhance()} class="flex flex-wrap items-end gap-3">
 			<label class="hk-field">
 				<span class="hk-label">{t()('How many?')}</span>
 				<input name="count" type="number" min="1" max={data.generate} value="10" required class="hk-input w-28" />
@@ -73,7 +73,7 @@
 									{#if index === 0}<a href={`${base}/${row.id}`} class="hk-row-link">{show(column, row[column.name])}</a>
 									{:else if column.type === 'checkbox'}<span class={['hk-badge', row[column.name] === 1 || row[column.name] === true ? 'hk-badge-green hk-yes' : 'hk-no']}>{row[column.name] === 1 || row[column.name] === true ? t()('Yes') : t()('No')}</span>
 									{:else if column.options?.find((option) => option.value === String(row[column.name]))?.color}
-										{@const option = column.options.find((option) => option.value === String(row[column.name]))}
+										{const option = $derived(column.options.find((option) => option.value === String(row[column.name])))}
 										<span class="hk-kind" style:--hk-kind={option?.color}>{t()(option?.label ?? '')}</span>
 									{:else if column.type === 'color' && row[column.name]}<span class="inline-flex items-center gap-2"><span class="inline-block h-4 w-4 rounded" style:background-color={String(row[column.name])}></span><span class="hk-mono">{row[column.name]}</span></span>
 									{:else}{show(column, row[column.name])}{/if}
@@ -82,12 +82,12 @@
 							<td class="hk-actions">
 								<a href={`${base}/${row.id}`} class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Edit')}</a>
 								{#if data.duplicate}
-									<form method="POST" action="?/duplicate" class="inline" use:enhance>
+									<form method="POST" action="?/duplicate" class="inline" {@attach enhance()}>
 										<input type="hidden" name="id" value={row.id} />
 										<button class="hk-btn hk-btn-ghost hk-btn-sm" title={t()('Make a copy and edit it')}>{t()('Duplicate')}</button>
 									</form>
 								{/if}
-								<form method="POST" action="?/delete" class="inline" use:enhance={({ cancel }) => { if (!confirm(t()('Remove this?'))) cancel(); }}>
+								<form method="POST" action="?/delete" class="inline" {@attach enhance(({ cancel }) => { if (!confirm(t()('Remove this?'))) cancel(); })}>
 									<input type="hidden" name="id" value={row.id} />
 									<button class="hk-btn hk-btn-ghost hk-btn-sm hk-danger-text">{t()('Remove')}</button>
 								</form>

@@ -354,6 +354,12 @@ a.atom-client-overlay__item:focus-visible {
         display: none;
     }
 
+    /* The games window is inside the folded row, and the client's own game button opens it without unfolding the row:
+       shown then too (the window fills the screen, so the buttons stay behind it). */
+    .atom-client-bar__items:has([data-games-window]:not([hidden])) {
+        display: contents;
+    }
+
     /* Open: the buttons as a column beside the tab, centred on the screen's height. */
     [data-client-bar][data-open] .atom-client-bar__items {
         position: fixed;

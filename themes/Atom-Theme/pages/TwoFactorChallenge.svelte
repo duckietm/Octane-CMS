@@ -22,7 +22,7 @@
 				: t()('Please confirm access to your account by entering the authentication code provided by your authenticator application.')}
 		</p>
 
-		<form method="POST" use:enhance class="flex flex-col gap-y-3">
+		<form method="POST" {@attach enhance()} class="flex flex-col gap-y-3">
 			{#if recovery}
 				<div>
 					<Label for="recovery_code">{t()('Recovery code')}</Label>

@@ -45,7 +45,7 @@
 							<td class="hk-top text-xs whitespace-nowrap">{row.credited_at ? formatDateTime(new Date(row.credited_at), data.locale) : '–'}</td>
 							<td class="hk-top hk-actions">
 								{#if !row.credited_at}
-									<form method="POST" action="?/reconcile" use:enhance><input type="hidden" name="order" value={row.transaction_id} /><button class="hk-btn hk-btn-sm">{t()('Check at PayPal')}</button></form>
+									<form method="POST" action="?/reconcile" {@attach enhance()}><input type="hidden" name="order" value={row.transaction_id} /><button class="hk-btn hk-btn-sm">{t()('Check at PayPal')}</button></form>
 								{/if}
 							</td>
 						</tr>

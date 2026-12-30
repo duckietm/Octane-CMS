@@ -34,14 +34,14 @@
 			class="card-body octane-card-content-shell"
 			method="POST"
 			autocomplete="on"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busy = true;
 				return async ({ result, update }) => {
 					busy = false;
 					await update({ reset: false });
 					if (result.type === 'failure') captcha?.reset();
 				};
-			}}
+			})}
 		>
 			<div class="field">
 				<label for="forgot-email"><T text={t('Email address')} /></label>

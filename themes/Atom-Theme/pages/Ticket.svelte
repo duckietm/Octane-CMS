@@ -26,8 +26,8 @@
 		<p class="min-w-0 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.content}</p>
 		<div class="mt-4 flex flex-wrap gap-2 text-sm">
 			{#if ticket.can.edit}<a href={`/help-center/tickets/${ticket.id}/edit`} class="rounded border px-3 py-1 dark:border-gray-600">{t()('Edit')}</a>{/if}
-			{#if ticket.can.toggle}<form method="POST" action="?/toggle" use:enhance><button class="rounded border px-3 py-1 dark:border-gray-600">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
-			{#if ticket.can.delete}<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); }}><button class="rounded border border-red-500 px-3 py-1 text-red-600">{t()('Delete')}</button></form>{/if}
+			{#if ticket.can.toggle}<form method="POST" action="?/toggle" {@attach enhance()}><button class="rounded border px-3 py-1 dark:border-gray-600">{ticket.open ? t()('Close ticket') : t()('Reopen ticket')}</button></form>{/if}
+			{#if ticket.can.delete}<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this ticket?'))) cancel(); })}><button class="rounded border border-red-500 px-3 py-1 text-red-600">{t()('Delete')}</button></form>{/if}
 		</div>
 	</article>
 
@@ -39,13 +39,13 @@
 				<p class="min-w-0 whitespace-pre-line [overflow-wrap:anywhere]">{reply.content}</p>
 			</div>
 			{#if reply.canDelete}
-				<form method="POST" action="?/deleteReply" use:enhance><input type="hidden" name="reply_id" value={reply.id} /><button class="text-sm text-red-600 hover:underline">{t()('Delete')}</button></form>
+				<form method="POST" action="?/deleteReply" {@attach enhance()}><input type="hidden" name="reply_id" value={reply.id} /><button class="text-sm text-red-600 hover:underline">{t()('Delete')}</button></form>
 			{/if}
 		</div>
 	{/each}
 
 	{#if ticket.can.reply}
-		<form method="POST" action="?/reply" use:enhance class="flex flex-col gap-2 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800 dark:text-gray-200">
+		<form method="POST" action="?/reply" {@attach enhance()} class="flex flex-col gap-2 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800 dark:text-gray-200">
 			<label for="content" class="font-semibold">{t()('Reply')}</label>
 			<textarea id="content" name="content" rows="5" minlength="10" maxlength="10000" required class="rounded border-4 border-gray-200 dark:border-gray-700 dark:bg-gray-900"></textarea>
 			<PrimaryButton>{t()('Send reply')}</PrimaryButton>

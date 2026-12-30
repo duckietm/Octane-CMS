@@ -27,7 +27,7 @@
 			<h2 id="ho-shop-wallet-title" class="ho-signin-head">{t('Your balance')}</h2>
 			<div class="ho-shop-wallet-body">
 				<p class="ho-shop-balance">{balance}</p>
-				<form method="POST" action={voucher} use:enhance class="ho-shop-voucher">
+				<form method="POST" action={voucher} {@attach enhance()} class="ho-shop-voucher">
 					<label for="ho-voucher-code">{t('Redeem a voucher')}</label>
 					<input id="ho-voucher-code" name="code" class="ho-input" required maxlength="255" autocomplete="off" />
 					<button class="ho-button">{t('Redeem')}</button>

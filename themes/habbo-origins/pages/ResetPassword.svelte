@@ -32,7 +32,7 @@
 <div class="ho-signin-page">
 	<section class="ho-signin ho-frame" aria-labelledby="ho-signin-title">
 		<h1 id="ho-signin-title" class="ho-signin-head">{t('Choose a new password for your Account.')}</h1>
-		<form method="POST" class="ho-signin-body" use:enhance={({ cancel }) => checkPassword(cancel)} oninput={() => (passwordError = null)}>
+		<form method="POST" class="ho-signin-body" {@attach enhance(({ cancel }) => checkPassword(cancel))} oninput={() => (passwordError = null)}>
 			{#if error}<p class="ho-signin-error" role="alert">{error}</p>{/if}
 			<label class="ho-signin-label" for="password">{t('Password')}</label>
 			<!-- svelte-ignore a11y_autofocus -->

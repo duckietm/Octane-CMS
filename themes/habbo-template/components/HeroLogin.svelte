@@ -36,7 +36,7 @@
 				class="hb-form"
 				method="POST"
 				action="/login"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					busy = true;
 					failure = null;
 					return async ({ result }) => {
@@ -46,7 +46,7 @@
 							captcha?.reset();
 						} else await applyAction(result);
 					};
-				}}
+				})}
 			>
 				{#if error}<p class="hb-error" role="alert">{error}</p>{/if}
 				{#if next}<input type="hidden" name="next" value={next} />{/if}

@@ -1,3 +1,5 @@
+import { adsFrom } from '#lib/ads.ts';
+import { adsTxt } from '#lib/adsTxt.ts';
 import { enabledProviders } from '#lib/server/auth/social.ts';
 import { exchangeOpen } from '#lib/server/exchange.ts';
 import { captchaConfig } from '#lib/server/captcha.ts';
@@ -7,7 +9,9 @@ import { CONSENT_COOKIE, parseConsent } from '#lib/consent.ts';
 import { balances } from '#lib/server/currency.ts';
 import { canEnterHousekeeping, canUse } from '#lib/server/housekeeping/access.ts';
 import { messagesFor } from '#lib/server/i18n/messages.ts';
+import { siteRadio } from '#lib/server/radio.ts';
 import { seasons } from '#lib/server/seasons.ts';
+import { settings } from '#lib/server/settings.ts';
 import { site } from '#lib/server/site.ts';
 import { themeValues } from '#lib/server/themeSettings.ts';
 import { themeName } from '#lib/theme.ts';
@@ -19,7 +23,7 @@ import type { LayoutServerLoad } from './$types';
 const BASE_THEME = 'Atom-Theme';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
-	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice, unread, exchange, season] = await Promise.all([
+	const [siteInfo, online, wallet, housekeeping, logoGenerator, themeSettings, live, choice, unread, exchange, season, radio] = await Promise.all([
 		site(),
 		onlineCount(),
 		locals.user ? balances(locals.user.id, locals.user.credits) : Promise.resolve(null),
@@ -31,10 +35,13 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		// A failing source or table must not take the whole site down with it: the bell then shows no number.
 		locals.user ? unreadCount(locals.user).catch(() => 0) : Promise.resolve(0),
 		exchangeOpen(),
-		seasons()
+		seasons(),
+		locals.user ? siteRadio() : Promise.resolve(null)
 	]);
 	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
 	const { design, offer } = designFor(live, choice);
+	const values = await settings();
+	const publisher = (values.get('google_adsense_publisher_id') ?? '').trim().replace(/^ca-/, '');
 
 	return {
 		user: locals.user,
@@ -53,6 +60,10 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		captcha: await captchaConfig(),
 		/** The visitor's cookie choice (null until they made one: the banner shows). */
 		consent: parseConsent(cookies.get(CONSENT_COOKIE)),
+		/** Google's ads (website settings google_adsense_*), or null when they are off; who sees them where: lib/ads.ts. */
+		ads: adsFrom(values),
+		/** The AdSense account this site belongs to, which Google looks for in the head of the pages; null: none. */
+		adsAccount: adsTxt(publisher) ? `ca-${publisher}` : null,
 		site: siteInfo,
 		/**
 		 * The settings (housekeeping: Theme settings) of the theme in use and of the base theme whose pages it borrows, by
@@ -64,6 +75,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		design,
 		/** Seasons every theme wears (housekeeping: Theme settings → Seasons): X-Mas snow and Christmas lights. */
 		seasons: season,
+		/** The hotel radio on the website: its stations and who is live (players only; Theme settings → Radio); null: none. */
+		siteRadio: radio,
 		/** The live design the player is asked about (accept or decline), or null. */
 		designOffer: offer
 			? { name: offer.name, title: offer.offerTitle, text: offer.offerText, logo: offer.logo, background: offer.background, accent: offer.accent, offerKey: offer.offerKey }

@@ -30,10 +30,10 @@
 				{:else}
 					<form
 						method="POST"
-						use:enhance={() => async ({ result, update }) => {
+						{@attach enhance(() => async ({ result, update }) => {
 							await update({ reset: false });
 							if (result.type === 'failure') captcha?.reset();
-						}}
+						})}
 					>
 						{#if form?.error}<p class="ho-signin-error" role="alert">{form.error}</p>{/if}
 						<textarea id="content" name="content" class="ho-field ho-apply-text" rows="10" minlength="10" maxlength="5000" required aria-label={t('Why should we pick you?')}></textarea>

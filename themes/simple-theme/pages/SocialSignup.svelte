@@ -90,7 +90,7 @@
 				method="POST"
 				autocomplete="on"
 				oninput={() => (localError = null)}
-				use:enhance={({ cancel }) => {
+				{@attach enhance(({ cancel }) => {
 					localError = null;
 					if (nameCheck.state === 'taken') {
 						localError = nameCheck.message;
@@ -103,7 +103,7 @@
 						busy = false;
 						await update({ reset: false });
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="gender" value={gender} />
 				<input type="hidden" name="look" value={look} />
@@ -113,7 +113,7 @@
 				</div>
 				<div class="field">
 					<input id="social-username" name="username" type="text" maxlength="16" autocomplete="username" placeholder={t('HabboName')} bind:value={username} oninput={() => nameCheck.check(username)} aria-describedby="social-username-check" />
-					<p id="social-username-check" class="name-check" class:is-met={nameCheck.state === 'free'} class:is-empty={nameCheck.state !== 'free' && nameCheck.state !== 'taken'} aria-live="polite">
+					<p id="social-username-check" class={['name-check', nameCheck.state === 'free' && 'is-met', (nameCheck.state !== 'free' && nameCheck.state !== 'taken') && 'is-empty']} aria-live="polite">
 						{#if nameCheck.state === 'taken'}<span class="password-rule-mark">✗</span> <T text={nameCheck.message ?? ''} />{:else if nameCheck.state === 'free'}<span class="password-rule-mark">✓</span> <T text={t('This name is free.')} />{/if}
 					</p>
 				</div>

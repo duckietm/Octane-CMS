@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalizePath } from 'vite';
@@ -58,6 +58,16 @@ describe('themes', () => {
 
 		expect(readFileSync(join(root, 'static/themes/My-Theme/icons/credits.png'), 'utf8')).toBe('png');
 		expect(readFileSync(join(root, 'static/themes/Atom-Theme/logo.png'), 'utf8')).toBe('by hand');
+	});
+
+	it('removes the copy of a theme that is gone', () => {
+		const root = project();
+		mkdirSync(join(root, 'themes/My-Theme/static'), { recursive: true });
+		writeFileSync(join(root, 'themes/My-Theme/static/price-tag.png'), 'png');
+		syncThemeStatic(root);
+		rmSync(join(root, 'themes/My-Theme'), { recursive: true });
+		syncThemeStatic(root);
+		expect(existsSync(join(root, 'static/themes/My-Theme'))).toBe(false);
 	});
 
 	it('fills an empty copy left behind by a copy that did not finish', () => {

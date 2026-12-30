@@ -35,7 +35,7 @@
 
 <div class="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
 	<Panel title={t()('Prizes')} subtitle={t()('Up to five parts per position: an amount of any hotel currency, or a badge. Changing them later does not change what winners already got.')}>
-		<form method="POST" action="?/save" use:enhance={keep} class="flex flex-col gap-4">
+		<form method="POST" action="?/save" {@attach enhance(keep)} class="flex flex-col gap-4">
 			{#each Array.from({ length: shown }, (_, i) => i + 1) as position (position)}
 				<fieldset class="hk-card p-3">
 					<legend class="px-1 font-semibold">{t()('Position :n', { n: position })}</legend>
@@ -62,7 +62,7 @@
 
 	<Panel title={t()('Winners')} subtitle={t()('Naming a winner hands them the prize at once: through the emulator, or in the database when they are offline.')}>
 		{#if prized.length > 0}
-			<form method="POST" action="?/award" use:enhance class="mb-4 flex flex-wrap items-end gap-2">
+			<form method="POST" action="?/award" {@attach enhance()} class="mb-4 flex flex-wrap items-end gap-2">
 				<label class="hk-field"><span class="hk-label">{t()('Position')}</span>
 					<select name="position" class="hk-input w-32">{#each prized as position (position)}<option value={position}>{position}</option>{/each}</select>
 				</label>
@@ -82,7 +82,7 @@
 							<strong>{winner.position}.</strong>
 							<a href={`/housekeeping/users/${winner.user.id}`}>{winner.user.name ?? `#${winner.user.id}`}</a>
 							<span class="hk-muted text-xs">{t()('by :name', { name: winner.by ?? '–' })} · {new Date(winner.at).toLocaleString()}</span>
-							<form method="POST" action="?/remove" use:enhance={({ cancel }) => { if (!confirm(t()('Take this winner off the list? What they were given stays theirs.'))) cancel(); }} class="ml-auto">
+							<form method="POST" action="?/remove" {@attach enhance(({ cancel }) => { if (!confirm(t()('Take this winner off the list? What they were given stays theirs.'))) cancel(); })} class="ml-auto">
 								<input type="hidden" name="winner" value={winner.id} /><button class="hk-btn hk-btn-ghost hk-btn-sm">{t()('Remove')}</button>
 							</form>
 						</div>
@@ -90,7 +90,7 @@
 						{#if winner.missed.length > 0}
 							<div class="hk-alert hk-alert-danger mt-2 flex items-center gap-2">
 								<span class="grow">{t()('Not handed over yet: :parts', { parts: describe(winner.missed) })}</span>
-								<form method="POST" action="?/retry" use:enhance><input type="hidden" name="winner" value={winner.id} /><button class="hk-btn hk-btn-sm">{t()('Try again')}</button></form>
+								<form method="POST" action="?/retry" {@attach enhance()}><input type="hidden" name="winner" value={winner.id} /><button class="hk-btn hk-btn-sm">{t()('Try again')}</button></form>
 							</div>
 						{/if}
 					</li>

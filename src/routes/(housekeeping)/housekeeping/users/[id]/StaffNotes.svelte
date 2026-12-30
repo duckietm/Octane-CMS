@@ -20,10 +20,10 @@
 </script>
 
 <Panel title={t()('Staff notes')} subtitle={t()('Only staff see these notes, never the player.')}>
-	<form method="POST" action="?/noteAdd" use:enhance={() => async ({ result, update }) => {
+	<form method="POST" action="?/noteAdd" {@attach enhance(() => async ({ result, update }) => {
 		await update({ reset: false });
 		if (result.type === 'success') body = '';
-	}} class="flex flex-col gap-2">
+	})} class="flex flex-col gap-2">
 		<label class="sr-only" for="staff-note">{t()('New note')}</label>
 		<textarea id="staff-note" name="body" rows="2" maxlength={notes.max} required bind:value={body} placeholder={t()('Warned for spam in the lobby, same person as …')} class="hk-input h-auto py-2"></textarea>
 		<div class="flex items-center justify-end gap-3">
@@ -41,13 +41,13 @@
 						<strong>{note.author ?? t()('Deleted staff member')}</strong>
 						<span class="hk-muted">{formatDateTime(new Date(note.createdAt * 1000), locale)}</span>
 						<span class="ml-auto flex gap-2">
-							<form method="POST" action="?/notePin" use:enhance>
+							<form method="POST" action="?/notePin" {@attach enhance()}>
 								<input type="hidden" name="note" value={note.id} />
 								<input type="hidden" name="pinned" value={note.pinned ? '0' : '1'} />
 								<button class="hk-btn hk-btn-sm">{note.pinned ? t()('Unpin') : t()('Pin')}</button>
 							</form>
 							{#if note.mayRemove}
-								<form method="POST" action="?/noteRemove" use:enhance>
+								<form method="POST" action="?/noteRemove" {@attach enhance()}>
 									<input type="hidden" name="note" value={note.id} />
 									<button class="hk-btn hk-btn-sm hk-btn-danger">{t()('Remove')}</button>
 								</form>

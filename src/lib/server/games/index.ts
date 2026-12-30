@@ -8,6 +8,7 @@ import { progressAchievements } from './achievements';
 import { FastFoodTables } from './fastFood';
 import { LidoPools } from './lidoDiving';
 import { LostMonkeyIslands } from './lostMonkey';
+import { snowAchievements } from './snowAchievements';
 import { SnowTables } from './snowStorm';
 import { SplashDuelTables } from './splashDuel';
 import { SplatArenaTables } from './splatArena';
@@ -64,27 +65,29 @@ export const gamesOn = async (): Promise<boolean> => (await themeValues())[theme
  * still play, and the island's coins have their own daily limit.
  */
 export const DAILY_SCORED = 30;
-const scoredToday = new Map<string, number>();
-let scoredDay = 0;
+let cleanedDay = 0;
 
-/** Whether this game of this player still counts today (and counts it). */
-export const countsToday = (game: GameKey, userId: number, now = Date.now()): boolean => {
+/**
+ * Whether this game of this player still counts today (and counts it). Kept in the database, so a restart of the
+ * website does not start the day again. One UPDATE decides, so games that end at the same moment can not both take
+ * the last place.
+ */
+export const countsToday = async (game: GameKey, userId: number, now = Date.now()): Promise<boolean> => {
 	const day = Math.floor(now / 86_400_000);
-	if (day !== scoredDay) {
-		scoredDay = day;
-		scoredToday.clear();
+	if (day !== cleanedDay) {
+		cleanedDay = day;
+		await sql`DELETE FROM octane_cms_game_days WHERE day < ${day - 1}`.execute(db());
 	}
-	const key = `${game}:${userId}`;
-	const count = scoredToday.get(key) ?? 0;
-	if (count >= DAILY_SCORED) return false;
-	scoredToday.set(key, count + 1);
-	return true;
+	await sql`INSERT IGNORE INTO octane_cms_game_days (user_id, game, day, played) VALUES (${userId}, ${game}, ${day}, 0)`.execute(db());
+	const taken = await sql`UPDATE octane_cms_game_days SET played = played + 1 WHERE user_id = ${userId} AND game = ${game} AND day = ${day} AND played < ${DAILY_SCORED}`.execute(db());
+	return Number(taken.numAffectedRows ?? 0) === 1;
 };
 
 /** Counts a finished game for its human players: one more played, a win for the winner, their points. Returns who it counted for. */
 export const recordResult = async (game: GameKey, winner: number | number[], players: { id: number; points: number }[]): Promise<Set<number>> => {
 	const winners = Array.isArray(winner) ? winner : [winner];
-	const counted = players.filter((each) => each.id > 0 && countsToday(game, each.id));
+	const counted: typeof players = [];
+	for (const each of players) if (each.id > 0 && (await countsToday(game, each.id))) counted.push(each);
 	for (const player of counted) {
 		const won = winners.includes(player.id) ? 1 : 0;
 		await sql`INSERT INTO octane_cms_game_scores (game, user_id, played, wins, points) VALUES (${game}, ${player.id}, 1, ${won}, ${player.points})
@@ -150,15 +153,44 @@ export const snowTables = new SnowTables(Math.random, (players) => {
 	const winners = players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('snowstorm', winners, players)
 		.then(async (counted) => {
-			for (const { id, won, stuns } of players) if (counted.has(id) && stuns !== undefined) await progressAchievements(id, { SnowStormPlayed: 1, SnowStormWinner: won ? 1 : 0, SnowStormKnockout: stuns });
+			for (const { id, won, hits } of players) if (counted.has(id) && hits !== undefined) await progressAchievements(id, snowAchievements(won, hits));
 		})
 		.catch((cause) => console.error('[games] could not save a SnowStorm result:', (cause as Error).message));
 });
 
-/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win). */
-export const lidoPools = new LidoPools(Math.random, ({ userId, score, great }) => {
-	void recordResult('lidodiving', great ? userId : [], [{ id: userId, points: Math.round(score * 10) }]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
-});
+/** Keeps a player's best of a game: of today, and (as day 0) of all time. */
+export const keepBest = async (game: GameKey, userId: number, score: number, now = Date.now()): Promise<void> => {
+	const day = Math.floor(now / 86_400_000);
+	await sql`INSERT INTO octane_cms_game_bests (game, day, user_id, score) VALUES (${game}, ${day}, ${userId}, ${score}), (${game}, 0, ${userId}, ${score})
+		ON DUPLICATE KEY UPDATE score = GREATEST(score, VALUES(score))`.execute(db());
+	await sql`DELETE FROM octane_cms_game_bests WHERE game = ${game} AND day > 0 AND day < ${day}`.execute(db());
+};
+
+/** The best of a game on a day (0: ever), the best first. */
+export const bestsOf = async (game: GameKey, day: number, limit: number) =>
+	(
+		await sql<{ userId: number; name: string; look: string; score: number }>`
+			SELECT u.id AS userId, u.username AS name, u.look, b.score FROM octane_cms_game_bests b JOIN users u ON u.id = b.user_id
+			WHERE b.game = ${game} AND b.day = ${day} ORDER BY b.score DESC, b.user_id LIMIT ${limit}`.execute(db())
+	).rows.map((row) => ({ userId: Number(row.userId), name: row.name, look: row.look, score: Number(row.score) }));
+
+/** The Lido: every dive that was tried is counted (the jury's points times ten are the points, a great dive is a win), and the best ones are kept; for its achievements too. */
+export const lidoPools = new LidoPools(
+	Math.random,
+	({ userId, score, great, allTricks }) => {
+		const points = Math.round(score * 10);
+		const counted = recordResult('lidodiving', great ? userId : [], [{ id: userId, points }]).then(async (players) => {
+			if (players.has(userId)) await progressAchievements(userId, { LidoDivingPlayed: 1, LidoDivingGreat: great ? 1 : 0, LidoDivingTricks: allTricks ? 1 : 0 });
+		});
+		void Promise.all([counted, keepBest('lidodiving', userId, points)]).catch((cause) => console.error('[games] could not save a Lido Diving score:', (cause as Error).message));
+	},
+	async () => {
+		const day = Math.floor(Date.now() / 86_400_000);
+		const [today, ever] = await Promise.all([bestsOf('lidodiving', day, 5), bestsOf('lidodiving', 0, 1)]);
+		const jury = <T extends { score: number }>(dive: T): T => ({ ...dive, score: dive.score / 10 });
+		return { day, today: today.map(jury), record: ever[0] ? { name: ever[0].name, look: ever[0].look, score: ever[0].score / 10 } : null };
+	}
+);
 
 /** The Lost Monkey islands, kept in the database; a game of the island played to its end is counted (its score is the points). */
 export const lostMonkeyIslands = new LostMonkeyIslands(
@@ -224,3 +256,7 @@ lostMonkeyIslands.giveFurni = async (userId, item) => {
 	if (!found) throw new Error(`${item} is not in items_base`);
 	await deliverReward(userId, { type: 'furni', value: String(found.id), amount: 1, label: '' }, 'Lost Monkey');
 };
+
+/** How many players are in a game that a restart of the website would stop (Lost Monkey's island itself is saved). */
+export const playersInGames = (now = Date.now()): number =>
+	fastFoodTables.playing(now) + splashDuelTables.playing(now) + splatArenaTables.playing(now) + snowTables.playing(now) + lidoPools.inside(now) + lostMonkeyIslands.playing();

@@ -4,8 +4,9 @@
 	import LoginForm from '#theme/components/LoginForm.svelte';
 	import Modal from '#theme/components/Modal.svelte';
 	import NavLink from '#theme/components/NavLink.svelte';
+	import { showsAds } from '#lib/ads.ts';
 	import { useTranslator } from '#lib/i18n.ts';
-	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, livecamOn, type LayoutData } from '#lib/theme.ts';
+	import { achievementsOn, battlePassOn, gamesOn, changelogOn, eventsOn, livecamOn, radioOn, type LayoutData } from '#lib/theme.ts';
 	import { untrack, type Snippet } from 'svelte';
 
 	/** The frame around every page: top bar, header, navigation, footer. */
@@ -29,6 +30,13 @@
 	$effect(() => {
 		if (loginError) loginOpen = true;
 	});
+
+	/** On a page with ads the login is a page of its own: no password is typed next to Google's scripts. */
+	const loginElsewhere = $derived(showsAds({ ads: data.ads, consent: data.consent }, page));
+	const login = () => {
+		if (loginElsewhere) location.assign(`/login?next=${encodeURIComponent(path)}`);
+		else loginOpen = true;
+	};
 
 	const number = (value: number) => new Intl.NumberFormat(data.locale).format(value);
 
@@ -58,6 +66,7 @@
 	const games = $derived(gamesOn(data.themeSettings));
 	const achievements = $derived(achievementsOn(data.themeSettings));
 	const livecam = $derived(livecamOn(data.themeSettings));
+	const radio = $derived(radioOn(data.themeSettings));
 	/** Today's site design for this visitor (housekeeping: Themes → Designs): its picture is the header, its logo the logo. */
 	const design = $derived(data.design);
 	const header = $derived(design?.background || look.header_image || data.site.header);
@@ -132,7 +141,7 @@
 				<div class="flex-col font-semibold text-white md:w-[600px]">
 					<p class="hidden text-center text-xl md:block">{t('An online virtual world where you can create your own avatar, make friends, chat, create rooms and much more!')}</p>
 					<div class="flex flex-col items-center justify-center gap-x-6 gap-y-4 md:mt-6 md:flex-row md:gap-y-0">
-						<button type="button" class="rounded-full border-2 border-white px-8! py-2! uppercase transition! duration-200! ease-in-out! hover:bg-white hover:text-black!" onclick={() => (loginOpen = true)}>
+						<button type="button" class="rounded-full border-2 border-white px-8! py-2! uppercase transition! duration-200! ease-in-out! hover:bg-white hover:text-black!" onclick={login}>
 							{t('Login')}
 						</button>
 						<p class="text-sm uppercase text-white/80">{t('Or')}</p>
@@ -141,13 +150,15 @@
 				</div>
 			</div>
 
-			<Modal open={loginOpen} onclose={() => (loginOpen = false)}>
-				{#snippet title()}
-					<h2 class="text-2xl font-semibold">{t('Hello!')}</h2>
-					<p class="dark:text-gray-400">{t('There is currently :online users online', { online: data.online })}</p>
-				{/snippet}
-				<LoginForm error={loginError} username={loginUsername} />
-			</Modal>
+			{#if !loginElsewhere}
+				<Modal open={loginOpen} onclose={() => (loginOpen = false)}>
+					{#snippet title()}
+						<h2 class="text-2xl font-semibold">{t('Hello!')}</h2>
+						<p class="dark:text-gray-400">{t('There is currently :online users online', { online: data.online })}</p>
+					{/snippet}
+					<LoginForm error={loginError} username={loginUsername} />
+				</Modal>
+			{/if}
 		{/if}
 	</div>
 
@@ -185,6 +196,7 @@
 						<NavLink href="/community/team-applications">{t('Team applications')}</NavLink>
 						<NavLink href="/community/staff-applications">{t('Staff applications')}</NavLink>
 						<NavLink href="/community/photos">{t('Photos')}</NavLink>
+						{#if radio}<NavLink href="/community/radio">{t('Radio')}</NavLink>{/if}
 						{#if livecam}<NavLink href="/community/livecam">{t('Livecam')}</NavLink>{/if}
 						<NavLink href="/community/polls">{t('Polls')}</NavLink>
 						<NavLink href="/community/groups">{t('Groups')}</NavLink>

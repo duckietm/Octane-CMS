@@ -24,7 +24,7 @@
 		</form>
 
 		{#if data.search}
-			{@const found = data.search}
+			{const found = $derived(data.search)}
 			<p class="text-sm text-gray-500">{t()(':count results for ":search"', { count: found.users.length + found.articles.length, search: found.text })}</p>
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<section>

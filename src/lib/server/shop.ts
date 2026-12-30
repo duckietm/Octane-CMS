@@ -2,6 +2,7 @@ import { sql, type Kysely, type Transaction } from 'kysely';
 import { db } from './database';
 import type { Database } from './db/schema';
 import { env } from './env';
+import { iconResolver, pictureUrl } from './pictures';
 import { dispatchCommand, rconReachable, sendCommand } from './rcon';
 import { hit } from './ratelimit';
 import { loginUnderway } from './client';
@@ -45,29 +46,43 @@ export const shopCatalog = async (categorySlug: string | null) => {
 		? await db()
 				.selectFrom('website_shop_package_items as pi')
 				.innerJoin('website_shop_items as i', 'i.id', 'pi.website_shop_item_id')
-				.select(['pi.website_shop_package_id as package_id', 'pi.quantity', 'i.name', 'i.image', 'i.type'])
+				.select(['pi.website_shop_package_id as package_id', 'pi.quantity', 'i.name', 'i.image', 'i.type', 'i.type_value'])
 				.where('pi.website_shop_package_id', 'in', packages.map((item) => item.id))
 				.where('i.is_active', '=', 1)
+				.orderBy('pi.id')
 				.execute()
 		: [];
+	const icons = await iconResolver(items.filter((entry) => entry.type === 'furniture' && /^\d+$/.test(entry.type_value)).map((entry) => Number(entry.type_value)));
+	/** What is inside, with its own picture and the icon that stands in when there is none (or it is not found). */
+	const contents = items.map((entry) => {
+		const icon = entry.type === 'currency' ? icons.currency(entry.type_value.split(':')[0]) : entry.type === 'badge' ? icons.badge(entry.type_value.split(';')[0].trim()) : entry.type === 'furniture' ? icons.furni(Number(entry.type_value)) : entry.type === 'rank' ? '/assets/images/icons/rank.png' : null;
+		return { packageId: entry.package_id, name: entry.name, image: pictureUrl(entry.image) ?? icon, icon, type: entry.type, quantity: entry.quantity };
+	});
 
 	return {
-		categories,
+		categories: categories.map((item) => ({ ...item, icon: pictureUrl(item.icon) })),
 		category: category?.slug ?? null,
-		packages: packages.map((item) => ({
-			id: item.id,
-			categoryId: item.website_shop_category_id,
-			name: item.name,
-			description: item.description,
-			image: item.image,
-			price: item.price,
-			minRank: item.min_rank,
-			maxRank: item.max_rank,
-			limitPerUser: item.limit_per_user,
-			stock: item.stock,
-			giftable: item.is_giftable === 1,
-			items: items.filter((entry) => entry.package_id === item.id).map((entry) => ({ name: entry.name, image: entry.image, type: entry.type, quantity: entry.quantity }))
-		}))
+		packages: packages.map((item) => {
+			const inside = contents.filter((entry) => entry.packageId === item.id);
+			// A package without a picture shows the first thing in it, one whose picture is gone the icon of that.
+			const first = inside.find((entry) => entry.image)?.image ?? null;
+			const icon = inside.find((entry) => entry.icon)?.icon ?? first;
+			return {
+				id: item.id,
+				categoryId: item.website_shop_category_id,
+				name: item.name,
+				description: item.description,
+				image: pictureUrl(item.image) ?? first,
+				icon,
+				price: item.price,
+				minRank: item.min_rank,
+				maxRank: item.max_rank,
+				limitPerUser: item.limit_per_user,
+				stock: item.stock,
+				giftable: item.is_giftable === 1,
+				items: inside.map(({ packageId: _, ...entry }) => entry)
+			};
+		})
 	};
 };
 
@@ -116,7 +131,28 @@ const rankFor = async (trx: Trx, itemId: number, value: string, currentRank: num
 	return rank;
 };
 
-const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageId: number): Promise<void> => {
+/** The game server's switch for the bonus rare of the hotel view; a server without it has no users_credit_purchases. */
+const BOUGHT_CREDITS_SETTING = 'hotelview.promotional.bought_credits.enabled';
+
+/**
+ * Tells the game server (Polaris) that a player bought credits, for the bonus rare of the hotel view: it takes the row
+ * over at the player's next login. Written in the purchase's own transaction, so it counts exactly when the purchase
+ * does (a free package is no purchase); nothing is written while the switch is off or missing.
+ */
+export const reportBoughtCredits = async (trx: Kysely<Database>, userId: number, credits: number): Promise<void> => {
+	if (credits < 1) return;
+
+	const value = await sql<{ value: string | null }>`SELECT \`value\` FROM emulator_settings WHERE \`key\` = ${BOUGHT_CREDITS_SETTING}`
+		.execute(trx)
+		.then((result) => result.rows[0]?.value ?? '')
+		.catch(() => '');
+	if (!['1', 'true'].includes(value.trim().toLowerCase())) return;
+
+	await sql`INSERT INTO users_credit_purchases (user_id, credits, source, created_at) VALUES (${userId}, ${Math.min(credits, 2_147_483_647)}, 'shop', UNIX_TIMESTAMP())`.execute(trx);
+};
+
+/** Hands out what is in the package; returns how many credits were in it. */
+const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageId: number): Promise<number> => {
 	const items = await trx
 		.selectFrom('website_shop_package_items as pi')
 		.innerJoin('website_shop_items as i', 'i.id', 'pi.website_shop_item_id')
@@ -126,6 +162,8 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 
 	if (items.length === 0) throw new ShopError('This package is currently unavailable');
 
+	let credits = 0;
+
 	for (const item of items) {
 		if (item.is_active !== 1 || item.quantity < 1 || checkTypeValue(item.type, item.type_value) !== null) throw misconfigured(item.id, `${item.type} => ${item.type_value}`);
 
@@ -134,6 +172,7 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 			const amount = Number(amountText) * item.quantity;
 
 			if (name === 'credits') {
+				credits += amount;
 				await trx.updateTable('users').set((eb) => ({ credits: eb('credits', '+', amount) })).where('id', '=', receiver.id).execute();
 			} else {
 				const type = CURRENCY_TYPES[name];
@@ -153,6 +192,8 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 			await trx.updateTable('users').set({ rank }).where('id', '=', receiver.id).execute();
 		}
 	}
+
+	return credits;
 };
 
 // ---------------------------------------------------------------- purchase
@@ -267,7 +308,8 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 				await trx.updateTable('website_shop_packages').set((eb) => ({ stock: eb('stock', '-', 1) })).where('id', '=', pack.id).execute();
 			}
 
-			await fulfil(trx, { id: lockedReceiver.id, rank: lockedReceiver.rank }, pack.id);
+			const credits = await fulfil(trx, { id: lockedReceiver.id, rank: lockedReceiver.rank }, pack.id);
+			if (pack.price > 0) await reportBoughtCredits(trx, lockedReceiver.id, credits);
 			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '-', pack.price) })).where('id', '=', buyer.id).execute();
 
 			const stamp = new Date();

@@ -37,13 +37,13 @@
 			<form
 				method="POST"
 				action="?/appeal"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					sending = true;
 					return async ({ update }) => {
 						await update();
 						sending = false;
 					};
-				}}
+				})}
 				class="ban-appeal-form"
 			>
 				<label for="ban-appeal-message">{t()('Tell the staff why the ban should be lifted.')}</label>

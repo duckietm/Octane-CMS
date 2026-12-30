@@ -37,13 +37,13 @@
 			class="card-body octane-card-content-shell"
 			method="POST"
 			autocomplete="off"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busy = true;
 				return async ({ update }) => {
 					busy = false;
 					await update();
 				};
-			}}
+			})}
 		>
 			<div class="register-intro octane-card-panel">
 				<T

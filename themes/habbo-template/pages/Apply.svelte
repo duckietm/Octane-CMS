@@ -34,10 +34,10 @@
 			<form
 				method="POST"
 				class="flex flex-col gap-3"
-				use:enhance={() => async ({ result, update }) => {
+				{@attach enhance(() => async ({ result, update }) => {
 					await update({ reset: false });
 					if (result.type === 'failure') captcha?.reset();
-				}}
+				})}
 			>
 				<Notice error={form?.error ?? null} />
 				<div>

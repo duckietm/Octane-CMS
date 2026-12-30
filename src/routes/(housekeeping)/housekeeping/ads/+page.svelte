@@ -30,7 +30,7 @@
 	<div class="hk-alert hk-alert-info"><Icon name="info" />{t()('Set ROOM_ADS_DIR in .env to the folder the ads_picture_path setting serves, to upload pictures here.')}</div>
 {:else}
 	<Panel title={t()('Upload a picture')} subtitle={t()('PNG, GIF or JPEG, at most 2 MB and 2048 x 2048 pixels.')}>
-		<form method="POST" action="?/upload" enctype="multipart/form-data" use:enhance class="hk-form-grid">
+		<form method="POST" action="?/upload" enctype="multipart/form-data" {@attach enhance()} class="hk-form-grid">
 			<div class="hk-field">
 				<label class="hk-label" for="ad-image">{t()('Picture')}</label>
 				<input id="ad-image" name="image" type="file" accept="image/png,image/gif,image/jpeg" required class="hk-input" />
@@ -60,7 +60,7 @@
 							<span class="hk-muted text-xs">{size(ad.size)} · {formatDay(new Date(ad.at), data.locale)}</span>
 							<div class="flex gap-1">
 								<button type="button" class="hk-btn hk-btn-sm flex-1" onclick={() => copy(ad.file)}>{copied === ad.file ? t()('Copied') : t()('Copy address')}</button>
-								<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(t()('Delete this picture?'))) cancel(); }}>
+								<form method="POST" action="?/delete" {@attach enhance(({ cancel }) => { if (!confirm(t()('Delete this picture?'))) cancel(); })}>
 									<input type="hidden" name="file" value={ad.file} />
 									<button class="hk-btn hk-btn-sm hk-btn-ghost hk-icon-btn" aria-label={t()('Delete')}><Icon name="trash" /></button>
 								</form>

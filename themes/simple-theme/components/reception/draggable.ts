@@ -31,7 +31,7 @@ const writeOffset = (id: string, offset: { x: number; y: number }) => {
 };
 
 /** On the window; its title (`.login-drag-handle`) is what is dragged. */
-export const draggable = (element: HTMLElement, id: string) => {
+export const draggable = (id: string) => (element: HTMLElement) => {
 	let offset = readOffset(id);
 	let drag: { pointerId: number; startX: number; startY: number; originX: number; originY: number } | null = null;
 	const handle = element.querySelector<HTMLElement>('.login-drag-handle') ?? element;
@@ -118,15 +118,13 @@ export const draggable = (element: HTMLElement, id: string) => {
 	handle.addEventListener('dblclick', reset);
 	window.addEventListener('resize', keepOnScreen);
 
-	return {
-		destroy() {
-			handle.removeEventListener('pointerdown', down);
-			handle.removeEventListener('pointermove', move);
-			handle.removeEventListener('pointerup', up);
-			handle.removeEventListener('pointercancel', up);
-			handle.removeEventListener('dblclick', reset);
-			window.removeEventListener('resize', keepOnScreen);
-			resized.disconnect();
-		}
+	return () => {
+		handle.removeEventListener('pointerdown', down);
+		handle.removeEventListener('pointermove', move);
+		handle.removeEventListener('pointerup', up);
+		handle.removeEventListener('pointercancel', up);
+		handle.removeEventListener('dblclick', reset);
+		window.removeEventListener('resize', keepOnScreen);
+		resized.disconnect();
 	};
 };
