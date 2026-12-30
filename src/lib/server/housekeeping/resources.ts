@@ -397,7 +397,7 @@ export const RESOURCES: Resource[] = [
 		fields: [
 			{ name: 'name', label: 'Name', type: 'text', required: true, max: 255 },
 			{ name: 'slug', label: 'Address', type: 'text', required: true, max: 100, pattern: /^[a-z0-9-]+$/, patternHint: 'Lower-case letters, digits and dashes.', help: '/shop/...' },
-			{ name: 'icon', label: 'Icon', type: 'text', max: 255, ...PATH_OR_URL },
+			{ name: 'icon', label: 'Icon', type: 'image', max: 255, ...PATH_OR_URL },
 			{ name: 'sort_order', label: 'Order (low first)', type: 'number', required: true, min: 0, max: 100000 },
 			{ name: 'is_active', label: 'Shown', type: 'checkbox' }
 		]
@@ -414,7 +414,7 @@ export const RESOURCES: Resource[] = [
 		list: ['name', 'type', 'type_value', 'is_active'],
 		fields: [
 			{ name: 'name', label: 'Name', type: 'text', required: true, max: 255 },
-			{ name: 'image', label: 'Image', type: 'text', max: 255, ...PATH_OR_URL },
+			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'Empty: the currency icon, the badge or the furni icon.' },
 			{ name: 'type', label: 'Type', type: 'select', required: true, options: async () => ITEM_TYPES.map((value) => ({ value, label: value })) },
 			{ name: 'type_value', label: 'Value', type: 'text', required: true, max: 255, help: 'currency: credits:100 / duckets:50 / diamonds:25 / points:10 · furniture: items_base id · badge: CODE;CODE2 · rank: rank id (not a staff rank)' },
 			{ name: 'is_active', label: 'Active', type: 'checkbox' }
@@ -438,7 +438,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'website_shop_category_id', label: 'Category', type: 'select', options: shopCategories },
 			{ name: 'name', label: 'Name', type: 'text', required: true, max: 255 },
 			{ name: 'description', label: 'Description', type: 'textarea', max: 5000 },
-			{ name: 'image', label: 'Image', type: 'text', max: 255, ...PATH_OR_URL, help: 'A banner of 800 x 186 px; the habbo-template theme shows its right end on the tile. Ready to use: /images/shop/offer_HC_31d.png, offer_HC_6m, offer_HC_12m, offer_BC_14d, offer_BC_31d, offer_BC_3m, offer_BC_HC_CR_combo, offer_credits2, offer_credits4, offer_credits6, offer_silver, offer_silver2, offer_sc_500_mar26, offer_sc_1000_mar26 (.png)' },
+			{ name: 'image', label: 'Image', type: 'image', max: 255, ...PATH_OR_URL, help: 'A banner of 800 x 186 px; the habbo-template theme shows its right end on the tile. Ready to use: /images/shop/offer_HC_31d.png, offer_HC_6m, offer_HC_12m, offer_BC_14d, offer_BC_31d, offer_BC_3m, offer_BC_HC_CR_combo, offer_credits2, offer_credits4, offer_credits6, offer_silver, offer_silver2, offer_sc_500_mar26, offer_sc_1000_mar26 (.png)' },
 			{ name: 'price', label: 'Price in cents', type: 'number', required: true, min: 0, max: 100000000, help: '500 = 5.00' },
 			{ name: 'min_rank', label: 'Lowest rank', type: 'number', min: 1, max: 1000 },
 			{ name: 'max_rank', label: 'Highest rank', type: 'number', min: 1, max: 1000 },

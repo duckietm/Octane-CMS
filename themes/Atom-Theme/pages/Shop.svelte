@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShopPicture from '#lib/components/ShopPicture.svelte';
 	import { enhance } from '$app/forms';
 	import ContentCard from '#theme/components/ContentCard.svelte';
 	import Notice from '#theme/components/Notice.svelte';
@@ -69,7 +70,7 @@
 		{#each data.packages as item (item.id)}
 			<article class="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800 dark:text-gray-200">
 				<div class="flex items-center gap-3">
-					{#if item.image}<img src={item.image} alt="" class="h-14 w-14 object-contain" />{/if}
+					<ShopPicture src={item.image} icon={item.icon} class="h-14 w-14 object-cover object-right data-[shape=small]:object-contain" />
 					<div>
 						<h2 class="font-semibold">{item.name}</h2>
 						<p class="text-lg font-bold text-[var(--atom-accent-dark,#d49f1c)]">{data.prices[item.id]}</p>
@@ -78,7 +79,7 @@
 				{#if item.description}<p class="text-sm whitespace-pre-line text-gray-600 dark:text-gray-400">{item.description}</p>{/if}
 				<ul class="flex flex-col gap-1 text-sm">
 					{#each item.items as entry, index (index)}
-						<li class="flex items-center gap-2">{#if entry.image}<img src={entry.image} alt="" class="h-6" />{:else}<span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span>{/if}{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
+						<li class="flex items-center gap-2"><ShopPicture src={entry.image} icon={entry.icon} class="h-6"><span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span></ShopPicture>{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}</li>
 					{/each}
 				</ul>
 				{#if item.stock !== null}<p class="text-xs text-gray-500">{t()(':count left', { count: item.stock })}</p>{/if}

@@ -2211,11 +2211,22 @@
 .hb-shop-tile-image {
 	position: absolute;
 	inset: 0;
-	background-size: cover;
-	background-position: right center;
-	background-repeat: no-repeat;
-	image-rendering: pixelated;
 	transition: transform 0.2s;
+}
+
+/* A banner fills the tile with its right end; a small picture (an icon, a badge) stands whole above the title. */
+.hb-shop-tile-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: right center;
+	image-rendering: pixelated;
+}
+
+.hb-shop-tile-image img[data-shape='small'] {
+	padding: 22px 22% 56px;
+	object-fit: contain;
+	object-position: center;
 }
 
 .hb-shop-tile:hover .hb-shop-tile-image {
@@ -2282,9 +2293,19 @@
 
 .hb-shop-details-image {
 	aspect-ratio: 800 / 186;
-	background-size: cover;
-	background-position: center;
+	background: #0d2c55;
+}
+
+.hb-shop-details-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 	image-rendering: pixelated;
+}
+
+.hb-shop-details-image img[data-shape='small'] {
+	padding: 20px;
+	object-fit: contain;
 }
 
 .hb-shop-details-body {

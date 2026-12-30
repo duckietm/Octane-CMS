@@ -15,7 +15,7 @@
 	/** Settings shown in groups, by key; anything not listed (a hotel's own setting) goes under Other. */
 	const GROUPS: [title: string, test: RegExp][] = [
 		['General', /^(hotel_name|hotel_home_room|start_motto|start_credits|start_duckets|start_diamonds|start_look|discord_|google_adsense_|enable_caching|cache_timer)/],
-		['Look', /^(cms_|avatar_imager|badges_path|group_badges_path|room_thumbnail_url|fansites|date_format|time_format)/],
+		['Look', /^(cms_|avatar_imager|badges_path|furniture_icons_path|group_badges_path|room_thumbnail_url|fansites|date_format|time_format)/],
 		['Registration and accounts', /^(disable_registration|requires_beta_code|max_accounts_per_ip|username_regex|google_recaptcha|cloudflare_turnstile|referral|force_staff_2fa)/],
 		['Maintenance', /^(maintenance_|min_maintenance)/],
 		['Client and RCON', /^(nitro_path|rcon_|radio_)/],

@@ -28,6 +28,7 @@ const RULES: Record<string, (value: string) => string | null> = {
 	cms_logo: (value) => (value === '' || /^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) ? null : 'A URL or a path on this site.'),
 	cms_header: (value) => (value === '' || /^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) ? null : 'A URL or a path on this site.'),
 	cms_me_backdrop: (value) => (value === '' || /^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) ? null : 'A URL or a path on this site.'),
+	furniture_icons_path: (value) => (value === '' || (/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) && /%(lib)?name%/.test(value)) ? null : 'A URL or a path on this site with %name% (or %libname%%param%) where the furni name goes.'),
 	room_thumbnail_url: (value) => (value === '' || (/^(https?:\/\/|\/)[^\s"'<>()]*$/.test(value) && value.includes('%thumbnail%')) ? null : 'A URL or a path on this site with %thumbnail% where the room id goes.'),
 	discord_invitation_link: (value) => (value === '' || /^https:\/\/[^\s"'<>]*$/.test(value) ? null : 'An https:// link.'),
 	discord_events_webhook: (value) => (value === '' || isDiscordWebhook(value) ? null : 'A Discord webhook: https://discord.com/api/webhooks/...'),

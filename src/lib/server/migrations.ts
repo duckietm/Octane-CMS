@@ -1303,6 +1303,14 @@ export const MIGRATIONS: Migration[] = [
 				('google_adsense_personalized', '0', '1 = Google may choose ads by what a visitor is interested in; 0 = only by the page'),
 				('google_adsense_age', '2', 'Who visits your hotel: Google keeps the ads fit for children or teenagers')`.execute(db);
 		}
+	},
+	{
+		id: 83,
+		name: 'furni icons',
+		up: async (db) => {
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('furniture_icons_path', '', 'Where furni icons are, for the shop, the battle pass and the games: a URL or path with %name% for the furni, or furni.asset.icon.url from the client (%libname%%param%)')`.execute(db);
+		}
 	}
 ];
 

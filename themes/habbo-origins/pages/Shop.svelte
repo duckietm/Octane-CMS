@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShopPicture from '#lib/components/ShopPicture.svelte';
 	import { enhance } from '$app/forms';
 	import ShopSide from '../components/ShopSide.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
@@ -55,7 +56,7 @@
 						<div class="ho-shop-package-body">
 							<div class="ho-shop-package-top">
 								<span class="ho-shop-package-image">
-									<img src={item.image || '/themes/habbo-origins/furni.png'} alt="" />
+									<ShopPicture src={item.image} icon={item.icon}><img src="/themes/habbo-origins/furni.png" alt="" /></ShopPicture>
 								</span>
 								<p class="ho-shop-price">{data.prices[item.id]}</p>
 							</div>
@@ -63,7 +64,7 @@
 							<ul class="ho-shop-contents">
 								{#each item.items as entry, index (index)}
 									<li>
-										{#if entry.image}<img src={entry.image} alt="" />{:else}<span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span>{/if}
+										<ShopPicture src={entry.image} icon={entry.icon}><span aria-hidden="true">{typeIcon[entry.type] ?? '•'}</span></ShopPicture>
 										{entry.quantity > 1 ? `${entry.quantity}× ` : ''}{entry.name}
 									</li>
 								{/each}
