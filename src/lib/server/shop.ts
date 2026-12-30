@@ -116,7 +116,28 @@ const rankFor = async (trx: Trx, itemId: number, value: string, currentRank: num
 	return rank;
 };
 
-const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageId: number): Promise<void> => {
+/** The game server's switch for the bonus rare of the hotel view; a server without it has no users_credit_purchases. */
+const BOUGHT_CREDITS_SETTING = 'hotelview.promotional.bought_credits.enabled';
+
+/**
+ * Tells the game server (Polaris) that a player bought credits, for the bonus rare of the hotel view: it takes the row
+ * over at the player's next login. Written in the purchase's own transaction, so it counts exactly when the purchase
+ * does (a free package is no purchase); nothing is written while the switch is off or missing.
+ */
+export const reportBoughtCredits = async (trx: Kysely<Database>, userId: number, credits: number): Promise<void> => {
+	if (credits < 1) return;
+
+	const value = await sql<{ value: string | null }>`SELECT \`value\` FROM emulator_settings WHERE \`key\` = ${BOUGHT_CREDITS_SETTING}`
+		.execute(trx)
+		.then((result) => result.rows[0]?.value ?? '')
+		.catch(() => '');
+	if (!['1', 'true'].includes(value.trim().toLowerCase())) return;
+
+	await sql`INSERT INTO users_credit_purchases (user_id, credits, source, created_at) VALUES (${userId}, ${Math.min(credits, 2_147_483_647)}, 'shop', UNIX_TIMESTAMP())`.execute(trx);
+};
+
+/** Hands out what is in the package; returns how many credits were in it. */
+const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageId: number): Promise<number> => {
 	const items = await trx
 		.selectFrom('website_shop_package_items as pi')
 		.innerJoin('website_shop_items as i', 'i.id', 'pi.website_shop_item_id')
@@ -126,6 +147,8 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 
 	if (items.length === 0) throw new ShopError('This package is currently unavailable');
 
+	let credits = 0;
+
 	for (const item of items) {
 		if (item.is_active !== 1 || item.quantity < 1 || checkTypeValue(item.type, item.type_value) !== null) throw misconfigured(item.id, `${item.type} => ${item.type_value}`);
 
@@ -134,6 +157,7 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 			const amount = Number(amountText) * item.quantity;
 
 			if (name === 'credits') {
+				credits += amount;
 				await trx.updateTable('users').set((eb) => ({ credits: eb('credits', '+', amount) })).where('id', '=', receiver.id).execute();
 			} else {
 				const type = CURRENCY_TYPES[name];
@@ -153,6 +177,8 @@ const fulfil = async (trx: Trx, receiver: { id: number; rank: number }, packageI
 			await trx.updateTable('users').set({ rank }).where('id', '=', receiver.id).execute();
 		}
 	}
+
+	return credits;
 };
 
 // ---------------------------------------------------------------- purchase
@@ -267,7 +293,8 @@ export const purchasePackage = async (buyerId: number, packageId: number, receiv
 				await trx.updateTable('website_shop_packages').set((eb) => ({ stock: eb('stock', '-', 1) })).where('id', '=', pack.id).execute();
 			}
 
-			await fulfil(trx, { id: lockedReceiver.id, rank: lockedReceiver.rank }, pack.id);
+			const credits = await fulfil(trx, { id: lockedReceiver.id, rank: lockedReceiver.rank }, pack.id);
+			if (pack.price > 0) await reportBoughtCredits(trx, lockedReceiver.id, credits);
 			await trx.updateTable('users').set((eb) => ({ website_balance: eb('website_balance', '-', pack.price) })).where('id', '=', buyer.id).execute();
 
 			const stamp = new Date();

@@ -115,6 +115,9 @@ game client's files and addresses a page puts together from the database.
   credited when the player returns or when PayPal's webhook (`/api/paypal/webhook`, signature checked with PayPal)
   reports the capture, exactly once and only for the ordered amount. Housekeeping > Shop > PayPal top-ups lists them
   and checks open ones at PayPal again.
+- **Bonus rare**: with Polaris' setting `hotelview.promotional.bought_credits.enabled` on, credits in a paid shop package
+  are also written to `users_credit_purchases`, so the hotel view's bonus rare counts them and the game server gives the
+  rare. The account that receives the credits gets it, also for a gift.
 - **Log in with Google, Facebook or Apple** (`GOOGLE_*`, `FACEBOOK_*`, `APPLE_*` in `.env`; each button appears once
   its keys are set). A known sign-in logs straight in (two-factor still asked); a new one picks a hotel name and look
   under the normal registration rules. An existing account is never taken over because the mail matches: its owner
