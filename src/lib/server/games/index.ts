@@ -8,6 +8,7 @@ import { progressAchievements } from './achievements';
 import { FastFoodTables } from './fastFood';
 import { LidoPools } from './lidoDiving';
 import { LostMonkeyIslands } from './lostMonkey';
+import { snowAchievements } from './snowAchievements';
 import { SnowTables } from './snowStorm';
 import { SplashDuelTables } from './splashDuel';
 import { SplatArenaTables } from './splatArena';
@@ -152,7 +153,7 @@ export const snowTables = new SnowTables(Math.random, (players) => {
 	const winners = players.filter((player) => player.won).map((player) => player.id);
 	void recordResult('snowstorm', winners, players)
 		.then(async (counted) => {
-			for (const { id, won, stuns } of players) if (counted.has(id) && stuns !== undefined) await progressAchievements(id, { SnowStormPlayed: 1, SnowStormWinner: won ? 1 : 0, SnowStormKnockout: stuns });
+			for (const { id, won, hits } of players) if (counted.has(id) && hits !== undefined) await progressAchievements(id, snowAchievements(won, hits));
 		})
 		.catch((cause) => console.error('[games] could not save a SnowStorm result:', (cause as Error).message));
 });

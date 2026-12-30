@@ -113,8 +113,8 @@ export interface SnowLine {
 	id: number;
 	won: boolean;
 	points: number;
-	/** The opponents they put in the snow; only of who played the match to its end (it counts for the achievements). */
-	stuns?: number;
+	/** The snowballs that hit an opponent; only of who played the match to its end (it counts for the achievements). */
+	hits?: number;
 }
 
 export interface SnowResult {
@@ -618,7 +618,7 @@ export class SnowMatch {
 				if (player.bot || !whole || !this.lineup.includes(player) || !this.fought(player)) continue;
 				const others = this.lineup.filter((other) => other.team !== player.team && (other.bot || this.fought(other)));
 				if (!others.length) continue;
-				players.push({ id: player.id, won: this.winner === player.team && size(player.team) <= size(1 - player.team) + 1, points: player.points, stuns: player.stuns });
+				players.push({ id: player.id, won: this.winner === player.team && size(player.team) <= size(1 - player.team) + 1, points: player.points, hits: player.hits });
 				// Everybody on the other side, also who stood still among robots: a robot more does not make it another match.
 				const people = this.lineup.filter((other) => other.team !== player.team && !other.bot);
 				if (people.length) rivals[player.id] = people.map((other) => other.id);

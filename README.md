@@ -96,8 +96,8 @@ game client's files and addresses a page puts together from the database.
   `/community/radio`, and the DJ desk `/community/radio/desk` with Go live and the listeners' requests. A DJ is a player
   with the permission `radio_dj` (Housekeeping → Website roles). The sound goes from the DJ's own program to the
   station's stream server (Icecast, Shoutcast, AzuraCast), not through this website.
-- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm and
-  Lido Diving have three of their own: see `docs/snowstorm-achievements/README.md` and
+- **Achievements of the games**: Battle Ball counts for the hotel's Battle Banzai achievements by itself. SnowStorm
+  counts for the three official SnowStorm achievements, Lido Diving has three of its own: see `docs/snowstorm-achievements/README.md` and
   `docs/lidodiving-achievements/README.md`.
 - **ads.txt** (Google AdSense): put your publisher ID (`pub-` and 16 digits) in Housekeeping → Website settings →
   `google_adsense_publisher_id`, and this site makes `/ads.txt` from it. More ad networks? Put your own `ads.txt` in
