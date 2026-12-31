@@ -47,8 +47,8 @@ export const rankHistoryOf = async (userId: number, limit = 50) =>
 	(
 		await db()
 			.selectFrom('octane_cms_rank_changes as c')
-			.leftJoin('permissions as f', 'f.id', 'c.from_rank')
-			.leftJoin('permissions as t', 't.id', 'c.to_rank')
+			.leftJoin('permission_ranks as f', 'f.id', 'c.from_rank')
+			.leftJoin('permission_ranks as t', 't.id', 'c.to_rank')
 			.leftJoin('users as a', 'a.id', 'c.actor_id')
 			.select(['c.id', 'c.from_rank', 'c.to_rank', 'c.reason', 'c.created_at', 'c.until_at', 'c.actor_id', 'f.rank_name as from_name', 't.rank_name as to_name', 'a.username as actor'])
 			.where('c.user_id', '=', userId)

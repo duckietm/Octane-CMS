@@ -74,7 +74,7 @@ export interface Resource {
 	valuable?: boolean;
 }
 
-const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
+const ranks = async () => (await db().selectFrom('permission_ranks').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
 const teams = async () => (await db().selectFrom('website_teams').select(['id', 'rank_name']).orderBy('rank_name').execute()).map((team) => ({ value: String(team.id), label: team.rank_name }));
 const ruleCategories = async () => (await db().selectFrom('website_rule_categories').select(['id', 'name']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: row.name }));
 const rareCategories = async () => (await db().selectFrom('website_rare_value_categories').select(['id', 'name']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: row.name }));

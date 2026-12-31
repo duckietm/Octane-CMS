@@ -9,7 +9,7 @@ export const load: LayoutServerLoad = async ({ locals, setHeaders }) => {
 
 	const [sections, rank] = await Promise.all([
 		allowedSections(locals.user),
-		locals.user ? db().selectFrom('permissions').select('rank_name').where('id', '=', locals.user.rank).executeTakeFirst() : Promise.resolve(undefined)
+		locals.user ? db().selectFrom('permission_ranks').select('rank_name').where('id', '=', locals.user.rank).executeTakeFirst() : Promise.resolve(undefined)
 	]);
 
 	// What waits for staff, next to its section in the menu (only sections they may open).

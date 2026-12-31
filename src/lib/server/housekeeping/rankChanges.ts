@@ -77,7 +77,7 @@ const applyRank = async (target: { id: number; online: boolean }, rank: number):
 const endTimed = (id: number, how: 'replaced' | 'ended' | 'expired') =>
 	db().updateTable('octane_cms_timed_ranks').set({ ended_at: new Date(), ended_how: how }).where('id', '=', id).where('ended_at', 'is', null).executeTakeFirst();
 
-const rankNames = async () => new Map((await db().selectFrom('permissions').select(['id', 'rank_name']).execute()).map((row) => [row.id, row.rank_name]));
+const rankNames = async () => new Map((await db().selectFrom('permission_ranks').select(['id', 'rank_name']).execute()).map((row) => [row.id, row.rank_name]));
 
 export const setRank = async (actor: { id: number; rank: number }, id: number, input: { rank: number; days: number | null; reason: string }) => {
 	const target = await userForEdit(id);

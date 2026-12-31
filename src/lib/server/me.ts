@@ -156,7 +156,7 @@ const count = async (query: Promise<{ n: number | string | bigint } | undefined>
 export const meOverview = async (userId: number): Promise<MeOverview> => {
 	const [profile, friends, rooms, badges, featured, answers] = await Promise.all([
 		sql<{ rank_name: string | null; last_online: number }>`
-			SELECT p.rank_name, u.last_online FROM users u LEFT JOIN permissions p ON p.id = u.\`rank\` WHERE u.id = ${userId}`
+			SELECT p.rank_name, u.last_online FROM users u LEFT JOIN permission_ranks p ON p.id = u.\`rank\` WHERE u.id = ${userId}`
 			.execute(db())
 			.then((result) => result.rows[0])
 			.catch(() => undefined),

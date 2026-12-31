@@ -9,7 +9,7 @@ export const applicationList = async (status: Status | 'all') => {
 	let query = db()
 		.selectFrom('website_staff_applications as a')
 		.leftJoin('users as u', 'u.id', 'a.user_id')
-		.leftJoin('permissions as p', 'p.id', 'a.rank_id')
+		.leftJoin('permission_ranks as p', 'p.id', 'a.rank_id')
 		.leftJoin('website_teams as t', 't.id', 'a.team_id')
 		.select(['a.id', 'a.user_id', 'a.rank_id', 'a.team_id', 'a.content', 'a.status', 'a.created_at', 'u.username', 'u.rank', 'u.team_id as user_team', 'p.rank_name', 't.rank_name as team_name']);
 

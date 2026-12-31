@@ -32,13 +32,13 @@ export const userForEdit = async (id: number) => {
 	return { ...user, online: user.online !== '0', twoFactor: user.two_factor_confirmed_at !== null, ban };
 };
 
-export const ranks = () => db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute();
+export const ranks = () => db().selectFrom('permission_ranks').select(['id', 'rank_name']).orderBy('id').execute();
 
 export class StaffActionError extends Error {}
 
 /** The hotel's highest rank (the owner): the only one that may act on itself or its peers. */
 export const isTopRank = async (rank: number): Promise<boolean> => {
-	const top = await db().selectFrom('permissions').select((eb) => eb.fn.max('id').as('top')).executeTakeFirst();
+	const top = await db().selectFrom('permission_ranks').select((eb) => eb.fn.max('id').as('top')).executeTakeFirst();
 	return rank >= Number(top?.top ?? Number.MAX_SAFE_INTEGER);
 };
 

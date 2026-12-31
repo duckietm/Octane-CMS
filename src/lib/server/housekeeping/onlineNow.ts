@@ -43,7 +43,7 @@ export const onlineNow = async (view: OnlineView) => {
 	const [players, counts, rooms, day] = await Promise.all([
 		sql<{ id: number; username: string; look: string; rank: number; rank_name: string | null; last_login: number; hidden: string | null }>`
 			SELECT u.id, u.username, u.look, u.\`rank\`, p.rank_name, u.last_login, ${hidden} AS hidden
-			FROM users u LEFT JOIN permissions p ON p.id = u.\`rank\`
+			FROM users u LEFT JOIN permission_ranks p ON p.id = u.\`rank\`
 			WHERE ${where} ORDER BY u.\`rank\` DESC, u.last_login DESC, u.id LIMIT ${PER_PAGE + 1} OFFSET ${(view.page - 1) * PER_PAGE}`.execute(db()),
 		sql<{ online: number; staff: number; rooms: number }>`
 			SELECT (SELECT COUNT(*) FROM users WHERE online = '1') AS online,

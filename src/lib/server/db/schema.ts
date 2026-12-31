@@ -42,7 +42,8 @@ export interface WebsiteSettingsTable {
 	comment: string;
 }
 
-export interface PermissionsTable {
+/** The hotel's ranks. What each may do is in permission_definitions, which only the hotel reads. */
+export interface PermissionRanksTable {
 	id: number;
 	rank_name: string;
 	badge: string;
@@ -1214,7 +1215,7 @@ export interface Database {
 	octane_cms_exchange_rates: OctaneCmsExchangeRatesTable;
 	users: UsersTable;
 	website_settings: WebsiteSettingsTable;
-	permissions: PermissionsTable;
+	permission_ranks: PermissionRanksTable;
 	bans: BansTable;
 	octane_cms_sessions: OctaneCmsSessionsTable;
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;
