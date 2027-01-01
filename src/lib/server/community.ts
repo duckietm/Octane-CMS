@@ -208,9 +208,11 @@ export const articleComments = async (articleId: number, viewer: { id: number; r
 		.leftJoin('users as u', 'u.id', 'c.user_id')
 		.select(['c.id', 'c.user_id', 'c.comment', 'c.created_at', 'u.username', 'u.look', 'u.motto', 'u.online'])
 		.where('c.article_id', '=', articleId)
-		.orderBy('c.id')
+		.orderBy('c.id', 'desc')
 		.limit(200)
 		.execute();
+	// The newest 200, shown oldest first: a comment just written is always among them.
+	rows.reverse();
 	const moderator = viewer ? await hasPermission(viewer, 'delete_article_comments') : false;
 
 	return rows.map((row) => ({

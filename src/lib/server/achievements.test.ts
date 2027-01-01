@@ -1,5 +1,20 @@
-import { describe as group, expect, it } from 'vitest';
-import { describe, isShown, levelFor, spacedName } from './achievements';
+import { describe as group, expect, it, vi } from 'vitest';
+import { askedDatabase } from './askedDatabase';
+
+const rows = [
+	{ name: 'WF_Race', category: 'wired_games', level: 1, points: 5, progress_needed: 1 },
+	{ name: 'WF_Tag', category: 'wired_games', level: 1, points: 5, progress_needed: 1 },
+	{ name: 'Login', category: 'identity', level: 1, points: 5, progress_needed: 1 }
+];
+const hotel = askedDatabase(({ sql }) => {
+	if (sql.includes('DISTINCT name')) return sql.includes("category = 'wired_games'") ? [{ name: 'WF_Race' }, { name: 'WF_Tag' }] : [];
+	return sql.includes('`users_achievements`') ? [{ achievement_name: 'WF_Tag', progress: 2 }] : rows;
+});
+vi.mock('./database', () => ({ db: () => hotel.database, now: () => 1000 }));
+vi.mock('./settings', () => ({ settings: async () => new Map(), isTruthy: () => false }));
+vi.mock('./drawnBadges', () => ({ readExternalTexts: async () => ({}) }));
+
+const { describe, isShown, levelFor, playerAchievements, spacedName } = await import('./achievements');
 
 const login = {
 	name: 'Login',
@@ -40,6 +55,10 @@ group('achievements on the website', () => {
 		expect(isShown({ name: 'Login', level: 0 }, retired)).toBe(false);
 		expect(isShown({ name: 'Login', level: 2 }, retired)).toBe(true);
 		expect(isShown({ name: 'RoomEntry', level: 0 }, retired)).toBe(true);
+	});
+
+	it('lists one of a wired game only for who reached a level of it, with the games', async () => {
+		expect((await playerAchievements(1)).map(({ name, category }) => [name, category])).toEqual([['Login', 'identity'], ['WF_Tag', 'games']]);
 	});
 
 	it('spaces a name the client has no text for', () => {

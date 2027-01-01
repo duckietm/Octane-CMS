@@ -1,4 +1,5 @@
 import { db } from '../database';
+import { loginUnderway } from '../client';
 import { rconReachable, sendCommand } from '../rcon';
 import { recordRankChange, REASON_MAX } from './rankHistory';
 import { isTopRank, StaffActionError, userForEdit } from './users';
@@ -70,7 +71,15 @@ const applyRank = async (target: { id: number; online: boolean }, rank: number):
 		const response = await sendCommand('setrank', { user_id: target.id, rank });
 		if (response.status !== 0) throw new StaffActionError(`The hotel refused the rank change: ${response.message}`);
 	} else {
-		await db().updateTable('users').set({ rank }).where('id', '=', target.id).execute();
+		await db()
+			.transaction()
+			.execute(async (trx) => {
+				// Locked: no game ticket (so no login) can start while this is saved. The hotel keeps the rank a player
+				// came in with: whoever is on their way in would keep the old one for as long as they stay.
+				const row = await trx.selectFrom('users').select(['online', 'auth_ticket']).where('id', '=', target.id).forUpdate().executeTakeFirst();
+				if (!row || row.online !== '0' || (await loginUnderway(trx, target.id, row.auth_ticket ?? ''))) throw new StaffActionError('This player is entering the hotel right now; try again in a minute.');
+				await trx.updateTable('users').set({ rank }).where('id', '=', target.id).execute();
+			});
 	}
 };
 

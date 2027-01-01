@@ -9,6 +9,7 @@ import { env } from './env';
 import { translate } from './i18n/translate';
 import { adjustCurrencyNow, alertUser, RconInsufficientFundsError, RconOutcomeUnknownError, rconReachable, sendCommand } from './rcon';
 import { settings } from './settings';
+import { createSlots } from './slots';
 import { themeValues } from './themeSettings';
 import { themeName } from '#lib/theme.ts';
 
@@ -494,11 +495,17 @@ const setGold = (seasonId: number, userId: number, now: Date, executor = db()) =
 	sql`INSERT INTO octane_cms_bp_players (season_id, user_id, gold, gold_at) VALUES (${seasonId}, ${userId}, 1, ${now})
 		ON DUPLICATE KEY UPDATE gold = 1, gold_at = COALESCE(gold_at, VALUES(gold_at))`.execute(executor);
 
+const goldSlots = createSlots(2);
+
 /**
  * Buys the Gold pass for this season with the season's currency (live through RCON, else from an offline player).
  * One purchase per player at a time (a database lock, so also across servers): two clicks at once never pay twice.
+ * The lock keeps a connection while the purchase uses others, so only a few run at once (slots.ts).
  */
-export const buyGold = async (userId: number, now = new Date()): Promise<void> =>
+export const buyGold = (userId: number, now = new Date()): Promise<void> =>
+	goldSlots([userId], () => lockedGold(userId, now), () => new BattlePassError('Your purchase is already being handled. Wait a moment.'));
+
+const lockedGold = (userId: number, now: Date): Promise<void> =>
 	db()
 		.connection()
 		.execute(async (connection) => {
@@ -529,6 +536,11 @@ const buyGoldNow = async (userId: number, now: Date): Promise<void> => {
 			await adjustCurrencyNow(userId, type, -season.goldPrice, true);
 		} catch (error) {
 			if (error instanceof RconInsufficientFundsError) throw new BattlePassError('You do not have enough :currency.', { currency: season.goldCurrency });
+			// Nobody knows whether the hotel took it, so nobody is to hear that it did not.
+			if (error instanceof RconOutcomeUnknownError) {
+				console.error(`[octane-cms] battle pass: the payment of player ${userId} for the Gold pass of season ${season.id} was not confirmed.`, error.message);
+				throw new BattlePassError('The hotel did not confirm the payment. If your balance changed, please contact staff.');
+			}
 			throw new BattlePassError('The hotel did not take the payment. Nothing was changed.');
 		}
 		try {

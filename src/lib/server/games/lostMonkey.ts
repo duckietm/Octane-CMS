@@ -428,9 +428,9 @@ export class LostMonkeyIslands {
 		private readonly seeds: () => number = newSeed
 	) {}
 
-	/** The players in one of the island's games now, for the Games page. */
-	playing(): number {
-		return this.plays.size;
+	/** The players in one of the island's games now, for the Games page; a game left without its end stops counting when its time is up. */
+	playing(now: number): number {
+		return [...this.plays.values()].filter((play) => now - play.at <= LONGEST_MS).length;
 	}
 
 	private async island(userId: number, now: number): Promise<LostMonkeyIsland> {
@@ -439,17 +439,15 @@ export class LostMonkeyIslands {
 		if (!island) {
 			let pending = this.loading.get(userId);
 			if (!pending) {
-				pending = this.store.load(userId).then(
-					(state) => {
-						if (state === null) return LostMonkeyIsland.fresh(now, userId);
-						try {
-							return LostMonkeyIsland.fromJson(JSON.parse(state), now);
-						} catch {
-							return LostMonkeyIsland.fresh(now, userId);
-						}
-					},
-					() => LostMonkeyIsland.fresh(now, userId)
-				);
+				// An island that can not be read now is not a new one: a fresh island would be saved over it.
+				pending = this.store.load(userId).then((state) => {
+					if (state === null) return LostMonkeyIsland.fresh(now, userId);
+					try {
+						return LostMonkeyIsland.fromJson(JSON.parse(state), now);
+					} catch {
+						return LostMonkeyIsland.fresh(now, userId);
+					}
+				});
 				this.loading.set(userId, pending);
 			}
 

@@ -1,6 +1,7 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
 import { awardWinner, eventPrizes, MAX_PARTS, MAX_POSITIONS, readPrizes, removeWinner, retryMissed, savePrizes } from '#lib/server/housekeeping/eventPrizes.ts';
+import { isTopRank } from '#lib/server/housekeeping/users.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -50,9 +51,11 @@ export const actions: Actions = {
 		const position = Number(form.get('position'));
 		const username = String(form.get('username') ?? '').trim();
 		if (!Number.isInteger(position) || position < 1 || position > MAX_POSITIONS || !username) return fail(422, { error: t('Choose a position and write the name of the winner.') });
-		const outcome = await awardWinner(id, position, username, event.locals.user!.id);
+		const staff = event.locals.user!;
+		const outcome = await awardWinner(id, position, username, { id: staff.id, owner: await isTopRank(staff.rank) });
 		if (outcome.result !== 'done') {
 			const refused = {
+				self: [403, 'You can only change players of a lower rank than your own.'],
 				noPlayer: [422, 'That player does not exist.'],
 				noPrize: [422, 'This position has no prize yet.'],
 				positionTaken: [409, 'This position already has a winner.'],

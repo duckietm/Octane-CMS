@@ -4,7 +4,7 @@ import { audit } from './audit';
 import { storeImage, UploadError } from '../uploads';
 import { hasPermission } from '../permissions';
 import { isTopRank } from './users';
-import { deleteRow, formFields, getRow, insertRow, listRows, readForm, resource, RESOURCES, updateRow, type Resource, type Values } from './resources';
+import { deleteRow, formFields, getRow, insertRow, listRows, readForm, resource, RESOURCES, shownName, updateRow, withoutUntouchedCounters, type Resource, type Values } from './resources';
 
 /** The page and form handlers behind /housekeeping/<section>/<resource>[/new|/<id>], shared by every resource. */
 const find = (event: RequestEvent, section: Resource['section']): Resource => resource(event.params.resource ?? '', section) ?? error(404, 'Not found');
@@ -130,7 +130,10 @@ export const formActions = (section: Resource['section']) => ({
 			}
 		}
 		const result = await readForm(item, form);
-		const submitted = Object.fromEntries(item.fields.map((field) => [field.name, field.type === 'checkbox' ? form.has(field.name) : String(form.get(field.name) ?? '')]));
+		const submitted: Record<string, string | boolean> = Object.fromEntries(item.fields.map((field) => [field.name, field.type === 'checkbox' ? form.has(field.name) : String(form.get(field.name) ?? '')]));
+
+		// What the counters were shown with: a form sent back with an error still says it.
+		for (const field of item.fields) if (field.counter && form.has(shownName(field.name))) submitted[shownName(field.name)] = String(form.get(shownName(field.name)));
 
 		if ('errors' in result) return fail(422, { errors: result.errors, submitted });
 
@@ -143,8 +146,9 @@ export const formActions = (section: Resource['section']) => ({
 			} else {
 				const before = await getRow(item, id);
 				if (!before) error(404, 'Not found');
-				await updateRow(item, id, result.values);
-				await audit(event, `${item.section}.${item.key}.update`, id, { from: plain(before), to: plain(result.values) });
+				const values = withoutUntouchedCounters(item, form, result.values);
+				await updateRow(item, id, values);
+				await audit(event, `${item.section}.${item.key}.update`, id, { from: plain(before), to: plain(values) });
 			}
 		} catch (problem) {
 			if ((problem as { code?: string }).code === 'ER_DUP_ENTRY') return fail(422, { errors: { form: 'Another row already has this value.' }, submitted });

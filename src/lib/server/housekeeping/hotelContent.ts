@@ -3,6 +3,7 @@ import { readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { sql } from 'kysely';
 import { db } from '../database';
+import type { AchievementsTable } from '../db/schema';
 import { env } from '../env';
 import { settings } from '../settings';
 import { gifSize } from './hotelBadges';
@@ -19,8 +20,12 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 // ---------------------------------------------------------------- achievements
 
 /** Polaris' achievements.category values. */
-export const ACHIEVEMENT_CATEGORIES = ['identity', 'explore', 'music', 'social', 'games', 'room_builder', 'pets', 'tools', 'events'] as const;
+export const ACHIEVEMENT_CATEGORIES = ['identity', 'explore', 'music', 'social', 'games', 'room_builder', 'pets', 'tools', 'events', 'wired_games'] as const;
 export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number];
+
+/** The categories the editor offers for an achievement: the usual ones and, if it is in another one (invisible, misc, ...), that one, so that saving does not move it. */
+export const categoriesFor = (current: string | undefined): string[] =>
+	current && !(ACHIEVEMENT_CATEGORIES as readonly string[]).includes(current) ? [...ACHIEVEMENT_CATEGORIES, current] : [...ACHIEVEMENT_CATEGORIES];
 
 /** What a level pays out: credits are -1, any other number is that hotel currency (0 duckets, 5 diamonds, ...). */
 export const REWARD_TYPES: { value: number; label: string }[] = [
@@ -99,17 +104,28 @@ export const readLevels = (form: FormData): { levels: LevelValues[] } | { error:
 	return { levels };
 };
 
+type Whole = Pick<AchievementsTable, 'state' | 'display_method' | 'subcategory'>;
+
+/** What the rows of an achievement say of all of it. An emulator without these columns has none of it. */
+const wholeOf = (row: Whole | undefined): Whole =>
+	Object.fromEntries((['state', 'display_method', 'subcategory'] as const).filter((column) => row?.[column] !== undefined).map((column) => [column, row![column]]));
+
 /**
  * Writes an achievement's category and levels: changed levels are updated, new ones added and the ones past the last
  * removed. Players keep their progress (users_achievements counts progress, not levels).
+ *
+ * The emulator takes an achievement's state (archived, switched off, ...), display method and subcategory from its last
+ * level, so the last level keeps those when levels are added or removed: with the column's default, adding a level to
+ * an archived achievement opened it again.
  */
-export const saveAchievement = async (name: string, category: AchievementCategory, levels: LevelValues[]): Promise<{ added: number; removed: number; changed: number }> => {
+export const saveAchievement = async (name: string, category: string, levels: LevelValues[]): Promise<{ added: number; removed: number; changed: number }> => {
 	if (!ACHIEVEMENT_NAME.test(name)) throw new ContentError('An achievement name has only letters, digits and _, without ACH_ in front.');
 
 	return db()
 		.transaction()
 		.execute(async (trx) => {
 			const current = new Map((await trx.selectFrom('achievements').selectAll().where('name', '=', name).forUpdate().execute()).map((row) => [row.level, row]));
+			const last = [...current.values()].sort((a, b) => a.level - b.level).at(-1);
 			let added = 0;
 			let changed = 0;
 
@@ -118,7 +134,7 @@ export const saveAchievement = async (name: string, category: AchievementCategor
 				const values = { category, reward_amount: level.reward_amount, reward_type: level.reward_type, points: level.points, progress_needed: level.progress_needed };
 
 				if (!before) {
-					await trx.insertInto('achievements').values({ name, level: level.level, ...values }).execute();
+					await trx.insertInto('achievements').values({ name: last?.name ?? name, level: level.level, ...values, ...wholeOf(last) }).execute();
 					added++;
 				} else if (before.category !== category || before.reward_amount !== level.reward_amount || before.reward_type !== level.reward_type || before.points !== level.points || before.progress_needed !== level.progress_needed) {
 					await trx.updateTable('achievements').set(values).where('name', '=', name).where('level', '=', level.level).execute();
@@ -127,6 +143,10 @@ export const saveAchievement = async (name: string, category: AchievementCategor
 			}
 
 			const removed = Number((await trx.deleteFrom('achievements').where('name', '=', name).where('level', '>', levels.length).executeTakeFirst()).numDeletedRows);
+
+			// Another level is the last one now, and may say something else of the whole.
+			const whole = wholeOf(last);
+			if (removed > 0 && Object.keys(whole).length > 0) await trx.updateTable('achievements').set(whole).where('name', '=', name).execute();
 
 			return { added, removed, changed };
 		});

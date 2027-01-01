@@ -1,7 +1,8 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { canUse } from '#lib/server/housekeeping/access.ts';
+import { visibleBelow } from '#lib/server/housekeeping/addresses.ts';
 import { audit } from '#lib/server/housekeeping/audit.ts';
-import { BAN_TYPES, banUser, isTopRank, ranks, resetTwoFactor, StaffActionError, unbanUser, updateUser, userForEdit } from '#lib/server/housekeeping/users.ts';
+import { BAN_TYPES, banUser, isTopRank, ranks, resetTwoFactor, seesPrivate, StaffActionError, unbanUser, updateUser, userForEdit } from '#lib/server/housekeeping/users.ts';
 import { badgesOf, giveBadge, HotelBadgeError, takeBadge } from '#lib/server/housekeeping/hotelBadges.ts';
 import { changeCurrency, MAX_CHANGE, walletOf, WalletError } from '#lib/server/housekeeping/wallet.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
@@ -26,6 +27,10 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 	if (!user) error(404, 'Player not found');
 
+	// Where those above a staff member connect from, and their mail, is not for them (as on the Multi-accounts page).
+	const below = visibleBelow(locals.user!.rank, await isTopRank(locals.user!.rank));
+	const open = seesPrivate({ id: locals.user!.id, below }, user);
+
 	const tabs: Tab[] = [];
 	for (const tab of TABS) if (await canUse(locals.user, TAB_SECTION[tab])) tabs.push(tab);
 	const requested = readTab(url.searchParams.get('tab'));
@@ -33,7 +38,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const tab = requested && tabs.includes(requested) ? requested : (tabs[0] ?? null);
 
 	return {
-		player: { ...user, two_factor_confirmed_at: undefined },
+		player: { ...user, ...(open ? {} : { mail: null, ip_current: '–', ip_register: '–' }), two_factor_confirmed_at: undefined },
 		ranks: await ranks(),
 		rankDays: RANK_DAYS,
 		timedRank: await activeTimedRank(user.id).then((timed) => timed && { rank: timed.rank, returnRank: timed.returnRank, expiresAt: timed.expiresAt.toISOString() }),
@@ -50,7 +55,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		canEdit: user.id === locals.user!.id || user.rank < locals.user!.rank,
 		// Shop balance and hotel currencies: one's own only for the owner (as the actions check).
 		mayMoney: user.id === locals.user!.id ? await isTopRank(locals.user!.rank) : user.rank < locals.user!.rank,
-		shared: await sharedAccounts(user),
+		shared: open ? await sharedAccounts(user, below) : [],
 		// Staff notes: only on a player below one's own rank (staffNotes.ts mayUseNotes).
 		notes: mayUseNotes(locals.user!, user)
 			? { max: NOTE_MAX, list: (await notesOf(user.id)).map((note) => ({ ...note, authorRank: undefined, mayRemove: mayRemoveNote(locals.user!, note) })) }
@@ -60,7 +65,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		muteMax: MUTE_MAX_MINUTES,
 		tabs,
 		// Only the open tab is read; the others load when staff open them.
-		activity: tab ? await activityTab(tab, user.id, { notes: mayUseNotes(locals.user!, user) }) : null
+		activity: tab ? await activityTab(tab, user.id, { notes: mayUseNotes(locals.user!, user), addresses: open }) : null
 	};
 };
 

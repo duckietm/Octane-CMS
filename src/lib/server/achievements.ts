@@ -51,21 +51,24 @@ const catalog = (): Promise<Definition[]> =>
 		const rows = await db().selectFrom('achievements').select(['name', 'category', 'level', 'points', 'progress_needed']).orderBy('name').orderBy('level').execute().catch(() => []);
 		const byName = new Map<string, Definition>();
 		for (const row of rows) {
-			const category = (CATEGORIES as readonly string[]).includes(row.category) ? (row.category as Category) : 'identity';
+			const category = (CATEGORIES as readonly string[]).includes(row.category) ? (row.category as Category) : row.category === 'wired_games' ? 'games' : 'identity';
 			const definition = byName.get(row.name) ?? byName.set(row.name, { name: row.name, category, levels: [] }).get(row.name)!;
 			definition.levels.push({ level: Number(row.level), needed: Number(row.progress_needed), points: Number(row.points ?? 0) });
 		}
 		return [...byName.values()].filter((definition) => definition.levels.length > 0);
 	});
 
-/** The ones the hotel has archived (state 2 of Polaris): they count no more. An emulator without that column has none. */
+/**
+ * The ones nobody can get further with in the usual way: switched off, archived, out of season, or counted by wired in
+ * some room only (any state of Polaris but 1). An emulator without that column has none.
+ */
 const archived = (): Promise<Set<string>> =>
 	memo('achievements:archived', 5 * 60_000, async () => {
-		const found = await sql<{ name: string }>`SELECT DISTINCT name FROM achievements WHERE state = 2`.execute(db()).catch(() => null);
+		const found = await sql<{ name: string }>`SELECT DISTINCT name FROM achievements WHERE state <> 1 OR category = 'wired_games'`.execute(db()).catch(() => null);
 		return new Set((found?.rows ?? []).map((row) => row.name));
 	});
 
-/** What a player gets to see: everything, but for an archived one only when they reached a level of it. */
+/** What a player gets to see: everything, but for one that does not count any more only when they reached a level of it. */
 export const isShown = (achievement: Pick<PlayerAchievement, 'name' | 'level'>, retired: ReadonlySet<string>): boolean => achievement.level > 0 || !retired.has(achievement.name);
 
 /** The badge names and descriptions of the client (kept five minutes). */

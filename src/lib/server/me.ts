@@ -2,6 +2,8 @@ import { sql } from 'kysely';
 import { db } from './database';
 import { memo } from './memo';
 import { settings } from './settings';
+import { shownOnline } from './hiddenOnline';
+import { createSlots } from './slots';
 
 export interface OnlineFriend {
 	username: string;
@@ -10,18 +12,19 @@ export interface OnlineFriend {
 	lastOnline: number;
 }
 
-/** Friends in the hotel now, most recently active first (AtomCMS' onlineFriends). */
+/** Friends in the hotel now, most recently active first (AtomCMS' onlineFriends); who hides being online is left out. */
 export const onlineFriends = async (userId: number, limit = 10): Promise<OnlineFriend[]> => {
 	const rows = await db()
 		.selectFrom('users')
-		.select(['username', 'look', 'motto', 'last_online'])
+		.select(['id', 'username', 'look', 'motto', 'last_online'])
 		.where('online', '=', '1')
 		.where('id', 'in', db().selectFrom('messenger_friendships').select('user_two_id').where('user_one_id', '=', userId))
 		.orderBy('last_online', 'desc')
-		.limit(limit)
+		// More than are shown: the hidden ones among them fall out below.
+		.limit(limit + 200)
 		.execute();
 
-	return rows.map((row) => ({ username: row.username, look: row.look, motto: row.motto, lastOnline: row.last_online }));
+	return rows.filter((row) => shownOnline(row.id, '1')).slice(0, limit).map((row) => ({ username: row.username, look: row.look, motto: row.motto, lastOnline: row.last_online }));
 };
 
 /**
@@ -94,7 +97,12 @@ export const referralStatus = async (userId: number): Promise<ReferralStatus> =>
 	};
 };
 
-export type ClaimResult = 'claimed' | 'not-enough' | 'must-be-offline';
+/** One at a time: the claim keeps its transaction open while the diamonds are given over other connections (slots.ts). */
+const claimSlots = createSlots(1);
+
+class ClaimBusyError extends Error {}
+
+export type ClaimResult = 'claimed' | 'not-enough' | 'must-be-offline' | 'busy';
 
 /**
  * Claims the referral reward (AtomCMS' ClaimReferralReward): takes referrals_needed referrals and gives
@@ -111,7 +119,7 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 	const { giveCurrency, CurrencyGrantError } = await import('./currency');
 	const { RconOutcomeUnknownError } = await import('./rcon');
 
-	return db()
+	const claim = (): Promise<ClaimResult> => db()
 		.transaction()
 		.execute(async (trx) => {
 			const row = await trx.selectFrom('user_referrals').select(['id', 'referrals_total']).where('user_id', '=', userId).forUpdate().executeTakeFirst();
@@ -134,6 +142,11 @@ export const claimReferralReward = async (userId: number, ip: string): Promise<C
 
 			return 'claimed';
 		});
+
+	return claimSlots([userId], claim, () => new ClaimBusyError()).catch((error) => {
+		if (error instanceof ClaimBusyError) return 'busy';
+		throw error;
+	});
 };
 
 export interface MeOverview {

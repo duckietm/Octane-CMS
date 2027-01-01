@@ -14,9 +14,10 @@ export type SharedVia = 'current' | 'registered' | 'session';
 /**
  * Other accounts on this player's addresses, once each with every way they were found: the same last or
  * registration IP (the emulator's), or a website session open from an IP this player has one open from. Sharing an
- * address is not proof (families, schools and mobile networks share one too); the page says so.
+ * address is not proof (families, schools and mobile networks share one too); the page says so. Accounts the viewer
+ * may not see the addresses of (rank `below` and up) are left out, as on the Multi-accounts page.
  */
-export const sharedAccounts = async (player: { id: number; ip_current: string; ip_register: string }) => {
+export const sharedAccounts = async (player: { id: number; ip_current: string; ip_register: string }, below: number) => {
 	const found = new Map<
 		number,
 		{
@@ -28,7 +29,7 @@ export const sharedAccounts = async (player: { id: number; ip_current: string; i
 		}
 	>();
 	const add = (row: { id: number; username: string; rank: number; online: string }, via: SharedVia) => {
-		if (row.id === player.id) return;
+		if (row.id === player.id || Number(row.rank) >= below) return;
 		const seen = found.get(row.id);
 		if (seen) {
 			if (!seen.via.includes(via)) seen.via.push(via);

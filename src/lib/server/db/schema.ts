@@ -447,7 +447,7 @@ export interface UsersSettingsTable {
 	online_time: number;
 	respects_received: number;
 	achievement_score: number;
-	can_change_name: '0' | '1';
+	allow_name_change: '0' | '1';
 	block_following: '0' | '1';
 	block_friendrequests: '0' | '1';
 	block_roominvites: '0' | '1';
@@ -1159,6 +1159,10 @@ export interface AchievementsTable {
 	reward_type: number;
 	points: number | null;
 	progress_needed: number;
+	/** 0 switched off, 1 open, 2 archived, 3 out of season, 4 counted by wired. An older emulator does not have these three. */
+	state?: number;
+	display_method?: number;
+	subcategory?: string;
 }
 
 /** The emulator's achievement progress per player (one row per achievement; the level follows from the progress). */

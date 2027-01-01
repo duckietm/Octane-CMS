@@ -108,6 +108,19 @@ describe('Lost Monkey islands', () => {
 		return { saved, load: async (userId: number) => saved.get(userId) ?? null, save: async (userId: number, state: string) => void saved.set(userId, state) };
 	};
 
+	it('does not save a new island over one that could not be read', async () => {
+		const kept = store();
+		await new LostMonkeyIslands(kept).act(1, 'create', { colour: 4, name: 'Coco' }, NOW);
+		const before = kept.saved.get(1);
+		let down = true;
+		const after = new LostMonkeyIslands({ ...kept, load: async (userId) => (down ? Promise.reject(new Error('database away')) : kept.load(userId)) });
+
+		await expect(after.act(1, 'create', { colour: 1, name: 'Other' }, NOW)).rejects.toThrow('database away');
+		expect(kept.saved.get(1)).toBe(before);
+		down = false;
+		expect(await after.view(1, NOW)).toMatchObject({ name: 'Coco', colour: 4 });
+	});
+
 	it('keeps the island, asks for the monkey first, and saves every action', async () => {
 		const kept = store();
 		const islands = new LostMonkeyIslands(kept);
@@ -246,9 +259,11 @@ describe('Lost Monkey islands', () => {
 
 		// Too short: nothing.
 		await islands.act(1, 'play', { game: 'junglejam' }, NOW);
-		expect(islands.playing()).toBe(1);
+		expect(islands.playing(NOW)).toBe(1);
+		// Left without its end: it does not count as being played for ever.
+		expect(islands.playing(NOW + 11 * 60_000)).toBe(0);
 		expect(await islands.act(1, 'score', { score: 5000, ...jamPlay(3) }, NOW + 5000)).toMatchObject({ coinsWon: 0, scoreCounted: 0, scoreNote: 'short' });
-		expect(islands.playing()).toBe(0);
+		expect(islands.playing(NOW + 5000)).toBe(0);
 
 		// Twenty seconds of Jungle Jam: the score of the fruits hit in that time, whatever the page claims.
 		await islands.act(1, 'play', { game: 'junglejam' }, NOW + 10_000);

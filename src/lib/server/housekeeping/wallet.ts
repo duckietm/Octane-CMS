@@ -1,5 +1,5 @@
 import { db } from '../database';
-import { adjustCurrencyNow, RconInsufficientFundsError, rconReachable } from '../rcon';
+import { adjustCurrencyNow, RconInsufficientFundsError, RconOutcomeUnknownError, rconReachable } from '../rcon';
 import { loginUnderway } from '../client';
 
 /**
@@ -67,6 +67,7 @@ export const changeCurrency = async (userId: number, type: number, amount: numbe
 			await adjustCurrencyNow(userId, type, amount, true);
 		} catch (error) {
 			if (error instanceof RconInsufficientFundsError) throw new WalletError('The player does not have that much to take.');
+			if (error instanceof RconOutcomeUnknownError) throw new WalletError('The hotel did not confirm the change. Look at the balance of the player before you try again.');
 			throw new WalletError(`The emulator refused the change: ${(error as Error).message}`);
 		}
 		return 'live';

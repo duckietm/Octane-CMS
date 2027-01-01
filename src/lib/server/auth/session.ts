@@ -60,6 +60,14 @@ export interface ResolvedSession {
 	twoFactorPassed: boolean;
 }
 
+/** Forgets the sessions that ended by themselves (past their 30 days, or idle too long): nothing else removes one whose browser never came back. */
+export const pruneSessions = async (time = now()): Promise<void> => {
+	await db()
+		.deleteFrom('octane_cms_sessions')
+		.where((eb) => eb.or([eb('expires_at', '<', time), eb('last_activity', '<', time - IDLE_SECONDS)]))
+		.execute();
+};
+
 /** The session behind a cookie, or null (unknown, expired, idle too long, or the user is gone). */
 export const resolveSession = async (token: string | undefined): Promise<ResolvedSession | null> => {
 	if (!token || token.length > 200) {

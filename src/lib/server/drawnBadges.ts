@@ -173,8 +173,17 @@ export const readExternalTexts = async (): Promise<Record<string, unknown> | nul
 	}
 };
 
+let textsQueue: Promise<unknown> = Promise.resolve();
+
 /** Rewrites the client's ExternalTexts.json (a JSON object) atomically; skipped when it is not configured or not JSON. */
-export const updateExternalTexts = async (change: (texts: Record<string, unknown>) => void): Promise<'updated' | 'skipped' | 'failed'> => {
+export const updateExternalTexts = (change: (texts: Record<string, unknown>) => void): Promise<'updated' | 'skipped' | 'failed'> => {
+	// One after the other: two at once both read the file, and the last to write would undo the first.
+	const mine = textsQueue.then(() => changeExternalTexts(change));
+	textsQueue = mine;
+	return mine;
+};
+
+const changeExternalTexts = async (change: (texts: Record<string, unknown>) => void): Promise<'updated' | 'skipped' | 'failed'> => {
 	const file = env.externalTextsFile ? resolve(env.externalTextsFile) : null;
 
 	if (!file) return 'skipped';

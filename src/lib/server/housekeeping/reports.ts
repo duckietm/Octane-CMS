@@ -123,9 +123,11 @@ export const reportDetail = async (id: number) => {
 					.where('c.room_id', '=', report.roomId)
 					.where('c.timestamp', '>=', row.timestamp - ROOM_BEFORE_S)
 					.where('c.timestamp', '<=', row.timestamp + ROOM_AFTER_S)
-					.orderBy('c.id')
+					// The last lines before the report: in a busy room the first ones would fill the page.
+					.orderBy('c.id', 'desc')
 					.limit(150)
 					.execute()
+					.then((lines) => lines.reverse())
 			: [],
 		report.reported ? reportBase().where('r.reported_id', '=', report.reported.id).where('r.id', '!=', id).orderBy('r.id', 'desc').limit(10).execute() : [],
 		report.reported ? db().selectFrom('bans').select(['id', 'type', 'ban_reason', 'timestamp', 'ban_expire']).where('user_id', '=', report.reported.id).orderBy('id', 'desc').limit(5).execute() : []
@@ -169,9 +171,10 @@ export const readConversation = async (id: number, belowRank: number | null) => 
 		)
 		.where('c.timestamp', '>=', ticket.timestamp - PRIVATE_WINDOW_S)
 		.where('c.timestamp', '<=', ticket.timestamp + ROOM_AFTER_S)
-		.orderBy('c.id')
+		.orderBy('c.id', 'desc')
 		.limit(200)
 		.execute();
+	lines.reverse();
 	return {
 		ok: true as const,
 		lines: lines.map((l) => ({

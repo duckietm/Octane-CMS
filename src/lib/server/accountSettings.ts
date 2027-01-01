@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { db } from './database';
 import { LIMITS, containsFilteredWord, phpRegex } from './auth/registration';
 import { checkPassword } from './auth/password';
@@ -45,7 +46,7 @@ export const accountState = async (userId: number): Promise<AccountState> => {
 		})
 	) as Preferences;
 
-	return { username: user.username, mail: user.mail ?? '', motto: user.motto, online: user.online !== '0', canChangeName: row?.can_change_name === '1', preferences };
+	return { username: user.username, mail: user.mail ?? '', motto: user.motto, online: user.online !== '0', canChangeName: row?.allow_name_change === '1', preferences };
 };
 
 export type AccountErrors = Partial<Record<'account' | 'username' | 'mail' | 'motto' | 'current_password', string>>;
@@ -107,9 +108,12 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 				// The emulator keeps the name of a player in the hotel in memory.
 				if (row.online !== '0') return { username: 'You must be offline to change your username' };
 				// Used up here, once: two saves at the same time cannot both rename.
-				const allowed = await trx.updateTable('users_settings').set({ can_change_name: '0' }).where('user_id', '=', userId).where('can_change_name', '=', '1').executeTakeFirst();
+				const allowed = await trx.updateTable('users_settings').set({ allow_name_change: '0' }).where('user_id', '=', userId).where('allow_name_change', '=', '1').executeTakeFirst();
 				if (Number(allowed.numUpdatedRows) !== 1) return { username: 'You are not allowed to change your username' };
 				await trx.updateTable('users').set({ username: input.username }).where('id', '=', userId).execute();
+				// As the hotel does it: the player's rooms show the new name, and staff can look the old one up.
+				await sql`UPDATE rooms SET owner_name = ${input.username} WHERE owner_id = ${userId}`.execute(trx);
+				await sql`INSERT INTO namechange_log (user_id, old_name, new_name, timestamp) VALUES (${userId}, ${current.username}, ${input.username}, ${Math.floor(Date.now() / 1000)})`.execute(trx);
 			}
 
 			await trx.updateTable('users').set({ mail: input.mail, motto: input.motto }).where('id', '=', userId).execute();
@@ -148,7 +152,7 @@ export const updatePreferences = async (userId: number, preferences: Preferences
 			const updated = await trx.updateTable('users_settings').set(values).where('user_id', '=', userId).executeTakeFirst();
 
 			if (Number(updated.numUpdatedRows) === 0 && !(await trx.selectFrom('users_settings').select('user_id').where('user_id', '=', userId).executeTakeFirst())) {
-				await trx.insertInto('users_settings').values({ user_id: userId, can_change_name: '0', ...values } as never).execute();
+				await trx.insertInto('users_settings').values({ user_id: userId, ...values } as never).execute();
 			}
 			return null;
 		});
