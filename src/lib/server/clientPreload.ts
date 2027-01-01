@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { assetPath } from './assets';
 import { clientPathAllowed } from './client';
 import { env } from './env';
+import { parseJsonc } from './jsonc';
 import { settings } from './settings';
 
 /**
@@ -96,27 +97,6 @@ const readText = async (url: URL): Promise<string | null> => {
 	} catch {
 		return null;
 	}
-};
-
-/** JSON with // and /* *\/ comments and trailing commas, as the client reads its configuration (JSONC). */
-export const parseJsonc = (text: string): unknown => {
-	let out = '';
-	for (let index = 0; index < text.length; index++) {
-		const char = text[index];
-		if (char === '"') {
-			const start = index;
-			for (index++; index < text.length && text[index] !== '"'; index++) if (text[index] === '\\') index++;
-			out += text.slice(start, index + 1);
-		} else if (char === '/' && text[index + 1] === '/') {
-			while (index < text.length && text[index] !== '\n') index++;
-			out += '\n';
-		} else if (char === '/' && text[index + 1] === '*') {
-			index = text.indexOf('*/', index + 2);
-			if (index < 0) break;
-			index++;
-		} else out += char;
-	}
-	return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
 };
 
 const readJson = async (url: URL): Promise<Record<string, unknown> | null> => {

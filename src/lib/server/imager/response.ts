@@ -56,7 +56,12 @@ export const avatarImageResponse = async (event: RequestEvent): Promise<Response
 		if (!(known && known.until > Date.now()) && visitor && !hit(`avatar-user:${visitor}`, 120, 60_000)) {
 			return text(429, 'Too many players looked up. Please wait a minute and try again.', { 'retry-after': '60' });
 		}
-		const look = await lookOf(query.user).catch(() => null);
+		const look = await lookOf(query.user).catch((error) => {
+			console.error('[octane-cms] avatar imager: a player could not be looked up:', (error as Error).message);
+			return undefined;
+		});
+		// Not the placeholder: it would be kept as this player's picture.
+		if (look === undefined) return text(503, 'Players cannot be looked up right now. Please try again later.', { 'retry-after': '60' });
 		// An unknown player or an unreadable look is drawn as the placeholder, as Habbo does.
 		figure = (look && parseFigure(look)) || parseFigure(PLACEHOLDER_FIGURE);
 	}
@@ -70,8 +75,8 @@ export const avatarImageResponse = async (event: RequestEvent): Promise<Response
 			'content-type': 'image/png',
 			'content-length': String(image.png.length),
 			etag: image.etag,
-			// A look by name can change: shorter there.
-			'cache-control': query.user ? 'public, max-age=300' : 'public, max-age=86400, stale-while-revalidate=604800',
+			// A look by name can change, and so can a picture that misses something: shorter there.
+			'cache-control': query.user || !image.complete ? 'public, max-age=300' : 'public, max-age=86400, stale-while-revalidate=604800',
 			'x-content-type-options': 'nosniff',
 			// Nothing runs; the browser's own image viewer (opening the address directly) may style itself and show the image.
 			'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
@@ -79,7 +84,9 @@ export const avatarImageResponse = async (event: RequestEvent): Promise<Response
 			'access-control-allow-origin': '*'
 		};
 
-		if (event.request.headers.get('if-none-match') === image.etag) return new Response(null, { status: 304, headers: { etag: image.etag, 'cache-control': headers['cache-control'] } });
+		// A proxy that compresses writes the etag as W/"...".
+		const known = (event.request.headers.get('if-none-match') ?? '').split(',').map((tag) => tag.trim().replace(/^W\//, ''));
+		if (known.includes(image.etag)) return new Response(null, { status: 304, headers: { etag: image.etag, 'cache-control': headers['cache-control'] } });
 
 		return new Response(method === 'HEAD' ? null : new Uint8Array(image.png), { status: 200, headers });
 	} catch (error) {

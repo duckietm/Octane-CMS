@@ -2,7 +2,7 @@ import { Worker } from 'node:worker_threads';
 import { env } from '../env';
 import type { AvatarQuery } from './params';
 import type { FigureParts } from './render';
-import { ImagerUnavailable } from './renderer';
+import { type Drawing, ImagerUnavailable } from './renderer';
 
 /**
  * The imager's worker threads (AVATAR_WORKERS, 2 by default): every new picture is drawn in one of them, so the site's
@@ -17,16 +17,18 @@ export interface WorkerTask {
 	id: number;
 	query: AvatarQuery;
 	figure: FigureParts;
+	/** The version of the figure data the picture is to be drawn with. */
+	version: string;
 }
 
-export type WorkerReply = { id: number; png: Uint8Array } | { id: number; error: string; unavailable: boolean };
+export type WorkerReply = ({ id: number } & Drawing) | { id: number; error: string; unavailable: boolean };
 
 /** Replaced by the build with the worker file's address; still this text when there is no built worker. */
 const WORKER_URL: string = '__OCTANE_IMAGER_WORKER__';
 const TASK_TIMEOUT_MS = 30_000;
 
 interface Task extends WorkerTask {
-	resolve: (png: Buffer) => void;
+	resolve: (drawing: Drawing) => void;
 	reject: (error: Error) => void;
 }
 
@@ -50,10 +52,10 @@ export class ImagerPool {
 	) {}
 
 	/** The picture, drawn in a worker. Rejects with `busy()` when the line is full. */
-	draw(query: AvatarQuery, figure: FigureParts): Promise<Buffer> {
+	draw(query: AvatarQuery, figure: FigureParts, version: string): Promise<Drawing> {
 		if (this.queue.length >= this.maxQueue) return Promise.reject(this.busy());
-		return new Promise<Buffer>((resolve, reject) => {
-			this.queue.push({ id: this.nextId++, query, figure, resolve, reject });
+		return new Promise<Drawing>((resolve, reject) => {
+			this.queue.push({ id: this.nextId++, query, figure, version, resolve, reject });
 			this.pump();
 		});
 	}
@@ -89,14 +91,20 @@ export class ImagerPool {
 			void slot.worker.terminate();
 			this.lose(slot, new Error('drawing the avatar took too long'));
 		}, TASK_TIMEOUT_MS);
-		slot.worker.postMessage({ id: task.id, query: task.query, figure: task.figure } satisfies WorkerTask);
+		try {
+			slot.worker.postMessage({ id: task.id, query: task.query, figure: task.figure, version: task.version } satisfies WorkerTask);
+		} catch (error) {
+			// Never sent, so never answered: the worker is free for the next one.
+			this.free(slot);
+			task.reject(error as Error);
+		}
 	}
 
 	private finish(slot: Slot, reply: WorkerReply): void {
 		const task = slot.task;
 		if (!task || task.id !== reply.id) return;
 		this.free(slot);
-		if ('png' in reply) task.resolve(Buffer.from(reply.png.buffer, reply.png.byteOffset, reply.png.byteLength));
+		if ('png' in reply) task.resolve({ png: reply.png, complete: reply.complete, version: reply.version });
 		else task.reject(reply.unavailable ? new ImagerUnavailable(reply.error) : new Error(reply.error));
 		this.pump();
 	}

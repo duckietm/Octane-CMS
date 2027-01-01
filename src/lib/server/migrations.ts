@@ -1318,6 +1318,15 @@ export const MIGRATIONS: Migration[] = [
 		// The ranks are read from the hotel's own permission_ranks, no longer from the old, wide `permissions`. The
 		// emulator drops that table once this has run (it looks for number 84 in octane_cms_migrations).
 		up: (db) => carryOverRankLooks(db)
+	},
+	{
+		id: 85,
+		name: 'group badge address',
+		up: async (db) => {
+			// The group pages read this, but nobody could see or fill it in: every badge came from Habbo's imager.
+			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
+				('group_badge_url', '', 'Where group badges are: a URL or path with {code} for the badge code, such as /badges/{code}.png for what the emulator draws (imager.location.output.badges); empty = group_badges_path, or else Habbo')`.execute(db);
+		}
 	}
 ];
 

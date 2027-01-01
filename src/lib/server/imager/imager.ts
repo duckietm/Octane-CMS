@@ -4,14 +4,15 @@ import { join, resolve } from 'node:path';
 import { env } from '../env';
 import type { AvatarQuery } from './params';
 import type { FigureParts } from './render';
-import { drawPng, getGamedata, type Gamedata } from './renderer';
+import { drawPng, type Drawing, getGamedata, type Gamedata, MISSING_LIBRARY_MS } from './renderer';
 import { imagerPool } from './imagerPool';
 
 /**
  * The avatar imager: Habbo's /habbo-imaging/avatarimage drawn by this site from the hotel's own figure data and
  * clothes (.hab), with the renderer's rules (see render.ts). A drawn avatar is kept in memory and on disk
  * (STORAGE_DIR/avatars), so a look is drawn once and then only read; the key holds the figure data's own version, so a
- * changed FigureData / FigureMap / library revision draws it again.
+ * changed FigureData / FigureMap / library revision draws it again. A picture that misses something, because its library
+ * could not be read, is only kept in memory and for as long as that library is left alone.
  *
  * Nothing in a request becomes a path or a URL: the files come from the configured places, library names from
  * FigureMap (plain names only). Downloads have a time and size limit and follow no redirects.
@@ -31,40 +32,52 @@ const waiting: (() => void)[] = [];
 const withSlot = async <T>(work: () => Promise<T>): Promise<T> => {
 	if (running >= RENDER_CONCURRENCY) {
 		if (waiting.length >= RENDER_QUEUE) throw new ImagerBusy('too many avatars are being drawn');
+		// Whoever is done hands over its place.
 		await new Promise<void>((resolve) => waiting.push(resolve));
-	}
-	running++;
+	} else running++;
 	try {
 		return await work();
 	} finally {
-		running--;
-		waiting.shift()?.();
+		const next = waiting.shift();
+		if (next) next();
+		else running--;
 	}
 };
 
 /** A new picture: drawn in a worker thread, or here when there are none. */
-const render = (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Buffer> => {
+const render = (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Drawing> => {
 	const pool = imagerPool(RENDER_QUEUE, () => new ImagerBusy('too many avatars are being drawn'));
-	return pool ? pool.draw(query, figure) : withSlot(() => drawPng(query, figure, data));
+	return pool ? pool.draw(query, figure, data.version) : withSlot(() => drawPng(query, figure, data));
 };
 
 export const imagerConfigured = (): boolean => !!(env.avatarFigureData && env.avatarFigureMap && env.avatarClothes);
 
+interface Kept {
+	png: Buffer;
+	etag: string;
+	/** When to draw it again, for a picture that misses something; null for a good one. */
+	until: number | null;
+}
+
 /** Drawn pictures in memory, least recently used first. */
-const memory = new Map<string, Buffer>();
+const memory = new Map<string, Kept>();
 let memoryBytes = 0;
-const drawing = new Map<string, Promise<Buffer>>();
+const drawing = new Map<string, Promise<Kept>>();
 let writesSincePrune = 0;
 let bytesSincePrune = 0;
 
-const remember = (key: string, png: Buffer) => {
+const forget = (key: string) => {
+	memoryBytes -= memory.get(key)?.png.length ?? 0;
 	memory.delete(key);
-	memory.set(key, png);
-	memoryBytes += png.length;
-	for (const [old, bytes] of memory) {
+};
+
+const remember = (key: string, kept: Kept) => {
+	forget(key);
+	memory.set(key, kept);
+	memoryBytes += kept.png.length;
+	for (const old of memory.keys()) {
 		if (memoryBytes <= MEMORY_CACHE_BYTES) break;
-		memory.delete(old);
-		memoryBytes -= bytes.length;
+		forget(old);
 	}
 };
 
@@ -101,6 +114,8 @@ export interface AvatarImage {
 	etag: string;
 	/** True when the picture was drawn for this request (not read from a cache). */
 	drawn: boolean;
+	/** False when something is missing from it: it may look otherwise in a few minutes. */
+	complete: boolean;
 }
 
 /**
@@ -113,25 +128,34 @@ export const avatarImage = async (query: AvatarQuery, figure: FigureParts, key: 
 	const etag = `"${hash.slice(0, 32)}"`;
 
 	const cached = memory.get(hash);
-	if (cached) {
+	if (cached && (cached.until === null || cached.until > Date.now())) {
 		memory.delete(hash);
 		memory.set(hash, cached);
-		return { png: cached, etag, drawn: false };
+		return { png: cached.png, etag: cached.etag, drawn: false, complete: cached.until === null };
 	}
 
 	const path = join(cacheDir(), hash.slice(0, 2), `${hash}.png`);
 	const stored = await readFile(path).catch(() => null);
 	if (stored) {
-		remember(hash, stored);
-		return { png: stored, etag, drawn: false };
+		remember(hash, { png: stored, etag, until: null });
+		return { png: stored, etag, drawn: false, complete: true };
 	}
 
 	let pending = drawing.get(hash);
 	if (!pending) {
 		if (!mayDraw()) return null;
 		pending = render(query, figure, data)
-			.then(async (png) => {
-				remember(hash, png);
+			.then(async (drawn) => {
+				const png = Buffer.from(drawn.png.buffer, drawn.png.byteOffset, drawn.png.byteLength);
+				if (!drawn.complete || drawn.version !== data.version) {
+					// Its own etag: the whole picture, later, is another one.
+					const own = `"${createHash('sha256').update(png).digest('hex').slice(0, 32)}"`;
+					const kept = { png, etag: own, until: Date.now() + MISSING_LIBRARY_MS };
+					remember(hash, kept);
+					return kept;
+				}
+				const kept = { png, etag, until: null };
+				remember(hash, kept);
 				try {
 					await mkdir(join(cacheDir(), hash.slice(0, 2)), { recursive: true });
 					const temporary = `${path}.${process.pid}.tmp`;
@@ -146,11 +170,12 @@ export const avatarImage = async (query: AvatarQuery, figure: FigureParts, key: 
 				} catch (error) {
 					console.warn('[octane-cms] avatar imager: could not cache a picture on disk:', (error as Error).message);
 				}
-				return png;
+				return kept;
 			})
 			.finally(() => drawing.delete(hash));
 		drawing.set(hash, pending);
 	}
 
-	return { png: await pending, etag, drawn: true };
+	const kept = await pending;
+	return { png: kept.png, etag: kept.etag, drawn: true, complete: kept.until === null };
 };

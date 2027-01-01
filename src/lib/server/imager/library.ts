@@ -156,6 +156,12 @@ export class FigureLibrary {
 		return sprite;
 	}
 
+	/** The asset whose sprite this asset shows: its own name when it borrows none, null when there is no such asset. */
+	sourceOf(name: string): string | null {
+		const asset = this.assets.get(name);
+		return asset ? asset.source || name : null;
+	}
+
 	hasAsset(name: string): boolean {
 		return this.assets.has(name);
 	}

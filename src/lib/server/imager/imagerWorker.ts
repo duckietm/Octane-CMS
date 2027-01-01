@@ -15,10 +15,10 @@ if (Number.isFinite(budget) && budget > 0) setLibraryBudget(budget);
 port.on('message', async (task: WorkerTask) => {
 	let reply: WorkerReply;
 	try {
-		const png = await drawPng(task.query, task.figure, await getGamedata());
+		const { png, complete, version } = await drawPng(task.query, task.figure, await getGamedata(task.version));
 		// A copy of its own, so its memory can be handed over instead of copied again.
 		const bytes = new Uint8Array(png);
-		port.postMessage({ id: task.id, png: bytes } satisfies WorkerReply, [bytes.buffer]);
+		port.postMessage({ id: task.id, png: bytes, complete, version } satisfies WorkerReply, [bytes.buffer]);
 		return;
 	} catch (error) {
 		reply = { id: task.id, error: (error as Error).message ?? String(error), unavailable: error instanceof ImagerUnavailable };

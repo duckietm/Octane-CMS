@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { badgeTemplate, badgeUrl } from '#lib/server/groups.ts';
 import {
 	buyHomeItem,
 	CANVAS,
@@ -21,7 +22,6 @@ import {
 } from '#lib/server/homes.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
 import { hit } from '#lib/server/ratelimit.ts';
-import { setting } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
 const pageParam = (value: string | null) => Math.max(1, Math.min(10_000, Number.parseInt(value ?? '1', 10) || 1));
@@ -37,9 +37,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const isMe = locals.user?.id === owner.id;
 	const placed = await placedItems(owner.id);
 	const kinds = new Set(placed.items.map((item) => item.widget).filter((kind): kind is WidgetKind => kind !== null));
-	const [widgets, groupBadgesPath, editor] = await Promise.all([
+	const [widgets, groupBadges, editor] = await Promise.all([
 		widgetData(owner, locals.user?.id ?? null, kinds, { badges: pageParam(url.searchParams.get('badges')), friends: pageParam(url.searchParams.get('friends')) }),
-		setting('group_badges_path'),
+		badgeTemplate(),
 		isMe ? Promise.all([inventory(owner.id), shopCategories(), homeBalances(owner.id)]).then(([items, categories, balance]) => ({ inventory: items, categories, balance })) : Promise.resolve(null)
 	]);
 
@@ -49,8 +49,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		signedIn: locals.user !== null,
 		background: placed.background,
 		items: placed.items,
-		widgets,
-		groupBadgesPath,
+		// A home shows group badges only when staff said where they are.
+		widgets: { ...widgets, groups: widgets.groups?.map((group) => ({ ...group, badge: groupBadges ? badgeUrl(groupBadges, group.badge) : null })) },
 		editor,
 		canvas: CANVAS,
 		noteThemes: [...NOTE_THEMES],

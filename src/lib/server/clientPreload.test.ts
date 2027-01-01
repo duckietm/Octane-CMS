@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { chunksOf, hotelViewFrom, interpolate, parseJsonc } from './clientPreload';
+import { chunksOf, hotelViewFrom, interpolate } from './clientPreload';
+import { parseJsonc } from './jsonc';
 
 describe('client preload', () => {
 	it('lists the hashed chunks, the entry imports first, never the entry itself', () => {

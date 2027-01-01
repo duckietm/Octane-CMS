@@ -88,12 +88,22 @@ const findSprite = (libraries: FigureLibrary[], name: string): Sprite | null => 
 
 const hasAsset = (libraries: FigureLibrary[], name: string): boolean => libraries.some((library) => library.hasAsset(library.resolveName(name)));
 
+export interface NeededLibrary {
+	name: string;
+	revision: number;
+	/** Whether the figure map names it: without it the picture misses something. */
+	listed: boolean;
+}
+
+/** What an action's number stands for: CarryItem and UseItem have their own list (hand item 1 is part 6). */
+const parameterOf = (definition: ActionDefinition, parameter: string): string =>
+	(definition.state === 'cri' || definition.state === 'usei') && definition.params.size ? (definition.params.get(parameter) ?? definition.defaultParameter) : parameter;
+
 /** The libraries a figure (and the item an action carries) needs, by FigureMap, plus the face library the client always loads. */
-export const librariesFor = (figure: FigureParts, actions: ActionRequest[], assets: Pick<Assets, 'figureData' | 'figureMap' | 'structure'>): { name: string; revision: number }[] => {
+export const librariesFor = (figure: FigureParts, actions: ActionRequest[], assets: Pick<Assets, 'figureData' | 'figureMap' | 'structure'>): NeededLibrary[] => {
 	const found = new Map<string, number>();
 	const add = (type: string, id: number | string) => {
-		const library = assets.figureMap.getLibrary(type, id);
-		if (library) found.set(library.name, library.revision);
+		for (const library of assets.figureMap.getLibraries(type, id)) if (!found.has(library.name)) found.set(library.name, library.revision);
 	};
 
 	for (const [type, part] of figure) {
@@ -108,13 +118,14 @@ export const librariesFor = (figure: FigureParts, actions: ActionRequest[], asse
 	for (const action of actions) {
 		const definition = assets.structure.actionByState(action.state);
 		if (!definition || !action.parameter) continue;
+		const parameter = parameterOf(definition, action.parameter);
 		for (const type of assets.structure.activeParts(definition)) {
-			if (assets.structure.partDefinition(type)?.appendToFigure) add(type, action.parameter);
+			if (assets.structure.partDefinition(type)?.appendToFigure) add(type, parameter);
 		}
 	}
 
-	if (!found.has('hh_human_face')) found.set('hh_human_face', 0);
-	return [...found].map(([name, revision]) => ({ name, revision }));
+	const needed = [...found].map(([name, revision]) => ({ name, revision, listed: true }));
+	return found.has('hh_human_face') ? needed : [...needed, { name: 'hh_human_face', revision: 0, listed: false }];
 };
 
 /** What placeSprites gives back: the avatar's sprites, an effect's sprites behind and in front of it, and its tint. */
@@ -144,19 +155,20 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 	for (const action of request.actions) {
 		const definition = structure.actionByState(action.state);
 		if (!definition) continue;
-		let parameter = action.parameter;
+		let parameter = parameterOf(definition, action.parameter);
 		// An animation (effect, dance) is only drawn when its library is loaded; else it is left out, as the client does until it arrives.
 		if (definition.isAnimation) {
 			if (!parameter) parameter = '1';
 			if (!effectOf(definition, parameter, assets)) continue;
 		}
 		if (definition.state === 'lay') mainDirection = headDirection = mainDirection === 0 ? 4 : 2;
-		if ((definition.state === 'cri' || definition.state === 'usei') && definition.params.size) parameter = definition.params.get(parameter) ?? definition.defaultParameter;
 		if (!appended.some((other) => other.definition === definition && other.parameter === parameter)) appended.push({ definition, parameter });
 	}
 	const preventsOf = (action: ActiveAction) => [...action.definition.prevents, ...(action.definition.types.get(action.parameter)?.prevents ?? [])];
 	const prevented = new Set(appended.flatMap(preventsOf));
-	const actions = appended.filter((action) => !prevented.has(action.definition.state)).sort((a, b) => b.definition.precedence - a.definition.precedence);
+	// AvatarActionManager.filterActions: effects are forbidden one by one (lying down: fx.1, fx.2, ...).
+	const nameOf = (action: ActiveAction) => (action.definition.state === 'fx' ? `fx.${action.parameter}` : action.definition.state);
+	const actions = appended.filter((action) => !prevented.has(nameOf(action))).sort((a, b) => b.definition.precedence - a.definition.precedence);
 
 	// The effect running: its direction offset turns the whole avatar, its sprites and colour come with it.
 	// An effect can replace one of the avatar's actions with its own frames (ice skating replaces walking).
@@ -181,6 +193,10 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 	let mainAction: ActiveAction = { definition: structure.defaultAction, parameter: '' };
 	for (const action of actions) if (action.definition.assetPartDefinition !== '' && action.definition.isMain) mainAction = action;
 	const geometryType = mainAction.definition.geometryType || 'vertical';
+
+	// AvatarStructure.getParts: no pet on the shoulder while sitting, unless it has art for that, or while riding.
+	const isSitting = actions.some((action) => action.definition.assetPartDefinition === 'sit');
+	const isRiding = actions.some((action) => nameOf(action) === 'fx.77');
 
 	const bodyPartActions = new Map<string, ActiveAction>();
 	/** Parts effects add, by the body part they are aligned to. */
@@ -318,7 +334,10 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 			if (!setType || !set) continue;
 			removes = removes.concat(set.hiddenLayers);
 
+			const sittingPet = type === 'pt' && isSitting && petSits(set.parts, all.libraries);
+
 			for (const part of set.parts) {
+				if (type === 'pt' && (isSitting || isRiding) && !(sittingPet && part.type === 'pt')) continue;
 				if (!visibleTypes.includes(part.type)) continue;
 
 				const animationFrames = actionAnimation?.parts.get(part.type);
@@ -366,6 +385,18 @@ export const placeSprites = (request: RenderRequest, assets: Assets): PlacedAvat
 
 		return sorted;
 	}
+};
+
+/** Whether a pet has art of its own for sitting, rather than that of a standing one or an empty picture. */
+const petSits = (parts: { type: string; id: number }[], libraries: FigureLibrary[]): boolean => {
+	const pet = parts.find((part) => part.type === 'pt');
+	if (!pet) return false;
+	const sourceOf = (name: string) => libraries.map((library) => library.sourceOf(library.resolveName(name))).find((source) => source !== null) ?? null;
+	return [0, 2].some((direction) => {
+		const name = `h_sit_pt_${pet.id}_${direction}_0`;
+		const sprite = findSprite(libraries, name);
+		return !!sprite && sprite.width > 1 && sprite.height > 1 && sourceOf(name) === name && sourceOf(`h_std_pt_${pet.id}_${direction}_0`) !== name;
+	});
 };
 
 /** AvatarStructure.getFigurePartFrames: how many frames of this part exist (at most 24), for the frame counter. */

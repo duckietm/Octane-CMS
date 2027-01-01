@@ -23,9 +23,9 @@ export const parseFigure = (value: string): FigureParts | null => {
 	for (const piece of pieces) {
 		const [type, setId = '', ...rest] = piece.split('-');
 		if (!TYPE.test(type) || !NUMBER.test(setId)) continue;
-		// An open place keeps its number: the colour after it is still the second one.
+		// An open place keeps its number: the colour after it is still the second one. At the end as well: a part with a
+		// colour nobody knows is not coloured, while one without any takes over that of the part before it.
 		const colors = rest.slice(0, MAX_COLORS).map((color) => (NUMBER.test(color) ? Number(color) : 0));
-		while (colors.length && !colors[colors.length - 1]) colors.pop();
 		parts.delete(type);
 		parts.set(type, { setId: Number(setId), colors });
 	}
