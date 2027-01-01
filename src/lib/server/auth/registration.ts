@@ -293,8 +293,8 @@ export const createPlayer = async (input: RegistrationInput, passwordHash: strin
 
 					if (referrer && referrer.id !== userId && fresh) {
 						const stamp = new Date();
-						// With a play time set, the referral waits (countReferrals) until the new player has played.
-						const waits = (Number(await setting('referral_min_online_minutes')) || 0) > 0;
+						// Read before the transaction: here it would wait for a second connection. With a play time set, the referral waits (countReferrals) until the new player has played.
+						const waits = (Number(values.get('referral_min_online_minutes')) || 0) > 0;
 						await trx.insertInto('referrals').values({ user_id: referrer.id, referred_user_id: userId, referred_user_ip: ip, counted: waits ? 0 : 1, created_at: stamp, updated_at: stamp }).execute();
 						if (waits) return userId;
 

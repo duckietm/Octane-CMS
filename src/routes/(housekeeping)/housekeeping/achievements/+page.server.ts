@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { audit } from '#lib/server/housekeeping/audit.ts';
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_NAME, achievementExists, achievementGroups, saveAchievement, type AchievementCategory } from '#lib/server/housekeeping/hotelContent.ts';
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_NAME, achievementExists, achievementGroups, saveAchievement } from '#lib/server/housekeeping/hotelContent.ts';
 import { reloadEmulator } from '#lib/server/housekeeping/hotel.ts';
 import { pageOf } from '#lib/server/housekeeping/moderation.ts';
 import { translate } from '#lib/server/i18n/translate.ts';
@@ -33,7 +33,7 @@ export const actions: Actions = {
 		if (!(ACHIEVEMENT_CATEGORIES as readonly string[]).includes(category)) return fail(422, { error: t('Choose a category.'), name });
 		if (await achievementExists(name)) return fail(422, { error: t('This achievement already exists.'), name });
 
-		await saveAchievement(name, category as AchievementCategory, [{ level: 1, reward_amount: 100, reward_type: 0, points: 10, progress_needed: 1 }]);
+		await saveAchievement(name, category, [{ level: 1, reward_amount: 100, reward_type: 0, points: 10, progress_needed: 1 }]);
 		const reload = await reloadEmulator('achievements');
 		await audit(event, 'achievement.create', name, { category, reload });
 		redirect(303, `/housekeeping/achievements/${encodeURIComponent(name)}?created=1`);

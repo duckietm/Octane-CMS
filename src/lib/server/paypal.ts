@@ -281,8 +281,33 @@ export const handleWebhook = async (event: Record<string, unknown>): Promise<voi
 	// Money that went back to the buyer (a refund, or a chargeback PayPal reversed) is taken back from the balance.
 	if (type === 'PAYMENT.CAPTURE.REVERSED' || type === 'PAYMENT.CAPTURE.REFUNDED') {
 		const captureId = type === 'PAYMENT.CAPTURE.REVERSED' ? resource.id : captureOfRefund(resource);
-		if (typeof captureId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(captureId)) await takeBack(captureId, type === 'PAYMENT.CAPTURE.REVERSED' ? 'reversed' : 'refunded');
+		if (typeof captureId !== 'string' || !/^[A-Za-z0-9-]{1,64}$/.test(captureId)) return;
+		if (type === 'PAYMENT.CAPTURE.REFUNDED' && (await holdPartRefund(captureId, refundedCents(resource)))) return;
+		await takeBack(captureId, type === 'PAYMENT.CAPTURE.REVERSED' ? 'reversed' : 'refunded');
 	}
+};
+
+/** What has been refunded of a capture in all, in cents (a second refund of a part counts the first), or null when PayPal does not say. */
+export const refundedCents = (refund: Record<string, unknown>): number | null => {
+	const breakdown = refund.seller_payable_breakdown as { total_refunded_amount?: { value?: unknown } } | undefined;
+	return toCents(breakdown?.total_refunded_amount?.value) ?? toCents((refund.amount as { value?: unknown } | undefined)?.value);
+};
+
+/**
+ * A refund of only a part of a top-up: how much balance that is worth is staff's call, so the payment is held for
+ * them (as with Stripe) and nothing is taken. False when it was not a part.
+ */
+const holdPartRefund = async (captureId: string, refunded: number | null): Promise<boolean> => {
+	const row = await db().selectFrom('website_paypal_transactions').select(['id', 'amount', 'status']).where('capture_id', '=', captureId).executeTakeFirst();
+	if (!row || refunded === null || refunded >= row.amount) return false;
+	if (row.status !== 'COMPLETED' && row.status !== 'REVIEW') return true;
+	await db()
+		.updateTable('website_paypal_transactions')
+		.set({ status: 'REVIEW', description: `Partly refunded at PayPal: ${refunded} of ${row.amount} cents. Adjust the balance by hand.`, updated_at: new Date() })
+		.where('id', '=', row.id)
+		.where('status', '=', row.status)
+		.execute();
+	return true;
 };
 
 /** The capture a refund belongs to: its "up" link (.../v2/payments/captures/<id>). */

@@ -3,6 +3,7 @@ import { db } from './database';
 import { translate } from './i18n/translate';
 import { announceSeasons, awardSeasonPrizes } from './battlePass';
 import { announceEvents } from './discordEvents';
+import { pruneSessions } from './auth/session';
 import { pruneRadio, radioMinute } from './radio';
 import { alertUser } from './rcon';
 import { expireTimedRanks } from './housekeeping/rankChanges';
@@ -85,7 +86,7 @@ export const startReminderTimer = (): void => {
 	let ticks = 0;
 	timer = setInterval(() => {
 		sendDueReminders()
-			.then(() => (++ticks % 60 === 0 ? pruneReminders().then(pruneRadio) : undefined))
+			.then(() => (++ticks % 60 === 0 ? Promise.all([pruneReminders().then(pruneRadio), pruneSessions()]) : undefined))
 			.catch((error) => console.error('[octane-cms] event reminders failed:', (error as Error).message));
 		announceEvents().catch((error) => console.error('[octane-cms] Discord event announcements failed:', (error as Error).message));
 		awardSeasonPrizes().catch((error) => console.error('[octane-cms] battle pass prizes failed:', (error as Error).message));

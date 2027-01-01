@@ -149,7 +149,7 @@ export const articleBySlug = async (slug: string) => {
 	const row = await db()
 		.selectFrom('website_articles as a')
 		.leftJoin('users as u', (join) => join.on(sql`u.id`, '=', authorJoin))
-		.leftJoin('permissions as p', 'p.id', 'u.rank')
+		.leftJoin('permission_ranks as p', 'p.id', 'u.rank')
 		.leftJoin('octane_cms_article_categories as cat', 'cat.id', 'a.category_id')
 		.select(['a.id', 'a.slug', 'a.title', 'a.short_story', 'a.full_story', 'a.image', 'a.can_comment', 'a.created_at', 'u.username', 'u.look', 'u.motto', 'u.online', 'u.hidden_staff', 'p.rank_name', 'p.staff_background', 'cat.name as category_name', 'cat.slug as category_slug', 'cat.color as category_color'])
 		.where('a.slug', '=', slug)
@@ -208,9 +208,11 @@ export const articleComments = async (articleId: number, viewer: { id: number; r
 		.leftJoin('users as u', 'u.id', 'c.user_id')
 		.select(['c.id', 'c.user_id', 'c.comment', 'c.created_at', 'u.username', 'u.look', 'u.motto', 'u.online'])
 		.where('c.article_id', '=', articleId)
-		.orderBy('c.id')
+		.orderBy('c.id', 'desc')
 		.limit(200)
 		.execute();
+	// The newest 200, shown oldest first: a comment just written is always among them.
+	rows.reverse();
 	const moderator = viewer ? await hasPermission(viewer, 'delete_article_comments') : false;
 
 	return rows.map((row) => ({
@@ -319,7 +321,7 @@ export const staffPositions = async (viewerRank: number): Promise<Group[]> => {
 	const values = await settings();
 	const includeHidden = viewerRank >= (Number(values.get('min_rank_to_see_hidden_staff')) || Number.MAX_SAFE_INTEGER);
 	const minStaff = Number(values.get('min_staff_rank')) || 4;
-	let ranks = db().selectFrom('permissions').select(['id', 'rank_name', 'badge', 'staff_color', 'staff_background', 'job_description']).where('id', '>=', minStaff);
+	let ranks = db().selectFrom('permission_ranks').select(['id', 'rank_name', 'badge', 'staff_color', 'staff_background', 'job_description']).where('id', '>=', minStaff);
 
 	if (!includeHidden) ranks = ranks.where('hidden_rank', '=', 0);
 

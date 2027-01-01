@@ -39,7 +39,7 @@ export const rankList = async () =>
 		await sql<RankLook & { id: number; players: number }>`
 			SELECT p.id, p.rank_name, p.badge, p.hidden_rank, p.job_description, p.staff_color, p.staff_background, p.prefix, p.prefix_color,
 				(SELECT COUNT(*) FROM users u WHERE u.rank = p.id) AS players
-			FROM permissions p ORDER BY p.id`.execute(db())
+			FROM permission_ranks p ORDER BY p.id`.execute(db())
 	).rows.map((row) => ({ ...row, players: Number(row.players) }));
 
 export class RankError extends Error {}
@@ -76,7 +76,7 @@ export const readRankLook = (form: FormData): { values: RankLook } | { errors: R
 export const updateRankLook = async (actorRank: number, id: number, values: RankLook): Promise<void> => {
 	if (id > actorRank) throw new RankError('You can only change ranks up to your own.');
 
-	const result = await db().updateTable('permissions').set(values).where('id', '=', id).executeTakeFirst();
+	const result = await db().updateTable('permission_ranks').set(values).where('id', '=', id).executeTakeFirst();
 
 	if (Number(result.numUpdatedRows) === 0) throw new RankError('This rank does not exist.');
 };

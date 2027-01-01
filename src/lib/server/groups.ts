@@ -1,5 +1,6 @@
 import { sql } from 'kysely';
 import { db } from './database';
+import { shownOnline } from './hiddenOnline';
 import { settings } from './settings';
 
 /**
@@ -122,7 +123,8 @@ const members = async (groupId: number, limit: number, withRequests: boolean) =>
 		id: Number(m.user_id),
 		username: m.username ?? '?',
 		look: m.look ?? '',
-		online: String(m.online) === '1',
+		// Staff (who see the requests too) see who is in the hotel; the public page leaves out who hides it.
+		online: withRequests ? String(m.online) === '1' : shownOnline(Number(m.user_id), m.online === null ? null : String(m.online)),
 		role: (ROLE[Number(m.level_id)] ?? 'request') as Role | 'request',
 		since: Number(m.member_since)
 	}));

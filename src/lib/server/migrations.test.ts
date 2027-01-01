@@ -6,6 +6,11 @@ describe('migrations', () => {
 		expect(MIGRATIONS.map((migration) => migration.id)).toEqual(MIGRATIONS.map((_, index) => index + 1));
 	});
 
+	it('have number 84 for the ranks, after which the emulator drops the old permissions table', () => {
+		// polaris-rs/crates/server/src/upgrade/old_ranks.rs looks for this number.
+		expect(MIGRATIONS.find((migration) => migration.id === 84)?.name).toBe('ranks from permission_ranks');
+	});
+
 	it('seed each setting and permission once', () => {
 		const keys = DEFAULT_SETTINGS.map(([key]) => key);
 		expect(new Set(keys).size).toBe(keys.length);

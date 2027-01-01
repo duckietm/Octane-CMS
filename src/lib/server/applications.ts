@@ -50,7 +50,7 @@ const positionRows = async (kind: PositionKind, positionId?: number): Promise<Po
 
 	let query = db()
 		.selectFrom('website_open_positions as p')
-		.innerJoin('permissions as g', 'g.id', 'p.permission_id')
+		.innerJoin('permission_ranks as g', 'g.id', 'p.permission_id')
 		.select(['p.id', 'p.permission_id as target_id', 'p.description', 'p.apply_to', 'g.rank_name', 'g.badge', 'g.staff_color', 'g.job_description'])
 		.where('p.position_kind', '=', 'rank')
 		.where(open);

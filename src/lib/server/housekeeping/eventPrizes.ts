@@ -135,16 +135,18 @@ export const deliver = async (userId: number, parts: PrizePart[]): Promise<{ mis
 	return { missed, reasons };
 };
 
-export type AwardResult = { result: 'done'; missed: PrizePart[]; reasons: string[] } | { result: 'noPrize' | 'positionTaken' | 'alreadyWon' | 'noPlayer' };
+export type AwardResult = { result: 'done'; missed: PrizePart[]; reasons: string[] } | { result: 'noPrize' | 'positionTaken' | 'alreadyWon' | 'noPlayer' | 'self' };
 
-export const awardWinner = async (eventId: number, position: number, username: string, staffId: number): Promise<AwardResult> => {
+export const awardWinner = async (eventId: number, position: number, username: string, staff: { id: number; owner: boolean }): Promise<AwardResult> => {
 	const player = await db().selectFrom('users').select('id').where('username', '=', await storedUserName(username)).executeTakeFirst();
 	if (!player) return { result: 'noPlayer' };
+	// As with every other gift: nobody but the owner hands one to themselves.
+	if (player.id === staff.id && !staff.owner) return { result: 'self' };
 	const data = await eventPrizes(eventId);
 	const parts = data?.prizes.find((p) => p.position === position)?.parts;
 	if (!parts?.length) return { result: 'noPrize' };
 	try {
-		await db().insertInto('octane_cms_event_winners').values({ event_id: eventId, position, user_id: player.id, prize: JSON.stringify(parts), missed: JSON.stringify(parts), awarded_by: staffId }).execute();
+		await db().insertInto('octane_cms_event_winners').values({ event_id: eventId, position, user_id: player.id, prize: JSON.stringify(parts), missed: JSON.stringify(parts), awarded_by: staff.id }).execute();
 	} catch (error) {
 		if ((error as { code?: string }).code !== 'ER_DUP_ENTRY') throw error;
 		const taken = await db().selectFrom('octane_cms_event_winners').select('user_id').where('event_id', '=', eventId).where('position', '=', position).executeTakeFirst();

@@ -1,10 +1,23 @@
+import { sql } from 'kysely';
 import { activeAccountBan } from '../bans';
 import { endOtherSessions } from '../auth/session';
 import { db, now } from '../database';
 import { dispatchCommand, rconReachable, sendCommand } from '../rcon';
 import { mailChanged } from '../auth/mailVerification';
 
-export const searchUsers = async (query: string) => {
+/**
+ * Who looks, and the rank below which they see where a player connects from and their mail address (visibleBelow of
+ * addresses.ts: below their own rank, everybody for the owner). Of themselves they see it too.
+ */
+export interface Viewer {
+	id: number;
+	below: number;
+}
+
+export const seesPrivate = (viewer: Viewer, player: { id: number; rank: number }): boolean => player.id === viewer.id || player.rank < viewer.below;
+
+/** Players by name, id, mail or address. Mail and address of ranks the viewer may not see stay out, in the search too. */
+export const searchUsers = async (query: string, viewer: Viewer) => {
 	const term = query.trim().slice(0, 50);
 	let builder = db().selectFrom('users').select(['id', 'username', 'mail', 'rank', 'online', 'ip_current', 'last_online']);
 
@@ -12,10 +25,10 @@ export const searchUsers = async (query: string) => {
 		const like = `%${term.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 		builder = /^\d+$/.test(term)
 			? builder.where((eb) => eb.or([eb('id', '=', Number(term)), eb('username', 'like', like)]))
-			: builder.where((eb) => eb.or([eb('username', 'like', like), eb('mail', 'like', like), eb('ip_current', '=', term)]));
+			: builder.where((eb) => eb.or([eb('username', 'like', like), eb.and([eb.or([eb('rank', '<', viewer.below), eb('id', '=', viewer.id)]), eb.or([eb('mail', 'like', like), eb('ip_current', '=', term)])])]));
 	}
 
-	return (await builder.orderBy('id', 'desc').limit(50).execute()).map((row) => ({ ...row, online: row.online !== '0' }));
+	return (await builder.orderBy('id', 'desc').limit(50).execute()).map((row) => ({ ...row, ...(seesPrivate(viewer, row) ? {} : { mail: null, ip_current: '' }), online: row.online !== '0' }));
 };
 
 export const userForEdit = async (id: number) => {
@@ -32,13 +45,13 @@ export const userForEdit = async (id: number) => {
 	return { ...user, online: user.online !== '0', twoFactor: user.two_factor_confirmed_at !== null, ban };
 };
 
-export const ranks = () => db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute();
+export const ranks = () => db().selectFrom('permission_ranks').select(['id', 'rank_name']).orderBy('id').execute();
 
 export class StaffActionError extends Error {}
 
 /** The hotel's highest rank (the owner): the only one that may act on itself or its peers. */
 export const isTopRank = async (rank: number): Promise<boolean> => {
-	const top = await db().selectFrom('permissions').select((eb) => eb.fn.max('id').as('top')).executeTakeFirst();
+	const top = await db().selectFrom('permission_ranks').select((eb) => eb.fn.max('id').as('top')).executeTakeFirst();
 	return rank >= Number(top?.top ?? Number.MAX_SAFE_INTEGER);
 };
 
@@ -80,6 +93,9 @@ export const resetTwoFactor = async (id: number) => {
 	await endOtherSessions(id);
 };
 
+/** The last moment bans.ban_expire (a signed INT) can hold. */
+const LAST_EXPIRY = 2_147_483_647;
+
 export const BAN_TYPES = ['account', 'ip', 'machine', 'super'] as const;
 
 /** Bans through the emulator (it kicks the player and records it as Polaris' own ban); the database when it is down. */
@@ -89,15 +105,27 @@ export const banUser = async (actor: { id: number; rank: number }, id: number, i
 	if (!target) throw new StaffActionError('This player does not exist.');
 	ensureBelow(actor.rank, target.rank);
 
-	const seconds = Math.max(1, Math.min(input.hours, 24 * 365 * 20)) * 3600;
+	const time = now();
+	const seconds = Math.min(Math.max(1, Math.min(input.hours, 24 * 365 * 20)) * 3600, LAST_EXPIRY - time);
 
 	if (await rconReachable()) {
 		const response = await sendCommand('banuser', { user_id: id, duration: seconds, reason: input.reason, type: input.type });
 		if (response.status !== 0) throw new StaffActionError(`The hotel refused the ban: ${response.message}`);
 	} else {
+		// As the emulator writes it: a machine ban is found by the machine, so without its id it would stop nobody.
+		const machine = input.type === 'machine' || input.type === 'super' ? (await sql<{ machine_id: string | null }>`SELECT machine_id FROM users WHERE id = ${id}`.execute(db())).rows[0]?.machine_id ?? '' : '';
 		await db()
 			.insertInto('bans')
-			.values({ user_id: id, ip: input.type === 'ip' || input.type === 'super' ? target.ip_current : '', machine_id: '', user_staff_id: actor.id, timestamp: now(), ban_expire: now() + seconds, ban_reason: input.reason, type: input.type })
+			.values({
+				user_id: id,
+				ip: input.type === 'ip' || input.type === 'super' ? target.ip_current : '',
+				machine_id: machine,
+				user_staff_id: actor.id,
+				timestamp: time,
+				ban_expire: time + seconds,
+				ban_reason: input.reason,
+				type: input.type
+			})
 			.execute();
 	}
 

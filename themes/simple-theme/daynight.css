@@ -432,6 +432,44 @@
 	}
 }
 
+/* Phones and tablets show the living details, but still. What moves gets a layer of its own on the graphics card, and with
+   it every picture that lies over it: several of 3000 x 1185 px and more, times the screen's pixel ratio. That is over a
+   gigabyte on a phone, whose browser then closes the page and opens it again, over and over. So nothing in the scene may
+   be animated there; what is only something while it moves is left out. */
+.octane-daynight-scene.is-fitted .octane-daynight-stack,
+.octane-daynight-scene.is-fitted .octane-daynight-stack *,
+.octane-daynight-scene.is-fitted .octane-daynight-stack *::before {
+	animation: none;
+}
+
+.octane-daynight-scene.is-fitted .octane-daynight-fireflies > i {
+	opacity: 0.8;
+}
+
+.octane-daynight-scene.is-fitted .octane-daynight-stack.is-leaving,
+.octane-daynight-scene.is-fitted .octane-daynight-shooting-star,
+.octane-daynight-scene.is-fitted .octane-daynight-ghost {
+	display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+	.octane-daynight-scene .octane-daynight-stack,
+	.octane-daynight-scene .octane-daynight-stack *,
+	.octane-daynight-scene .octane-daynight-stack *::before {
+		animation: none;
+	}
+
+	.octane-daynight-scene .octane-daynight-fireflies > i {
+		opacity: 0.8;
+	}
+
+	.octane-daynight-scene .octane-daynight-stack.is-leaving,
+	.octane-daynight-scene .octane-daynight-shooting-star,
+	.octane-daynight-scene .octane-daynight-ghost {
+		display: none;
+	}
+}
+
 /* The time-of-day picker (desktop): a small glass capsule at the bottom right, above the toolbar; its choices open to
    its left. */
 .octane-daynight-picker {

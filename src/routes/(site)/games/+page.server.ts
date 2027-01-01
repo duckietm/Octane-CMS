@@ -10,7 +10,7 @@ export const load: PageServerLoad = async () => {
 		games: await Promise.all(
 			GAMES.map(async (game) => ({
 				...game,
-				open: game.key === 'fastfood' ? fastFoodTables.open() : game.key === 'splashduel' ? splashDuelTables.open() : game.key === 'splatarena' ? splatArenaTables.open() : game.key === 'lidodiving' ? lidoPools.open(Date.now()) : game.key === 'snowstorm' ? snowTables.open() : lostMonkeyIslands.playing(),
+				open: game.key === 'fastfood' ? fastFoodTables.open() : game.key === 'splashduel' ? splashDuelTables.open() : game.key === 'splatarena' ? splatArenaTables.open() : game.key === 'lidodiving' ? lidoPools.open(Date.now()) : game.key === 'snowstorm' ? snowTables.open() : lostMonkeyIslands.playing(Date.now()),
 				best: (await topPlayers(game.key, 1))[0] ?? null
 			}))
 		)

@@ -42,7 +42,8 @@ export interface WebsiteSettingsTable {
 	comment: string;
 }
 
-export interface PermissionsTable {
+/** The hotel's ranks. What each may do is in permission_definitions, which only the hotel reads. */
+export interface PermissionRanksTable {
 	id: number;
 	rank_name: string;
 	badge: string;
@@ -446,7 +447,7 @@ export interface UsersSettingsTable {
 	online_time: number;
 	respects_received: number;
 	achievement_score: number;
-	can_change_name: '0' | '1';
+	allow_name_change: '0' | '1';
 	block_following: '0' | '1';
 	block_friendrequests: '0' | '1';
 	block_roominvites: '0' | '1';
@@ -1158,6 +1159,10 @@ export interface AchievementsTable {
 	reward_type: number;
 	points: number | null;
 	progress_needed: number;
+	/** 0 switched off, 1 open, 2 archived, 3 out of season, 4 counted by wired. An older emulator does not have these three. */
+	state?: number;
+	display_method?: number;
+	subcategory?: string;
 }
 
 /** The emulator's achievement progress per player (one row per achievement; the level follows from the progress). */
@@ -1214,7 +1219,7 @@ export interface Database {
 	octane_cms_exchange_rates: OctaneCmsExchangeRatesTable;
 	users: UsersTable;
 	website_settings: WebsiteSettingsTable;
-	permissions: PermissionsTable;
+	permission_ranks: PermissionRanksTable;
 	bans: BansTable;
 	octane_cms_sessions: OctaneCmsSessionsTable;
 	octane_cms_two_factor: OctaneCmsTwoFactorTable;

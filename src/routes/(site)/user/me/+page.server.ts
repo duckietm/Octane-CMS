@@ -59,6 +59,7 @@ export const actions: Actions = {
 		const result = await claimReferralReward(event.locals.user.id, clientIp(event));
 
 		if (result === 'not-enough') return fail(422, { error: t('You do not have enough referrals to claim your reward') });
+		if (result === 'busy') return fail(429, { error: t('Too many attempts. Please wait a minute and try again.') });
 		if (result === 'must-be-offline') return fail(409, { error: t('You must be offline to claim your reward') });
 
 		return { success: t('Woah! You have successfully claimed your reward - Keep up the good work!') };

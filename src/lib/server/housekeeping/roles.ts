@@ -126,8 +126,22 @@ export const updateRole = async (actor: Actor, id: number, input: { name: string
 	const problem = checkRolePermissions(before, after, await holdsOf(actor, known), new Set(known));
 	if (problem) throw new StaffActionError(problem);
 
-	await db().updateTable('octane_cms_roles').set(values).where('id', '=', id).execute();
 	const added = [...after].filter((key) => !before.has(key));
+	// The rule for giving a role to a player (checkRoleGrant) holds for a role they already have: an empty role given
+	// first and filled afterwards would get round it.
+	if (added.some((key) => key.startsWith('housekeeping')) && !(await isTopRank(actor.rank))) {
+		const player = await db()
+			.selectFrom('octane_cms_user_roles as r')
+			.innerJoin('users as u', 'u.id', 'r.user_id')
+			.select('u.id')
+			.where('r.role_id', '=', id)
+			.where('u.rank', '<', await minStaffRank())
+			.limit(1)
+			.executeTakeFirst();
+		if (player) throw new StaffActionError('Only the owner can give a housekeeping permission to ranks below the staff ranks.');
+	}
+
+	await db().updateTable('octane_cms_roles').set(values).where('id', '=', id).execute();
 	const removed = [...before].filter((key) => !after.has(key));
 	if (removed.length) await db().deleteFrom('octane_cms_role_permissions').where('role_id', '=', id).where('permission', 'in', removed).execute();
 	if (added.length) await db().insertInto('octane_cms_role_permissions').values(added.map((permission) => ({ role_id: id, permission }))).execute();

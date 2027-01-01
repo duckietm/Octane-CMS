@@ -37,6 +37,7 @@ describe('access rules', () => {
 		expect(decideAccess(facts({ maintenance, path: '/auth/google/callback', user: null }))).toEqual({ kind: 'allow' });
 		expect(decideAccess(facts({ maintenance, path: '/auth/complete', user: null }))).toEqual({ kind: 'redirect', to: '/maintenance' });
 		expect(decideAccess(facts({ maintenance, path: '/api/paypal/webhook', method: 'POST', user: null, banned: { ip: true, account: false } }))).toEqual({ kind: 'allow' });
+		expect(decideAccess(facts({ maintenance, path: '/api/stripe/webhook', method: 'POST', user: null, banned: { ip: true, account: false } }))).toEqual({ kind: 'allow' });
 	});
 
 	it('keeps banned players and addresses on the banned page, except the help center', () => {

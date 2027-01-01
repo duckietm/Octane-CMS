@@ -22,7 +22,7 @@ const CAPTCHA_KEY_COMMENTS: [key: string, comment: string][] = [
  * Octane CMS's own database setup. Every change is a numbered migration that runs once, in order, at startup
  * (recorded in octane_cms_migrations, under a MySQL lock so two processes never run one twice). The hotel tables
  * belong to the emulator (Polaris); Octane CMS only adds its own website_* tables and a few columns to users,
- * permissions and camera_web. Table names match AtomCMS', so a hotel moving from AtomCMS keeps its data: every
+ * permission_ranks and camera_web. Table names match AtomCMS', so a hotel moving from AtomCMS keeps its data: every
  * statement is "if missing".
  *
  * Add a change by appending a migration with the next number; never edit one that has shipped.
@@ -220,10 +220,10 @@ export const MIGRATIONS: Migration[] = [
 			await addColumn(db, 'users', 'hidden_staff', 'TINYINT(1) NOT NULL DEFAULT 0');
 			await addColumn(db, 'users', 'website_balance', 'INT NOT NULL DEFAULT 0');
 			await addColumn(db, 'users', 'team_id', 'BIGINT UNSIGNED NULL');
-			await addColumn(db, 'permissions', 'hidden_rank', 'TINYINT(1) NOT NULL DEFAULT 0');
-			await addColumn(db, 'permissions', 'job_description', "VARCHAR(255) NOT NULL DEFAULT 'Here to help'");
-			await addColumn(db, 'permissions', 'staff_color', "VARCHAR(8) NOT NULL DEFAULT '#327fa8'");
-			await addColumn(db, 'permissions', 'staff_background', "VARCHAR(255) NOT NULL DEFAULT 'staff-bg.png'");
+			await addColumn(db, 'permission_ranks', 'hidden_rank', 'TINYINT(1) NOT NULL DEFAULT 0');
+			await addColumn(db, 'permission_ranks', 'job_description', "VARCHAR(255) NOT NULL DEFAULT 'Here to help'");
+			await addColumn(db, 'permission_ranks', 'staff_color', "VARCHAR(8) NOT NULL DEFAULT '#327fa8'");
+			await addColumn(db, 'permission_ranks', 'staff_background', "VARCHAR(255) NOT NULL DEFAULT 'staff-bg.png'");
 
 			if (await tableExists(db, 'camera_web')) await addColumn(db, 'camera_web', 'visible', 'TINYINT(1) NOT NULL DEFAULT 1');
 		}
@@ -1311,8 +1311,50 @@ export const MIGRATIONS: Migration[] = [
 			await sql`INSERT IGNORE INTO website_settings (\`key\`, \`value\`, \`comment\`) VALUES
 				('furniture_icons_path', '', 'Where furni icons are, for the shop, the battle pass and the games: a URL or path with %name% for the furni, or furni.asset.icon.url from the client (%libname%%param%)')`.execute(db);
 		}
+	},
+	{
+		id: 84,
+		name: 'ranks from permission_ranks',
+		// The ranks are read from the hotel's own permission_ranks, no longer from the old, wide `permissions`. The
+		// emulator drops that table once this has run (it looks for number 84 in octane_cms_migrations).
+		up: (db) => carryOverRankLooks(db)
 	}
 ];
+
+/** What only the website shows of a rank, and what it is unless somebody changed it. */
+const RANK_LOOKS: [column: string, usual: string][] = [
+	['hidden_rank', '0'],
+	['job_description', 'Here to help'],
+	['staff_color', '#327fa8'],
+	['staff_background', 'staff-bg.png']
+];
+
+/**
+ * Until migration 84 the housekeeping wrote a rank's look into the old `permissions` table: what the staff page shows
+ * of it is copied to permission_ranks. Name, badge and prefix are not: the hotel shows those of permission_ranks, and
+ * the log says where the website had something else.
+ */
+const carryOverRankLooks = async (db: Db): Promise<void> => {
+	if (!(await tableExists(db, 'permission_ranks'))) throw new Error('This database has no permission_ranks table yet: start the emulator once, it makes it.');
+	for (const [column, usual] of RANK_LOOKS) {
+		const definition = column === 'hidden_rank' ? 'TINYINT(1) NOT NULL DEFAULT 0' : `VARCHAR(255) NOT NULL DEFAULT '${usual}'`;
+		await addColumn(db, 'permission_ranks', column, definition);
+		if (!(await columnExists(db, 'permissions', 'rank_name')) || !(await columnExists(db, 'permissions', column))) continue;
+		await sql`UPDATE permission_ranks r JOIN permissions p ON p.id = r.id SET r.${sql.ref(column)} = p.${sql.ref(column)} WHERE p.${sql.ref(column)} <> ${usual}`.execute(db);
+	}
+
+	if (!(await columnExists(db, 'permissions', 'rank_name'))) return;
+	type Named = { id: number; rank_name: string; badge: string; prefix: string; prefix_color: string };
+	const read = async (table: string) => (await sql<Named>`SELECT id, rank_name, badge, prefix, prefix_color FROM ${sql.table(table)}`.execute(db)).rows;
+	const hotel = new Map((await read('permission_ranks')).map((rank) => [rank.id, rank]));
+	for (const old of await read('permissions')) {
+		const now = hotel.get(old.id);
+		if (!now) continue;
+		for (const column of ['rank_name', 'badge', 'prefix', 'prefix_color'] as const) {
+			if (old[column] !== now[column]) console.warn(`[octane-cms] rank ${old.id}: the website had ${column} "${old[column]}", the hotel has "${now[column]}", which is used from now on (Housekeeping → Ranks changes it)`);
+		}
+	}
+};
 
 const indexExists = async (db: Db, table: string, index: string): Promise<boolean> => {
 	const found = await sql<{ n: number }>`SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ${table} AND index_name = ${index}`.execute(db);

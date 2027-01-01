@@ -20,11 +20,12 @@ export type AccessDecision = { kind: 'allow' } | { kind: 'redirect'; to: string 
 const allow: AccessDecision = { kind: 'allow' };
 
 /**
- * Paths every guard lets through: static files, signing out, SvelteKit's own files, and PayPal's webhook (PayPal
- * calls it, not a player; it checks its own signature, and a paid top-up must be credited even during maintenance).
+ * Paths every guard lets through: static files, signing out, SvelteKit's own files, and the webhooks of PayPal and
+ * Stripe (they call it, not a player; each checks its own signature, and a paid top-up must be credited even during
+ * maintenance).
  */
 const always = (path: string): boolean =>
-	path === '/logout' || path === '/api/paypal/webhook' || path.startsWith('/assets/') || path.startsWith('/storage/') || path.startsWith('/_app/');
+	path === '/logout' || path === '/api/paypal/webhook' || path === '/api/stripe/webhook' || path.startsWith('/assets/') || path.startsWith('/storage/') || path.startsWith('/_app/');
 
 const under = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 

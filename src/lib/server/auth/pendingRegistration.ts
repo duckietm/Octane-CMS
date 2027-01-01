@@ -53,6 +53,9 @@ export const startRegistration = async (input: RegistrationInput, passwordHash: 
 		return;
 	}
 
+	// No mail goes out any more this hour: a new link would reach nobody, and making it would void the one that did.
+	if (!send) return;
+
 	const token = randomBytes(32).toString('base64url');
 	// One waiting sign-up per address: a new one replaces the old link.
 	await db().deleteFrom('octane_cms_pending_registrations').where('mail', '=', input.mail).execute();
@@ -72,7 +75,7 @@ export const startRegistration = async (input: RegistrationInput, passwordHash: 
 		})
 		.execute();
 
-	if (send) void mailWith(input.mail, texts.confirm, `${env.origin}/register/confirm/${token}`).catch((error) => console.error('Sign-up confirmation mail failed', error));
+	void mailWith(input.mail, texts.confirm, `${env.origin}/register/confirm/${token}`).catch((error) => console.error('Sign-up confirmation mail failed', error));
 };
 
 export type ConfirmResult = { ok: true; userId: number } | { ok: false; reason: 'expired' | 'username' | 'mail' | 'limit' | 'beta' | 'disabled' | 'busy' };

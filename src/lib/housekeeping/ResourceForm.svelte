@@ -15,6 +15,8 @@
 		label: string;
 		type: string;
 		required?: boolean;
+		/** Counted by the site itself: sent with the value it was shown with (see resources.ts). */
+		counter?: boolean;
 		max?: number;
 		min?: number;
 		help?: string;
@@ -96,6 +98,7 @@
 						{:else}
 							<input type={f.type === 'number' ? 'number' : 'text'} name={f.name} value={value(f.name) ?? ''} maxlength={f.type === 'number' ? undefined : f.max} min={f.min} max={f.type === 'number' ? f.max : undefined} required={f.required} class="hk-input" aria-invalid={errors[f.name] ? 'true' : undefined} />
 						{/if}
+						{#if f.counter && data.row}<input type="hidden" name={`${f.name}__was`} value={form?.submitted?.[`${f.name}__was`] ?? data.row[f.name] ?? ''} />{/if}
 						{#if f.help}<span class="hk-help">{t()(f.help)}</span>{/if}
 						{#if errors[f.name]}<span class="hk-error">{t()(errors[f.name])}</span>{/if}
 					</label>

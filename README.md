@@ -64,9 +64,10 @@ game client's files and addresses a page puts together from the database.
 
 - **Database**: on start Octane CMS runs its migrations (`src/lib/server/migrations.ts`, recorded in
   `octane_cms_migrations`): its `website_*` tables, its sessions table, the default website settings and
-  permissions, and a few columns on the emulator's `users`, `permissions` and `camera_web`. The emulator's own tables
+  permissions, and a few columns on the emulator's `users`, `permission_ranks` and `camera_web`. The emulator's own tables
   (`users`, `bans`, `users_currency`, ...) are read and written as they are. A change to the database is a new
-  numbered migration.
+  numbered migration. Ranks are read from the emulator's `permission_ranks`; the old, wide `permissions` table is not
+  used any more, and the emulator drops it once this website has started with migration 84.
 - **Passwords**: bcrypt in PHP's `$2y$` form (what Polaris / AtomCMS databases hold). An old plain-text password is
   upgraded to a hash at the next login.
 - **Two-factor**: secrets are stored encrypted with `APP_KEY` (Laravel's format, so AtomCMS setups carry over when

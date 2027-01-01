@@ -35,6 +35,8 @@ export interface Field {
 	/** For select: the choices, read when the form is shown and checked again when it is saved. */
 	options?: () => Promise<{ value: string; label: string; color?: string }[]>;
 	help?: string;
+	/** Counted by the site itself while the form is open (sold, used): written only when staff changed it, so a save does not undo what was counted meanwhile. */
+	counter?: boolean;
 	/** The value a new row's form starts with (a random voucher code). */
 	initial?: () => string;
 	/** Holds HTML: cleaned when it is saved and again when the form shows it, so it never runs in a staff browser. */
@@ -74,7 +76,7 @@ export interface Resource {
 	valuable?: boolean;
 }
 
-const ranks = async () => (await db().selectFrom('permissions').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
+const ranks = async () => (await db().selectFrom('permission_ranks').select(['id', 'rank_name']).orderBy('id').execute()).map((rank) => ({ value: String(rank.id), label: `${rank.id} - ${rank.rank_name}` }));
 const teams = async () => (await db().selectFrom('website_teams').select(['id', 'rank_name']).orderBy('rank_name').execute()).map((team) => ({ value: String(team.id), label: team.rank_name }));
 const ruleCategories = async () => (await db().selectFrom('website_rule_categories').select(['id', 'name']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: row.name }));
 const rareCategories = async () => (await db().selectFrom('website_rare_value_categories').select(['id', 'name']).orderBy('name').execute()).map((row) => ({ value: String(row.id), label: row.name }));
@@ -266,7 +268,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'slug', label: 'Address', type: 'text', required: true, max: 60, pattern: CATEGORY_SLUG, patternHint: 'Lower case letters, digits and dashes (updates, events).', help: 'The news page filters with it: /community/articles?category=updates' },
 			{ name: 'description', label: 'Description', type: 'textarea', max: 255, help: 'Shown on the news page when this category is chosen.' },
 			{ name: 'color', label: 'Colour', type: 'color', required: true },
-			{ name: 'position', label: 'Position', type: 'number', min: 0, max: 1000, help: 'Lower comes first.' }
+			{ name: 'position', label: 'Position', type: 'number', required: true, initial: () => '0', min: 0, max: 1000, help: 'Lower comes first.' }
 		],
 		onDelete: async (id) => {
 			// Its articles stay, without a category.
@@ -443,7 +445,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'min_rank', label: 'Lowest rank', type: 'number', min: 1, max: 1000 },
 			{ name: 'max_rank', label: 'Highest rank', type: 'number', min: 1, max: 1000 },
 			{ name: 'limit_per_user', label: 'Times one player may buy it', type: 'number', min: 1, max: 100000 },
-			{ name: 'stock', label: 'Stock', type: 'number', min: 0, max: 100000000, help: 'Empty: unlimited' },
+			{ name: 'stock', label: 'Stock', type: 'number', counter: true, min: 0, max: 100000000, help: 'Empty: unlimited' },
 			{ name: 'is_giftable', label: 'May be bought for someone else', type: 'checkbox' },
 			{ name: 'available_from', label: 'For sale from', type: 'datetime' },
 			{ name: 'available_to', label: 'For sale until', type: 'datetime' },
@@ -481,7 +483,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'code', label: 'Code', type: 'text', required: true, max: 255, pattern: /^[A-Za-z0-9_-]{4,255}$/, patternHint: 'At least 4 letters, digits, - or _.', initial: () => randomCode(16) },
 			{ name: 'amount', label: 'Adds to the balance (cents)', type: 'number', required: true, min: 1, max: 100000000 },
 			{ name: 'max_uses', label: 'Uses in total', type: 'number', required: true, min: 1, max: 1000000 },
-			{ name: 'use_count', label: 'Used so far', type: 'number', min: 0, max: 1000000 },
+			{ name: 'use_count', label: 'Used so far', type: 'number', counter: true, required: true, initial: () => '0', min: 0, max: 1000000 },
 			{ name: 'expires_at', label: 'Expires', type: 'datetime' }
 		]
 	},
@@ -521,7 +523,7 @@ export const RESOURCES: Resource[] = [
 			{ name: 'price', label: 'Price', type: 'number', required: true, min: 0, max: 100000000 },
 			{ name: 'currency_type', label: 'Currency', type: 'select', required: true, options: async () => [-1, 0, 5, 101].map((value) => ({ value: String(value), label: HOME_CURRENCIES[value] })) },
 			{ name: 'limit', label: 'Sold at most (in total)', type: 'number', min: 1, max: 100000000, help: 'Empty: unlimited' },
-			{ name: 'total_bought', label: 'Sold so far', type: 'number', min: 0, max: 100000000 },
+			{ name: 'total_bought', label: 'Sold so far', type: 'number', counter: true, required: true, initial: () => '0', min: 0, max: 100000000 },
 			{ name: 'order', label: 'Order (low first)', type: 'number', required: true, min: 0, max: 100000 },
 			{ name: 'enabled', label: 'For sale', type: 'checkbox' }
 		],
@@ -748,6 +750,15 @@ export const insertRow = async (item: Resource, values: Values): Promise<number>
 
 	await item.onInsert?.();
 	return Number(result.insertId);
+};
+
+/** What a counter's form field was shown with, next to it in the form. */
+export const shownName = (field: string) => `${field}__was`;
+
+/** The values to write over a row: a counter that staff left as it was shown is not among them. */
+export const withoutUntouchedCounters = (item: Resource, form: FormData, values: Values): Values => {
+	const untouched = item.fields.filter((field) => field.counter && form.has(shownName(field.name)) && String(form.get(shownName(field.name))).trim() === String(form.get(field.name) ?? '').trim());
+	return Object.fromEntries(Object.entries(values).filter(([name]) => !untouched.some((field) => field.name === name)));
 };
 
 export const updateRow = async (item: Resource, id: number, values: Values): Promise<void> => {

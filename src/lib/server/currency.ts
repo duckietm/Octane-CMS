@@ -2,6 +2,7 @@ import { sql, type Transaction } from 'kysely';
 import type { Database } from './db/schema';
 import { loginUnderway } from './client';
 import { db } from './database';
+import { createSlots } from './slots';
 
 /** Polaris' users_currency types, as AtomCMS' CurrencyTypes. */
 export const CURRENCY_TYPE = { duckets: 0, diamonds: 5, points: 101 } as const;
@@ -75,12 +76,17 @@ export const giveCurrency = async (userId: number, type: -1 | 0 | 5 | 101, amoun
 		});
 };
 
+const walletSlots = createSlots(3);
+
 /**
  * Runs `work` while the players' wallets are locked (a MySQL named lock per player, taken in id order). Player
  * payments and every offline purchase take it, so a payment's funds check and its debit cannot interleave with a
- * purchase spending the same balance. `busy` is the error thrown when a lock is not free within 5 seconds.
+ * purchase spending the same balance. `busy` is the error thrown when a lock is not free within 5 seconds. The lock
+ * keeps a connection while `work` uses another, so only a few run at once (slots.ts).
  */
-export const withWallets = async <T>(ids: number[], work: () => Promise<T>, busy: () => Error): Promise<T> =>
+export const withWallets = async <T>(ids: number[], work: () => Promise<T>, busy: () => Error): Promise<T> => walletSlots(ids, () => lockedWallets(ids, work, busy), busy);
+
+const lockedWallets = <T>(ids: number[], work: () => Promise<T>, busy: () => Error): Promise<T> =>
 	db()
 		.connection()
 		.execute(async (connection) => {

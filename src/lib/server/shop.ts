@@ -125,7 +125,7 @@ const rankFor = async (trx: Trx, itemId: number, value: string, currentRank: num
 	const rank = positive(value);
 	const minStaff = Number((await trx.selectFrom('website_settings').select('value').where('key', '=', 'min_staff_rank').executeTakeFirst())?.value) || 4;
 
-	if (rank === null || rank >= minStaff || !(await trx.selectFrom('permissions').select('id').where('id', '=', rank).executeTakeFirst())) throw misconfigured(itemId, `rank ${value}`);
+	if (rank === null || rank >= minStaff || !(await trx.selectFrom('permission_ranks').select('id').where('id', '=', rank).executeTakeFirst())) throw misconfigured(itemId, `rank ${value}`);
 	if (currentRank >= rank) throw new ShopError('The account that receives this package already has this rank or a higher one');
 
 	return rank;
