@@ -84,23 +84,33 @@ export interface LibraryRef {
 }
 
 export class FigureMap {
-	private readonly parts = new Map<string, LibraryRef>();
+	private readonly parts = new Map<string, LibraryRef[]>();
 
 	constructor(data: unknown) {
 		const root = data as { libraries?: { id?: string; revision?: number; parts?: { id?: number; type?: string }[] }[] };
 		if (!root || !Array.isArray(root.libraries)) throw new Error('FigureMap.json has no libraries');
 
+		const names = new Set<string>();
 		for (const library of root.libraries) {
 			// Library names become file names: only plain names are accepted.
-			if (typeof library?.id !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(library.id)) continue;
+			if (typeof library?.id !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(library.id) || names.has(library.id)) continue;
+			names.add(library.id);
 			const ref = { name: library.id, revision: Number(library.revision) || 0 };
 			for (const part of library.parts ?? []) {
-				if (Number.isInteger(part?.id) && typeof part.type === 'string') this.parts.set(`${part.type}:${part.id}`, ref);
+				if (!Number.isInteger(part?.id) || typeof part.type !== 'string') continue;
+				const key = `${part.type}:${part.id}`;
+				this.parts.set(key, [...(this.parts.get(key) ?? []), ref]);
 			}
 		}
 	}
 
-	getLibrary(type: string, id: number | string): LibraryRef | null {
-		return this.parts.get(`${type}:${id}`) ?? null;
+	/**
+	 * Every library with this part, as the client loads them all and takes what the first one has. NFT libraries repeat
+	 * the common parts (a body, hands): they only count for a part no other library has.
+	 */
+	getLibraries(type: string, id: number | string): LibraryRef[] {
+		const all = this.parts.get(`${type}:${id}`) ?? [];
+		const standard = all.filter((ref) => !ref.name.toLowerCase().includes('nft'));
+		return standard.length ? standard : all;
 	}
 }

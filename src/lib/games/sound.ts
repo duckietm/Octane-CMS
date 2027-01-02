@@ -31,7 +31,11 @@ const load = (url: string): Promise<AudioBuffer | null> => {
 			? fetch(url)
 					.then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
 					.then((data) => ctx.decodeAudioData(data))
-					.catch(() => null)
+					.catch(() => {
+						// Tried again the next time: one bad moment would leave the game without this sound.
+						buffers.delete(url);
+						return null;
+					})
 			: Promise.resolve(null);
 		buffers.set(url, buffer);
 	}

@@ -5,6 +5,7 @@
 	import { LIDO, LIDO_CHEERS, LIDO_CUTS, LIDO_ENTRY_NAMES, LIDO_JURY, LIDO_REFUSALS, LIDO_SUITS, LIDO_TRICKS, LIDO_TRICK_NAMES, lidoTrickOf, type LidoAction, type LidoCheer, type LidoCut, type LidoDive, type LidoGoal, type LidoTrick, type LidoView } from './lidoDiving';
 	import { CHEER_HEIGHT, CHEER_WIDTH, cheerPixels } from './lidoDivingCheers';
 	import { LidoMotion, LidoStage } from './lidoDivingStage';
+	import { keepAsking } from './asking';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
 
@@ -294,8 +295,6 @@
 	});
 
 	onMount(() => {
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout>;
 		let raf = 0;
 		let painted = 0;
 
@@ -314,13 +313,8 @@
 		flat.addEventListener('change', turned);
 		stage = new LidoStage(canvas!, avatarImager);
 
-		const loop = async () => {
-			await ask();
-			if (stopped) return;
-			// Quick while somebody dives, calm around the pool, slow while nobody looks.
-			const wait = !shown || document.hidden ? 12_000 : pool?.dive ? 140 : pool ? 300 : 4000;
-			timer = setTimeout(loop, wait);
-		};
+		// Quick while somebody dives, calm around the pool, slow while nobody looks.
+		const asking = keepAsking(ask, () => (!shown || document.hidden ? 12_000 : pool?.dive ? 140 : pool ? 300 : 4000));
 
 		const frame = () => {
 			raf = requestAnimationFrame(frame);
@@ -409,13 +403,12 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (!shown) letGo();
+			if (shown) asking.now();
+			else letGo();
 		};
 
-		const again = () => {
-			if (document.hidden) return letGo();
-			clearTimeout(timer);
-			void loop();
+		const away = () => {
+			if (document.hidden) letGo();
 		};
 
 		const fullscreen = () => {
@@ -426,25 +419,23 @@
 		};
 
 		const stopUnlock = unlockSound();
-		void loop();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('keydown', keyDown, true);
 		window.addEventListener('keyup', keyUp, true);
 		window.addEventListener('blur', letGo);
-		document.addEventListener('visibilitychange', again);
+		document.addEventListener('visibilitychange', away);
 		window.addEventListener('message', message);
 		document.addEventListener('fullscreenchange', fullscreen);
 
 		return () => {
-			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			cancelAnimationFrame(raf);
 			stopUnlock();
 			flat.removeEventListener('change', turned);
 			window.removeEventListener('keydown', keyDown, true);
 			window.removeEventListener('keyup', keyUp, true);
 			window.removeEventListener('blur', letGo);
-			document.removeEventListener('visibilitychange', again);
+			document.removeEventListener('visibilitychange', away);
 			window.removeEventListener('message', message);
 			document.removeEventListener('fullscreenchange', fullscreen);
 			exitFull(fullMode);

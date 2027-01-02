@@ -18,11 +18,14 @@ export interface SplashDuelSeat {
 	look: string;
 }
 
-const MAX_CATCH_UP_MS = 10_000;
 const LOG_SIZE = 40;
 const MAX_GAMES = 20;
 /** A player whose browser has not asked for the game for this long has left it. */
 const GONE_MS = 20_000;
+/** The most a match catches up on at once: more than a player may be silent, so silence never stops the match. */
+const MAX_CATCH_UP_MS = GONE_MS + 5000;
+/** A match left within its first moments counts for nobody: no lost match, and no win for who stays. */
+const LEAVE_FREE_MS = 10_000;
 /** A push is not a jump: it moves the lean over a moment, slowing down at this rate (a second). */
 const PUSH_FADE = 6;
 
@@ -65,6 +68,9 @@ export class SplashDuelMatch {
 	roundStartedAt = 0;
 	round = 0;
 	winner = 0;
+	/** Who left in the middle of it: lost. */
+	private quits: SplashDuelResult['players'] = [];
+	private startedAt = 0;
 	private clock = 0;
 	private seq = 0;
 	private joins = 0;
@@ -124,6 +130,9 @@ export class SplashDuelMatch {
 		// Gone in the middle of a match: the one who stays wins it.
 		if (this.state === 'countdown' || this.state === 'playing' || this.state === 'between') {
 			this.winner = this.players[0]?.userId ?? 0;
+			if (this.clock - this.startedAt < LEAVE_FREE_MS) this.recorded = true;
+			// Or everybody would leave the matches they are losing.
+			else if (!player.bot) this.quits.push({ id: userId, won: false, rounds: 0 });
 			this.finish(now);
 		}
 	}
@@ -142,7 +151,7 @@ export class SplashDuelMatch {
 		this.winner = 0;
 		this.round = 0;
 		this.recorded = false;
-		this.clock = now;
+		this.startedAt = this.clock = now;
 		for (const player of this.players) player.wins = 0;
 		this.newRound(now);
 	}
@@ -359,6 +368,13 @@ export class SplashDuelMatch {
 		this.event('end', this.winner, 0, time);
 	}
 
+	/** What is to be written in the scores, each line once: who left in the middle has lost, and how a finished match went for the others. */
+	takeResults(): SplashDuelResult | null {
+		const players = this.quits.splice(0);
+		if (this.takeRecord()) for (const player of this.players) if (!player.bot) players.push({ id: player.userId, won: this.winner === player.userId, rounds: player.wins });
+		return players.length ? { players } : null;
+	}
+
 	/** True once for a finished match: its scores are to be written. */
 	takeRecord(): boolean {
 		if (this.state !== 'finished' || this.recorded) return false;
@@ -486,6 +502,7 @@ export class SplashDuelTables {
 
 		return {
 			userId: user.id,
+			now,
 			game: match ? match.show(user.id, now) : null,
 			// Only the games a player could join (a game against a robot is nobody else's business).
 			games: [...this.matches.values()].filter((each) => each.state === 'waiting' && !each.players.some((player) => player.bot)).map((each) => each.summary())
@@ -550,6 +567,8 @@ export class SplashDuelTables {
 		if (!match) return;
 
 		match.advance(now);
+		// A match that just ended is written down with both still in it.
+		this.record(match);
 		match.leave(userId, now);
 		this.record(match);
 		if (match.hostId() === 0) this.close(match);
@@ -566,7 +585,9 @@ export class SplashDuelTables {
 			for (const player of [...match.players]) {
 				if (!player.bot && now - player.lastSeen > GONE_MS) {
 					this.matchOf.delete(player.userId);
-					match.advance(now);
+					// They left when they were last to be heard from: up to then the match is played, not after.
+					match.advance(player.lastSeen + GONE_MS);
+					this.record(match);
 					match.leave(player.userId, now);
 				}
 			}
@@ -579,8 +600,7 @@ export class SplashDuelTables {
 	}
 
 	private record(match: SplashDuelMatch): void {
-		if (!match.takeRecord()) return;
-		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winner === player.userId, rounds: player.wins }));
-		if (players.length) this.onFinish({ players });
+		const result = match.takeResults();
+		if (result) this.onFinish(result);
 	}
 }

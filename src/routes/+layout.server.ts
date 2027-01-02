@@ -36,7 +36,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 		locals.user ? unreadCount(locals.user).catch(() => 0) : Promise.resolve(0),
 		exchangeOpen(),
 		seasons(),
-		locals.user ? siteRadio() : Promise.resolve(null)
+		locals.user ? siteRadio(locals.user) : Promise.resolve(null)
 	]);
 	// Players choose whether they wear the seasons (always, never, or when asked); guests see the live design.
 	const { design, offer } = designFor(live, choice);

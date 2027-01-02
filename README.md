@@ -125,11 +125,11 @@ game client's files and addresses a page puts together from the database.
 ## Avatar imager
 
 `/habbo-imaging/avatarimage` answers Habbo's avatar image address with this site's own drawing (`src/lib/server/imager`),
-from the hotel's `FigureData.json`, `FigureMap.json` and clothes `.hab` files (`AVATAR_*` in `.env`). It follows the
+from the hotel's `FigureData.json`, `FigureMap.json` and clothes `.hab` files (`AVATAR_*` in `.env`; comments in the JSON are fine, as in the client). It follows the
 renderer's rules (AIR's): body part order per direction, left/right swap and mirroring for directions 4-6, hidden layers,
 palette colours, actions (`std`, `wlk`, `sit`, `lay`, `wav`, `crr=N`, `drk=N`, `sig=N`, `respect`, `blw`) and gestures
 (`sml`, `sad`, `agr`, `srp`, `spk`, `eyb`), `size` (`s`, `n`, `l`), `headonly`, `head_direction`, `frame`, and `user=<name>`
-for a player's current look. An empty or unknown figure is drawn as a placeholder, as on Habbo.
+for a player's current look. A face may also be given as an `action` (`action=sml`). An empty or unknown figure is drawn as a placeholder, as on Habbo.
 
 - **Animated**: without `frame`, a moving action (`wav`, `wlk`, `spk`, an effect, a dance) is an animated PNG that loops,
   as on Habbo; `frame=N` gives one still picture.
@@ -139,7 +139,8 @@ for a player's current look. An empty or unknown figure is drawn as a placeholde
   reaches past Habbo's canvas. Without an effect map, or for an unknown effect, the avatar is drawn without it.
 
 - **Cached**: a look is drawn once, then served from memory or `STORAGE_DIR/avatars`; browsers may keep it for a day.
-  Changed figure data or library revisions draw it again.
+  Changed figure data, library revisions or another `AVATAR_CLOTHES` draw it again. A picture that misses something
+  because a `.hab` file could not be read is only kept for five minutes; one without a file the hotel does not have is kept.
 - **Safe**: every parameter is checked against fixed lists and limits; nothing in an address becomes a file name or URL
   (library names come from FigureMap only); downloads have a size and time limit and follow no redirects; `.hab` and PNG
   files are read with every length checked; at most two avatars are drawn at a time, and a visitor may have

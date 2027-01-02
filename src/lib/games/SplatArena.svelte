@@ -31,6 +31,7 @@
 		type SplatArenaView
 	} from './splatArena';
 	import { apngFrames } from './apng';
+	import { justHappened, keepAsking } from './asking';
 	import { GARDEN_ORIGIN, GARDEN_SCENERY } from './splatArenaGarden';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { loopSound, playSound, playSynth, preloadSounds, unlockSound, type Synth } from './sound';
@@ -252,15 +253,15 @@
 	// ---- talking to the server
 
 	const take = (next: SplatArenaView) => {
+		// An answer that was overtaken by a later one.
+		if (view && next.now < view.now) return;
 		const current = next.game;
 
 		if ((current?.id ?? 0) !== lastGame) {
 			lastGame = current?.id ?? 0;
 			lastSeq = Math.max(0, ...(current?.log ?? []).map((event) => event.seq));
 		} else if (current) {
-			for (const event of current.log) {
-				if (event.seq <= lastSeq) continue;
-				lastSeq = event.seq;
+			for (const event of justHappened(current.log, lastSeq)) {
 				const mine = event.userId === next.userId;
 				if (event.type === 'lock' && mine) sound('lock');
 				if (event.type === 'pickup' && mine) sound('pickup');
@@ -269,6 +270,7 @@
 				if (event.type === 'use' && mine && SPLATARENA_POWERS[event.a] === 'turbo') sound('turboOn', 1.6);
 				if (event.type === 'end') sound(current.players.some((player) => player.you && current.winners.includes(player.team)) ? 'won' : 'lost');
 			}
+			lastSeq = Math.max(lastSeq, ...current.log.map((event) => event.seq));
 			const stuck = (player?: SplatArenaPlayerView | null) => !!player && player.frozenLeft + player.dazedLeft > 0;
 			if (stuck(current.players.find((player) => player.you)) && !stuck(me)) sound('stunned');
 		}
@@ -1013,8 +1015,6 @@
 	};
 
 	onMount(() => {
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout>;
 		let raf = 0;
 
 		soundOn = localStorage.getItem('splatarena.sound') !== 'off';
@@ -1023,13 +1023,8 @@
 		const visible = () => (hidden = document.hidden);
 		visible();
 
-		const loop = async () => {
-			await ask();
-			if (stopped) return;
-			// Quick while a match runs, calm in the lobby, slow while nobody looks.
-			const wait = !shown || document.hidden ? 15_000 : live ? 120 : game ? 1000 : 3000;
-			timer = setTimeout(loop, wait);
-		};
+		// Quick while a match runs, calm in the lobby, slow while nobody looks.
+		const asking = keepAsking(ask, () => (!shown || document.hidden ? 15_000 : live ? 120 : game ? 1000 : 3000));
 
 		const frame = (at: number) => {
 			now = at;
@@ -1081,10 +1076,7 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (shown) {
-				clearTimeout(timer);
-				void loop();
-			}
+			if (shown) asking.now();
 		};
 
 		const fullscreen = () => {
@@ -1097,7 +1089,6 @@
 		touch = touchScreen();
 		const stopUnlock = unlockSound();
 
-		void loop();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('keydown', keyDown, true);
 		window.addEventListener('keyup', keyUp, true);
@@ -1107,8 +1098,7 @@
 		document.addEventListener('fullscreenchange', fullscreen);
 
 		return () => {
-			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			cancelAnimationFrame(raf);
 			stopUnlock();
 			window.removeEventListener('keydown', keyDown, true);

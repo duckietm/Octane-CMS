@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
 import { translate } from '#lib/server/i18n/translate.ts';
-import { askDj, likeBroadcast, MAX_OPEN, radioNow } from '#lib/server/radio.ts';
+import { askDj, forPlayer, likeBroadcast, MAX_OPEN, radioNow } from '#lib/server/radio.ts';
 import { hit } from '#lib/server/ratelimit.ts';
 import type { RequestHandler } from './$types';
 
 /** The stations of this moment, who is live and what comes next: asked now and then by the players (website and game). */
 export const GET: RequestHandler = async ({ locals }) => {
 	if (!locals.user) return json({ error: 'login' }, { status: 401 });
-	return json(await radioNow(), { headers: { 'cache-control': 'private, max-age=5' } });
+	return json(await forPlayer(await radioNow(), locals.user), { headers: { 'cache-control': 'private, max-age=5' } });
 };
 
 /** A listener's heart ({ action: 'like' }) or request ({ action: 'ask', kind, message }) for the DJ on the air. JSON only (csrf.ts). */

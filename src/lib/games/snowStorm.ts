@@ -358,3 +358,6 @@ export const SNOW_REFUSALS: Record<string, string> = {
 	no_bot: 'There is no robot to remove.'
 };
 export const SNOW_SILENT = ['not_started', 'no_way', 'no_ball', 'not_now'];
+
+/** Whether a held arrow key has to send a player on again: a throw or a fall ended their way while the key stayed down. */
+export const snowStopped = (player: Pick<SnowPlayerView, 'path' | 'doing'>, sentAgo: number): boolean => !player.path.length && player.doing !== 'making' && player.doing !== 'stunned' && sentAgo > 300;

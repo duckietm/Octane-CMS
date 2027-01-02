@@ -7,7 +7,7 @@ describe('a restart of the website that staff announced', () => {
 	it('closes new games, not the games that are going on', () => {
 		expect(closedForRestart('create', 1000)).toBe(false);
 		expect(planRestart(5, 1000)).toBe(301_000);
-		for (const action of ['create', 'robot', 'join', 'start']) expect(closedForRestart(action, 2000)).toBe(true);
+		for (const action of ['create', 'robot', 'join', 'start', 'play']) expect(closedForRestart(action, 2000)).toBe(true);
 		for (const action of ['walk', 'throw', 'move', 'leave', 'vote']) expect(closedForRestart(action, 2000)).toBe(false);
 	});
 

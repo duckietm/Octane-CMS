@@ -31,7 +31,8 @@ export const canRead = (access: Access, role: Role | null): boolean => (access =
 
 /**
  * A group badge as an image. Group badges are composed codes (base and layers), drawn by an imager rather than kept
- * as files: the website setting group_badge_url ({code} is the badge code) or, without it, Habbo's public imager.
+ * as files: the website setting group_badge_url ({code} is the badge code), the older group_badges_path (a folder of
+ * GIFs) or, without either, Habbo's public imager.
  * Only http(s) and site paths are used, so the setting cannot put a script in an image address.
  */
 export const badgeUrl = (template: string, code: string): string | null => {
@@ -40,7 +41,13 @@ export const badgeUrl = (template: string, code: string): string | null => {
 	return pattern.replace('{code}', code);
 };
 
-const badgeTemplate = async () => (await settings()).get('group_badge_url') ?? '';
+/** Where this hotel keeps its group badges, {code} being the badge code; empty when staff set neither address. */
+export const badgeTemplate = async () => {
+	const values = await settings();
+	const template = (values.get('group_badge_url') ?? '').trim();
+	const path = (values.get('group_badges_path') ?? '').trim();
+	return template || (path ? `${path}{code}.gif` : '');
+};
 
 const searchText = (value: string | null) => (value ?? '').trim().slice(0, 50);
 const like = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;

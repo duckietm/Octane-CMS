@@ -59,6 +59,9 @@ const ACTIONS: Record<string, { state: string; item?: boolean }> = {
 	fx: { state: 'fx', item: true }
 };
 
+/** Sizes: Habbo's names to ours. */
+const SIZES: Record<string, AvatarSize> = { s: 's', n: 'n', m: 'n', b: 'n', l: 'l' };
+
 const direction = (value: string | null, fallback: number): number => {
 	if (value === null || value === '') return fallback;
 	if (!/^[0-7]$/.test(value)) throw new QueryError('direction must be 0-7');
@@ -79,7 +82,8 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 	const head = direction(params.get('head_direction'), main);
 
 	const gestureName = (params.get('gesture') ?? 'std').toLowerCase();
-	if (!(gestureName in GESTURES)) throw new QueryError('unknown gesture');
+	// hasOwn: `constructor` is in every object, and a function for a gesture cannot even be handed to a worker.
+	if (!Object.hasOwn(GESTURES, gestureName)) throw new QueryError('unknown gesture');
 	const gesture = GESTURES[gestureName];
 
 	const actions: ActionRequest[] = [];
@@ -89,7 +93,12 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 		if (items.length > MAX_ACTIONS) throw new QueryError('too many actions');
 		for (const item of items) {
 			const [name, value = ''] = item.split('=');
-			const action = ACTIONS[name];
+			// A face as an action (action=sml), as Habbo takes it too.
+			if (!value && Object.hasOwn(GESTURES, name)) {
+				if (GESTURES[name]) actions.push({ state: GESTURES[name], parameter: '' });
+				continue;
+			}
+			const action = Object.hasOwn(ACTIONS, name) ? ACTIONS[name] : undefined;
 			if (!action) throw new QueryError('unknown action');
 			if (value && (!action.item || !/^\d{1,6}$/.test(value))) throw new QueryError('bad action value');
 			actions.push({ state: action.state, parameter: action.item ? value || '1' : '' });
@@ -110,7 +119,7 @@ export const parseQuery = (params: URLSearchParams): AvatarQuery => {
 	}
 
 	const sizeText = (params.get('size') ?? 'n').toLowerCase();
-	const size: AvatarSize | undefined = ({ s: 's', n: 'n', m: 'n', b: 'n', l: 'l' } as const)[sizeText as 's'];
+	const size = Object.hasOwn(SIZES, sizeText) ? SIZES[sizeText] : undefined;
 	if (!size) throw new QueryError('size must be s, n or l');
 
 	const headOnly = ['1', 'true'].includes((params.get('headonly') ?? '').toLowerCase());

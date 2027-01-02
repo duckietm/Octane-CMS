@@ -95,7 +95,7 @@
 	<div class="flex max-h-72 flex-col gap-1 overflow-y-auto p-1">
 		{#each widgets.groups as group (group.id)}
 			<div class="flex items-center gap-2 border-b border-gray-200 py-1 dark:border-gray-600">
-				{#if data.groupBadgesPath && group.badge}<img src={`${data.groupBadgesPath}${group.badge}.gif`} alt="" class="h-10 w-10 shrink-0 object-none" loading="lazy" />{/if}
+				{#if group.badge}<img src={group.badge} alt="" class="h-10 w-10 shrink-0 object-none" loading="lazy" />{/if}
 				<p class="truncate text-xs font-bold">{group.name}</p>
 			</div>
 		{:else}

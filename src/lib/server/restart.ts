@@ -7,7 +7,7 @@ export const RESTART_MINUTES = [2, 5, 10, 15] as const;
 /** A restart that never came: the games open again this long after its time. */
 const FORGOTTEN_MS = 10 * 60_000;
 /** What starts a game, in any of the games; moves, leaving and the games that are going on stay open. */
-const STARTS = new Set(['create', 'robot', 'join', 'start']);
+const STARTS = new Set(['create', 'robot', 'join', 'start', 'play']);
 
 let planned: number | null = null;
 

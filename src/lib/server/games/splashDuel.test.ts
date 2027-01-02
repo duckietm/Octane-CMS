@@ -158,4 +158,46 @@ describe('Splash Duel', () => {
 		tables.act(BOB, 'join', { gameId: 1 }, T0);
 		expect(tables.view(BOB, T0 + 30_000).game?.players.map((player) => player.name)).toEqual(['Bob']);
 	});
+
+	/** Ann and Bob in a match, both asking every second for `ms`. */
+	const match = (ms: number) => {
+		const results: SplashDuelResult[] = [];
+		const tables = new SplashDuelTables(still, (result) => results.push(result));
+		tables.act(ANN, 'create', {}, T0);
+		tables.act(BOB, 'join', { gameId: 1 }, T0);
+		tables.act(ANN, 'start', {}, T0);
+		for (let now = T0; now <= T0 + ms; now += 1000) for (const each of [ANN, BOB]) tables.view(each, now);
+		return { tables, results, now: T0 + ms };
+	};
+
+	it('gives no win for an opponent who leaves at once, and a lost match to who leaves later', () => {
+		const early = match(2000);
+		expect(early.tables.act(BOB, 'leave', {}, early.now).game).toBeNull();
+		expect(early.tables.view(ANN, early.now).game?.state).toBe('finished');
+		expect(early.results).toEqual([]);
+
+		const late = match(12_000);
+		expect(late.tables.view(ANN, late.now).game?.state).toBe('playing');
+		late.tables.act(BOB, 'leave', {}, late.now);
+		expect(late.results.flatMap((result) => result.players)).toEqual([
+			{ id: BOB.id, won: false, rounds: 0 },
+			{ id: ANN.id, won: true, rounds: 0 }
+		]);
+	});
+
+	it('plays on for as long as a player may be silent', () => {
+		// Ann starts with a little lean, which grows by itself until she falls.
+		const lonely = new SplashDuelMatch(1, { rounds: 2 }, () => 0.9);
+		const asked = new SplashDuelMatch(2, { rounds: 2 }, () => 0.9);
+		for (const each of [lonely, asked]) {
+			each.join(ANN.id, ANN.name, ANN.look, T0);
+			each.join(BOB.id, BOB.name, BOB.look, T0);
+			each.start(ANN.id, T0);
+		}
+		for (let time = T0; time <= T0 + 19_000; time += 1000) asked.advance(time);
+		// Nobody asked for 19 seconds: all of them were played, not only the last ten.
+		lonely.advance(T0 + 19_000);
+		expect(asked.player(ANN.id)!.balance).toBeGreaterThan(0.05);
+		expect(lonely.show(ANN.id, T0 + 19_000)).toEqual({ ...asked.show(ANN.id, T0 + 19_000), id: 1 });
+	});
 });

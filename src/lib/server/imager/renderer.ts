@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { env } from '../env';
+import { parseJsonc } from '../jsonc';
 import { FigureData, FigureMap } from './figureData';
 import { FigureLibrary } from './library';
 import type { AvatarQuery } from './params';
@@ -25,16 +26,18 @@ export const setLibraryBudget = (mb: number): void => {
 const libraryBudgetMb = (): number => libraryShareMb ?? env.avatarLibraryCacheMb;
 
 /** Bumped when the drawing itself changes, so cached images are drawn again. */
-const IMAGER_VERSION = 5;
+const IMAGER_VERSION = 6;
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 const MAX_LIBRARY_BYTES = 48 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
 const DATA_REFRESH_MS = 10 * 60_000;
-const MISSING_LIBRARY_MS = 5 * 60_000;
-const RENDER_QUEUE = 64;
+/** How long a library that could not be read is left alone, and so how long a picture without it is good for. */
+export const MISSING_LIBRARY_MS = 5 * 60_000;
 
 export class ImagerUnavailable extends Error {}
 
+/** There is no such file, which is another matter than one that cannot be read right now. */
+class NotThere extends Error {}
 
 const isUrl = (source: string) => /^https?:\/\//i.test(source);
 
@@ -42,11 +45,15 @@ const isUrl = (source: string) => /^https?:\/\//i.test(source);
 const readSource = async (source: string, limit: number): Promise<Buffer> => {
 	if (!isUrl(source)) {
 		const path = resolve(source);
-		if ((await stat(path)).size > limit) throw new Error(`${path} is too large`);
+		const info = await stat(path).catch((error: NodeJS.ErrnoException) => {
+			throw error.code === 'ENOENT' ? new NotThere(error.message) : error;
+		});
+		if (info.size > limit) throw new Error(`${path} is too large`);
 		return readFile(path);
 	}
 
 	const response = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+	if (response.status === 404 || response.status === 410) throw new NotThere(`${response.status} for ${source}`);
 	if (!response.ok || !response.body) throw new Error(`${response.status} for ${source}`);
 	if (Number(response.headers.get('content-length') ?? 0) > limit) throw new Error(`${source} is too large`);
 
@@ -90,19 +97,21 @@ const loadGamedata = async (): Promise<Gamedata> => {
 	const hash = createHash('sha256').update(String(IMAGER_VERSION)).update(figureDataBytes).update(figureMapBytes);
 	if (actionsBytes) hash.update(actionsBytes);
 	if (effectMapBytes) hash.update(effectMapBytes);
+	// Where the libraries are as well: a picture drawn without clothes, from the wrong folder, is not one to keep.
+	hash.update(JSON.stringify([env.avatarClothes, env.avatarEffects]));
 	const version = hash.digest('hex').slice(0, 16);
 	if (gamedata?.version === version) return gamedata;
 
 	const next: Gamedata = {
-		structure: new AvatarStructure(actionsBytes ? JSON.parse(actionsBytes.toString('utf8')) : undefined),
-		figureData: new FigureData(JSON.parse(figureDataBytes.toString('utf8'))),
-		figureMap: new FigureMap(JSON.parse(figureMapBytes.toString('utf8'))),
+		structure: new AvatarStructure(actionsBytes ? parseJsonc(actionsBytes.toString('utf8')) : undefined),
+		figureData: new FigureData(parseJsonc(figureDataBytes.toString('utf8'))),
+		figureMap: new FigureMap(parseJsonc(figureMapBytes.toString('utf8'))),
 		effectMap: null,
 		version
 	};
 	if (effectMapBytes) {
 		try {
-			next.effectMap = new EffectMap(JSON.parse(effectMapBytes.toString('utf8')));
+			next.effectMap = new EffectMap(parseJsonc(effectMapBytes.toString('utf8')));
 		} catch (error) {
 			console.warn('[octane-cms] avatar imager: the effect map is not readable:', (error as Error).message);
 		}
@@ -116,9 +125,17 @@ const loadGamedata = async (): Promise<Gamedata> => {
 	return next;
 };
 
-/** The figure data, read once and looked at again every ten minutes; a failed refresh keeps the last good one. */
-export const getGamedata = async (): Promise<Gamedata> => {
-	if (gamedata && Date.now() - gamedataCheckedAt < DATA_REFRESH_MS) return gamedata;
+/** The version last asked for that this thread did not have: looked for once, not for every picture. */
+let wantedVersion = '';
+
+/**
+ * The figure data, read once and looked at again every ten minutes; a failed refresh keeps the last good one. Each
+ * thread reads it on its own: a worker asked for a picture of another `version` than it has looks again at once.
+ */
+export const getGamedata = async (version?: string): Promise<Gamedata> => {
+	const isBehind = !!version && !!gamedata && gamedata.version !== version && wantedVersion !== version;
+	if (isBehind) wantedVersion = version;
+	if (gamedata && !isBehind && Date.now() - gamedataCheckedAt < DATA_REFRESH_MS) return gamedata;
 	if (!gamedataLoading) {
 		gamedataLoading = loadGamedata()
 			.then((loaded) => {
@@ -142,7 +159,8 @@ export const getGamedata = async (): Promise<Gamedata> => {
 const libraries = new Map<string, FigureLibrary>();
 let librariesBytes = 0;
 const librariesLoading = new Map<string, Promise<FigureLibrary | null>>();
-const missingLibraries = new Map<string, number>();
+/** Libraries not to be looked for again until then; `failed` when it may well be there, but could not be read. */
+const missingLibraries = new Map<string, { until: number; failed: boolean }>();
 
 type LibraryKind = 'clothes' | 'effect';
 
@@ -152,16 +170,18 @@ const librarySource = (name: string, kind: LibraryKind): string => {
 	return join(resolve(clothes), `${name}.hab`);
 };
 
+/** Clothes and effects can come from different places: kept apart. */
+const libraryKey = (libraryName: string, kind: LibraryKind): string => (kind === 'effect' ? `fx:${libraryName}` : libraryName);
+
 const getLibrary = async (libraryName: string, kind: LibraryKind = 'clothes'): Promise<FigureLibrary | null> => {
-	// Clothes and effects can come from different places: kept apart.
-	const name = kind === 'effect' ? `fx:${libraryName}` : libraryName;
+	const name = libraryKey(libraryName, kind);
 	const loaded = libraries.get(name);
 	if (loaded) {
 		libraries.delete(name);
 		libraries.set(name, loaded);
 		return loaded;
 	}
-	if ((missingLibraries.get(name) ?? 0) > Date.now()) return null;
+	if ((missingLibraries.get(name)?.until ?? 0) > Date.now()) return null;
 
 	let loading = librariesLoading.get(name);
 	if (!loading) {
@@ -180,8 +200,9 @@ const getLibrary = async (libraryName: string, kind: LibraryKind = 'clothes'): P
 			})
 			.catch((error) => {
 				// A part whose library is missing is left out of the picture, as the client does.
-				if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn(`[octane-cms] avatar imager: library ${name}:`, (error as Error).message);
-				missingLibraries.set(name, Date.now() + MISSING_LIBRARY_MS);
+				const failed = !(error instanceof NotThere);
+				if (failed || isUrl(librarySource(libraryName, kind))) console.warn(`[octane-cms] avatar imager: library ${name}:`, (error as Error).message);
+				missingLibraries.set(name, { until: Date.now() + MISSING_LIBRARY_MS, failed });
 				return null;
 			})
 			.finally(() => librariesLoading.delete(name));
@@ -190,6 +211,8 @@ const getLibrary = async (libraryName: string, kind: LibraryKind = 'clothes'): P
 	return loading;
 };
 
+/** Whether a library getLibrary had nothing of could not be read, so that it may be there the next time. */
+const hasFailed = (libraryName: string, kind: LibraryKind = 'clothes'): boolean => missingLibraries.get(libraryKey(libraryName, kind))?.failed ?? false;
 
 /** How long each frame of an animation shows: the client's avatar animation speed. */
 const FRAME_MS = 100;
@@ -211,10 +234,20 @@ const animationsIn = (library: FigureLibrary, structure: AvatarStructure): Effec
 	return list;
 };
 
+export interface Drawing {
+	png: Uint8Array;
+	/** False when a library could not be read, so that something is missing from the picture. */
+	complete: boolean;
+	/** The version of the figure data it was drawn with. */
+	version: string;
+}
+
 /** Draws one avatar picture (PNG, or APNG for an animation) with the figure data it is given. */
-export const drawPng = async (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Buffer> => {
+export const drawPng = async (query: AvatarQuery, figure: FigureParts, data: Gamedata): Promise<Drawing> => {
 	const refs = librariesFor(figure, query.actions, data);
-	const loaded = (await Promise.all(refs.map((ref) => getLibrary(ref.name)))).filter((library): library is FigureLibrary => !!library);
+	const found = await Promise.all(refs.map((ref) => getLibrary(ref.name)));
+	let complete = !refs.some((ref, index) => ref.listed && !found[index] && hasFailed(ref.name));
+	const loaded = found.filter((library): library is FigureLibrary => !!library);
 
 	// Effects and dances: their libraries from the effect map; their animations by name, their art searched with the clothes.
 	const animations = new Map<string, EffectAnimation>();
@@ -222,8 +255,11 @@ export const drawPng = async (query: AvatarQuery, figure: FigureParts, data: Gam
 		for (const action of query.actions) {
 			if (action.state !== 'fx' && action.state !== 'dance') continue;
 			const key = `${action.state}.${action.parameter || '1'}`;
-			const effectLibraries = (await Promise.all(data.effectMap.librariesOf(key).map((name) => getLibrary(name, 'effect')))).filter((library): library is FigureLibrary => !!library);
+			const names = data.effectMap.librariesOf(key);
+			const effectLibraries = await Promise.all(names.map((name) => getLibrary(name, 'effect')));
+			if (names.some((name, index) => !effectLibraries[index] && hasFailed(name, 'effect'))) complete = false;
 			for (const library of effectLibraries) {
+				if (!library) continue;
 				loaded.push(library);
 				for (const animation of animationsIn(library, data.structure)) if (!animations.has(animation.name)) animations.set(animation.name, animation);
 			}
@@ -234,5 +270,5 @@ export const drawPng = async (query: AvatarQuery, figure: FigureParts, data: Gam
 		{ figure, direction: query.direction, headDirection: query.headDirection, actions: query.actions, headOnly: query.headOnly, frame: query.frame, size: query.size },
 		{ ...data, libraries: loaded, animations }
 	);
-	return frames.length > 1 ? encodeApng(frames, FRAME_MS) : encodePng(frames[0]);
+	return { png: frames.length > 1 ? encodeApng(frames, FRAME_MS) : encodePng(frames[0]), complete, version: data.version };
 };

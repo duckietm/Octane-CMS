@@ -753,6 +753,7 @@ export class SplatArenaTables {
 
 		return {
 			userId: user.id,
+			now,
 			game: match ? match.show(user.id, now) : null,
 			// Only the games a player could join.
 			games: [...this.matches.values()].filter((each) => each.state === 'waiting' && each.players.length < SPLATARENA.maxPlayers && each.hostId() !== 0).map((each) => each.summary())

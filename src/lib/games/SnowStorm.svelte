@@ -2,8 +2,9 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { imageError } from '#lib/imageError.ts';
-	import { SNOW, SNOW_ARENA_NAMES, SNOW_DEFAULT_RULES, SNOW_MINUTES, SNOW_REFUSALS, SNOW_SILENT, snowArena, snowWalkable, type SnowAction, type SnowArenaName, type SnowRules, type SnowThrow, type SnowTile, type SnowView } from './snowStorm';
+	import { SNOW, SNOW_ARENA_NAMES, SNOW_DEFAULT_RULES, SNOW_MINUTES, SNOW_REFUSALS, SNOW_SILENT, snowArena, snowStopped, snowWalkable, type SnowAction, type SnowArenaName, type SnowRules, type SnowThrow, type SnowTile, type SnowView } from './snowStorm';
 	import { SNOW_TEAM_COLOURS, SnowStage } from './snowStormStage';
+	import { keepAsking } from './asking';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSound, preloadSounds, unlockSound } from './sound';
 
@@ -212,6 +213,7 @@
 
 	const held = new Set<string>();
 	let steered = '';
+	let steeredAt = 0;
 	/** The held arrow keys: walk a few tiles that way (up the screen is x and y less); let go: stop. */
 	const steer = () => {
 		if (!stage || !me || !canPlay) return;
@@ -232,8 +234,9 @@
 		let far = 1;
 		while (far < 5 && snowWalkable(arena, at[0] + way[0] * (far + 1), at[1] + way[1] * (far + 1))) far++;
 		const goal = `${at[0] + way[0] * far},${at[1] + way[1] * far}`;
-		if (goal === steered) return;
+		if (goal === steered && !snowStopped(me, performance.now() - steeredAt)) return;
 		steered = goal;
+		steeredAt = performance.now();
 		command('walk', { x: at[0] + way[0] * far, y: at[1] + way[1] * far });
 	};
 
@@ -265,8 +268,6 @@
 	});
 
 	onMount(() => {
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout>;
 		let raf = 0;
 		let ticked = 0;
 		let stepped = 0;
@@ -277,12 +278,8 @@
 		stage = new SnowStage(canvas!, avatarImager);
 		const stopUnlock = unlockSound();
 
-		const loop = async () => {
-			await ask();
-			if (stopped) return;
-			// Quick while a match runs, calm in the lobby, slow while nobody looks.
-			timer = setTimeout(loop, !shown || document.hidden ? 15_000 : live ? 110 : game ? 1000 : 3000);
-		};
+		// Quick while a match runs, calm in the lobby, slow while nobody looks.
+		const asking = keepAsking(ask, () => (!shown || document.hidden ? 15_000 : live ? 110 : game ? 1000 : 3000));
 
 		const frame = (at: number) => {
 			raf = requestAnimationFrame(frame);
@@ -339,12 +336,7 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (shown) wake();
-		};
-		const wake = () => {
-			if (document.hidden) return;
-			clearTimeout(timer);
-			void loop();
+			if (shown) asking.now();
 		};
 		const fullscreen = () => {
 			if (fullMode === 'browser' && document.fullscreenElement !== room) {
@@ -353,24 +345,20 @@
 			}
 		};
 
-		void loop();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('keydown', keyDown, true);
 		window.addEventListener('keyup', keyUp, true);
 		window.addEventListener('blur', blur);
 		window.addEventListener('message', message);
-		document.addEventListener('visibilitychange', wake);
 		document.addEventListener('fullscreenchange', fullscreen);
 		return () => {
-			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			cancelAnimationFrame(raf);
 			stopUnlock();
 			window.removeEventListener('keydown', keyDown, true);
 			window.removeEventListener('keyup', keyUp, true);
 			window.removeEventListener('blur', blur);
 			window.removeEventListener('message', message);
-			document.removeEventListener('visibilitychange', wake);
 			document.removeEventListener('fullscreenchange', fullscreen);
 			exitFull(fullMode);
 		};
