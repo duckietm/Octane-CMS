@@ -112,6 +112,8 @@ export interface SplashDuelGameView extends Omit<SplashDuelSummary, 'players'> {
 
 export interface SplashDuelView {
 	userId: number;
+	/** The server's clock: an answer overtaken by a later one is not shown. */
+	now: number;
 	game: SplashDuelGameView | null;
 	games: SplashDuelSummary[];
 }

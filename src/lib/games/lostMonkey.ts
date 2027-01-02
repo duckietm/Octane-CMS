@@ -105,6 +105,7 @@ export const LOSTMONKEY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} '_-]{1,15}$/u;
 
 /** What a refused action says (English: the page translates it). */
 export const LOSTMONKEY_REFUSALS: Record<string, string> = {
+	restarting: 'The website restarts soon: no new games for now.',
 	asleep: 'Shh... your monkey is asleep. Wake him up first!',
 	no_bananas: 'No banana left: pick some from the trees, or buy some at the machine.',
 	not_hungry: 'Your monkey is not hungry.',

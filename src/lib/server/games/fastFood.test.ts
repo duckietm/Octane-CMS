@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIG_PARACHUTE, FASTFOOD, MISSILE, SHIELD, fastFoodFly } from '#lib/games/fastFood.ts';
-import { FastFoodMatch, FastFoodRefusal, FastFoodTables, type Plate } from './fastFood';
+import { FastFoodMatch, FastFoodRefusal, FastFoodTables, type FastFoodResult, type Plate } from './fastFood';
 
 // The Polaris FastFoodMatchTest, ported: the same rules must hold here.
 const NOW = 1_000_000;
@@ -292,5 +292,49 @@ describe('Fast Food tables', () => {
 		expect(tables.view(bob, NOW + 30_000).game!.players.map((player) => player.name)).toEqual(['Bob']);
 		tables.act(bob, 'leave', {}, NOW + 30_000);
 		expect(tables.view(alice, NOW + 30_000).games).toEqual([]);
+	});
+
+	it('lets go who has no table any more when the host takes one away', () => {
+		const tables = new FastFoodTables(seeded(3));
+		const id = tables.act(alice, 'create', { rules: { tables: 3 } }, NOW).game!.id;
+		tables.act({ id: 3, name: 'Cid', look: '' }, 'join', { gameId: id }, NOW);
+		tables.act(bob, 'join', { gameId: id }, NOW);
+		tables.act(alice, 'rules', { rules: { tables: 2 } }, NOW);
+		expect(tables.view(bob, NOW).game).toBeNull();
+		expect(tables.open()).toBe(0);
+		tables.act(alice, 'rules', { rules: { tables: 3 } }, NOW);
+		expect(tables.open()).toBe(1);
+		expect(tables.act(bob, 'join', { gameId: id }, NOW).game!.players.some((player) => player.you)).toBe(true);
+	});
+
+	it('counts a game left in the middle as lost, but not one left at once or never played', () => {
+		const leaveAfter = (ms: number, drops: boolean) => {
+			const results: FastFoodResult[] = [];
+			const tables = new FastFoodTables(seeded(3), (result) => results.push(result));
+			tables.act(alice, 'create', { rules: { tables: 2 } }, NOW);
+			tables.act(bob, 'join', { gameId: 1 }, NOW);
+			tables.act(alice, 'start', {}, NOW);
+			tables.view(alice, go() + STEP);
+			if (drops) tables.act(bob, 'drop', {}, go() + STEP);
+			tables.view(alice, go() + ms);
+			tables.act(bob, 'leave', {}, go() + ms);
+			return results;
+		};
+		expect(leaveAfter(12_000, true)).toEqual([{ players: [{ id: bob.id, won: false, stars: 0 }] }]);
+		expect(leaveAfter(5000, true)).toEqual([]);
+		expect(leaveAfter(12_000, false)).toEqual([]);
+	});
+
+	it('writes down a game that ended while a player was gone, for that player too', () => {
+		const results: FastFoodResult[] = [];
+		const tables = new FastFoodTables(seeded(3), (result) => results.push(result));
+		tables.act(alice, 'create', { rules: { tables: 2 } }, NOW);
+		tables.act(bob, 'join', { gameId: 1 }, NOW);
+		tables.act(alice, 'start', {}, NOW);
+		// Nobody is heard from during the last seconds; then Alice asks again.
+		let now = NOW;
+		for (const end = go() + FASTFOOD.gameMs - 5000; now < end; now += 1000) for (const each of [alice, bob]) tables.view(each, now);
+		tables.view(alice, now + 25_000);
+		expect(results.flatMap((result) => result.players.map((player) => player.id)).sort()).toEqual([alice.id, bob.id]);
 	});
 });

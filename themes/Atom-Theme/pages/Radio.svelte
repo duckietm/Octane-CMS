@@ -2,6 +2,7 @@
 	import RadioBooth from '#lib/components/RadioBooth.svelte';
 	import RadioWeek from '#lib/components/RadioWeek.svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { radio } from '#lib/radio.svelte.ts';
 	import type { RadioData } from '#lib/theme.ts';
 
 	/** The hotel radio: the DJ booth and the shows of the coming week (housekeeping: Community → Radio shows). */
@@ -18,5 +19,5 @@
 	{:else}
 		<p class="rounded-lg bg-white p-4 text-gray-900 shadow-sm dark:bg-gray-800 dark:text-gray-200">{t('The radio is off right now.')}</p>
 	{/if}
-	<RadioWeek shows={data.shows} live={data.siteRadio?.now.live ?? null} locale={data.locale} imager={data.site.avatarImager} dj={data.dj} />
+	<RadioWeek shows={data.shows} live={radio.ready ? radio.now.live : (data.siteRadio?.now.live ?? null)} locale={data.locale} imager={data.site.avatarImager} dj={data.dj} />
 </div>

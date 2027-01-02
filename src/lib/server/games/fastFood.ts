@@ -18,11 +18,14 @@ export interface FastFoodSeat {
 	look: string;
 }
 
-const MAX_CATCH_UP_MS = 10_000;
 const LOG_SIZE = 60;
 const MAX_GAMES = 10;
 /** A player whose browser has not asked for the game for this long has left it. */
 const GONE_MS = 20_000;
+/** The most a game catches up on at once: more than a player may be silent, so silence never stops the game. */
+const MAX_CATCH_UP_MS = GONE_MS + 5000;
+/** Leaving within the first moments is no lost game. */
+const LEAVE_FREE_MS = 10_000;
 
 const BOT_NAMES = ['Granny Lasagna', 'Chef Toast', 'Crumble', 'Pistachio', 'Waffle'];
 const BOT_LOOKS = [
@@ -65,6 +68,8 @@ export interface Player {
 	stars: number;
 	held: number;
 	plate: Plate | null;
+	/** The plates dropped this game: who drops none only stands there. */
+	drops: number;
 	lastSeen: number;
 	/** A robot's plans for its plate. */
 	botDropAt: number;
@@ -134,6 +139,9 @@ export class FastFoodMatch {
 	phaseEndsAt = 0;
 	finishedAt = 0;
 	winners: number[] = [];
+	/** Who left in the middle of it: lost. */
+	private quits: FastFoodResult['players'] = [];
+	private startedAt = 0;
 	private clock = 0;
 	private seq = 0;
 	private joins = 0;
@@ -217,6 +225,9 @@ export class FastFoodMatch {
 		this.players.splice(this.players.indexOf(player), 1);
 		this.event('leave', userId, player.seat, 0, 0, now);
 
+		// Away in the middle of it: lost, or everybody would leave the games they are losing.
+		if (this.state === 'playing' && !player.bot && player.drops > 0 && this.clock - this.startedAt >= LEAVE_FREE_MS) this.quits.push({ id: userId, won: false, stars: 0 });
+
 		// The game goes on for whoever stays, robots too; nobody left: it ends.
 		if (this.state === 'playing' && this.players.length === 0) this.finish(now);
 	}
@@ -240,6 +251,7 @@ export class FastFoodMatch {
 		for (const player of this.players) {
 			player.stars = 0;
 			player.held = 0;
+			player.drops = 0;
 			player.botPowerAt = -1;
 			this.newPlate(player, now + FASTFOOD.countdownMs);
 		}
@@ -351,6 +363,7 @@ export class FastFoodMatch {
 
 				if (time >= this.phaseEndsAt) {
 					this.state = 'playing';
+					this.startedAt = time;
 					this.phaseEndsAt = time + FASTFOOD.gameMs;
 					this.event('go', 0, 0, 0, 0, time);
 				}
@@ -475,6 +488,7 @@ export class FastFoodMatch {
 	}
 
 	private release(player: Player, plate: Plate, now: number): void {
+		player.drops++;
 		plate.releasedAt = now;
 		plate.phase = 'falling';
 		resetFall(plate);
@@ -523,6 +537,13 @@ export class FastFoodMatch {
 		this.event('end', this.winners[0] ?? 0, 0, 0, 0, time);
 	}
 
+	/** What is to be written in the scores, each line once: who left in the middle has lost, and how a finished game went for the others. */
+	takeResults(): FastFoodResult | null {
+		const players = this.quits.splice(0);
+		if (this.takeRecord()) for (const player of this.players) if (!player.bot) players.push({ id: player.userId, won: this.winners.includes(player.userId), stars: player.stars });
+		return players.length ? { players } : null;
+	}
+
 	/** True once for a finished game: its scores are to be written. */
 	takeRecord(): boolean {
 		if (this.state !== 'finished' || this.recorded) return false;
@@ -533,7 +554,7 @@ export class FastFoodMatch {
 	// ---- helpers
 
 	private newPlayer(userId: number, name: string, look: string, bot: boolean, now: number): Player {
-		return { userId, name, look, bot, joined: ++this.joins, seat: this.freeSeat(), stars: 0, held: 0, plate: null, lastSeen: now, botDropAt: -1, botMargin: 0, botPowerAt: -1 };
+		return { userId, name, look, bot, joined: ++this.joins, seat: this.freeSeat(), stars: 0, held: 0, plate: null, drops: 0, lastSeen: now, botDropAt: -1, botMargin: 0, botPowerAt: -1 };
 	}
 
 	private freeSeat(): number {
@@ -629,7 +650,7 @@ export class FastFoodTables {
 
 	constructor(
 		private readonly random: () => number = Math.random,
-		/** Called once for every game that ends. */
+		/** Called once for every game that ends, and for who leaves one. */
 		public onFinish: (result: FastFoodResult) => void = () => undefined
 	) {}
 
@@ -641,7 +662,7 @@ export class FastFoodTables {
 
 	/** The games waiting for players, for the Games page. */
 	open(): number {
-		return [...this.matches.values()].filter((match) => match.state === 'waiting').length;
+		return [...this.matches.values()].filter((match) => match.state === 'waiting' && match.players.length < match.rules.tables).length;
 	}
 
 	view(user: FastFoodSeat, now: number): FastFoodView {
@@ -655,7 +676,7 @@ export class FastFoodTables {
 			this.record(match);
 		}
 
-		return { userId: user.id, game: match ? match.show(user.id, now) : null, games: [...this.matches.values()].map((each) => each.summary()) };
+		return { userId: user.id, now, game: match ? match.show(user.id, now) : null, games: [...this.matches.values()].map((each) => each.summary()) };
 	}
 
 	act(user: FastFoodSeat, action: FastFoodAction, body: { gameId?: unknown; rules?: unknown; elapsed?: unknown }, now: number): FastFoodView {
@@ -703,7 +724,13 @@ export class FastFoodTables {
 
 	private find(userId: number): FastFoodMatch | undefined {
 		const id = this.matchOf.get(userId);
-		return id === undefined ? undefined : this.matches.get(id);
+		const match = id === undefined ? undefined : this.matches.get(id);
+		// Without a table since the host took one away: out of the game, not left looking at it.
+		if (match && !match.player(userId)) {
+			this.matchOf.delete(userId);
+			return undefined;
+		}
+		return match;
 	}
 
 	private leave(userId: number, now: number): void {
@@ -712,6 +739,8 @@ export class FastFoodTables {
 		if (!match) return;
 
 		match.advance(now);
+		// A game that just ended is written down with everybody still in it.
+		this.record(match);
 		match.leave(userId, now);
 		this.record(match);
 		if (match.hostId() === 0) this.close(match);
@@ -728,7 +757,9 @@ export class FastFoodTables {
 			for (const player of [...match.players]) {
 				if (!player.bot && now - player.lastSeen > GONE_MS) {
 					this.matchOf.delete(player.userId);
-					match.advance(now);
+					// They left when they were last to be heard from: up to then the game is played, not after.
+					match.advance(player.lastSeen + GONE_MS);
+					this.record(match);
 					match.leave(player.userId, now);
 				}
 			}
@@ -741,8 +772,7 @@ export class FastFoodTables {
 	}
 
 	private record(match: FastFoodMatch): void {
-		if (!match.takeRecord()) return;
-		const players = match.players.filter((player) => !player.bot).map((player) => ({ id: player.userId, won: match.winners.includes(player.userId), stars: player.stars }));
-		if (players.length) this.onFinish({ players });
+		const result = match.takeResults();
+		if (result) this.onFinish(result);
 	}
 }

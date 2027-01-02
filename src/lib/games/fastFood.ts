@@ -156,6 +156,8 @@ export interface FastFoodGameView extends Omit<FastFoodSummary, 'players'> {
 
 export interface FastFoodView {
 	userId: number;
+	/** The server's clock: an answer overtaken by a later one is not shown. */
+	now: number;
 	game: FastFoodGameView | null;
 	games: FastFoodSummary[];
 }

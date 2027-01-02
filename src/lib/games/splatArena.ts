@@ -387,6 +387,8 @@ export interface SplatArenaGameView extends Omit<SplatArenaSummary, 'players'> {
 
 export interface SplatArenaView {
 	userId: number;
+	/** The server's clock: an answer overtaken by a later one is not shown. */
+	now: number;
 	game: SplatArenaGameView | null;
 	games: SplatArenaSummary[];
 }

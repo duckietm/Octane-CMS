@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { SPLASHDUEL, SPLASHDUEL_DEFAULT_RULES, SPLASHDUEL_REFUSALS, SPLASHDUEL_SILENT, type SplashDuelAction, type SplashDuelEvent, type SplashDuelGameView, type SplashDuelPlayerView, type SplashDuelView } from './splashDuel';
+	import { justHappened, keepAsking } from './asking';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { playSynth, unlockSound, type Synth } from './sound';
 
@@ -105,6 +106,8 @@
 	// ---- talking to the server
 
 	const take = (next: SplashDuelView) => {
+		// An answer that was overtaken by a later one.
+		if (view && next.now < view.now) return;
 		const current = next.game;
 
 		if ((current?.id ?? 0) !== lastGame) {
@@ -112,9 +115,7 @@
 			lastSeq = Math.max(0, ...(current?.log ?? []).map((event) => event.seq));
 			leans = {};
 		} else if (current) {
-			for (const event of current.log) {
-				if (event.seq <= lastSeq) continue;
-				lastSeq = event.seq;
+			for (const event of justHappened(current.log, lastSeq)) {
 				const mine = event.userId === next.userId;
 				if (event.type === 'swing') sound('swing', mine ? 1 : 0.6);
 				if (event.type === 'hit') sound('hit');
@@ -124,6 +125,7 @@
 				if (event.type === 'go') sound('go');
 				if (event.type === 'end' && event.userId === next.userId) sound('won');
 			}
+			lastSeq = Math.max(lastSeq, ...current.log.map((event) => event.seq));
 		}
 
 		if (current?.state === 'waiting') rounds = current.rules.rounds;
@@ -230,20 +232,13 @@
 	});
 
 	onMount(() => {
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout>;
 		let raf = 0;
 		let previous = performance.now();
 
 		soundOn = localStorage.getItem('splashduel.sound') !== 'off';
 
-		const loop = async () => {
-			await ask();
-			if (stopped) return;
-			// Quick while a match runs, calm on the plank and in the lobby, slow while nobody looks.
-			const wait = !shown || document.hidden ? 15_000 : live ? 120 : game ? 1000 : 3000;
-			timer = setTimeout(loop, wait);
-		};
+		// Quick while a match runs, calm on the plank and in the lobby, slow while nobody looks.
+		const asking = keepAsking(ask, () => (!shown || document.hidden ? 15_000 : live ? 120 : game ? 1000 : 3000));
 
 		const frame = (at: number) => {
 			const dt = Math.min(100, at - previous);
@@ -292,10 +287,7 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (shown) {
-				clearTimeout(timer);
-				void loop();
-			}
+			if (shown) asking.now();
 		};
 
 		const fullscreen = () => {
@@ -308,15 +300,13 @@
 		touch = touchScreen();
 		const stopUnlock = unlockSound();
 
-		void loop();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('keydown', key, true);
 		window.addEventListener('message', message);
 		document.addEventListener('fullscreenchange', fullscreen);
 
 		return () => {
-			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			cancelAnimationFrame(raf);
 			stopUnlock();
 			window.removeEventListener('keydown', key, true);

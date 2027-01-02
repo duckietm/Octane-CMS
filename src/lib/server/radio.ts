@@ -61,7 +61,8 @@ const shows = (): Promise<ShowRow[]> =>
 		(
 			await sql<ShowRow>`SELECT s.id, s.title, s.description, s.dj, u.look, s.station_id, s.image, s.starts_at, s.minutes, s.repeats, s.automatic
 				FROM octane_cms_radio_shows s INNER JOIN octane_cms_radio_stations st ON st.id = s.station_id AND st.enabled = 1
-				LEFT JOIN users u ON u.username = s.dj WHERE s.enabled = 1 ORDER BY s.starts_at, s.id LIMIT 500`.execute(db())
+				LEFT JOIN users u ON u.username = s.dj WHERE s.enabled = 1
+					AND (s.repeats <> 'once' OR s.starts_at > ${new Date(Date.now() - 2 * 86_400_000)}) ORDER BY s.starts_at, s.id LIMIT 500`.execute(db())
 		).rows
 	);
 
@@ -110,6 +111,9 @@ export interface LiveBroadcast {
 	startedAt: string;
 	endsAt: string;
 	likes: number;
+	/** Of the player who asks (forPlayer): whether they gave it a heart, and whether it is their own show, which takes none of them. */
+	liked?: boolean;
+	own?: boolean;
 }
 
 interface BroadcastRow {
@@ -146,10 +150,13 @@ export const currentBroadcast = async (now = new Date()): Promise<BroadcastRow |
 		if (!show.automatic) continue;
 		const run = occurrences({ startsAt: show.starts_at, minutes: show.minutes, repeats: show.repeats }, now, new Date(now.getTime() + 1))[0];
 		if (!run) continue;
-		const added = await sql`INSERT IGNORE INTO octane_cms_radio_broadcasts (occurrence, user_id, dj, title, image, station_id, started_at, ends_at)
-			VALUES (${`${show.id}:${Math.floor(run.start.getTime() / 1000)}`}, (SELECT id FROM users WHERE username = ${show.dj} LIMIT 1), ${show.dj}, ${show.title}, ${show.image}, ${show.station_id}, ${run.start}, ${run.end})`.execute(db());
-		// Already there: a DJ or staff member ended it early, so it stays off.
-		if (Number(added.numAffectedRows ?? 0) > 0) return running(now);
+		// Already there and not ended: staff made the show longer while it was on.
+		await sql`INSERT IGNORE INTO octane_cms_radio_broadcasts (occurrence, user_id, dj, title, image, station_id, started_at, ends_at)
+			VALUES (${`${show.id}:${Math.floor(run.start.getTime() / 1000)}`}, (SELECT id FROM users WHERE username = ${show.dj} LIMIT 1), ${show.dj}, ${show.title}, ${show.image}, ${show.station_id}, ${run.start}, ${run.end})
+			ON DUPLICATE KEY UPDATE ends_at = IF(ended_at IS NULL, VALUES(ends_at), ends_at)`.execute(db());
+		// None: a DJ or staff member ended it early, so it stays off.
+		const started = await running(now);
+		if (started) return started;
 	}
 	return null;
 };
@@ -191,6 +198,13 @@ export const radioNow = (): Promise<RadioNow> =>
 		};
 	});
 
+/** The same for one player: whether they gave the broadcast a heart (after a reload the next press took it back). */
+export const forPlayer = async (now: RadioNow, user: SessionUser): Promise<RadioNow> => {
+	if (!now.live) return now;
+	const liked = await sql`SELECT 1 FROM octane_cms_radio_likes WHERE broadcast_id = ${now.live.id} AND user_id = ${user.id}`.execute(db());
+	return { ...now, live: { ...now.live, liked: liked.rows.length > 0, own: now.live.dj?.toLowerCase() === user.username.toLowerCase() } };
+};
+
 /**
  * The radio for the players: what is on now and whether it starts by itself; null when the hotel has no station at all.
  * A radio that can not be read never keeps a player out.
@@ -214,10 +228,10 @@ export const hotelRadio = async () => {
 };
 
 /** The radio of the website for a player; null when there is none. */
-export const siteRadio = async () => {
+export const siteRadio = async (user: SessionUser) => {
 	if (!(await radioOnSite())) return null;
 	const radio = await playerRadio();
-	return radio && { autostart: radio.autostart, now: radio.now };
+	return radio && { autostart: radio.autostart, now: await forPlayer(radio.now, user).catch(() => radio.now) };
 };
 
 /* ------------------------------------------------------------------ the DJ desk */
@@ -241,11 +255,15 @@ export const goLive = async (user: SessionUser, wanted: { title: string; station
 		try {
 			const station = await sql`SELECT id FROM octane_cms_radio_stations WHERE id = ${wanted.stationId} AND enabled = 1`.execute(connection);
 			if (station.rows.length === 0) return 'station' as const;
-			const others = await sql<{ id: number }>`SELECT id FROM octane_cms_radio_broadcasts WHERE ended_at IS NULL AND ends_at > ${now} AND NOT (user_id <=> ${user.id})`.execute(connection);
+			// Not one on a station that was switched off or removed: nobody sees or hears it, and no one could end it.
+			const others = await sql<{ id: number }>`SELECT b.id FROM octane_cms_radio_broadcasts b INNER JOIN octane_cms_radio_stations st ON st.id = b.station_id AND st.enabled = 1
+				WHERE b.ended_at IS NULL AND b.ends_at > ${now} AND NOT (b.user_id <=> ${user.id})`.execute(connection);
 			if (others.rows.length > 0 && !takeOver) return 'busy' as const;
 			await sql`UPDATE octane_cms_radio_broadcasts SET ended_at = ${now} WHERE ended_at IS NULL AND ends_at > ${now}`.execute(connection);
 			await sql`INSERT INTO octane_cms_radio_broadcasts (user_id, dj, title, image, station_id, started_at, ends_at)
 				VALUES (${user.id}, ${user.username}, ${wanted.title}, ${current?.user_id === user.id ? current.image : null}, ${wanted.stationId}, ${now}, ${new Date(now.getTime() + wanted.minutes * 60_000)})`.execute(connection);
+			// The DJ goes on under another name or for longer: what the listeners asked them still waits for an answer.
+			if (current && Number(current.user_id) === user.id) await sql`UPDATE octane_cms_radio_requests SET broadcast_id = LAST_INSERT_ID() WHERE broadcast_id = ${current.id} AND status = 'new'`.execute(connection);
 			return 'live' as const;
 		} finally {
 			await sql`SELECT RELEASE_LOCK('octane_cms_radio')`.execute(connection);
@@ -352,4 +370,5 @@ export const radioMinute = async (): Promise<void> => {
 
 export const pruneRadio = async (): Promise<void> => {
 	await sql`DELETE r FROM octane_cms_radio_requests r INNER JOIN octane_cms_radio_broadcasts b ON b.id = r.broadcast_id WHERE b.ends_at < NOW() - INTERVAL 30 DAY`.execute(db());
+	await sql`DELETE l FROM octane_cms_radio_likes l INNER JOIN octane_cms_radio_broadcasts b ON b.id = l.broadcast_id WHERE b.ends_at < NOW() - INTERVAL 30 DAY`.execute(db());
 };

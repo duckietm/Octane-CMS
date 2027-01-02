@@ -4,6 +4,7 @@ import { env } from '#lib/server/env.ts';
 import { LostMonkeyRefusal } from '#lib/server/games/lostMonkey.ts';
 import { gamesOn, lostMonkeyIslands } from '#lib/server/games/index.ts';
 import { hit } from '#lib/server/ratelimit.ts';
+import { closedForRestart } from '#lib/server/restart.ts';
 import { settings } from '#lib/server/settings.ts';
 import { site } from '#lib/server/site.ts';
 import type { RequestEvent, RequestHandler } from './$types';
@@ -41,6 +42,8 @@ export const POST: RequestHandler = async (event) => {
 	const body = (await event.request.json().catch(() => null)) as Record<string, unknown> | null;
 	const action = LOSTMONKEY_ACTIONS.find((each) => each === body?.action);
 	if (!body || !action) error(400);
+	// The island itself is saved; a game on it would be lost with its score. (Choosing the monkey is 'create' too: no game.)
+	if (action === 'play' && closedForRestart(action)) return json({ refused: 'restarting' }, { status: 409, headers: NO_STORE });
 
 	try {
 		return json({ ...(await lostMonkeyIslands.act(user.id, action, body, Date.now())), ...(await pictures()) }, { headers: NO_STORE });

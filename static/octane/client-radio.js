@@ -22,15 +22,17 @@
 
     /* ------------------------------------------------------------ what this browser remembers */
     const KEY = "octane.radio";
-    const saved = (() => {
+    const read = () => {
         try {
             return JSON.parse(localStorage.getItem(KEY)) ?? {};
         } catch {
             return {};
         }
-    })();
+    };
+    let saved = read();
     const remember = (values) => {
-        Object.assign(saved, values);
+        // Read again: the website's radio writes here too (its volume, and "off" forgotten at a logout).
+        saved = { ...read(), ...values };
         try {
             localStorage.setItem(KEY, JSON.stringify(saved));
         } catch {
@@ -220,6 +222,8 @@
             // Already clicked somewhere, and still not allowed: a click on the play button itself is needed.
             if (problem.name === "NotAllowedError" && navigator.userActivation?.hasBeenActive) {
                 silence();
+                // Not holding the sound: the website's radio would wait for it until this window closes.
+                letGo();
                 on = false;
                 draw();
             } else if (problem.name === "NotAllowedError") {
@@ -264,6 +268,9 @@
             stop();
         }
     });
+
+    // The internet was gone for longer than the tries took: on again when it is back.
+    window.addEventListener("online", () => failed && !on && listed().length > 0 && play(station));
 
     // A stream can hang without an error, or never send any sound: the time that stands still for some seconds starts
     // it again. Not when enough of the stream is here: then the device plays no sound, and loading again does not help.

@@ -6,6 +6,7 @@ import { dispatchCommand, rconReachable } from './rcon';
 import { setting } from './settings';
 import { loginUnderway } from './client';
 import { mailChanged } from './auth/mailVerification';
+import { nameReserved, reserveName } from './reservedNames';
 import { nameTaken } from './userNames';
 
 /**
@@ -87,6 +88,7 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 		if (input.username.length < 3 || input.username.length > LIMITS.username || !pattern.test(input.username)) errors.username = 'The username field format is invalid.';
 		else if (await containsFilteredWord(input.username)) errors.username = filtered;
 		else if (await db().selectFrom('users').select('id').where(nameTaken(input.username)).where('id', '!=', userId).executeTakeFirst()) errors.username = 'The username has already been taken.';
+		else if (await nameReserved(input.username, userId)) errors.username = 'The username has already been taken.';
 	}
 
 	if (Object.keys(errors).length > 0) return errors;
@@ -114,6 +116,7 @@ export const updateAccount = async (userId: number, input: AccountInput): Promis
 				// As the hotel does it: the player's rooms show the new name, and staff can look the old one up.
 				await sql`UPDATE rooms SET owner_name = ${input.username} WHERE owner_id = ${userId}`.execute(trx);
 				await sql`INSERT INTO namechange_log (user_id, old_name, new_name, timestamp) VALUES (${userId}, ${current.username}, ${input.username}, ${Math.floor(Date.now() / 1000)})`.execute(trx);
+				await reserveName(trx, userId, current.username, input.username);
 			}
 
 			await trx.updateTable('users').set({ mail: input.mail, motto: input.motto }).where('id', '=', userId).execute();

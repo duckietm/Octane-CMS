@@ -75,7 +75,6 @@ class Radio {
 	volume = $state(5);
 	/** An iPhone leaves the volume to its own buttons. */
 	canVolume = $state(true);
-	liked = $state(0);
 
 	readonly station = $derived(this.stations.find((each) => each.id === this.stationId) ?? this.stations[0] ?? null);
 	/** The live broadcast's own station, when another one is chosen. */
@@ -131,8 +130,24 @@ class Radio {
 		this.#quiet = quiet;
 		if (!quiet && this.#resume) {
 			this.#resume = false;
-			this.play();
+			void this.#playUnlessTaken();
 		}
+	}
+
+	/**
+	 * Starting by itself never takes the sound from a window that plays (the hotel stopped as soon as the player opened
+	 * a page of the website): it waits for that one to close. The player's own click does take it.
+	 */
+	async #playUnlessTaken() {
+		const held = await navigator.locks?.query().then((locks) => locks.held ?? []).catch(() => []);
+		if (!this.#started || this.on || this.#queue) return;
+		if (this.#quiet) {
+			this.#resume = true;
+			return;
+		}
+		if (!held?.some((lock) => lock.name === LOCK)) return this.play();
+		this.away = true;
+		this.#standBy();
 	}
 
 	#prepare() {
@@ -159,6 +174,9 @@ class Radio {
 		});
 
 		if (!navigator.locks && typeof BroadcastChannel !== 'undefined') this.#talk();
+
+		// The internet was gone for longer than the tries took: on again when it is back.
+		window.addEventListener('online', () => this.failed && !this.on && this.#started && !this.#quiet && void this.#playUnlessTaken());
 
 		// A stream can hang without an error, or never send any sound: when its time stands still it is started again.
 		setInterval(() => {
@@ -418,8 +436,7 @@ class Radio {
 		if (!live) return null;
 		const answer = await this.#send({ action: 'like' });
 		if (answer.error) return answer.error;
-		this.liked = answer.liked ? live.id : 0;
-		if (this.now.live?.id === live.id) this.now = { ...this.now, live: { ...this.now.live, likes: answer.likes ?? live.likes } };
+		if (this.now.live?.id === live.id) this.now = { ...this.now, live: { ...this.now.live, likes: answer.likes ?? live.likes, liked: answer.liked === true } };
 		return null;
 	}
 

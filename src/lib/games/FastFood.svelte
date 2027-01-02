@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
 	import { BIG_PARACHUTE, FASTFOOD, FASTFOOD_DEFAULT_RULES, FASTFOOD_REFUSALS, FASTFOOD_SILENT, MISSILE, SHIELD, fastFoodFly, type FastFoodAction, type FastFoodGameView, type FastFoodPlayerView, type FastFoodRules, type FastFoodView } from './fastFood';
+	import { justHappened, keepAsking } from './asking';
 	import { enterFull, exitFull, touchScreen, type FullMode } from './fullscreen';
 	import { loopSound, playSound, preloadSounds, unlockSound } from './sound';
 	import { loadSpriteSheet, type SpriteSheet } from './sprites';
@@ -118,15 +119,15 @@
 	// ---- talking to the server
 
 	const take = (next: FastFoodView) => {
+		// An answer that was overtaken by a later one.
+		if (view && next.now < view.now) return;
 		const current = next.game;
 
 		if ((current?.id ?? 0) !== lastGame) {
 			lastGame = current?.id ?? 0;
 			lastSeq = Math.max(0, ...(current?.log ?? []).map((event) => event.seq));
 		} else if (current) {
-			for (const event of current.log) {
-				if (event.seq <= lastSeq) continue;
-				lastSeq = event.seq;
+			for (const event of justHappened(current.log, lastSeq)) {
 				const mine = event.userId === next.userId;
 				if (event.type === 'countdown') sound(SOUNDS.countdown);
 				if (event.type === 'drop' && mine && !event.c) sound(SOUNDS.release, 0.5);
@@ -138,6 +139,7 @@
 				if (event.type === 'missile') sound(SOUNDS.rocket, 0.5);
 				if (event.type === 'hit') sound(SOUNDS.explosion, 0.6);
 			}
+			lastSeq = Math.max(lastSeq, ...current.log.map((event) => event.seq));
 		}
 
 		// What the player did is the server's now (or a new plate came).
@@ -438,7 +440,6 @@
 
 	onMount(() => {
 		let stopped = false;
-		let timer: ReturnType<typeof setTimeout>;
 		let raf = 0;
 
 		soundOn = localStorage.getItem('fastfood.sound') !== 'off';
@@ -446,13 +447,8 @@
 			if (!stopped) sheet = loaded;
 		});
 
-		const loop = async () => {
-			await ask();
-			if (stopped) return;
-			// Quick while a game runs, calm at the tables and in the lobby, slow while nobody looks.
-			const wait = !shown || document.hidden ? 15_000 : live ? 150 : game ? 1000 : 3000;
-			timer = setTimeout(loop, wait);
-		};
+		// Quick while a game runs, calm at the tables and in the lobby, slow while nobody looks.
+		const asking = keepAsking(ask, () => (!shown || document.hidden ? 15_000 : live ? 150 : game ? 1000 : 3000));
 
 		const frame = (at: number) => {
 			if (game && game.state !== 'waiting') now = at;
@@ -484,10 +480,7 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (shown) {
-				clearTimeout(timer);
-				void loop();
-			}
+			if (shown) asking.now();
 		};
 
 		// The browser's full screen left with its own key or gesture.
@@ -506,7 +499,6 @@
 		preloadSounds([...Object.values(SOUNDS), ...CRASH_SOUNDS].map((name) => `${assets}/sounds/${name}.mp3`));
 		sideways.addEventListener('change', turned);
 
-		void loop();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('keydown', key, true);
 		window.addEventListener('message', message);
@@ -514,7 +506,7 @@
 
 		return () => {
 			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			cancelAnimationFrame(raf);
 			music?.stop();
 			music = null;

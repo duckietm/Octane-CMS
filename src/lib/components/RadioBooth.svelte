@@ -92,7 +92,7 @@
 				<span>{#if live}{live.dj ? `DJ ${live.dj} · ` : ''}{t('until :time', { time: formatClock(live.endsAt, data.locale) })}{:else}{station.genre ?? ''}{/if}</span>
 			</div>
 			{#if live}
-				<button type="button" class={['rb-round', radio.liked === live.id && 'is-liked']} onclick={like} aria-pressed={radio.liked === live.id} aria-label={t('I like this show')} title={t('I like this show')}>♥ <b>{live.likes}</b></button>
+				<button type="button" class={['rb-round', live.liked && 'is-liked']} onclick={like} disabled={live.own} aria-pressed={live.liked === true} aria-label={t('I like this show')} title={t('I like this show')}>♥ <b>{live.likes}</b></button>
 			{/if}
 		</div>
 
@@ -547,6 +547,9 @@
 	}
 	.rb-round {
 		border-radius: 999px;
+	}
+	.rb-round:disabled {
+		cursor: default;
 	}
 	.rb-round.is-liked {
 		background: #d4144f;

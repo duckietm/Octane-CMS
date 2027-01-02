@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useTranslator } from '#lib/i18n.ts';
+	import { keepAsking, persist } from './asking';
 	import { enterFull, exitFull, type FullMode } from './fullscreen';
 	import { LOSTMONKEY_FURNI, LOSTMONKEY_LEVELS, LOSTMONKEY_PET, LOSTMONKEY_NAME, LOSTMONKEY_REFUSALS, lostMonkeyBadge, type LostMonkeyAction, type LostMonkeyGame, type LostMonkeyIslandView, type LostMonkeyScoreNote } from './lostMonkey';
 	import BananaDrama from './lostmonkey/BananaDrama.svelte';
@@ -173,12 +174,12 @@
 		return null;
 	};
 
-	/** An action on the island: one at a time; the monkey says something when it worked. */
-	const run = async (action: LostMonkeyAction, body: Record<string, unknown> = {}, line = ''): Promise<LostMonkeyIslandView | null> => {
+	/** An action on the island: one at a time; the monkey says something when it worked. Sent up to `times` times when the connection fails (a score is not lost for a moment without one). */
+	const run = async (action: LostMonkeyAction, body: Record<string, unknown> = {}, line = '', times = 1): Promise<LostMonkeyIslandView | null> => {
 		if (busy) return null;
 		busy = true;
 		try {
-			const next = await send(action, body);
+			const next = await persist(() => send(action, body), times);
 			if (next && line) say(line);
 			return next;
 		} catch {
@@ -218,7 +219,7 @@
 	const endGame = async (score: number, played?: IslandPlay) => {
 		const game = screen as LostMonkeyGame;
 		screen = 'island';
-		const next = await run('score', { score, moves: played?.moves ?? [], endAt: played?.endAt ?? 0 });
+		const next = await run('score', { score, moves: played?.moves ?? [], endAt: played?.endAt ?? 0 }, '', 3);
 		// The score the server counted (it may cut one too big for the time played); without an answer, the one played.
 		if (next) result = { game, score: next.scoreCounted ?? score, coins: next.coinsWon ?? 0, note: next.scoreNote };
 	};
@@ -265,16 +266,15 @@
 	};
 
 	onMount(() => {
-		let stopped = false;
-		let timer: ReturnType<typeof setTimeout> | undefined;
 		let raf = 0;
 		let last = performance.now();
 
-		const load = async () => {
-			if (stopped) return;
-			if (shown && !document.hidden && screen === 'island' && !busy) await send(null).catch(() => undefined);
-			if (!stopped) timer = setTimeout(load, 20_000);
-		};
+		const asking = keepAsking(
+			async () => {
+				if (shown && !document.hidden && screen === 'island' && !busy) await send(null);
+			},
+			() => 20_000
+		);
 
 		// The monkey walks where it is sent, then does what it was sent for.
 		const frame = () => {
@@ -303,10 +303,7 @@
 		const message = (event: MessageEvent) => {
 			if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'octane:games-window') return;
 			shown = event.data.open === true;
-			if (shown) {
-				clearTimeout(timer);
-				void load();
-			}
+			if (shown) asking.now();
 		};
 
 		// Now and then, standing, it blinks.
@@ -329,14 +326,12 @@
 			}
 		};
 
-		void load();
 		raf = requestAnimationFrame(frame);
 		window.addEventListener('message', message);
 		window.addEventListener('keydown', key);
 		document.addEventListener('fullscreenchange', fullscreen);
 		return () => {
-			stopped = true;
-			clearTimeout(timer);
+			asking.stop();
 			clearTimeout(bubbleTimer);
 			clearTimeout(actTimer);
 			clearInterval(second);
